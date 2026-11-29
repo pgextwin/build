@@ -347,6 +347,12 @@ class CentralSigningBoundary(unittest.TestCase):
         payload = deepcopy(self.comment)
         payload["comment"]["author_association"] = "MEMBER"
         auth.write_json(self.event, payload)
+        _, member_target = auth.verify_trigger(
+            {**self.env, "GITHUB_EVENT_NAME": "issue_comment"})
+        self.assertEqual(member_target, "pg_bigm")
+        payload = deepcopy(self.comment)
+        payload["comment"]["author_association"] = "NONE"
+        auth.write_json(self.event, payload)
         self.denied("AUTH_ACTOR_NOT_OWNER", auth.verify_trigger,
                     {**self.env, "GITHUB_EVENT_NAME": "issue_comment"})
         for body in ("/pgextwin sign-main pg_bigm\nextra", "/pgextwin sign-main ../pg_bigm"):

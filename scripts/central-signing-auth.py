@@ -142,12 +142,15 @@ def verify_trigger(env, event_path=None):
         issue = object_or_empty(payload.get("issue"))
         require(type(issue.get("number")) is int and issue["number"] == 311
                 and "pull_request" not in issue, "AUTH_ISSUE_NOT_CENTRAL_311")
+        # On organization-owned repositories GitHub reports the org
+        # owner's comments as MEMBER, not OWNER; identity is bound
+        # by the exact login + numeric id + User type checks below.
         comment = object_or_empty(payload.get("comment"))
         user = object_or_empty(comment.get("user"))
         require(actor == OWNER and env.get("GITHUB_ACTOR_ID") == str(OWNER_ID)
                 and user.get("login") == OWNER and type(user.get("id")) is int
                 and user["id"] == OWNER_ID and user.get("type") == "User"
-                and comment.get("author_association") == "OWNER", "AUTH_ACTOR_NOT_OWNER")
+                and comment.get("author_association") in ("OWNER", "MEMBER"), "AUTH_ACTOR_NOT_OWNER")
         comment_id = comment.get("id")
         require(payload.get("action") == "created" and type(comment_id) is int and comment_id > 0,
                 "AUTH_EVENT_PAYLOAD_INVALID")
