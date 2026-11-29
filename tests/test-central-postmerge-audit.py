@@ -514,6 +514,54 @@ class TestCentralPostmergeAudit(unittest.TestCase):
         self.assertEqual(out["launchTargets"], [])
         self.assertFalse(out["dependsOnPostmergeReusable"])
 
+    # TC-03b: Matrix-expanded selective CI reports leaf check runs
+    # ("<caller> / <job>") instead of one caller-level check run.
+    def _leaf_fixture(self):
+        nf = _normal_pr_fixture(launch_targets=["pg_permissions"])
+        resolver = nf["check_runs"]["check_runs"][0]
+        leaf = [
+            {
+                "id": 2000 + idx,
+                "name": f"Selective extension CI (pg_permissions) / {job}",
+                "status": "completed",
+                "conclusion": "success",
+                "app": {"id": 15368},
+                "check_suite": {"id": 3001},
+            }
+            for idx, job in enumerate(
+                [
+                    "Resolve extension and PostgreSQL matrix",
+                    "PostgreSQL 15 / Windows x64",
+                    "PostgreSQL 19 / Windows x64",
+                ],
+                start=2,
+            )
+        ]
+        nf["check_runs"] = {"total_count": 1 + len(leaf), "check_runs": [resolver] + leaf}
+        return nf
+
+    def test_tc03b_verify_normal_pr_leaf_check_runs(self):
+        nf = self._leaf_fixture()
+        out = route.verify_normal_migration_pr(**nf, expected_extensions=["pg_permissions"])
+        self.assertEqual(out["route"], "normal_migration_pr")
+        self.assertEqual(out["launchTargets"], ["pg_permissions"])
+
+    def test_tc03c_verify_normal_pr_leaf_negatives(self):
+        # one leaf job failed
+        nf = self._leaf_fixture()
+        nf["check_runs"]["check_runs"][2]["conclusion"] = "failure"
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, route.verify_normal_migration_pr, **nf)
+
+        # matrix-resolve leaf job missing
+        nf = self._leaf_fixture()
+        del nf["check_runs"]["check_runs"][1]
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, route.verify_normal_migration_pr, **nf)
+
+        # duplicate leaf job name
+        nf = self._leaf_fixture()
+        nf["check_runs"]["check_runs"].append(dict(nf["check_runs"]["check_runs"][2]))
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, route.verify_normal_migration_pr, **nf)
+
     # TC-04 (NP8-04, NP8-08): Normal PR verification rejections
     def test_tc04_verify_normal_pr_negatives(self):
         # 1-parent squash commit
