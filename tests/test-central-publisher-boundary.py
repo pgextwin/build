@@ -63,7 +63,7 @@ class Fixture:
         self.comment = "/pgextwin publish-central " + " ".join(
             f"{key}={value}" for key, value in self.request.items())
         commenter = {"login": c.trigger.OWNER, "id": c.trigger.OWNER_ID, "type": "User"}
-        notice = {"id": 456, "user": commenter, "author_association": "OWNER", "body": self.comment,
+        notice = {"id": 456, "user": commenter, "author_association": "MEMBER", "body": self.comment,
                   "issue_url": f"https://api.github.com/{c.REPO}/issues/311",
                   "created_at": previous["TIMESTAMP"], "updated_at": previous["TIMESTAMP"]}
         issue = {"number": 311, "state": "open"}
@@ -116,7 +116,8 @@ class Fixture:
         for pg in self.k3.sources:
             self.add_attestation_fixture(pg)
         sample_run = read(self.claim_dir(17) / "run.json") | {"status": "completed", "conclusion": "success"}
-        self.k3.central.update({f"{c.REPO}/issues/comments/456": deepcopy(notice),
+        live_notice = deepcopy(notice) | {"author_association": "CONTRIBUTOR"}
+        self.k3.central.update({f"{c.REPO}/issues/comments/456": live_notice,
                                 f"{c.REPO}/issues/311": deepcopy(issue),
                                 self.signing_endpoint: deepcopy(sample_run),
                                 self.signing_endpoint + "/attempts/1": deepcopy(sample_run)})
@@ -345,15 +346,43 @@ class Boundary(unittest.TestCase):
 
     def test_TC_03_rejects_unauthorized_actor_pr_and_fork(self):
         f = self.fixture()
+        # Webhook MEMBER + repo-scoped GITHUB_TOKEN REST CONTRIBUTOR is accepted for the exact owner.
+        self.assertEqual(c.authorized_request(f.env, f, f.comment), f.request)
+        write(Path(f.env["GITHUB_EVENT_PATH"]),
+              f.event | {"comment": f.event["comment"] | {"author_association": "OWNER"}})
+        self.assertEqual(c.authorized_request(f.env, f, f.comment), f.request)
+        write(Path(f.env["GITHUB_EVENT_PATH"]), f.event)
         for label, change in (
             ("actor", {"sender": {"login": "someone"}}),
             ("pr", {"issue": f.event["issue"] | {"pull_request": {}}}),
             ("fork", {"repository": {"full_name": "some-user/build"}}),
             ("closed", {"issue": f.event["issue"] | {"state": "closed"}}),
+            ("webhook_contributor", {"comment": f.event["comment"] | {"author_association": "CONTRIBUTOR"}}),
+            ("webhook_none", {"comment": f.event["comment"] | {"author_association": "NONE"}}),
+            ("edited", {"comment": f.event["comment"] | {"updated_at": "2026-11-30T00:00:01Z"}}),
         ):
             with self.subTest(case="NP-04", label=label):
                 write(Path(f.env["GITHUB_EVENT_PATH"]), f.event | change)
                 self.denied(c.UNAUTHORIZED, f.issue)
+        write(Path(f.env["GITHUB_EVENT_PATH"]), f.event)
+        live_key = f"{c.REPO}/issues/comments/456"
+        original_live = deepcopy(f.k3.central[live_key])
+        for label, change in (
+            ("live_body", {"body": f.comment + " "}),
+            ("live_edited", {"updated_at": "2026-11-30T00:00:01Z"}),
+            ("live_user", {"user": {"login": "someone", "id": 1, "type": "User"}}),
+        ):
+            with self.subTest(case="NP-04", label=label):
+                f.k3.central[live_key] = original_live | change
+                self.denied(c.UNAUTHORIZED, f.issue)
+        f.k3.central[live_key] = original_live
+        for key, bad_value in (
+            ("GITHUB_WORKFLOW_REF", f"{c.REPOSITORY}/.github/workflows/other.yml@{c.auth.REF}"),
+            ("GITHUB_WORKFLOW_SHA", "0" * 40),
+        ):
+            with self.subTest(case="NP-04", label=key):
+                bad_env = f.env | {key: bad_value}
+                self.denied(c.UNAUTHORIZED, c.authorized_request, bad_env, f, f.comment)
         self.assertEqual(f.writes, [])
 
     def test_TC_04_rejects_extension_and_prefix_collisions(self):
