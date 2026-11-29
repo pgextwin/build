@@ -138,6 +138,10 @@
         "candidateAuthorizationsPerRepositoryPerHour": {
           "type": "integer",
           "const": 4
+        },
+        "centralScopeUnit": {
+          "type": "string",
+          "const": "extension"
         }
       }
     }

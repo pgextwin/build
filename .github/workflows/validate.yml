@@ -635,6 +635,7 @@ jobs:
     with:
       extension_config_path: extensions/${{ matrix.extension }}/extension.json
       test_contract_path: extensions/${{ matrix.extension }}/tests/test-contract.json
+      repository_root: extensions/${{ matrix.extension }}
 
   windows-package-contract:
     name: Windows package contract

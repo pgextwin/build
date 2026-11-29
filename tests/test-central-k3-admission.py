@@ -909,6 +909,27 @@ class CentralK3Admission(unittest.TestCase):
                 self.reject(fixture, "K3_AUTHORITY_ABSENT")
                 self.assertEqual(fixture.issuer_calls, [])
 
+    def test_tc23_rate_limits_central_scope_unit_required(self):
+        real_authority = load(ROOT / k3.AUTHORITY_PATH)
+        self.assertEqual(real_authority["rateLimits"], k3.RATE_LIMITS)
+        self.assertEqual(real_authority["rateLimits"]["centralScopeUnit"], "extension")
+        missing_unit = {k: v for k, v in real_authority["rateLimits"].items() if k != "centralScopeUnit"}
+        for bad_rates in (
+            missing_unit,
+            dict(real_authority["rateLimits"], centralScopeUnit="repository"),
+            dict(real_authority["rateLimits"], centralScopeUnit=None),
+            dict(real_authority["rateLimits"], maxUnresolvedCandidatesPerRepository=2),
+            dict(real_authority["rateLimits"], maxUnresolvedCandidatesPerRepository=True),
+            dict(real_authority["rateLimits"], candidateAuthorizationsPerRepositoryPer15Minutes=2),
+            dict(real_authority["rateLimits"], candidateAuthorizationsPerRepositoryPerHour=5),
+            dict(real_authority["rateLimits"], extra=1),
+        ):
+            with self.subTest(rateLimits=bad_rates):
+                fixture = self.fixture()
+                fixture.set_central(k3.AUTHORITY_PATH, dict(fixture.authority, rateLimits=bad_rates))
+                self.reject(fixture, "K3_AUTHORITY_INVALID")
+                self.assertEqual(fixture.issuer_calls, [])
+
 
 if __name__ == "__main__":
     unittest.main()
