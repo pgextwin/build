@@ -395,22 +395,30 @@ def verify_normal_migration_pr(
     for ext in launch_targets:
         check_name = f"Selective extension CI ({ext})"
         matches = [r for r in runs if r.get("name") == check_name]
+        leaf_matches = [
+            r
+            for r in runs
+            if type(r.get("name")) is str and r["name"].startswith(check_name + " / ")
+        ]
+        _require(
+            not (matches and leaf_matches),
+            audit.CPMA_REQUIRED_CHECK_DENIED,
+            f"mixed caller and leaf check runs for '{check_name}'",
+        )
         if matches:
             _require(len(matches) == 1, audit.CPMA_REQUIRED_CHECK_DENIED, f"missing or duplicate '{check_name}'")
         else:
             # A matrix-expanded reusable-workflow call reports leaf check
             # runs ("<caller> / <job>") instead of one caller-level check
-            # run; require that extension's leaf set in its place.
-            matches = [
-                r
-                for r in runs
-                if type(r.get("name")) is str and r["name"].startswith(check_name + " / ")
-            ]
+            # run; require the matrix-resolve job plus at least one build
+            # leaf job in its place.
+            matches = leaf_matches
             leaf_names = [r["name"] for r in matches]
             _require(
                 bool(matches)
                 and len(leaf_names) == len(set(leaf_names))
-                and f"{check_name} / Resolve extension and PostgreSQL matrix" in leaf_names,
+                and f"{check_name} / Resolve extension and PostgreSQL matrix" in leaf_names
+                and len(leaf_names) >= 2,
                 audit.CPMA_REQUIRED_CHECK_DENIED,
                 f"missing or duplicate '{check_name}'",
             )
