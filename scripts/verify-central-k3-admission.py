@@ -53,9 +53,7 @@ BOUNDARIES = {"candidateManualOnlyInferred", "releaseOptInInferred",
 AUTHORITY_FIELDS = {"schemaVersion", "mode", "policyEpoch", "issuerKeyId", "issuerPublicKey",
                     "note", "revokedPolicyEpochs", "delegationStartsAt", "delegationEndsAt",
                     "targetSet", "allowedOperations", "publication", "boundaries", "rateLimits"}
-RATE_LIMITS = {"maxUnresolvedCandidatesPerRepository": 1,
-               "candidateAuthorizationsPerRepositoryPer15Minutes": 1,
-               "candidateAuthorizationsPerRepositoryPerHour": 4}
+RATE_LIMITS = local_auth_central.CENTRAL_RATE_LIMITS
 INPUT_FIELDS = {"operation", "consumerRunId", "repository", "plan", "sources", "centralScope"}
 AUDIT_FILES = {"audit.json", "claims.json", "run.json", "slsa.json", "spdx.json"}
 CHECKS = ("authorityPresent", "targetExtension", "postgresqlSeries", "operation",

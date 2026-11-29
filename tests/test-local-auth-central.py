@@ -318,6 +318,29 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
         self.assertIn(central.CENTRAL_REPOSITORY, captured_repos["value"])
         self.assertEqual(captured_repos["value"] - {central.CENTRAL_REPOSITORY}, real_fleet)
 
+    def test_rate_limits_central_scope_unit_required_and_fail_closed(self):
+        self.assertEqual(POLICY["rateLimits"], central.CENTRAL_RATE_LIMITS)
+        central.validate_policy(POLICY, NOW)
+        missing_unit = {k: v for k, v in POLICY["rateLimits"].items() if k != "centralScopeUnit"}
+        for bad_policy in (
+            {k: v for k, v in POLICY.items() if k != "rateLimits"},
+            dict(POLICY, rateLimits=None),
+            dict(POLICY, rateLimits=[]),
+            dict(POLICY, rateLimits=missing_unit),
+            dict(POLICY, rateLimits=dict(POLICY["rateLimits"], centralScopeUnit="repository")),
+            dict(POLICY, rateLimits=dict(POLICY["rateLimits"], centralScopeUnit=None)),
+            dict(POLICY, rateLimits=dict(POLICY["rateLimits"], maxUnresolvedCandidatesPerRepository=2)),
+            dict(POLICY, rateLimits=dict(POLICY["rateLimits"], maxUnresolvedCandidatesPerRepository=True)),
+            dict(POLICY, rateLimits=dict(POLICY["rateLimits"], candidateAuthorizationsPerRepositoryPer15Minutes=2)),
+            dict(POLICY, rateLimits=dict(POLICY["rateLimits"], candidateAuthorizationsPerRepositoryPerHour=5)),
+            dict(POLICY, rateLimits=dict(POLICY["rateLimits"], extra=1)),
+        ):
+            with self.subTest(rateLimits=bad_policy.get("rateLimits")):
+                with self.assertRaises(central.TicketRejected) as caught:
+                    central.validate_policy(bad_policy, NOW)
+                self.assertEqual(caught.exception.code, "INVALID_POLICY")
+                self.rejected("INVALID_POLICY", policy=bad_policy)
+
 
 if __name__ == "__main__":
     unittest.main()

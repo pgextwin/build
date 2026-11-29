@@ -24,6 +24,7 @@
   "rateLimits": {
     "maxUnresolvedCandidatesPerRepository": 1,
     "candidateAuthorizationsPerRepositoryPer15Minutes": 1,
-    "candidateAuthorizationsPerRepositoryPerHour": 4
+    "candidateAuthorizationsPerRepositoryPerHour": 4,
+    "centralScopeUnit": "extension"
   }
 }

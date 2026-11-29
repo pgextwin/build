@@ -436,7 +436,17 @@ class PolicySchemaTests(unittest.TestCase):
             "maxUnresolvedCandidatesPerRepository": 1,
             "candidateAuthorizationsPerRepositoryPer15Minutes": 1,
             "candidateAuthorizationsPerRepositoryPerHour": 4,
+            "centralScopeUnit": "extension",
         })
+        rate_schema = self.schema["properties"]["rateLimits"]
+        self.assertFalse(rate_schema["additionalProperties"])
+        self.assertEqual(rate_schema["required"], [
+            "maxUnresolvedCandidatesPerRepository",
+            "candidateAuthorizationsPerRepositoryPer15Minutes",
+            "candidateAuthorizationsPerRepositoryPerHour",
+        ])
+        self.assertEqual(rate_schema["properties"]["centralScopeUnit"],
+                         {"type": "string", "const": "extension"})
 
     def test_jsonschema_validation_when_available(self):
         try:
@@ -460,6 +470,21 @@ class PolicySchemaTests(unittest.TestCase):
         validator.validate(delegated)
         validator.validate(dict(delegated, mode="DENY"))
         self.assertFalse(validator.is_valid(dict(delegated, delegationEndsAt=None)))
+        # Legacy per-repository rateLimits (3 keys without centralScopeUnit) remain valid.
+        legacy_rates = {k: v for k, v in self.policy["rateLimits"].items() if k != "centralScopeUnit"}
+        validator.validate(dict(self.policy, rateLimits=legacy_rates))
+        for key in legacy_rates:
+            missing_key = {k: v for k, v in legacy_rates.items() if k != key}
+            self.assertFalse(validator.is_valid(dict(self.policy, rateLimits=missing_key)), key)
+        for bad_rates in (
+            dict(self.policy["rateLimits"], centralScopeUnit="repository"),
+            dict(self.policy["rateLimits"], centralScopeUnit=None),
+            dict(self.policy["rateLimits"], maxUnresolvedCandidatesPerRepository=2),
+            dict(self.policy["rateLimits"], candidateAuthorizationsPerRepositoryPer15Minutes=2),
+            dict(self.policy["rateLimits"], candidateAuthorizationsPerRepositoryPerHour=5),
+            dict(self.policy["rateLimits"], extra=1),
+        ):
+            self.assertFalse(validator.is_valid(dict(self.policy, rateLimits=bad_rates)), bad_rates)
 
 
 if __name__ == "__main__":
