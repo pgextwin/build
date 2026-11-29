@@ -266,6 +266,59 @@
         },
         "ticketBaseDeclaration": {
           "$ref": "#/$defs/declarationFile"
+        },
+        "issuerInitialAnchorRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "ref",
+            "commitSha"
+          ],
+          "properties": {
+            "repository": {
+              "const": "pgextwin/local-auth-issuer"
+            },
+            "ref": {
+              "type": "string",
+              "pattern": "^refs/initial-anchors/[1-9][0-9]*$"
+            },
+            "commitSha": {
+              "$ref": "#/$defs/sha"
+            }
+          }
+        },
+        "issuerInitialAnchorFile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "ref",
+            "commitSha",
+            "path",
+            "blobSha",
+            "contentSha256"
+          ],
+          "properties": {
+            "repository": {
+              "const": "pgextwin/local-auth-issuer"
+            },
+            "ref": {
+              "$ref": "#/$defs/sha"
+            },
+            "commitSha": {
+              "$ref": "#/$defs/sha"
+            },
+            "path": {
+              "const": "anchor.json"
+            },
+            "blobSha": {
+              "$ref": "#/$defs/sha"
+            },
+            "contentSha256": {
+              "$ref": "#/$defs/digest"
+            }
+          }
         }
       },
       "dependentRequired": {
@@ -274,6 +327,12 @@
         ],
         "ticketBaseDeclaration": [
           "ticketBaseAuthority"
+        ],
+        "issuerInitialAnchorRef": [
+          "issuerInitialAnchorFile"
+        ],
+        "issuerInitialAnchorFile": [
+          "issuerInitialAnchorRef"
         ]
       }
     },
@@ -362,104 +421,240 @@
       }
     },
     "admission": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "extension",
-        "operation",
-        "publication",
-        "branch",
-        "candidateId",
-        "requestId",
-        "ticketSha256",
-        "inputsSha256",
-        "upstreamSourcesSha256",
-        "consumerRunId",
-        "delegationWindow",
-        "ticketWindow",
-        "claimRecordedAt",
-        "admittedMajors",
-        "verifiedMajors"
-      ],
-      "properties": {
-        "extension": {
-          "$ref": "#/$defs/extension"
-        },
-        "operation": {
-          "const": "candidate"
-        },
-        "publication": {
-          "const": false
-        },
-        "branch": {
-          "type": "string",
-          "pattern": "^auto-candidate/[a-z][a-z0-9_]{0,63}/[0-9a-f]{20}$"
-        },
-        "candidateId": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{20}$"
-        },
-        "requestId": {
-          "$ref": "#/$defs/requestId"
-        },
-        "ticketSha256": {
-          "$ref": "#/$defs/digest"
-        },
-        "inputsSha256": {
-          "$ref": "#/$defs/digest"
-        },
-        "upstreamSourcesSha256": {
-          "$ref": "#/$defs/digest"
-        },
-        "consumerRunId": {
-          "$ref": "#/$defs/positiveInteger"
-        },
-        "delegationWindow": {
+      "oneOf": [
+        {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "startsAt",
-            "endsAt"
+            "extension",
+            "operation",
+            "publication",
+            "branch",
+            "candidateId",
+            "requestId",
+            "ticketSha256",
+            "inputsSha256",
+            "upstreamSourcesSha256",
+            "consumerRunId",
+            "delegationWindow",
+            "ticketWindow",
+            "claimRecordedAt",
+            "admittedMajors",
+            "verifiedMajors"
           ],
           "properties": {
-            "startsAt": {
+            "extension": {
+              "$ref": "#/$defs/extension"
+            },
+            "operation": {
+              "const": "candidate"
+            },
+            "publication": {
+              "const": false
+            },
+            "branch": {
+              "type": "string",
+              "pattern": "^auto-candidate/[a-z][a-z0-9_]{0,63}/[0-9a-f]{20}$"
+            },
+            "candidateId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{20}$"
+            },
+            "requestId": {
+              "$ref": "#/$defs/requestId"
+            },
+            "ticketSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "inputsSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "upstreamSourcesSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "consumerRunId": {
+              "$ref": "#/$defs/positiveInteger"
+            },
+            "delegationWindow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startsAt",
+                "endsAt"
+              ],
+              "properties": {
+                "startsAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "endsAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                }
+              }
+            },
+            "ticketWindow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "issuedAt",
+                "notBefore",
+                "expiresAt"
+              ],
+              "properties": {
+                "issuedAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "notBefore": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "expiresAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                }
+              }
+            },
+            "claimRecordedAt": {
               "$ref": "#/$defs/utcTimestamp"
             },
-            "endsAt": {
-              "$ref": "#/$defs/utcTimestamp"
+            "admittedMajors": {
+              "$ref": "#/$defs/majors"
+            },
+            "verifiedMajors": {
+              "$ref": "#/$defs/majors"
             }
           }
         },
-        "ticketWindow": {
+        {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "issuedAt",
-            "notBefore",
-            "expiresAt"
+            "extension",
+            "operation",
+            "publication",
+            "issuanceMode",
+            "initialAnchor",
+            "requestId",
+            "ticketSha256",
+            "inputsSha256",
+            "upstreamSourcesSha256",
+            "delegationWindow",
+            "ticketWindow",
+            "claimRecordedAt",
+            "admittedMajors",
+            "verifiedMajors"
           ],
           "properties": {
-            "issuedAt": {
+            "extension": {
+              "$ref": "#/$defs/extension"
+            },
+            "operation": {
+              "const": "candidate"
+            },
+            "publication": {
+              "const": false
+            },
+            "requestId": {
+              "$ref": "#/$defs/requestId"
+            },
+            "ticketSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "inputsSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "upstreamSourcesSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "delegationWindow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startsAt",
+                "endsAt"
+              ],
+              "properties": {
+                "startsAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "endsAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                }
+              }
+            },
+            "ticketWindow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "issuedAt",
+                "notBefore",
+                "expiresAt"
+              ],
+              "properties": {
+                "issuedAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "notBefore": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "expiresAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                }
+              }
+            },
+            "claimRecordedAt": {
               "$ref": "#/$defs/utcTimestamp"
             },
-            "notBefore": {
-              "$ref": "#/$defs/utcTimestamp"
+            "admittedMajors": {
+              "$ref": "#/$defs/majors"
             },
-            "expiresAt": {
-              "$ref": "#/$defs/utcTimestamp"
+            "verifiedMajors": {
+              "$ref": "#/$defs/majors"
+            },
+            "issuanceMode": {
+              "const": "initial-central"
+            },
+            "initialAnchor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "issueNumber",
+                "commentId",
+                "actorLogin",
+                "actorId",
+                "createdAt",
+                "command",
+                "anchorCommitSha"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "owner_issue_comment"
+                },
+                "issueNumber": {
+                  "const": 311
+                },
+                "commentId": {
+                  "$ref": "#/$defs/positiveInteger"
+                },
+                "actorLogin": {
+                  "const": "ShutenOishi"
+                },
+                "actorId": {
+                  "const": 27071164
+                },
+                "createdAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "command": {
+                  "type": "string",
+                  "pattern": "^/pgextwin authorize-initial ext=[a-z][a-z0-9_]{0,63} sha=[0-9a-f]{40}$"
+                },
+                "anchorCommitSha": {
+                  "$ref": "#/$defs/sha"
+                }
+              }
             }
           }
-        },
-        "claimRecordedAt": {
-          "$ref": "#/$defs/utcTimestamp"
-        },
-        "admittedMajors": {
-          "$ref": "#/$defs/majors"
-        },
-        "verifiedMajors": {
-          "$ref": "#/$defs/majors"
         }
-      }
+      ]
     },
     "shaBindings": {
       "type": "object",

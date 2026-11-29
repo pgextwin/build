@@ -931,5 +931,126 @@ class CentralK3Admission(unittest.TestCase):
                 self.assertEqual(fixture.issuer_calls, [])
 
 
+    def make_path_b_fixture(self, *, extension="pg_permissions", event="issue_comment", comment_id=555123):
+        fixture = self.fixture(extension=extension, event=event)
+        anchor_commit = "9" * 40
+        anchor = {
+            "kind": k3.local_auth_central.INITIAL_ANCHOR_KIND,
+            "issueNumber": k3.local_auth_central.INITIAL_ANCHOR_ISSUE,
+            "commentId": comment_id,
+            "actorLogin": k3.local_auth_central.INITIAL_ANCHOR_OWNER,
+            "actorId": k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
+            "createdAt": "2026-11-28T15:25:00Z",
+            "command": k3.local_auth_central.initial_command(extension, MAIN),
+        }
+        fixture.inputs = {
+            "operation": "candidate",
+            "issuanceMode": k3.local_auth_central.INITIAL_ISSUANCE_MODE,
+            "repository": k3.REPOSITORY,
+            "extension": extension,
+            "targetMainSha": MAIN,
+            "initialAnchor": anchor,
+            "sources": list(fixture.sources.values()),
+            "centralScope": k3.local_auth_central.central_initial_scope(extension),
+        }
+        fixture.anchor_doc = {
+            "mode": k3.local_auth_central.INITIAL_ISSUANCE_MODE,
+            "repository": k3.REPOSITORY,
+            "extension": extension,
+            "targetMainSha": MAIN,
+            "ownerCommentId": comment_id,
+            "commentCreatedAt": anchor["createdAt"],
+            "policyEpoch": fixture.authority["policyEpoch"],
+            "issuerRepository": k3.live.ISSUER_REPOSITORY,
+            "issuerRunId": str(fixture.issuance["runId"]),
+            "issuerRunAttempt": "1",
+            "recordedAt": "2026-11-28T15:29:55Z",
+        }
+        fixture.anchor_commit = anchor_commit
+        fixture.comment_id = comment_id
+        prefix = f"repos/{k3.live.ISSUER_REPOSITORY}"
+        fixture.issuer[f"{prefix}/git/ref/initial-anchors/{comment_id}"] = {
+            "ref": f"refs/initial-anchors/{comment_id}",
+            "object": {"type": "commit", "sha": anchor_commit},
+        }
+        fixture.issuer[f"{prefix}/contents/anchor.json?ref={anchor_commit}"] = contents(
+            "anchor.json", k3.ticket_verifier.canonical_json(fixture.anchor_doc))
+        fixture.resign()
+        return fixture
+
+    def test_tc26_path_b_initial_central_single_and_per_series_with_cli_and_schema(self):
+        for ext in ("pg_permissions", "pgaudit"):
+            with self.subTest(extension=ext):
+                fixture = self.make_path_b_fixture(extension=ext)
+                result = fixture.verify()
+                self.assert_schema(result)
+                self.assertEqual(result["status"], k3.STATUS)
+                self.assertIs(result["verified"], True)
+                self.assertIs(result["publicationAuthorized"], False)
+                self.assertEqual(result["admission"]["issuanceMode"], "initial-central")
+                self.assertEqual(result["admission"]["initialAnchor"]["commentId"], fixture.comment_id)
+                self.assertEqual(result["admission"]["initialAnchor"]["anchorCommitSha"], fixture.anchor_commit)
+                self.assertNotIn("branch", result["admission"])
+                self.assertNotIn("candidateId", result["admission"])
+                self.assertNotIn("consumerRunId", result["admission"])
+                self.assertEqual(result["canonicalReferences"]["issuerInitialAnchorRef"]["commitSha"],
+                                 fixture.anchor_commit)
+                self.assertEqual(result["canonicalReferences"]["issuerInitialAnchorFile"]["path"], "anchor.json")
+                if ext == "pg_permissions":
+                    output = fixture.root / "path-b-result.json"
+                    cli_run = fixture.cli(output)
+                    self.assertEqual((cli_run.returncode, cli_run.stderr), (0, ""))
+                    self.assertEqual(load(output), result)
+
+    def test_tc27_path_b_initial_central_negative_bindings_and_anchor_tampering(self):
+        prefix = f"repos/{k3.live.ISSUER_REPOSITORY}"
+        # Missing initial-anchor ref in issuer repo
+        fixture = self.make_path_b_fixture()
+        del fixture.issuer[f"{prefix}/git/ref/initial-anchors/{fixture.comment_id}"]
+        self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Tampered anchor.json fields in issuer repo
+        for field, bad_val in (
+            ("issuerRunId", "999999"),
+            ("ownerCommentId", 999999),
+            ("extension", "pg_bigm"),
+            ("targetMainSha", "0" * 40),
+            ("policyEpoch", 1),
+            ("mode", "fleet-candidate"),
+            ("commentCreatedAt", "2026-11-28T23:00:00Z"),
+        ):
+            with self.subTest(anchor_field=field):
+                fixture = self.make_path_b_fixture()
+                bad_doc = dict(fixture.anchor_doc, **{field: bad_val})
+                fixture.issuer[f"{prefix}/contents/anchor.json?ref={fixture.anchor_commit}"] = contents(
+                    "anchor.json", k3.ticket_verifier.canonical_json(bad_doc))
+                self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Stale owner comment (> 15 min before ticket issuedAt)
+        fixture = self.make_path_b_fixture()
+        stale_ts = "2026-11-28T15:00:00Z"
+        fixture.inputs["initialAnchor"]["createdAt"] = stale_ts
+        fixture.anchor_doc["commentCreatedAt"] = stale_ts
+        fixture.issuer[f"{prefix}/contents/anchor.json?ref={fixture.anchor_commit}"] = contents(
+            "anchor.json", k3.ticket_verifier.canonical_json(fixture.anchor_doc))
+        fixture.resign()
+        self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Tampered inputs fields
+        fixture = self.make_path_b_fixture()
+        fixture.inputs["centralScope"]["publication"] = True
+        fixture.resign()
+        self.reject(fixture, "K3_PUBLICATION_FORBIDDEN")
+
+        fixture = self.make_path_b_fixture()
+        fixture.inputs["initialAnchor"]["actorId"] = 1
+        fixture.resign()
+        self.reject(fixture, "K3_TARGET_EXTENSION_MISMATCH")
+
+        fixture = self.make_path_b_fixture()
+        fixture.inputs["consumerRunId"] = 100
+        fixture.resign()
+        self.reject(fixture, "K3_TARGET_EXTENSION_MISMATCH")
+
 if __name__ == "__main__":
     unittest.main()
