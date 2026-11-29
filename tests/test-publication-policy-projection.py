@@ -33,7 +33,16 @@ class ProjectionTests(unittest.TestCase):
                                  gate.MODE,gate.APP,gate.INSTALLATION)
         with TemporaryDirectory(prefix="pgextwin-policy-projection-") as tmp:
             projected=Path(tmp)/"build"
-            shutil.copytree(ROOT,projected,ignore=shutil.ignore_patterns(".git","__pycache__"))
+            # Preserve real Git objects for pinned-commit boundary tests without
+            # copying the source checkout's configuration or credentials.
+            source_head=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],
+                text=True).strip()
+            subprocess.run(["git","clone","--local","--no-checkout","--",str(ROOT),str(projected)],
+                check=True,capture_output=True)
+            subprocess.run(["git","-C",str(projected),"reset","--mixed",source_head],
+                check=True,capture_output=True)
+            shutil.copytree(ROOT,projected,dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns(".git","__pycache__"))
             for name,value in zip(POLICY_FILES,objects):
                 (projected/"metadata"/name).write_text(json.dumps(value,indent=2)+"\n")
             downstream=catalog.automatic_template(json.loads(original["manual-release-downstream.json"]),*objects[:2])

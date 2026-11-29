@@ -161,6 +161,7 @@ def main(argv=None):
             # execution or the in-process boundary tests.
             require(args.github_api_base == contract.API
                     and args.fleet_config == contract.ROOT / contract.k3.FLEET_PATH
+                    and args.central_publisher_policy == contract.ROOT / contract.CENTRAL_PUBLISHER_POLICY_PATH
                     and not any((args.intent_dir, args.unsigned_dir, args.signed_dir, args.claims_dir,
                                  args.ticket, args.inputs, args.issuance_policy)), CREDENTIAL)
         run_phase(args, *contract.runtime(args, os.environ), os.environ, now=contract.utc_now())
