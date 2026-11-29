@@ -521,10 +521,11 @@ class LaunchableTargetsTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             self.assertEqual(
                 router.launchable_targets(["pg_bigm", "pgaudit"], Path(tmp)), [])
-            # The live tree has no extensions/ subtrees yet either:
-            # routing still reports the targets, the launch matrix is
-            # empty until the F2-2 / F3a subtrees land.
-            self.assertEqual(router.launchable_targets(REGISTERED, ROOT), [])
+            # The live tree launches exactly the subtrees that have
+            # landed: F2-2 pilot 1 (pg_permissions) so far. Each
+            # accommodation PR updates this expectation lockstep.
+            self.assertEqual(
+                router.launchable_targets(REGISTERED, ROOT), ["pg_permissions"])
 
     def test_launchable_targets_ignore_files_in_place_of_subtrees(self):
         with TemporaryDirectory() as tmp:
