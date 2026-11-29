@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: config/test-contract.json
+      repository_root:
+        description: Root directory hosting the extension declaration tree
+        required: false
+        type: string
+        default: "."
     outputs:
       extension_name:
         description: Extension name resolved from the caller manifest
@@ -93,7 +98,7 @@ jobs:
             --schema ".pgextwin-build/schema/test-contract.schema.json" \
             --contract "${{ inputs.test_contract_path }}" \
             --extension-config "${{ inputs.extension_config_path }}" \
-            --repository-root "."
+            --repository-root "${{ inputs.repository_root }}"
 
       - name: Resolve maintained PostgreSQL versions
         id: meta
@@ -188,16 +193,25 @@ jobs:
       - name: Select Windows package route
         id: package_route
         shell: pwsh
+        env:
+          REPOSITORY_ROOT: ${{ inputs.repository_root }}
         run: |
-          $common = Test-Path -LiteralPath "windows/ci/package.json"
-          "common=$($common.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-          if ($common) {
-            $work = [IO.Directory]::CreateTempSubdirectory('pgextwin-package-').FullName
-            "work=$work" >> $env:GITHUB_OUTPUT
+          if ($env:REPOSITORY_ROOT -ne ".") {
+            "route=central" >> $env:GITHUB_OUTPUT
+            "common=false" >> $env:GITHUB_OUTPUT
+          } else {
+            $common = Test-Path -LiteralPath "windows/ci/package.json"
+            $route = if ($common) { "common" } else { "legacy" }
+            "route=$route" >> $env:GITHUB_OUTPUT
+            "common=$($common.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+            if ($common) {
+              $work = [IO.Directory]::CreateTempSubdirectory('pgextwin-package-').FullName
+              "work=$work" >> $env:GITHUB_OUTPUT
+            }
           }
 
       - name: Verify upstream license files match packaging repository
-        if: steps.package_route.outputs.common == 'false' && needs.matrix.outputs.verify_upstream_license == 'true'
+        if: steps.package_route.outputs.route != 'central' && steps.package_route.outputs.common == 'false' && needs.matrix.outputs.verify_upstream_license == 'true'
         shell: pwsh
         env:
           PGEXTWIN_LICENSE_FILES: ${{ toJSON(matrix.licenseFiles) }}
@@ -227,7 +241,7 @@ jobs:
             -TestPort ([int]"${{ matrix.testPort }}")
 
       - name: Build extension
-        if: steps.package_route.outputs.common == 'false'
+        if: steps.package_route.outputs.route != 'central' && steps.package_route.outputs.common == 'false'
         shell: pwsh
         run: |
           & ".\\windows\\ci\\build.ps1" `
@@ -235,7 +249,7 @@ jobs:
             -UpstreamDir (Join-Path $PWD "upstream")
 
       - name: Install extension into test PostgreSQL
-        if: steps.package_route.outputs.common == 'false'
+        if: steps.package_route.outputs.route != 'central' && steps.package_route.outputs.common == 'false'
         shell: pwsh
         run: |
           & ".\\windows\\ci\\install.ps1" `
@@ -243,7 +257,7 @@ jobs:
             -UpstreamDir (Join-Path $PWD "upstream")
 
       - name: Functional smoke test
-        if: steps.package_route.outputs.common == 'false'
+        if: steps.package_route.outputs.route != 'central' && steps.package_route.outputs.common == 'false'
         shell: pwsh
         run: |
           & ".\\windows\\ci\\smoke-test.ps1" `
@@ -252,7 +266,7 @@ jobs:
             -PostgreSqlMajor ([int]"${{ matrix.major }}")
 
       - name: Package Windows binary
-        if: steps.package_route.outputs.common == 'false'
+        if: steps.package_route.outputs.route != 'central' && steps.package_route.outputs.common == 'false'
         shell: pwsh
         run: |
           & ".\\windows\\ci\\package.ps1" `
@@ -264,13 +278,13 @@ jobs:
             -PostgreSqlMinor "${{ matrix.minor }}"
 
       - name: Finalize legacy package metadata
-        if: steps.package_route.outputs.common == 'false'
+        if: steps.package_route.outputs.route != 'central' && steps.package_route.outputs.common == 'false'
         shell: pwsh
         run: |
           & ".pgextwin-build/scripts/finalize-package.ps1" -ExtensionName "${{ needs.matrix.outputs.extension_name }}" -UpstreamDir (Join-Path $PWD "upstream") -UpstreamRepository "${{ needs.matrix.outputs.upstream_repository }}" -UpstreamRef "${{ matrix.upstreamRef }}" -UpstreamVersion "${{ matrix.upstreamVersion }}" -PostgreSqlMajor ([int]"${{ matrix.major }}") -PostgreSqlTestedVersion "${{ matrix.minor }}" -ChocolateyPackage "${{ matrix.chocolateyPackage }}" -ChocolateyPackageVersion "${{ matrix.chocolateyVersion }}" -PackagingRepository "${{ github.repository }}" -BuildRepository "${{ job.workflow_repository }}" -BuildCommit "${{ job.workflow_sha }}" -ReusableWorkflow ".github/workflows/build-extension.yml" -BuildMode "normal" -WorkflowRunId ([long]"${{ github.run_id }}") -WorkflowRunAttempt ([int]"${{ github.run_attempt }}") -WorkflowRunUrl "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" -WorkflowEvent "${{ github.event_name }}" -WorkflowRef "${{ github.ref }}"
 
       - name: Prepare placement map package and run smoke test
-        if: steps.package_route.outputs.common == 'true'
+        if: steps.package_route.outputs.route != 'central' && steps.package_route.outputs.common == 'true'
         shell: pwsh
         env:
           MATRIX_ROW: ${{ toJSON(matrix) }}
@@ -288,7 +302,7 @@ jobs:
             -VerifyLicense:($env:VERIFY_LICENSE -eq 'true')
 
       - name: Finalize placement map package
-        if: steps.package_route.outputs.common == 'true'
+        if: steps.package_route.outputs.route != 'central' && steps.package_route.outputs.common == 'true'
         shell: pwsh
         env:
           MATRIX_ROW: ${{ toJSON(matrix) }}
@@ -304,6 +318,87 @@ jobs:
             -ExtensionName $env:EXTENSION_NAME -UpstreamRepository $env:UPSTREAM_REPOSITORY `
             -BuildRepository $env:BUILD_REPOSITORY -BuildCommit $env:BUILD_SHA -BuildMode normal `
             -VerifyLicense:($env:VERIFY_LICENSE -eq 'true')
+
+      - name: Build, smoke-test and finalize central package
+        if: steps.package_route.outputs.route == 'central'
+        shell: pwsh
+        env:
+          MATRIX_ROW: ${{ toJSON(matrix) }}
+          EXTENSION_NAME: ${{ needs.matrix.outputs.extension_name }}
+          UPSTREAM_REPOSITORY: ${{ needs.matrix.outputs.upstream_repository }}
+          VERIFY_LICENSE: ${{ needs.matrix.outputs.verify_upstream_license }}
+          BUILD_REPOSITORY: ${{ job.workflow_repository }}
+          BUILD_SHA: ${{ job.workflow_sha }}
+          REPOSITORY_ROOT: ${{ inputs.repository_root }}
+          EXTENSION_CONFIG_PATH: ${{ inputs.extension_config_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./.pgextwin-build/scripts/windows-package.ps1
+          $row = ConvertFrom-Json -InputObject $env:MATRIX_ROW
+          if ($env:VERIFY_LICENSE -cne 'true' -or !$row.upstreamCommit) {
+            throw "Central package route requires a pinned upstream commit and upstream license verification."
+          }
+          $source = $PWD.Path
+          $extensionPath = $env:REPOSITORY_ROOT.Trim().Replace('\', '/').TrimEnd('/')
+          if ($extensionPath.StartsWith('./')) { $extensionPath = $extensionPath.Substring(2) }
+          $extension = Join-Path $source $extensionPath
+          $upstream = Join-Path $source "upstream"
+          $build = Join-Path $extension "build"
+          $declaration = Get-Content -LiteralPath (Join-Path $source $env:EXTENSION_CONFIG_PATH) -Raw | ConvertFrom-Json -AsHashtable
+          $tokens = Get-PackageTokens $env:EXTENSION_NAME $env:UPSTREAM_REPOSITORY $row $upstream
+          $work = [IO.Directory]::CreateTempSubdirectory('pgextwin-central-package-').FullName
+
+          # License paths in the declaration are extension-relative. Git
+          # reads use repository-relative paths, then the placement map
+          # consumes the verified bytes under the extension's license root.
+          foreach ($entry in $row.licenseFiles) { $entry.repositoryPath = "$extensionPath/$($entry.repositoryPath)" }
+          $licenses = Invoke-PackageLicenseVerification $row $source $upstream $work
+          foreach ($entry in $licenses.verified.licenses) {
+            $entry.repositoryPath = $entry.repositoryPath.Substring($extensionPath.Length + 1)
+          }
+
+          $runScript = @'
+          import importlib
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path(".pgextwin-build/scripts").resolve()))
+          package = importlib.import_module("central-package")
+          script, root, *args = sys.argv[1:]
+          result = package.run_adapter_script(script, args, extension_root=root, timeout=1800)
+          sys.stdout.write(result.stdout)
+          sys.stderr.write(result.stderr)
+          sys.exit(result.returncode)
+          '@
+          $scriptFile = Join-Path $work "run-script.py"
+          Set-Content -LiteralPath $scriptFile -Value $runScript -Encoding utf8NoBOM
+          if ($declaration.adapter) {
+            [void][IO.Directory]::CreateDirectory($build)
+            python $scriptFile (Join-Path $extension $declaration.adapter.path) $extension `
+              -PgRoot $env:PGROOT -UpstreamDir $upstream -BuildOutputDir $build -PostgreSqlMajor $row.major
+            if ($LASTEXITCODE -ne 0) { throw "Central Windows adapter failed." }
+          }
+
+          $map = Join-Path $work "package.json"
+          $declaration.packaging.schemaVersion = 1
+          $declaration.packaging.distribution = $declaration.build.distribution
+          $declaration.packaging | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath $map -Encoding utf8NoBOM
+          $licensesRoot = Join-Path $licenses.stage $extensionPath
+          $plan = Resolve-WindowsPackage $map $extension $upstream $build $licensesRoot $licenses.verified $tokens `
+            -LicenseSourceStage $licenses.sourceStage
+          Copy-PackageFiles $plan $env:PGROOT install
+          if (!$declaration.tests) { throw "Central packages require a declared smoke test." }
+          python $scriptFile (Join-Path $extension $declaration.tests.smokeTest) $extension `
+            -PgRoot $env:PGROOT -PgPort $env:PGPORT -PostgreSqlMajor $row.major
+          if ($LASTEXITCODE -ne 0) { throw "Central smoke test failed." }
+
+          $stage = Join-Path $work "stage"
+          $licenseList = Join-Path $work "licenses.json"
+          Write-WindowsPackageStage $plan $stage $licenseList
+
+          $finalizer = Get-PackageFinalizerInputs $tokens $source $upstream $env:GITHUB_REPOSITORY `
+            $env:BUILD_REPOSITORY $env:BUILD_SHA "normal" ".github/workflows/build-extension.yml"
+          $asset = Get-WindowsPackageAssetName $tokens
+          & .pgextwin-build/scripts/finalize-package.ps1 @finalizer -StageDir $stage -AssetName $asset -VerifiedLicenseList $licenseList
 
       - name: Validate final package metadata
         shell: pwsh
