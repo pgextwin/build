@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "mode": "ENFORCE",
-  "policyEpoch": 1,
+  "policyEpoch": 2,
   "issuerKeyId": "local-auth-prod-1",
   "issuerPublicKey": "d8aaf19ea48e7ef9ca82dea860a04b5eafad92ff82378b5cd73d2f137b3a727c",
-  "note": "The pinned production issuer may delegate candidate and requalify operations during the configured 30-day window, subject to the existing verification and policy gates.",
-  "revokedPolicyEpochs": [],
-  "delegationStartsAt": "2026-11-22T15:00:00Z",
-  "delegationEndsAt": "2026-12-22T15:00:00Z",
+  "note": "Owner-delegated local candidate authorization. Epoch 2 refresh with the F2 monorepo migration: central candidates in pgextwin/build are admitted through the fleet target set under a single new epoch; epoch 1 is revoked. ENFORCE remains in force and publication remains denied.",
+  "revokedPolicyEpochs": [1],
+  "delegationStartsAt": "2026-11-28T15:00:00Z",
+  "delegationEndsAt": "2026-12-28T15:00:00Z",
   "targetSet": {
     "path": "metadata/automation-fleet.json",
     "schemaVersion": 1

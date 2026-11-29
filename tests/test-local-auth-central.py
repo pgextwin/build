@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import local_auth_central as central
 
-NOW = datetime(2026, 11, 28, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 29, tzinfo=timezone.utc)
 EXTENSION = "pg_bigm"
 EXT_ROOT = f"extensions/{EXTENSION}"
 MANIFEST = f"{EXT_ROOT}/extension.json"
@@ -184,13 +184,14 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
         self.rejected("INVALID_POLICY", policy=[])
         self.rejected("MODE_NOT_IMPLEMENTED", policy={"mode": "OBSERVE"})
         self.rejected("INVALID_CLOCK", now="2026-11-28")
-        self.rejected("OUTSIDE_DELEGATION", now=datetime(2026, 12, 22, 15, tzinfo=timezone.utc))
+        self.rejected("OUTSIDE_DELEGATION", now=datetime(2026, 12, 28, 15, tzinfo=timezone.utc))
         self.rejected("DELEGATION_UNSET", policy=dict(POLICY, delegationStartsAt=None))
-        ticket = {"policyEpoch": 1, "issuerKeyId": POLICY["issuerKeyId"]}
-        newer = dict(POLICY, policyEpoch=2)
+        ticket = {"policyEpoch": POLICY["policyEpoch"], "issuerKeyId": POLICY["issuerKeyId"]}
+        newer = dict(POLICY, policyEpoch=POLICY["policyEpoch"] + 1)
         self.rejected("EPOCH_MISMATCH", policy=newer, auth_binding={"ticket": ticket})  # NC-41
-        self.rejected("EPOCH_REVOKED", policy=dict(newer, revokedPolicyEpochs=[1]),
+        self.rejected("EPOCH_REVOKED", policy=dict(newer, revokedPolicyEpochs=[ticket["policyEpoch"]]),
                       auth_binding={"ticket": ticket})
+        self.rejected("EPOCH_REVOKED", auth_binding={"ticket": dict(ticket, policyEpoch=1)})
         self.rejected("ISSUER_MISMATCH", auth_binding={"ticket": dict(ticket, issuerKeyId="old")})
         ordered = [("P5", POLICY_PATH), ("P7", "README.md"), ("P4", ".github/workflows/validate.yml"),
                    ("P3", "scripts/ci-router.py"), ("P6", "docs/x.md"), ("P2", MANIFEST)]
@@ -261,25 +262,61 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
         self.rejected("RUN_CLAIM_CHANGE_BINDING_MISMATCH", branch=f"auto-candidate/{EXTENSION}/{successor_id}",
                       expected_candidate_id=successor_id, allow_legacy_reuse=False, **options)
 
-    def test_tc19_checked_in_authority_remains_unactivated_for_central(self):
+    def test_tc19_checked_in_authority_admits_central_and_keeps_legacy_closed(self):
         authority = import_module("local-auth-candidate")
         sha = "a" * 40
         base = authority.API + central.CENTRAL_REPOSITORY
-        self.assertEqual(POLICY["policyEpoch"], 1)
+        self.assertEqual(POLICY["policyEpoch"], 2)
+        self.assertEqual(POLICY["revokedPolicyEpochs"], [1])
 
         def fetch(url):
             if url == base + "/branches/main":
                 return {"name": "main", "protected": True, "commit": {"sha": sha}}
+            if url == base:
+                return {"full_name": central.CENTRAL_REPOSITORY, "default_branch": "main", "id": 123}
+            if url == f"{base}/actions/runs/100":
+                return {"id": 100, "status": "completed"}
             path = url.removeprefix(base + "/contents/").removesuffix(f"?ref={sha}")
             self.assertIn(path, (POLICY_PATH, authority.MANIFEST))
             raw = (ROOT / path).read_bytes()
             blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
             return {"path": path, "encoding": "base64", "sha": blob, "content": base64.b64encode(raw).decode()}
 
-        with patch.object(authority.candidate, "execute", return_value=sha), \
-                self.assertRaises(central.TicketRejected) as caught:
-            authority.prepare(central.CENTRAL_REPOSITORY, sha, 100, fetch=fetch, now=NOW, extension=EXTENSION)
-        self.assertEqual(caught.exception.code, "REPO_NOT_IN_FLEET")
+        with patch.object(authority.candidate, "execute", return_value=sha):
+            # Registered central extension passes the fleet gate (not REPO_NOT_IN_FLEET) and reaches downstream checks.
+            with self.assertRaises(central.TicketRejected) as caught:
+                authority.prepare(central.CENTRAL_REPOSITORY, sha, 100, fetch=fetch, now=NOW, extension=EXTENSION)
+            self.assertEqual(caught.exception.code, "INVALID_CONSUMER_RUN")
+            # Unregistered central extension fails closed with EXTENSION_NOT_REGISTERED.
+            with self.assertRaises(central.TicketRejected) as caught:
+                authority.prepare(central.CENTRAL_REPOSITORY, sha, 100, fetch=fetch, now=NOW, extension="unregistered_ext")
+            self.assertEqual(caught.exception.code, "EXTENSION_NOT_REGISTERED")
+            # Legacy repository not in fleet still fails closed with REPO_NOT_IN_FLEET.
+            with self.assertRaises(central.TicketRejected) as caught:
+                authority.prepare("pgextwin/unregistered_ext", sha, 100, fetch=fetch, now=NOW)
+            self.assertEqual(caught.exception.code, "REPO_NOT_IN_FLEET")
+
+        # Option A: authorize() passes repositories | {BUILD} to verify_live_binding without polluting registered extensions.
+        real_fleet = frozenset(row["repository"] for row in json.loads((ROOT / authority.MANIFEST).read_text(encoding="utf-8"))["entries"])
+        self.assertNotIn(central.CENTRAL_REPOSITORY, real_fleet)
+        self.assertEqual(len(real_fleet), 26)
+        binding = self.run_claim_binding()
+        inputs_obj = dict(binding["inputs_obj"], plan={"extension": EXTENSION, "candidateId": CANDIDATE_ID, "branch": BRANCH})
+        fresh_inputs = central.canonical_json(inputs_obj)
+        ticket = dict(binding["ticket"], inputsSha256=hashlib.sha256(fresh_inputs).hexdigest())
+        expected = {"repository": central.CENTRAL_REPOSITORY, "operation": "candidate"}
+        prepared = (POLICY, real_fleet, expected, fresh_inputs)
+        captured_repos = {}
+
+        def fake_live(t_obj, inp, pol, repos, now_arg, **kwargs):
+            captured_repos["value"] = repos
+            return binding["live_evidence"]
+
+        with patch.object(authority.live, "verify_live_binding", side_effect=fake_live):
+            authorized = authority.authorize(ticket, fresh_inputs, {"receipt": "fixture"}, prepared, now=NOW)
+        self.assertTrue(authorized["authorized"])
+        self.assertIn(central.CENTRAL_REPOSITORY, captured_repos["value"])
+        self.assertEqual(captured_repos["value"] - {central.CENTRAL_REPOSITORY}, real_fleet)
 
 
 if __name__ == "__main__":

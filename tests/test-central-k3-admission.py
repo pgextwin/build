@@ -826,15 +826,38 @@ class CentralK3Admission(unittest.TestCase):
                 k3.live.github_get(f"{ISSUER_PREFIX}/contents/claim.json?ref=main")
             run.assert_not_called()
 
-    def test_tc19_checked_in_pre_b9_authority_is_closed(self):
+    def test_tc19a_pre_b9_epoch_1_authority_is_rejected(self):
         fixture = self.fixture()
-        for path in (k3.AUTHORITY_PATH, k3.FLEET_PATH, k3.ADMISSION_PATH):
-            fixture.set_central_raw(path, (ROOT / path).read_bytes())
-        self.assertEqual(load(ROOT / k3.AUTHORITY_PATH)["policyEpoch"], 1)
-        self.assertNotIn(k3.REPOSITORY, {row["repository"] for row in load(ROOT / k3.FLEET_PATH)["entries"]})
-        self.reject(fixture, "K3_AUTHORITY_TARGET_NOT_ALLOWED")
+        pre_b9 = dict(fixture.authority, policyEpoch=1, revokedPolicyEpochs=[])
+        fixture.set_central(k3.AUTHORITY_PATH, pre_b9)
+        self.reject(fixture, "K3_AUTHORITY_EPOCH_MISMATCH")
         self.assertEqual(fixture.issuer_calls, [])
-        self.assertNotIn(fixture.content_endpoint(k3.ADMISSION_PATH), fixture.central_calls)
+        fixture = self.fixture()
+        fixture.resign(policyEpoch=1)
+        self.reject(fixture, "K3_AUTHORITY_EPOCH_REVOKED")
+        self.assertEqual(fixture.issuer_calls, [])
+
+    def test_tc19b_checked_in_post_b9_authority_admits_real_fleet(self):
+        real_authority = load(ROOT / k3.AUTHORITY_PATH)
+        real_fleet = load(ROOT / k3.FLEET_PATH)
+        self.assertEqual(real_authority["policyEpoch"], 2)
+        self.assertEqual(real_authority["revokedPolicyEpochs"], [1])
+        self.assertNotIn(k3.REPOSITORY, {row["repository"] for row in real_fleet["entries"]})
+        repositories, registered = k3.resolve_target_set(real_authority, real_fleet, "pg_bigm")
+        self.assertIn(k3.REPOSITORY, repositories)
+        self.assertEqual(len(registered), 26)
+        self.assertNotIn("build", registered)
+        with self.assertRaises(k3.Denied) as caught:
+            k3.resolve_target_set(real_authority, real_fleet, "unregistered_ext")
+        self.assertEqual(caught.exception.code, "K3_EXTENSION_NOT_ADMITTED")
+        # End-to-end K3 verification succeeds against the real fleet (no pgextwin/build row) without REPO_NOT_IN_FLEET.
+        fixture = self.fixture()
+        fixture.set_central_raw(k3.FLEET_PATH, (ROOT / k3.FLEET_PATH).read_bytes())
+        fixture.set_central_raw(k3.ADMISSION_PATH, (ROOT / k3.ADMISSION_PATH).read_bytes())
+        result = fixture.verify()
+        self.assert_schema(result)
+        self.assertEqual(result["status"], k3.STATUS)
+        self.assertEqual(result["principal"]["policyEpoch"], 2)
 
     def test_tc20_legacy_admission_does_not_verify_k3(self):
         for case, expected in (

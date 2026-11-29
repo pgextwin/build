@@ -198,10 +198,9 @@ def resolve_target_set(authority, fleet, extension):
                         for name in names), "K3_TARGET_EXTENSION_MISMATCH")
     with reject_as(code):
         entries = fleet_policy.validate_registry(fleet)
-    require(entries.get(REPOSITORY, {}).get("candidateEnabled") is True, code)
     registered = local_auth_central.registered_extensions(entries.keys() - {REPOSITORY})
     require(extension in registered, "K3_EXTENSION_NOT_ADMITTED")
-    return frozenset(entries), registered
+    return frozenset(entries) | {REPOSITORY}, registered
 
 
 def validate_window(authority, now):

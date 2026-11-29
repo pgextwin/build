@@ -120,6 +120,7 @@ class TicketTests(unittest.TestCase):
         cls.template_policy.update({
             "mode": "OBSERVE", "issuerKeyId": "RFC8032-TEST-ONLY",
             "issuerPublicKey": RFC_VECTORS[0][0],
+            "policyEpoch": 1, "revokedPolicyEpochs": [],
             "delegationStartsAt": "2026-11-17T00:00:00Z",
             "delegationEndsAt": "2026-11-18T00:00:00Z",
         })
@@ -367,7 +368,9 @@ class TicketTests(unittest.TestCase):
         self.assert_rejected("DENY_MODE", lambda: verifier.authorize(self.ticket, self.inputs, deny, self.fleet, self.now))
         # DENY also precedes every other failure, even with malformed evidence.
         self.assert_rejected("DENY_MODE", lambda: verifier.authorize({}, b"", deny, set(), None))
-        self.assert_rejected("ISSUER_MISMATCH", lambda: self.verify(policy=real))
+        self.assert_rejected("EPOCH_REVOKED", lambda: self.verify(policy=real))
+        epoch_matched = dict(self.ticket, policyEpoch=real["policyEpoch"])
+        self.assert_rejected("ISSUER_MISMATCH", lambda: self.verify(ticket_obj=epoch_matched, policy=real))
 
     def test_deny_even_when_ticket_could_verify(self):
         self.policy["mode"] = "DENY"
@@ -414,8 +417,8 @@ class PolicySchemaTests(unittest.TestCase):
         self.assertEqual(set(self.policy), set(self.schema["properties"]))
         self.assertFalse(self.schema["additionalProperties"])
         self.assertEqual(self.policy["schemaVersion"], 1)
-        self.assertEqual(self.policy["policyEpoch"], 1)
-        self.assertEqual(self.policy["revokedPolicyEpochs"], [])
+        self.assertEqual(self.policy["policyEpoch"], 2)
+        self.assertEqual(self.policy["revokedPolicyEpochs"], [1])
         self.assertEqual(self.policy["allowedOperations"], ["candidate", "requalify"])
         self.assertIs(self.policy["publication"], False)
         self.assertEqual(self.policy["issuerKeyId"], "local-auth-prod-1")
