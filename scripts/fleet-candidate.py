@@ -158,7 +158,7 @@ def propose(report, context, repository, record, writer, fetch=candidate.api, *,
     receipt.need(record.get("status") == "candidate", "a candidate decision is required")
     manifest_path = str(manifest_path)
     watch_path = str(watch_path)
-    prepare_scope, authorize_scope = {}, {}
+    prepare_scope, issuance_scope, authorize_scope = {}, {}, {}
     if central:
         registered = local_auth_central.registered_extensions(fleet.validate(context[3]))
         extension = repository.partition("/")[2]
@@ -175,6 +175,7 @@ def propose(report, context, repository, record, writer, fetch=candidate.api, *,
     if central:
         prepare_scope = {"extension": fresh["extension"], "registered_extensions": registered,
                          "changes": planned_changes}
+        issuance_scope = {"extension": fresh["extension"]}
         authorize_scope = {"changes": planned_changes}
     _, branch, _, _ = context
     row, _ = target(report, context, repository)
@@ -189,7 +190,7 @@ def propose(report, context, repository, record, writer, fetch=candidate.api, *,
             {k: v for k, v in fresh.items() if k != "detectedAt"},
             "candidate plan differs from the independently verified sources")
         ticket, inputs, receipt_policy = issuance.receive(
-            effective_repo, base_sha, run_id, local_auth.verifier)
+            effective_repo, base_sha, run_id, local_auth.verifier, **issuance_scope)
         current = local_auth.prepare(effective_repo, base_sha, run_id, fetch=fetch, **prepare_scope)
         receipt.need(current == prepared, "candidate authority or source inputs changed during issuance")
         authorize_now = datetime.now(timezone.utc)

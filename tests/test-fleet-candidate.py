@@ -270,7 +270,8 @@ class FleetCandidate(TestCase):
                             self.assertEqual(call.args, (repo_name, base_sha, 100))
                             self.assertEqual(call.kwargs, {"fetch": fetch_with_pr, "extension": "pg_ivm",
                                                            "registered_extensions": registered, "changes": changes})
-                        receive.assert_called_once_with(repo_name, base_sha, 100, direct.local_auth.verifier)
+                        receive.assert_called_once_with(repo_name, base_sha, 100, direct.local_auth.verifier,
+                                                        extension="pg_ivm")
                         self.assertEqual(authorize.call_args.args, (ticket, inputs, issuance, prepared))
                         self.assertEqual(authorize.call_args.kwargs["changes"], changes)
                         self.assertEqual(json.loads(evidence_path.read_bytes()), central_evidence)

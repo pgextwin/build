@@ -93,7 +93,14 @@ def build_matrix(extension, now):
     return outputs["verify_upstream_license"], json.loads(outputs["matrix"])["include"]
 
 
-def versioned_sources(extension, repository, target_sha, fetch, now):
+def versioned_sources(extension, repository, target_sha, fetch, now, *, extension_name=None):
+    is_central = repository == BUILD
+    if is_central:
+        ext_name = extension.get("name") if extension_name is None else extension_name
+        need(local_auth_central.valid_extension_name(ext_name), "INVALID_CENTRAL_EXTENSION")
+    else:
+        need(extension_name is None, "INVALID_CENTRAL_EXTENSION")
+        ext_name = None
     upstream = extension["upstream"]["repository"]
     need(REPOSITORY.fullmatch(upstream), "INVALID_UPSTREAM_REPOSITORY")
     # Uniform licenses and common unchanged source pins often share blobs.
@@ -104,6 +111,10 @@ def versioned_sources(extension, repository, target_sha, fetch, now):
         if identity not in blobs:
             blobs[identity] = github_contents.decode_file(file_at(fetch, *identity), path)
         return blobs[identity]
+
+    def repo_license_path(local):
+        need(type(local) is str and local, "INVALID_REPOSITORY_PATH")
+        return f"extensions/{ext_name}/{local}" if is_central else local
 
     verify, matrix = build_matrix(extension, now)
     pgtap_readme_license = (verify == "false" and repository == "pgextwin/pgtap"
@@ -126,13 +137,14 @@ def versioned_sources(extension, repository, target_sha, fetch, now):
                     need(len(sections) == 2, "INVALID_PGTAP_LICENSE_SECTION")
                     # pgTap places the complete license at the end of README.md.
                     raw = sections[1]
-                need(raw == license_at(repository, local, target_sha), "VERSIONED_LICENSE_MISMATCH")
+                need(raw == license_at(repository, repo_license_path(local), target_sha),
+                     "VERSIONED_LICENSE_MISMATCH")
                 licenses.append(dict(mapping, sha256=hashlib.sha256(raw).hexdigest()))
                 upstream_licenses += 1
             elif origin in ("packaging", "build"):
                 expected = mapping.get("sha256")
                 verifier._hex(expected, 64, "INVALID_LICENSE_SHA256")
-                raw = license_at(repository, mapping["repositoryPath"], target_sha)
+                raw = license_at(repository, repo_license_path(mapping["repositoryPath"]), target_sha)
                 need(hashlib.sha256(raw).hexdigest() == expected, "VERSIONED_LICENSE_MISMATCH")
                 licenses.append(dict(mapping, sha256=expected))
             else:
@@ -156,6 +168,8 @@ def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now
     enforce_policy(policy, now)
     if is_central:
         need(local_auth_central.valid_extension_name(extension), "INVALID_CENTRAL_EXTENSION")
+    else:
+        need(extension is None, "INVALID_CENTRAL_EXTENSION")
     need(candidate.execute("git", "-C", str(ROOT), "rev-parse", "HEAD") == central,
          "CENTRAL_CHECKOUT_CHANGED")
     registry_file = file_at(fetch, BUILD, MANIFEST, central)
@@ -218,7 +232,8 @@ def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now
             policy=policy, repository=repository, extension=extension, registered_extensions=registered,
             branch=plan["branch"], expected_candidate_id=plan["candidateId"], changes=planned_changes, now=now)
     updated = candidate.apply(extension_obj, plan, pin_remaining=True, fetch=fetch)
-    sources = versioned_sources(updated, repository, target_sha, fetch, now)
+    sources = versioned_sources(updated, repository, target_sha, fetch, now,
+                                extension_name=extension if is_central else None)
     need(protected_sha(fetch, repository) == target_sha and protected_sha(fetch, BUILD) == central,
          "PROTECTED_MAIN_CHANGED")
     inputs = {
