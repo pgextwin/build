@@ -352,6 +352,17 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
                 self.assertEqual(caught.exception.code, "INVALID_POLICY")
                 self.rejected("INVALID_POLICY", policy=bad_policy)
 
+    def test_central_evidence_canonical_json_and_binding_fail_closed(self):
+        binding = self.run_claim_binding()
+        evidence = self.enforce(auth_binding=binding, require_binding=True)
+        self.assertEqual(evidence["status"], "AUTHORIZED_CENTRAL_CANDIDATE")
+        self.assertIs(evidence["publication"], False)
+        encoded = central.canonical_json(evidence)
+        self.assertEqual(json.loads(encoded), evidence)
+        self.assertEqual(encoded, json.dumps(evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        self.rejected("RUN_CLAIM_CHANGE_BINDING_MISMATCH",
+                      auth_binding=binding | {"consumer_run_id": 999}, require_binding=True)
+
 
 if __name__ == "__main__":
     unittest.main()

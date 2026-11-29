@@ -274,7 +274,11 @@ class FleetCandidate(TestCase):
                                                         extension="pg_ivm")
                         self.assertEqual(authorize.call_args.args, (ticket, inputs, issuance, prepared))
                         self.assertEqual(authorize.call_args.kwargs["changes"], changes)
-                        self.assertEqual(json.loads(evidence_path.read_bytes()), central_evidence)
+                        self.assertEqual(evidence_path.read_bytes(),
+                                         direct.local_auth.verifier.canonical_json(central_evidence))
+                        written_evidence = json.loads(evidence_path.read_bytes())
+                        self.assertEqual(written_evidence["status"], "AUTHORIZED_CENTRAL_CANDIDATE")
+                        self.assertIs(written_evidence["publication"], False)
                 expected = direct.origin.parse_marker(body)
                 self.assertEqual(body.count(f"<!-- pgextwin-candidate:v1:{plan['candidateId']} -->"), 1)
                 self.assertEqual(json.loads(origin.read_bytes()), {"origin": expected, "pullRequest": 123})
@@ -450,6 +454,153 @@ class FleetCandidate(TestCase):
         self.assertIn("LOCAL_AUTH_ISSUER_TOKEN: ${{ steps.issuer.outputs.token }}", proposal)
         self.assertNotIn("secrets." + "LOCAL_AUTH_ISSUER_TOKEN", writer)
         self.assertNotIn("PUBLISHER_APP", writer)
+
+    def test_workflow_central_mint_and_auth_evidence_contract(self):
+        workflow_dir = ROOT / ".github/workflows"
+        candidate_wf = yaml.load((workflow_dir / "fleet-candidate.yml").read_text(encoding="utf-8"),
+                                 Loader=yaml.BaseLoader)
+        writer_wf = yaml.load((workflow_dir / "local-authorized-candidate.yml").read_text(encoding="utf-8"),
+                              Loader=yaml.BaseLoader)
+
+        execute_steps = writer_wf["jobs"]["execute"]["steps"]
+        writer_step = next(step for step in execute_steps if step.get("id") == "writer")
+        self.assertEqual(writer_step["uses"],
+                         "actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1")
+        self.assertEqual(writer_step["with"]["owner"], "pgextwin")
+        expected_repo_expr = "${{ inputs.repository == 'pgextwin/build' && 'build' || inputs.extension }}"
+        self.assertEqual(writer_step["with"]["repositories"], expected_repo_expr)
+        self.assertNotIn(",", writer_step["with"]["repositories"])
+        self.assertNotIn("\n", writer_step["with"]["repositories"])
+        writer_perms = {k: v for k, v in writer_step["with"].items() if k.startswith("permission-")}
+        self.assertEqual(writer_perms, {
+            "permission-contents": "write",
+            "permission-pull-requests": "write",
+            "permission-actions": "write",
+        })
+        # Non-central repositories must never mint a build token.
+        for repo_input, ext_input, expected_mint in (
+            ("pgextwin/build", "pg_permissions", "build"),
+            ("pgextwin/pg_ivm", "pg_ivm", "pg_ivm"),
+            ("pgextwin/pgaudit", "pgaudit", "pgaudit"),
+        ):
+            minted = "build" if repo_input == "pgextwin/build" else ext_input
+            self.assertEqual(minted, expected_mint)
+            if repo_input != "pgextwin/build":
+                self.assertNotEqual(minted, "build")
+
+        proposal_step = next(step for step in execute_steps if step.get("id") == "proposal")
+        self.assertEqual(proposal_step["env"]["TARGET_REPOSITORY"], "${{ inputs.repository }}")
+        self.assertEqual(proposal_step["env"]["TARGET_EXTENSION"], "${{ inputs.extension }}")
+        self.assertIn('--extension "$TARGET_EXTENSION"', proposal_step["run"])
+        self.assertIn('--auth-evidence "$RUNNER_TEMP/central-auth-evidence.json"', proposal_step["run"])
+
+        origin_upload = next(step for step in execute_steps if step.get("name") == "Preserve exact App candidate origin")
+        evidence_upload = next(step for step in execute_steps if step.get("name") == "Preserve central authorization evidence")
+        self.assertEqual(evidence_upload["if"], "inputs.repository == 'pgextwin/build'")
+        self.assertNotIn("always()", evidence_upload["if"])
+        self.assertNotIn("failure()", evidence_upload["if"])
+        self.assertEqual(evidence_upload["uses"], origin_upload["uses"])
+        self.assertEqual(evidence_upload["uses"],
+                         "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9")
+        self.assertEqual(evidence_upload["with"], {
+            "name": "central-auth-evidence-${{ inputs.extension }}",
+            "path": "${{ runner.temp }}/central-auth-evidence.json",
+            "retention-days": "30",
+            "if-no-files-found": "error",
+        })
+
+        plan_step = next(step for step in candidate_wf["jobs"]["plan"]["steps"] if step.get("id") == "plan")
+        self.assertEqual(plan_step["env"]["TARGET_EXTENSION"], "${{ inputs.extension }}")
+        self.assertIn('--extension "$TARGET_EXTENSION"', plan_step["run"])
+        self.assertEqual(candidate_wf["jobs"]["propose"]["with"], {
+            "repository": "${{ inputs.repository }}",
+            "extension": "${{ inputs.extension }}",
+            "sha": "${{ inputs.sha }}",
+            "snapshot": "${{ inputs.snapshot }}",
+            "decision": "${{ needs.plan.outputs.decision }}",
+        })
+
+    def test_select_routes_central_housed_extension_to_build_and_keeps_legacy(self):
+        self.assertTrue((ROOT / "extensions/pg_permissions/extension.json").is_file())
+        self.assertFalse((ROOT / "extensions/pg_ivm/extension.json").exists())
+        report, context = fixture(updated=True)
+        perm_row = next(row for row in report["extensions"] if row["repository"] == "pgextwin/pg_permissions")
+        perm_row.update(status="update-available", updates=[deepcopy(UPDATE)])
+        report["updatesDetected"] = 2
+        with patch.object(direct, "execution_mode", return_value="ENFORCE"):
+            matrix, _ = direct.select(report, context)
+        self.assertEqual(matrix, [
+            {"repository": REPO, "sha": TARGET_SHA, "extension": "pg_ivm"},
+            {"repository": direct.receipt.BUILD, "sha": BUILD_SHA, "extension": "pg_permissions"},
+        ])
+        self.assertEqual(direct.route_for(direct.receipt.BUILD, "pg_permissions"),
+                         ("pgextwin/pg_permissions", direct.receipt.BUILD, "extensions/pg_permissions/extension.json"))
+        self.assertEqual(direct.route_for(REPO, "pg_ivm"), (REPO, None, direct.MANIFEST))
+        for bad_repo, bad_ext in (
+            (direct.receipt.BUILD, "pg_ivm"),
+            (direct.receipt.BUILD, None),
+            (direct.receipt.BUILD, "../build"),
+            (REPO, "pg_permissions"),
+        ):
+            with self.subTest(repo=bad_repo, ext=bad_ext), self.assertRaises(direct.receipt.Denied):
+                direct.route_for(bad_repo, bad_ext)
+
+    def test_central_propose_cli_writes_canonical_auth_evidence_and_fails_closed_on_binding_mismatch(self):
+        report, context = fixture(updated=False)
+        perm_repo = "pgextwin/pg_permissions"
+        perm_row = next(row for row in report["extensions"] if row["repository"] == perm_repo)
+        perm_row.update(status="update-available", updates=[deepcopy(UPDATE)])
+        report["updatesDetected"] = 1
+        record = direct.candidate.plan(
+            dict(MANIFEST, name="pg_permissions"), None,
+            direct.candidate.publication_policy.load_candidate_policy(ROOT),
+            fetch=fetch, branch_style="central")
+        central_evidence = {
+            "schemaVersion": 1, "status": "AUTHORIZED_CENTRAL_CANDIDATE",
+            "publication": False, "authorized": True,
+            "target": {"extension": "pg_permissions",
+                       "paths": ["extensions/pg_permissions/extension.json"],
+                       "branch": record["branch"]},
+        }
+        with TemporaryDirectory() as tmp:
+            snapshot_path = Path(tmp) / "snapshot.json"
+            record_path = Path(tmp) / "record.json"
+            origin_path = Path(tmp) / "origin.json"
+            evidence_path = Path(tmp) / "central-auth-evidence.json"
+            summary_path = Path(tmp) / "summary.md"
+            snapshot_path.write_text(json.dumps(report), encoding="utf-8")
+            record_path.write_text(json.dumps(record), encoding="utf-8")
+
+            cli_args = [
+                "fleet-candidate.py", "propose",
+                "--snapshot", str(snapshot_path),
+                "--repository", direct.receipt.BUILD,
+                "--extension", "pg_permissions",
+                "--record", str(record_path),
+                "--decision-id", "45",
+                "--origin", str(origin_path),
+                "--auth-evidence", str(evidence_path),
+            ]
+            # 1) Binding mismatch (missing centralBinding) fails closed with exit code 2, no PR, no evidence file.
+            prepared = (AUTHORITY_POLICY, frozenset(), {},
+                        json.dumps({"plan": {k: v for k, v in record.items() if k != "detectedAt"}}).encode("utf-8"))
+            with patch.dict(os.environ, {"GITHUB_RUN_ID": "100", "GITHUB_STEP_SUMMARY": str(summary_path)}),                     patch.object(sys, "argv", cli_args),                     patch.object(direct, "same_run", return_value=context),                     patch.object(direct, "app_writer", return_value=WRITER),                     patch.object(direct, "execution_mode", return_value="ENFORCE"),                     patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY),                     patch.object(direct, "checked_plan", return_value=record),                     patch.object(direct.local_auth, "prepare", return_value=prepared),                     patch.object(direct.issuance, "receive", return_value=({}, b"{}", {})),                     patch.object(direct.local_auth, "authorize",
+                                 return_value={"centralEvidence": central_evidence}),                     patch.object(direct.candidate, "propose_candidate") as propose_call:
+                self.assertEqual(direct.main(), 2)
+                propose_call.assert_not_called()
+                self.assertFalse(evidence_path.exists())
+                self.assertFalse(origin_path.exists())
+
+            # 2) Valid central binding succeeds and writes canonical JSON centralEvidence.
+            with patch.dict(os.environ, {"GITHUB_RUN_ID": "100", "GITHUB_STEP_SUMMARY": str(summary_path)}),                     patch.object(sys, "argv", cli_args),                     patch.object(direct, "same_run", return_value=context),                     patch.object(direct, "app_writer", return_value=WRITER),                     patch.object(direct, "execution_mode", return_value="ENFORCE"),                     patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY),                     patch.object(direct, "checked_plan", return_value=record),                     patch.object(direct, "read_api", return_value={"full_name": direct.receipt.BUILD, "id": 1406488805}),                     patch.object(direct.local_auth, "prepare", return_value=prepared),                     patch.object(direct.issuance, "receive", return_value=({}, b"{}", {})),                     patch.object(direct.local_auth, "authorize",
+                                 return_value={"centralEvidence": central_evidence, "centralBinding": {"ticket": {}}}),                     patch.object(direct.candidate, "propose_candidate") as propose_call:
+                self.assertEqual(direct.main(), 0)
+                propose_call.assert_called_once()
+                self.assertEqual(evidence_path.read_bytes(),
+                                 direct.local_auth.verifier.canonical_json(central_evidence))
+                parsed = json.loads(evidence_path.read_bytes())
+                self.assertEqual(parsed["status"], "AUTHORIZED_CENTRAL_CANDIDATE")
+                self.assertIs(parsed["publication"], False)
 
 
 if __name__ == "__main__":
