@@ -6,14 +6,14 @@ pgextwinはPostgreSQL拡張機能の**非公式Windows x64バイナリ**を配�
 
 ## 拡張機能を探す・ダウンロードする
 
-[pgextwinの拡張機能カタログ](https://pgextwin.github.io/website/ja/)では、プロジェクトが扱う**17種類の拡張機能**について、公開済みバージョン、対応するPostgreSQLのバージョン、ダウンロード先を確認できます。カタログに掲載されている拡張機能でも、上流の新しいバージョンがpgextwinから配布済みとは限りません。
+[pgextwinの拡張機能カタログ](https://pgextwin.github.io/catalog/ja/)では、プロジェクトが扱う**26種類の拡張機能**について、公開済みバージョン、対応するPostgreSQLのバージョン、ダウンロード先を確認できます。カタログに掲載されている拡張機能でも、上流の新しいバージョンがpgextwinから配布済みとは限りません。
 
 各拡張機能の[GitHubリポジトリ](https://github.com/orgs/pgextwin/repositories)にある**Releases**ページでも、公開済みパッケージとリリースノートを確認できます。
 
 ## 対応環境とインストール
 
-- 対応環境は**Windows x64**です。PostgreSQL **14〜18**向けのパッケージが公開されていますが、対応するバージョンは拡張機能とReleaseによって異なります。
-- PostgreSQL 14のコミュニティサポートは**2026年11月12日**に終了します。サポート終了後も過去の配布ファイルは残る場合があります。
+- 対応環境は**Windows x64**です。PostgreSQL **15〜19**向けのパッケージが公開されていますが、対応するバージョンは拡張機能とReleaseによって異なります。
+- PostgreSQL 14のコミュニティサポートは**2026年11月12日**に終了しました。サポート終了後も過去の配布ファイルは残る場合があります。
 - **利用中のPostgreSQLメジャーバージョンに一致するZIP**を選んでください。異なるメジャーバージョン向けのファイルを混在させないでください。
 - ファイルの配置と設定は、各拡張機能のREADMEと上流ドキュメントに従ってください。事前ロードの設定や再起動が必要なもの、実行ファイルが付属するものなど、導入手順は拡張機能ごとに異なります。
 - 本番導入前にバックアップを取り、検証環境で動作を確認してください。
@@ -26,4 +26,4 @@ pgextwinはPostgreSQL拡張機能の**非公式Windows x64バイナリ**を配�
 
 拡張機能のSQL、設定方法、制限事項は各上流プロジェクトの説明を参照してください。ライセンスは各パッケージに付属するファイルで確認できます。pgextwinは上流プロジェクトからの承認・推奨を示すものではありません。
 
-[English catalog](https://pgextwin.github.io/website/en/) · [問題を報告する](https://github.com/pgextwin/build/issues)
+[English catalog](https://pgextwin.github.io/catalog/en/) · [問題を報告する](https://github.com/pgextwin/build/issues)
