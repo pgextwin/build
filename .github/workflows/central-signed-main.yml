@@ -140,7 +140,7 @@ jobs:
           zips=(dist/*.zip)
           sboms=(dist/*.spdx.json)
           [[ ${#zips[@]} == 1 && ${#sboms[@]} == 1 ]]
-          mkdir evidence
+          mkdir verify-evidence
           verification=(
             --repo pgextwin/build
             --signer-workflow pgextwin/build/.github/workflows/central-extension-attested.yml
@@ -151,20 +151,20 @@ jobs:
             --format json
           )
           gh attestation verify "${zips[0]}" "${verification[@]}" \
-            --bundle dist/slsa.sigstore.json --predicate-type https://slsa.dev/provenance/v1 > evidence/slsa.json
+            --bundle dist/slsa.sigstore.json --predicate-type https://slsa.dev/provenance/v1 > verify-evidence/slsa.json
           gh attestation verify "${zips[0]}" "${verification[@]}" \
-            --bundle dist/spdx.sigstore.json --predicate-type https://spdx.dev/Document/v2.3 > evidence/spdx.json
+            --bundle dist/spdx.sigstore.json --predicate-type https://spdx.dev/Document/v2.3 > verify-evidence/spdx.json
           intent="intent/$EXTENSION/$PG_MAJOR/central-signed-main-intent.json"
           python scripts/verify-central-attestation-claims.py --zip "${zips[0]}" --sbom "${sboms[0]}" \
-            --slsa-json evidence/slsa.json --spdx-json evidence/spdx.json --intent "$intent" \
-            --expected-event "$GITHUB_EVENT_NAME" --major "$PG_MAJOR" --output-table evidence/claims.json
-          gh api "repos/pgextwin/build/actions/runs/$GITHUB_RUN_ID" > evidence/run.json
+            --slsa-json verify-evidence/slsa.json --spdx-json verify-evidence/spdx.json --intent "$intent" \
+            --expected-event "$GITHUB_EVENT_NAME" --major "$PG_MAJOR" --output-table verify-evidence/claims.json
+          gh api "repos/pgextwin/build/actions/runs/$GITHUB_RUN_ID" > verify-evidence/run.json
           python scripts/central-signed-main-audit.py --run-json evidence/run.json --intent "$intent" \
-            --claims-report evidence/claims.json --output evidence/audit.json
+            --claims-report verify-evidence/claims.json --output verify-evidence/audit.json
 
       - name: Upload the claims comparison and run audit
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: central-claims-${{ matrix.extension }}-pg${{ matrix.major }}
-          path: evidence/
+          path: verify-evidence/
           if-no-files-found: error
