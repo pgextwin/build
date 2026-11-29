@@ -56,10 +56,12 @@ jobs:
         env:
           PGEXTWIN_SCAN_READ_TOKEN: ${{ github.token }}
           TARGET_REPOSITORY: ${{ inputs.repository }}
+          TARGET_EXTENSION: ${{ inputs.extension }}
         run: >-
           python3 ../scripts/fleet-candidate.py plan
           --snapshot "$RUNNER_TEMP/fleet-snapshot/fleet-upstream-watch.json"
           --repository "$TARGET_REPOSITORY"
+          --extension "$TARGET_EXTENSION"
           --record "$RUNNER_TEMP/candidate-plan.json"
       - name: Preserve candidate decision
         id: decision

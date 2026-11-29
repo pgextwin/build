@@ -7,6 +7,8 @@ import subprocess
 import time
 from zipfile import BadZipFile, ZipFile
 
+import local_auth_central
+
 REPO = "pgextwin/local-auth-issuer"
 WORKFLOW_ID = 421122469
 WORKFLOW_PATH = ".github/workflows/issue-ticket.yml"
@@ -37,7 +39,13 @@ def get(endpoint):
     return json.loads(request(endpoint))
 
 
-def receive(repository, target_sha, consumer_run_id, verifier):
+def receive(repository, target_sha, consumer_run_id, verifier, *, extension=None):
+    is_central = repository == local_auth_central.CENTRAL_REPOSITORY
+    if is_central:
+        if not local_auth_central.valid_extension_name(extension):
+            raise ValueError("Central local-auth issuance requires a valid extension name")
+    elif extension is not None:
+        raise ValueError("Non-central local-auth issuance does not accept extension")
     if not os.environ.get("LOCAL_AUTH_ISSUER_TOKEN"):
         raise ValueError("Missing repository-scoped local-auth issuer credential")
     workflow = get(f"{PREFIX}/actions/workflows/{WORKFLOW_ID}")
@@ -45,12 +53,15 @@ def receive(repository, target_sha, consumer_run_id, verifier):
         raise ValueError("Private issuer workflow unavailable")
     issuer_main = get(PREFIX + "/git/ref/heads/main")["object"]["sha"]
     verifier._hex(issuer_main, 40, "ISSUER_MAIN_MISMATCH")
+    dispatch_inputs = {
+        "operation": "candidate", "repository": repository,
+        "target_main_sha": target_sha,
+        "consumer_run_id": str(consumer_run_id),
+    }
+    if is_central:
+        dispatch_inputs["extension"] = extension
     result = json.loads(request(f"{PREFIX}/actions/workflows/{WORKFLOW_ID}/dispatches",
-                               payload={"ref": "main", "inputs": {
-                                   "operation": "candidate", "repository": repository,
-                                   "target_main_sha": target_sha,
-                                   "consumer_run_id": str(consumer_run_id),
-                               }}))
+                               payload={"ref": "main", "inputs": dispatch_inputs}))
     run_id = result["workflow_run_id"]
     verifier._positive_integer(run_id, "ISSUER_RUN_MISMATCH")
     run_endpoint = f"{PREFIX}/actions/runs/{run_id}"
