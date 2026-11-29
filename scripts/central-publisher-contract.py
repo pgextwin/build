@@ -187,23 +187,39 @@ class GitHub:
 
 def authorized_request(env, api, body):
     with reject_as(UNAUTHORIZED):
-        comment = trigger.owner_issue_comment(env)
+        try:
+            comment = trigger.owner_issue_comment(env)
+        except trigger.Denied as error:
+            raise Denied(UNAUTHORIZED, str(error)) from None
         event = trigger.payload(env)
         issue = event["issue"]
-        require("pull_request" not in issue and issue.get("state") == "open"
-                and auth.object_or_empty(event.get("repository")).get("full_name") == REPOSITORY
-                and comment.get("body") == body and comment.get("author_association") in ("OWNER", "MEMBER")
-                and isinstance(comment.get("created_at"), str)
-                and comment["created_at"] == comment.get("updated_at")
-                and env.get("GITHUB_WORKFLOW_REF") == f"{REPOSITORY}/{trigger.WORKFLOW}@{auth.REF}"
-                and env.get("GITHUB_WORKFLOW_SHA") == env.get("GITHUB_SHA"), UNAUTHORIZED)
+        require("pull_request" not in issue and issue.get("state") == "open",
+                UNAUTHORIZED, "issue_not_open")
+        require(auth.object_or_empty(event.get("repository")).get("full_name") == REPOSITORY,
+                UNAUTHORIZED, "repository_mismatch")
+        require(comment.get("body") == body, UNAUTHORIZED, "body_mismatch")
+        require(comment.get("author_association") in ("OWNER", "MEMBER"),
+                UNAUTHORIZED, "author_association")
+        require(isinstance(comment.get("created_at"), str)
+                and comment["created_at"] == comment.get("updated_at"),
+                UNAUTHORIZED, "comment_edited")
+        require(env.get("GITHUB_WORKFLOW_REF") == f"{REPOSITORY}/{trigger.WORKFLOW}@{auth.REF}",
+                UNAUTHORIZED, "workflow_ref_mismatch")
+        require(env.get("GITHUB_WORKFLOW_SHA") == env.get("GITHUB_SHA"),
+                UNAUTHORIZED, "workflow_sha_mismatch")
         live = api.get(f"{REPO}/issues/comments/{comment['id']}")
         live_issue = api.get(f"{REPO}/issues/{trigger.ISSUE}")
-        require(live_issue.get("state") == "open" and "pull_request" not in live_issue
-                and live.get("id") == comment["id"] and trigger.owner(live.get("user"))
-                and all(live.get(key) == comment.get(key) for key in (
-                    "body", "issue_url", "created_at", "updated_at", "author_association")),
-                UNAUTHORIZED)
+        require(live_issue.get("state") == "open" and "pull_request" not in live_issue,
+                UNAUTHORIZED, "live_issue_not_open")
+        require(live.get("id") == comment["id"] and trigger.owner(live.get("user")),
+                UNAUTHORIZED, "live_comment_identity")
+        # Do not compare live["author_association"] against the webhook payload:
+        # for a private org member on an organization-owned repository, GitHub's
+        # webhook reports MEMBER while a repo-scoped GITHUB_TOKEN REST GET
+        # downgrades author_association to CONTRIBUTOR (or NONE). Identity and
+        # immutability are bound by owner(live["user"]) and the fields below.
+        for key in ("body", "issue_url", "created_at", "updated_at"):
+            require(live.get(key) == comment.get(key), UNAUTHORIZED, f"live_comment_{key}_mismatch")
     return parse_trigger(body)
 
 
