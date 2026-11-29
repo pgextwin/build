@@ -395,17 +395,35 @@ def verify_normal_migration_pr(
     for ext in launch_targets:
         check_name = f"Selective extension CI ({ext})"
         matches = [r for r in runs if r.get("name") == check_name]
-        _require(len(matches) == 1, audit.CPMA_REQUIRED_CHECK_DENIED, f"missing or duplicate '{check_name}'")
-        sel = matches[0]
-        sel_app = sel.get("app") or {}
-        _require(
-            type(sel_app.get("id")) is int
-            and sel_app.get("id") == REQUIRED_CHECK_APP_ID
-            and sel.get("status") == "completed"
-            and sel.get("conclusion") == "success",
-            audit.CPMA_REQUIRED_CHECK_DENIED,
-            f"'{check_name}' did not succeed",
-        )
+        if matches:
+            _require(len(matches) == 1, audit.CPMA_REQUIRED_CHECK_DENIED, f"missing or duplicate '{check_name}'")
+        else:
+            # A matrix-expanded reusable-workflow call reports leaf check
+            # runs ("<caller> / <job>") instead of one caller-level check
+            # run; require that extension's leaf set in its place.
+            matches = [
+                r
+                for r in runs
+                if type(r.get("name")) is str and r["name"].startswith(check_name + " / ")
+            ]
+            leaf_names = [r["name"] for r in matches]
+            _require(
+                bool(matches)
+                and len(leaf_names) == len(set(leaf_names))
+                and f"{check_name} / Resolve extension and PostgreSQL matrix" in leaf_names,
+                audit.CPMA_REQUIRED_CHECK_DENIED,
+                f"missing or duplicate '{check_name}'",
+            )
+        for sel in matches:
+            sel_app = sel.get("app") or {}
+            _require(
+                type(sel_app.get("id")) is int
+                and sel_app.get("id") == REQUIRED_CHECK_APP_ID
+                and sel.get("status") == "completed"
+                and sel.get("conclusion") == "success",
+                audit.CPMA_REQUIRED_CHECK_DENIED,
+                f"'{check_name}' did not succeed",
+            )
 
     return {
         "schemaVersion": 1,
