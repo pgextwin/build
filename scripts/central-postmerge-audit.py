@@ -653,6 +653,16 @@ def _verify_required_checks(
 
     selective_name = f"Selective extension CI ({extension})"
     selective_runs = [r for r in runs if r.get("name") == selective_name]
+    leaf_runs = [
+        r
+        for r in runs
+        if type(r.get("name")) is str and r["name"].startswith(selective_name + " / ")
+    ]
+    _require(
+        not (selective_runs and leaf_runs),
+        CPMA_REQUIRED_CHECK_DENIED,
+        f"mixed caller and leaf check runs for '{selective_name}'",
+    )
     _require(len(selective_runs) <= 1, CPMA_REQUIRED_CHECK_DENIED, f"duplicate check run '{selective_name}'")
     if selective_runs:
         sel = selective_runs[0]
@@ -666,6 +676,30 @@ def _verify_required_checks(
             f"'{selective_name}' did not succeed or skip cleanly",
         )
         selective_conclusion = sel["conclusion"]
+    elif leaf_runs:
+        # A matrix-expanded reusable-workflow call reports leaf check runs
+        # ("<caller> / <job>") instead of one caller-level check run;
+        # require the matrix-resolve job plus at least one build leaf job,
+        # no duplicate leaf names, and every leaf run succeeded under App 15368.
+        leaf_names = [r["name"] for r in leaf_runs]
+        _require(
+            len(leaf_names) == len(set(leaf_names))
+            and f"{selective_name} / Resolve extension and PostgreSQL matrix" in leaf_names
+            and len(leaf_names) >= 2,
+            CPMA_REQUIRED_CHECK_DENIED,
+            f"incomplete or duplicate leaf check runs for '{selective_name}'",
+        )
+        for sel in leaf_runs:
+            sel_app = sel.get("app") or {}
+            _require(
+                type(sel_app.get("id")) is int
+                and sel_app.get("id") == REQUIRED_CHECK_APP_ID
+                and sel.get("status") == "completed"
+                and sel.get("conclusion") == "success",
+                CPMA_REQUIRED_CHECK_DENIED,
+                f"'{selective_name}' leaf check run did not succeed",
+            )
+        selective_conclusion = "success"
     else:
         selective_conclusion = "skipped"
 

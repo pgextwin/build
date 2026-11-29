@@ -562,6 +562,27 @@ class TestCentralPostmergeAudit(unittest.TestCase):
         nf["check_runs"]["check_runs"].append(dict(nf["check_runs"]["check_runs"][2]))
         self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, route.verify_normal_migration_pr, **nf)
 
+        # matrix-resolve leaf job only (no build leaf jobs)
+        nf = self._leaf_fixture()
+        nf["check_runs"]["check_runs"] = nf["check_runs"]["check_runs"][:2]
+        nf["check_runs"]["total_count"] = 2
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, route.verify_normal_migration_pr, **nf)
+
+        # mixed caller-level and leaf check runs
+        nf = self._leaf_fixture()
+        nf["check_runs"]["check_runs"].append(
+            {
+                "id": 2099,
+                "name": "Selective extension CI (pg_permissions)",
+                "status": "completed",
+                "conclusion": "success",
+                "app": {"id": 15368},
+                "check_suite": {"id": 3001},
+            }
+        )
+        nf["check_runs"]["total_count"] = len(nf["check_runs"]["check_runs"])
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, route.verify_normal_migration_pr, **nf)
+
     # TC-04 (NP8-04, NP8-08): Normal PR verification rejections
     def test_tc04_verify_normal_pr_negatives(self):
         # 1-parent squash commit
@@ -987,6 +1008,77 @@ class TestCentralPostmergeAudit(unittest.TestCase):
         self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, audit.verify_central_candidate_postmerge, **fx)
 
         fx = _build_fixture(selective_conclusion="failure")
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, audit.verify_central_candidate_postmerge, **fx)
+
+        # Matrix-expanded selective CI leaf check runs in verify_pr_head_checks
+        def _candidate_leaf_fixture():
+            fx_leaf = _build_fixture(selective_conclusion=None)
+            resolver = fx_leaf["head_check_runs"]["check_runs"][0]
+            leaves = [
+                {
+                    "id": 14110000100 + idx,
+                    "name": f"Selective extension CI (pg_permissions) / {job}",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "app": {"id": 15368},
+                    "check_suite": {"id": 12490000001},
+                }
+                for idx, job in enumerate(
+                    [
+                        "Resolve extension and PostgreSQL matrix",
+                        "PostgreSQL 15 / Windows x64",
+                        "PostgreSQL 19 / Windows x64",
+                    ],
+                    start=1,
+                )
+            ]
+            fx_leaf["head_check_runs"] = {"total_count": 1 + len(leaves), "check_runs": [resolver] + leaves}
+            return fx_leaf
+
+        leaf_ok = audit.verify_central_candidate_postmerge(**_candidate_leaf_fixture())
+        self.assertEqual(leaf_ok["requiredCheck"]["selectiveCiConclusion"], "success")
+
+        # leaf job failed
+        fx = _candidate_leaf_fixture()
+        fx["head_check_runs"]["check_runs"][2]["conclusion"] = "failure"
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, audit.verify_central_candidate_postmerge, **fx)
+
+        # leaf job wrong app_id
+        fx = _candidate_leaf_fixture()
+        fx["head_check_runs"]["check_runs"][2]["app"]["id"] = 99999
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, audit.verify_central_candidate_postmerge, **fx)
+
+        # matrix-resolve leaf job missing
+        fx = _candidate_leaf_fixture()
+        del fx["head_check_runs"]["check_runs"][1]
+        fx["head_check_runs"]["total_count"] -= 1
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, audit.verify_central_candidate_postmerge, **fx)
+
+        # matrix-resolve leaf job only (no build leaf jobs)
+        fx = _candidate_leaf_fixture()
+        fx["head_check_runs"]["check_runs"] = fx["head_check_runs"]["check_runs"][:2]
+        fx["head_check_runs"]["total_count"] = 2
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, audit.verify_central_candidate_postmerge, **fx)
+
+        # duplicate leaf job name
+        fx = _candidate_leaf_fixture()
+        fx["head_check_runs"]["check_runs"].append(dict(fx["head_check_runs"]["check_runs"][2]))
+        fx["head_check_runs"]["total_count"] += 1
+        self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, audit.verify_central_candidate_postmerge, **fx)
+
+        # mixed caller-level and leaf check runs
+        fx = _candidate_leaf_fixture()
+        fx["head_check_runs"]["check_runs"].append(
+            {
+                "id": 14110000199,
+                "name": "Selective extension CI (pg_permissions)",
+                "status": "completed",
+                "conclusion": "success",
+                "app": {"id": 15368},
+                "check_suite": {"id": 12490000001},
+            }
+        )
+        fx["head_check_runs"]["total_count"] += 1
         self.assertAuditError(audit.CPMA_REQUIRED_CHECK_DENIED, audit.verify_central_candidate_postmerge, **fx)
 
         # NP8-27: nonpublishing 4 flags must be False
