@@ -161,8 +161,9 @@ def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now
     registry_file = file_at(fetch, BUILD, MANIFEST, central)
     registry = github_contents.decode_json_file(registry_file, MANIFEST)
     entries = fleet.validate(registry)
-    need(repository in entries and entries[repository]["candidateEnabled"] is True,
-         "REPO_NOT_IN_FLEET")
+    if not is_central:
+        need(repository in entries and entries[repository]["candidateEnabled"] is True,
+             "REPO_NOT_IN_FLEET")
     if is_central:
         manifest_path = f"extensions/{extension}/extension.json"
         registered = (local_auth_central.registered_extensions(entries) if registered_extensions is None
@@ -261,8 +262,9 @@ def authorize(ticket, inputs, issuance, prepared, *, now, api=live.github_get, c
             policy=policy, now=now, repository=expected.get("repository"), extension=extension,
             registered_extensions=registered, branch=plan.get("branch"),
             expected_candidate_id=candidate_id, changes=central_changes)
+    verified_repositories = repositories | {BUILD} if is_central else repositories
     evidence = live.verify_live_binding(
-        ticket, inputs, policy, repositories, now, issuance_policy=issuance, api=api)
+        ticket, inputs, policy, verified_repositories, now, issuance_policy=issuance, api=api)
     need(all(ticket.get(field) == value for field, value in expected.items())
          and inputs == fresh_inputs, "CANDIDATE_BINDING_MISMATCH")
     if is_central:

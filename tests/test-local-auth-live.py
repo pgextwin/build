@@ -265,7 +265,7 @@ class LiveBindingTests(unittest.TestCase):
         with self.assertRaises(live.verifier.TicketRejected) as caught:
             live.verifier.authorize(self.ticket, self.inputs, deny, self.fleet, self.now)
         self.assertEqual(caught.exception.code, "DENY_MODE")
-        self.rejected("DELEGATION_UNSET", policy=deny)
+        self.rejected("DELEGATION_UNSET", policy=dict(deny, policyEpoch=self.ticket["policyEpoch"], revokedPolicyEpochs=[]))
 
     def test_even_successful_binding_cannot_authorize_under_deny(self):
         self.policy["mode"] = "DENY"  # Test key/window only; not the real DENY policy.

@@ -303,11 +303,6 @@ class FleetCandidate(TestCase):
     def assert_issuer_plan_matches(self, record, repository, base_sha):
         auth = direct.local_auth
         registry = deepcopy(REGISTRY)
-        if repository == auth.BUILD:
-            # Simulate a future admitted central target only in this fixture.
-            # The real targetSet still rejects the central repository.
-            row = next(row for row in registry["entries"] if row["repository"] == REPO)
-            registry["entries"].append(dict(row, repository=repository))
 
         def issuer_file(fetch_api, repo, path, sha):
             extension_path = "extensions/pg_ivm/extension.json" if repository == auth.BUILD else auth.EXTENSION
@@ -338,9 +333,10 @@ class FleetCandidate(TestCase):
              patch.object(auth, "versioned_sources", return_value=[]), \
              patch.object(auth.candidate, "execute", return_value=BUILD_SHA):
             if repository == auth.BUILD:
-                with patch.object(auth.fleet, "validate", return_value=direct.fleet.validate(REGISTRY)):
-                    with self.assertRaisesRegex(auth.verifier.TicketRejected, "REPO_NOT_IN_FLEET"):
-                        auth.prepare(repository, base_sha, 100, fetch=issuer_fetch, **scope)
+                with self.assertRaisesRegex(auth.verifier.TicketRejected, "EXTENSION_NOT_REGISTERED"):
+                    auth.prepare(repository, base_sha, 100, fetch=issuer_fetch, extension="unregistered_ext")
+                with self.assertRaisesRegex(auth.verifier.TicketRejected, "REPO_NOT_IN_FLEET"):
+                    auth.prepare("pgextwin/unregistered_ext", base_sha, 100, fetch=issuer_fetch)
             prepared = auth.prepare(repository, base_sha, 100, fetch=issuer_fetch, **scope)
         canonical = auth.verifier.canonical_json
         self.assertEqual(canonical(json.loads(prepared[3])["plan"]),
