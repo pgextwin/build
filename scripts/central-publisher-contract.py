@@ -192,7 +192,7 @@ def authorized_request(env, api, body):
         issue = event["issue"]
         require("pull_request" not in issue and issue.get("state") == "open"
                 and auth.object_or_empty(event.get("repository")).get("full_name") == REPOSITORY
-                and comment.get("body") == body and comment.get("author_association") == "OWNER"
+                and comment.get("body") == body and comment.get("author_association") in ("OWNER", "MEMBER")
                 and isinstance(comment.get("created_at"), str)
                 and comment["created_at"] == comment.get("updated_at")
                 and env.get("GITHUB_WORKFLOW_REF") == f"{REPOSITORY}/{trigger.WORKFLOW}@{auth.REF}"
