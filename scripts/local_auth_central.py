@@ -50,6 +50,13 @@ P5_SCRIPT_PATTERNS = (
 P3_ROOTS = frozenset({"scripts", "common", "windows", "tests", "schema"})
 PATH_DENIAL_ORDER = ("P5", "P7", "P4", "P3", "P6")
 BINDING_MISMATCH = "RUN_CLAIM_CHANGE_BINDING_MISMATCH"
+CENTRAL_SCOPE_UNIT = "extension"
+CENTRAL_RATE_LIMITS = {
+    "maxUnresolvedCandidatesPerRepository": 1,
+    "candidateAuthorizationsPerRepositoryPer15Minutes": 1,
+    "candidateAuthorizationsPerRepositoryPerHour": 4,
+    "centralScopeUnit": CENTRAL_SCOPE_UNIT,
+}
 
 
 def need(condition, code):
@@ -162,6 +169,13 @@ def require_enforce_mode(mode):
     need(mode == "ENFORCE", "MODE_NOT_IMPLEMENTED")
 
 
+def _valid_central_rate_limits(rates):
+    return (type(rates) is dict
+            and rates.keys() == CENTRAL_RATE_LIMITS.keys()
+            and all(type(rates[key]) is type(expected) and rates[key] == expected
+                    for key, expected in CENTRAL_RATE_LIMITS.items()))
+
+
 def validate_policy(policy, now, ticket=None):
     need(type(policy) is dict, "INVALID_POLICY")
     require_enforce_mode(policy.get("mode"))
@@ -173,6 +187,7 @@ def validate_policy(policy, now, ticket=None):
         "policyEpoch": ticket.get("policyEpoch", policy.get("policyEpoch")),
         "issuerKeyId": ticket.get("issuerKeyId", policy.get("issuerKeyId")),
     }, policy, now)
+    need(_valid_central_rate_limits(policy.get("rateLimits")), "INVALID_POLICY")
 
 
 def load_policy(root=BUILD_ROOT):
