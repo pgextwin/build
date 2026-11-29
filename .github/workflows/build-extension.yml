@@ -371,23 +371,23 @@ jobs:
           '@
           $scriptFile = Join-Path $work "run-script.py"
           Set-Content -LiteralPath $scriptFile -Value $runScript -Encoding utf8NoBOM
-          if ($declaration.adapter) {
+          if ($declaration["adapter"]) {
             [void][IO.Directory]::CreateDirectory($build)
-            python $scriptFile (Join-Path $extension $declaration.adapter.path) $extension `
+            python $scriptFile (Join-Path $extension $declaration["adapter"]["path"]) $extension `
               -PgRoot $env:PGROOT -UpstreamDir $upstream -BuildOutputDir $build -PostgreSqlMajor $row.major
             if ($LASTEXITCODE -ne 0) { throw "Central Windows adapter failed." }
           }
 
           $map = Join-Path $work "package.json"
-          $declaration.packaging.schemaVersion = 1
-          $declaration.packaging.distribution = $declaration.build.distribution
-          $declaration.packaging | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath $map -Encoding utf8NoBOM
+          $declaration["packaging"]["schemaVersion"] = 1
+          $declaration["packaging"]["distribution"] = $declaration["build"]["distribution"]
+          $declaration["packaging"] | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath $map -Encoding utf8NoBOM
           $licensesRoot = Join-Path $licenses.stage $extensionPath
           $plan = Resolve-WindowsPackage $map $extension $upstream $build $licensesRoot $licenses.verified $tokens `
             -LicenseSourceStage $licenses.sourceStage
           Copy-PackageFiles $plan $env:PGROOT install
-          if (!$declaration.tests) { throw "Central packages require a declared smoke test." }
-          python $scriptFile (Join-Path $extension $declaration.tests.smokeTest) $extension `
+          if (!$declaration["tests"]) { throw "Central packages require a declared smoke test." }
+          python $scriptFile (Join-Path $extension $declaration["tests"]["smokeTest"]) $extension `
             -PgRoot $env:PGROOT -PgPort $env:PGPORT -PostgreSqlMajor $row.major
           if ($LASTEXITCODE -ne 0) { throw "Central smoke test failed." }
 
