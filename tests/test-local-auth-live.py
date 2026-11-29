@@ -167,6 +167,128 @@ class LiveBindingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "artifact bytes differ"):
                 issuance_transport.receive(*args)
 
+    def test_central_dispatch_passes_extension_and_rejects_invalid_combinations(self):
+        central_ticket = copy.deepcopy(self.ticket)
+        central_ticket["repository"] = authority.BUILD
+        fixtures.sign_ticket(central_ticket)
+        ticket_raw = live.verifier.canonical_json(central_ticket)
+        ticket_sha = hashlib.sha256(ticket_raw).hexdigest()
+        central_issuance = dict(self.issuance, ticketSha256=ticket_sha)
+        claim = {"status": "CLAIM_CREATED", "requestId": central_ticket["requestId"],
+                 "ticketSha256": ticket_sha, "commit": central_issuance["claimCommitSha"]}
+        stream = io.BytesIO()
+        with ZipFile(stream, "w") as artifact_zip:
+            artifact_zip.writestr("ticket.json", ticket_raw)
+            artifact_zip.writestr("inputs.json", self.inputs)
+            artifact_zip.writestr("claim-result.json", json.dumps(claim))
+        artifact = stream.getvalue()
+        prefix = issuance_transport.PREFIX
+        workflow = prefix + "/actions/workflows/" + str(issuance_transport.WORKFLOW_ID)
+        run = prefix + "/actions/runs/" + str(central_issuance["runId"])
+        metadata = {"id": 1234, "size_in_bytes": len(artifact), "expired": False,
+                    "workflow_run": {"id": central_issuance["runId"]},
+                    "digest": "sha256:" + hashlib.sha256(artifact).hexdigest(),
+                    "name": issuance_transport.ARTIFACT}
+        responses = {
+            workflow: {"path": live.ISSUER_WORKFLOW, "state": "active"},
+            prefix + "/git/ref/heads/main": self.facts["main"],
+            workflow + "/dispatches": {"workflow_run_id": central_issuance["runId"]},
+            run: {"status": "completed", "conclusion": "success"},
+            run + "/artifacts?per_page=100": {"total_count": 1, "artifacts": [metadata]},
+            prefix + "/actions/artifacts/1234/zip": artifact,
+        }
+        dispatched = []
+
+        def request(endpoint, *, payload=None):
+            if payload is not None:
+                dispatched.append(payload)
+            value = responses[endpoint]
+            return value if type(value) is bytes else json.dumps(value).encode()
+
+        with patch.dict("os.environ", {"LOCAL_AUTH_ISSUER_TOKEN": "offline"}), patch.object(
+                issuance_transport, "request", side_effect=request) as mock_req:
+            result = issuance_transport.receive(
+                authority.BUILD, central_ticket["targetMainSha"], 17, live.verifier,
+                extension="pg_permissions")
+            self.assertEqual(result, (central_ticket, self.inputs, central_issuance))
+            self.assertEqual(len(dispatched), 1)
+            self.assertEqual(dispatched[0]["inputs"], {
+                "operation": "candidate", "repository": authority.BUILD,
+                "target_main_sha": central_ticket["targetMainSha"],
+                "consumer_run_id": "17", "extension": "pg_permissions",
+            })
+
+            mock_req.reset_mock()
+            for bad_ext in (None, "", "../build", "../pg_permissions", "pg_permissions/sub", "COM1", ".."):
+                with self.subTest(central_bad_extension=bad_ext):
+                    with self.assertRaisesRegex(ValueError, "valid extension name"):
+                        issuance_transport.receive(
+                            authority.BUILD, central_ticket["targetMainSha"], 17, live.verifier,
+                            extension=bad_ext)
+            for legacy_ext in ("pg_permissions", "", "../build"):
+                with self.subTest(legacy_extension=legacy_ext):
+                    with self.assertRaisesRegex(ValueError, "does not accept extension"):
+                        issuance_transport.receive(
+                            "pgextwin/pg_permissions", central_ticket["targetMainSha"], 17,
+                            live.verifier, extension=legacy_ext)
+            mock_req.assert_not_called()
+
+    def test_central_versioned_sources_verifies_prefixed_license_bytes(self):
+        upstream = "cybertec-postgresql/pg_permissions"
+        target_sha, upstream_sha = "1" * 40, "2" * 40
+        license_bytes = b"PostgreSQL License for pg_permissions\n"
+        pkg_bytes = b"Packaging Notice\n"
+        pkg_sha = hashlib.sha256(pkg_bytes).hexdigest()
+        entry = {
+            "major": 17, "upstreamCommit": upstream_sha, "upstreamRef": "REL_1_6",
+            "upstreamVersion": "1.6",
+            "licenseFiles": [
+                {"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"},
+                {"origin": "packaging", "repositoryPath": "licenses/NOTICE", "sha256": pkg_sha},
+            ],
+        }
+        files = {
+            (upstream, "LICENSE", upstream_sha): license_bytes,
+            (authority.BUILD, "extensions/pg_permissions/licenses/LICENSE", target_sha): license_bytes,
+            (authority.BUILD, "extensions/pg_permissions/licenses/NOTICE", target_sha): pkg_bytes,
+        }
+        requested_paths = []
+
+        def read_file(fetch, repo, path, sha):
+            requested_paths.append((repo, path, sha))
+            raw = files[(repo, path, sha)]
+            return {"path": path, "encoding": "base64", "size": len(raw),
+                    "sha": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                    "content": base64.b64encode(raw).decode()}
+
+        ext_obj = {"name": "pg_permissions", "upstream": {"repository": upstream}}
+        with patch.object(authority, "build_matrix", return_value=("true", [entry])), patch.object(
+                authority, "file_at", side_effect=read_file):
+            sources = authority.versioned_sources(
+                ext_obj, authority.BUILD, target_sha, None, self.now, extension_name="pg_permissions")
+            self.assertEqual(sources[0]["licenses"][0]["sha256"], hashlib.sha256(license_bytes).hexdigest())
+            self.assertEqual(sources[0]["licenses"][0]["repositoryPath"], "licenses/LICENSE")
+            self.assertIn((authority.BUILD, "extensions/pg_permissions/licenses/LICENSE", target_sha),
+                          requested_paths)
+            self.assertIn((authority.BUILD, "extensions/pg_permissions/licenses/NOTICE", target_sha),
+                          requested_paths)
+
+            files[(authority.BUILD, "extensions/pg_permissions/licenses/LICENSE", target_sha)] = b"Tampered\n"
+            with self.assertRaisesRegex(authority.verifier.TicketRejected, "VERSIONED_LICENSE_MISMATCH"):
+                authority.versioned_sources(
+                    ext_obj, authority.BUILD, target_sha, None, self.now, extension_name="pg_permissions")
+
+            for bad_ext in (None, "", "../build", "../pg_permissions", "COM1"):
+                with self.subTest(bad_ext=bad_ext):
+                    with self.assertRaisesRegex(authority.verifier.TicketRejected, "INVALID_CENTRAL_EXTENSION"):
+                        authority.versioned_sources(
+                            {"upstream": {"repository": upstream}}, authority.BUILD, target_sha,
+                            None, self.now, extension_name=bad_ext)
+            with self.assertRaisesRegex(authority.verifier.TicketRejected, "INVALID_CENTRAL_EXTENSION"):
+                authority.versioned_sources(
+                    ext_obj, "pgextwin/pg_permissions", target_sha, None, self.now,
+                    extension_name="pg_permissions")
+
     def test_pgtap_license_is_compared_at_the_signed_source_commit(self):
         repository = "pgextwin/pgtap"
         upstream = "theory/pgtap"
@@ -552,7 +674,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
             (authority.BUILD, authority.AUTHORITY): self.policy,
             (authority.BUILD, authority.MANIFEST): self.registry,
             (repo, self.manifest if repo == authority.BUILD else authority.EXTENSION): self.config,
-            (repo, "LICENSE.txt"): self.license_bytes,
+            (repo, f"extensions/{self.extension}/LICENSE.txt" if repo == authority.BUILD else "LICENSE.txt"): self.license_bytes,
         }
         if repo != authority.BUILD:
             contents[(repo, authority.LEGACY_WATCH)] = {
@@ -626,9 +748,13 @@ class CentralCandidateBindingTests(unittest.TestCase):
         self.rejected("CROSS_EXTENSION_DENIED", lambda: self.prepare(changes=[
             {"filename": "extensions/pg_bigm/extension.json", "status": "modified"}]))
         self.matrix.assert_not_called()
-        for extension in (None, "COM1", "../pg_ivm"):
+        for extension in (None, "", "COM1", "../pg_ivm", "../build"):
             self.rejected("INVALID_CENTRAL_EXTENSION", lambda: authority.prepare(
                 authority.BUILD, self.sha, self.run_id, fetch=self.fetch, now=self.now, extension=extension))
+        self.repository = "pgextwin/pg_permissions"
+        self.rejected("INVALID_CENTRAL_EXTENSION", lambda: authority.prepare(
+            "pgextwin/pg_permissions", self.sha, self.run_id, fetch=self.fetch, now=self.now,
+            extension="pg_permissions"))
 
     def test_tc15_prepare_p7_precedes_invalid_consumer_run(self):
         self.consumer_run_status = "completed"

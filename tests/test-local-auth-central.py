@@ -295,6 +295,17 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
             with self.assertRaises(central.TicketRejected) as caught:
                 authority.prepare("pgextwin/unregistered_ext", sha, 100, fetch=fetch, now=NOW)
             self.assertEqual(caught.exception.code, "REPO_NOT_IN_FLEET")
+            # Missing or path-traversal central extension fails closed with INVALID_CENTRAL_EXTENSION.
+            for bad_ext in (None, "", "../build"):
+                with self.subTest(bad_ext=bad_ext), self.assertRaises(central.TicketRejected) as caught:
+                    authority.prepare(central.CENTRAL_REPOSITORY, sha, 100, fetch=fetch, now=NOW,
+                                      extension=bad_ext)
+                self.assertEqual(caught.exception.code, "INVALID_CENTRAL_EXTENSION")
+            # Legacy repository with unexpected extension fails closed with INVALID_CENTRAL_EXTENSION.
+            with self.assertRaises(central.TicketRejected) as caught:
+                authority.prepare("pgextwin/pg_permissions", sha, 100, fetch=fetch, now=NOW,
+                                  extension="pg_permissions")
+            self.assertEqual(caught.exception.code, "INVALID_CENTRAL_EXTENSION")
 
         # Option A: authorize() passes repositories | {BUILD} to verify_live_binding without polluting registered extensions.
         real_fleet = frozenset(row["repository"] for row in json.loads((ROOT / authority.MANIFEST).read_text(encoding="utf-8"))["entries"])
