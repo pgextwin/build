@@ -675,10 +675,30 @@ class Boundary(unittest.TestCase):
         f = self.fixture()
         f.prepare()
         f.args.fleet_config = ROOT / c.k3.FLEET_PATH
-        self.denied(c.POLICY, f.publish)  # NP-31
+        self.denied(c.POLICY, f.publish)  # NP-31 (pg_bigm is not opted in)
         self.assertEqual(f.token_log, [])
         self.assertEqual(f.writes, [])
         self.assertFalse(f.args.recovery_file.exists())
+        # Armed pilot extension (pg_permissions) passes check_policy via checked-in
+        # 26-extension fleet + P5-protected metadata/central-publisher.json.
+        armed = c.check_policy(ROOT / c.k3.FLEET_PATH, "pg_permissions",
+                               ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
+        self.assertIn(c.REPOSITORY, {row["repository"] for row in armed["entries"]})
+        self.assertEqual(c.k3.local_auth_central.classify_central_path(c.CENTRAL_PUBLISHER_POLICY_PATH),
+                         ("P5", None))
+        for label, bad_policy in (
+            ("disabled", {"schemaVersion": 1, "repository": c.REPOSITORY, "enabled": False,
+                          "reason": "Central Publisher enabled"}),
+            ("wrong_reason", {"schemaVersion": 1, "repository": c.REPOSITORY, "enabled": True,
+                              "reason": "wrong"}),
+            ("wrong_repo", {"schemaVersion": 1, "repository": "pgextwin/other", "enabled": True,
+                            "reason": "Central Publisher enabled"}),
+            ("extra_field", {"schemaVersion": 1, "repository": c.REPOSITORY, "enabled": True,
+                             "reason": "Central Publisher enabled", "extra": 1}),
+        ):
+            with self.subTest(case="NP-31-central-policy", label=label):
+                bad_path = write(f.directory / f"central-policy-{label}.json", bad_policy)
+                self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, "pg_permissions", bad_path)
 
     def test_TC_23_pg14_eol_uses_explicit_reference_dates(self):
         f = self.fixture()
@@ -703,6 +723,70 @@ class Boundary(unittest.TestCase):
                 self.assertNotEqual(changed, raw)
                 self.assertTrue(check(changed))
         self.assertIn(str(manifest.SCHEMA.relative_to(ROOT)), c.k3.local_auth_central.P5_FILES)
+
+    def test_TC_25_env_branch_issuer_evidence_and_claim_binding(self):
+        f = self.fixture()
+        f.args.ticket = f.args.inputs = f.args.issuance_policy = None
+        claim_receipt = {
+            "status": "CLAIM_CREATED",
+            "requestId": f.k3.issuance["requestId"],
+            "commit": f.k3.issuance["claimCommitSha"],
+            "ticketSha256": f.k3.issuance["ticketSha256"],
+        }
+
+        def build_issuer_zip(receipt):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as archive:
+                archive.writestr("ticket.json", f.k3.raw_ticket)
+                archive.writestr("inputs.json", f.k3.raw_inputs)
+                archive.writestr("claim-result.json", c.json_bytes(receipt))
+            return buf.getvalue()
+
+        def make_issuer_api(zip_bytes):
+            artifact_row = {
+                "name": c.issuance.ARTIFACT, "id": 9001, "expired": False,
+                "size_in_bytes": len(zip_bytes),
+                "digest": "sha256:" + hashlib.sha256(zip_bytes).hexdigest(),
+                "workflow_run": {"id": f.k3.issuance["runId"]},
+            }
+
+            def get(endpoint, *, missing=False):
+                if endpoint.startswith(f"{c.issuance.PREFIX}/actions/runs/{f.k3.issuance['runId']}/artifacts?"):
+                    return {"total_count": 1, "artifacts": [deepcopy(artifact_row)]}
+                return f.k3.issuer_api(endpoint)
+
+            def archive(endpoint, destination):
+                self.assertEqual(endpoint, f"{c.issuance.PREFIX}/actions/artifacts/9001/zip")
+                destination.write_bytes(zip_bytes)
+
+            return SimpleNamespace(get=get, archive=archive)
+
+        policy_json = json.dumps(f.k3.issuance, sort_keys=True, separators=(",", ":"))
+        good_env = f.env | {
+            "CENTRAL_PUBLISHER_K3_ISSUANCE_POLICY": policy_json,
+            "CENTRAL_PUBLISHER_ISSUER_READ_TOKEN": "fixture-issuer-token",
+        }
+        good_issuer = make_issuer_api(build_issuer_zip(claim_receipt))
+        document = intake.intake(f.args, f, good_issuer, good_env, now=NOW, attestation_check=f.attest)
+        self.assertEqual(document["request"], f.request)
+
+        # Missing policy/token or malformed JSON must fail closed with K3.
+        for label, bad_env in (
+            ("missing_policy", f.env | {"CENTRAL_PUBLISHER_ISSUER_READ_TOKEN": "tok"}),
+            ("missing_token", f.env | {"CENTRAL_PUBLISHER_K3_ISSUANCE_POLICY": policy_json}),
+            ("bad_json", f.env | {"CENTRAL_PUBLISHER_K3_ISSUANCE_POLICY": "{",
+                                  "CENTRAL_PUBLISHER_ISSUER_READ_TOKEN": "tok"}),
+        ):
+            with self.subTest(case="env_branch_negative", label=label):
+                self.denied(c.K3, lambda: intake.intake(f.args, f, good_issuer, bad_env,
+                                                        now=NOW, attestation_check=f.attest))
+
+        # Mismatched claim-result.json inside the issuer artifact must fail closed with K3.
+        for key, bad_val in (("status", "CLAIM_CONFLICT"), ("ticketSha256", "0" * 64), ("commit", "0" * 40)):
+            with self.subTest(case="env_branch_bad_claim", key=key):
+                bad_issuer = make_issuer_api(build_issuer_zip(claim_receipt | {key: bad_val}))
+                self.denied(c.K3, lambda: intake.intake(f.args, f, bad_issuer, good_env,
+                                                        now=NOW, attestation_check=f.attest))
 
 
 if __name__ == "__main__":

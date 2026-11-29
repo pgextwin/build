@@ -36,6 +36,7 @@ REPOSITORY = auth.REPOSITORY
 REPO = f"repos/{REPOSITORY}"
 PIN = "fb53cebed094b34393b507741ed683231661f494"
 API = "https://api.github.com"
+CENTRAL_PUBLISHER_POLICY_PATH = "metadata/central-publisher.json"
 PREFIX = "/pgextwin publish-central "
 MARKER = "PGEXTWIN_CENTRAL_SIGNED_PROVENANCE_V1 "
 EXTENSION = r"[a-z][a-z0-9_-]{0,63}"
@@ -255,17 +256,49 @@ def signing_run(api, request):
     return attempt
 
 
-def check_policy(path, extension):
-    # The protected K3 registry has a closed schema. The central build row is
-    # explicit about publication and the extension row explicitly opts in.
+def check_central_publisher_policy(path):
+    doc = read_json(path, POLICY)
+    require(isinstance(doc, dict)
+            and set(doc) == {"schemaVersion", "repository", "enabled", "reason"}
+            and type(doc["schemaVersion"]) is int and doc["schemaVersion"] == 1
+            and doc["repository"] == REPOSITORY
+            and doc["enabled"] is True
+            and doc["reason"] == "Central Publisher enabled", POLICY)
+    return doc
+
+
+def check_policy(path, extension, central_policy_path=None):
+    # The protected K3 registry has a closed schema (26 extensions, no
+    # pgextwin/build row per PR-B9). The extension row explicitly opts in, and
+    # central Publisher enablement is verified either via an explicit central
+    # row (fixtures) or the P5-protected metadata/central-publisher.json file.
     with reject_as(POLICY):
         fleet = read_json(path, POLICY)
         rows = k3.fleet_policy.validate_registry(fleet)
-        require(rows.get(REPOSITORY, {}).get("reason") == "Central Publisher enabled"
-                and rows.get(f"pgextwin/{extension}", {}).get("reason") == "Central publication enabled",
+        require(rows.get(f"pgextwin/{extension}", {}).get("reason") == "Central publication enabled",
                 POLICY)
-        scope.valid_fleet(fleet, REPOSITORY, release_policy=fleet["releasePolicy"])
-        return fleet
+        if REPOSITORY in rows:
+            require(rows[REPOSITORY].get("reason") == "Central Publisher enabled", POLICY)
+            effective_fleet = fleet
+        else:
+            policy_path = ROOT / CENTRAL_PUBLISHER_POLICY_PATH if central_policy_path is None else central_policy_path
+            check_central_publisher_policy(policy_path)
+            effective_fleet = {
+                **fleet,
+                "entries": [
+                    *fleet["entries"],
+                    {
+                        "repository": REPOSITORY,
+                        "mode": "BUILD",
+                        "scheduleUtc": fleet["scheduleUtc"],
+                        "candidateEnabled": True,
+                        "releasePolicy": fleet["releasePolicy"],
+                        "reason": "Central Publisher enabled",
+                    },
+                ],
+            }
+        scope.valid_fleet(effective_fleet, REPOSITORY, release_policy=fleet["releasePolicy"])
+        return effective_fleet
 
 
 def artifact_names(extension, major):
@@ -509,7 +542,8 @@ def comparison_key(row):
 
 def admit(args, request, api, issuer_api, env, scratch, *, now, attestation_check=verify_attestations):
     check_main(request, args.expected_protected_sha, api)
-    fleet = check_policy(args.fleet_config, request["ext"])
+    fleet = check_policy(args.fleet_config, request["ext"],
+                         getattr(args, "central_publisher_policy", ROOT / CENTRAL_PUBLISHER_POLICY_PATH))
     live_run = signing_run(api, request)
     with reject_as(TAG):
         declaration = k3.fetch_central_protected_snapshot(
@@ -633,6 +667,8 @@ def add_arguments(parser):
     parser.add_argument("--expected-protected-sha", default=os.environ.get("GITHUB_SHA"))
     parser.add_argument("--github-api-base", default=API)
     parser.add_argument("--fleet-config", type=Path, default=ROOT / k3.FLEET_PATH)
+    parser.add_argument("--central-publisher-policy", type=Path,
+                        default=ROOT / CENTRAL_PUBLISHER_POLICY_PATH)
     parser.add_argument("--out-duplicate-observation", type=Path, required=True)
     for arg in ("intent-dir", "unsigned-dir", "signed-dir", "claims-dir", "ticket", "inputs", "issuance-policy"):
         parser.add_argument(f"--{arg}", type=Path)
