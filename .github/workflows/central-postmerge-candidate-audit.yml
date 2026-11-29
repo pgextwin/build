@@ -1,0 +1,87 @@
+name: Central postmerge candidate audit (READ ONLY, NONPUBLISHING)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'extensions/*/extension.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postmerge-central-candidate-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  classify_push:
+    name: Classify protected main push (central candidate vs normal PR)
+    if: >-
+      ${{ github.repository == 'pgextwin/build' &&
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' &&
+          github.run_attempt == '1' &&
+          github.event.created == false &&
+          github.event.deleted == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      route: ${{ steps.classify.outputs.route }}
+      is_central_candidate: ${{ steps.classify.outputs.is_central_candidate }}
+      extension: ${{ steps.classify.outputs.extension }}
+      candidate_id: ${{ steps.classify.outputs.candidate_id }}
+      candidate_branch: ${{ steps.classify.outputs.candidate_branch }}
+      candidate_pr: ${{ steps.classify.outputs.candidate_pr }}
+      merge_sha: ${{ steps.classify.outputs.merge_sha }}
+    steps:
+      - name: Checkout immutable pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Python for read-only route classification
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+      - name: Install jsonschema for central route classification
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'jsonschema>=4,<5'
+      - name: Classify central candidate merge vs normal PR (fail-closed on malformed candidates)
+        id: classify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/central-postmerge-route.py \
+            --classify-push \
+            --format github >> "$GITHUB_OUTPUT"
+
+  audit_central_candidate:
+    name: Audit central automatic candidate merge (NONPUBLISHING)
+    needs: [classify_push]
+    if: ${{ needs.classify_push.outputs.is_central_candidate == 'true' }}
+    concurrency:
+      group: postmerge-${{ needs.classify_push.outputs.extension }}-${{ github.run_id }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      checks: read
+    uses: ./.github/workflows/automatic-postmerge-audit-readonly.yml
+    with:
+      central_mode: true
+      expected_extension: ${{ needs.classify_push.outputs.extension }}
+      expected_candidate_branch: ${{ needs.classify_push.outputs.candidate_branch }}
+      expected_candidate_pr: ${{ needs.classify_push.outputs.candidate_pr }}
+      expected_merge_sha: ${{ needs.classify_push.outputs.merge_sha }}

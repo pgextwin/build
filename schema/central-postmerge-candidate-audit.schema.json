@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pgextwin/build/schema/central-postmerge-candidate-audit.schema.json",
+  "title": "Central Postmerge Candidate Audit Evidence (NONPUBLISHING)",
+  "description": "Read-only nonpublishing postmerge audit artifact for central pgextwin/build automatic candidate merges (F21-12 / R4-06 / X-07).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "repository",
+    "route",
+    "mainMergeSha",
+    "mainParentBeforeSha",
+    "candidateHeadSha",
+    "mergeCommitParentCount",
+    "mergeCommitParents",
+    "evidenceShaSource",
+    "booleanOutputNotShaEvidence",
+    "extension",
+    "manifestPath",
+    "manifestBlobSha",
+    "candidateId",
+    "candidateBranch",
+    "candidatePr",
+    "mergeActor",
+    "callerWorkflowPath",
+    "reusableWorkflowRepository",
+    "reusableWorkflowPath",
+    "reusableWorkflowSha",
+    "auditRunId",
+    "auditRunAttempt",
+    "auditEvent",
+    "auditRef",
+    "requiredCheck",
+    "candidateOrigin",
+    "maintainedMajors",
+    "upstreamPins",
+    "signedArtifactsVerified",
+    "publishableReceipt",
+    "publicationAuthorized",
+    "automaticReleaseEnabled"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "status": {
+      "type": "string",
+      "const": "MERGED_CENTRAL_CANDIDATE_NONPUBLISHING"
+    },
+    "repository": {
+      "type": "string",
+      "const": "pgextwin/build"
+    },
+    "route": {
+      "type": "string",
+      "const": "central_candidate_merge"
+    },
+    "mainMergeSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "mainParentBeforeSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "candidateHeadSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "mergeCommitParentCount": {
+      "type": "integer",
+      "const": 2
+    },
+    "mergeCommitParents": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$"
+      }
+    },
+    "evidenceShaSource": {
+      "type": "string",
+      "const": "json_artifact_only"
+    },
+    "booleanOutputNotShaEvidence": {
+      "type": "boolean",
+      "const": true
+    },
+    "extension": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "manifestPath": {
+      "type": "string",
+      "pattern": "^extensions/[a-z][a-z0-9_]*/extension\\.json$"
+    },
+    "manifestBlobSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "candidateId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{20}$"
+    },
+    "candidateBranch": {
+      "type": "string",
+      "pattern": "^auto-candidate/[a-z][a-z0-9_]*/[0-9a-f]{20}$"
+    },
+    "candidatePr": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "mergeActor": {
+      "type": "string",
+      "const": "ShutenOishi"
+    },
+    "callerWorkflowPath": {
+      "type": "string",
+      "const": ".github/workflows/central-postmerge-candidate-audit.yml"
+    },
+    "reusableWorkflowRepository": {
+      "type": "string",
+      "const": "pgextwin/build"
+    },
+    "reusableWorkflowPath": {
+      "type": "string",
+      "const": ".github/workflows/automatic-postmerge-audit-readonly.yml"
+    },
+    "reusableWorkflowSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "auditRunId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "auditRunAttempt": {
+      "type": "integer",
+      "const": 1
+    },
+    "auditEvent": {
+      "type": "string",
+      "const": "push"
+    },
+    "auditRef": {
+      "type": "string",
+      "const": "refs/heads/main"
+    },
+    "requiredCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "appId",
+        "checkRunId",
+        "checkSuiteId",
+        "validateRunId",
+        "selectiveCiConclusion"
+      ],
+      "properties": {
+        "context": {
+          "type": "string",
+          "const": "resolver"
+        },
+        "appId": {
+          "type": "integer",
+          "const": 15368
+        },
+        "checkRunId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "checkSuiteId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "validateRunId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "selectiveCiConclusion": {
+          "type": "string",
+          "enum": ["success", "skipped"]
+        }
+      }
+    },
+    "candidateOrigin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "runId",
+        "runAttempt",
+        "runSha",
+        "decisionArtifactId",
+        "originArtifactId"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "const": "pgextwin/build"
+        },
+        "runId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runAttempt": {
+          "type": "integer",
+          "const": 1
+        },
+        "runSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "decisionArtifactId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "originArtifactId": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "maintainedMajors": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "upstreamPins": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["major", "ref", "version", "commit"],
+        "properties": {
+          "major": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          }
+        }
+      }
+    },
+    "signedArtifactsVerified": {
+      "type": "boolean",
+      "const": false
+    },
+    "publishableReceipt": {
+      "type": "boolean",
+      "const": false
+    },
+    "publicationAuthorized": {
+      "type": "boolean",
+      "const": false
+    },
+    "automaticReleaseEnabled": {
+      "type": "boolean",
+      "const": false
+    }
+  }
+}

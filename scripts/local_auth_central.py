@@ -27,7 +27,8 @@ PAIRED_STATUSES = frozenset({"renamed", "copied"})
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 P5_ROOTS = frozenset({"metadata"})
 P5_FILES = frozenset({"schema/local-candidate-authority.schema.json", "schema/central-k3-admission-result.schema.json",
-                      "schema/central-zip-t0-t3-manifest.schema.json"})
+                      "schema/central-zip-t0-t3-manifest.schema.json",
+                      "schema/central-postmerge-candidate-audit.schema.json"})
 P5_WORKFLOWS = frozenset({
     "central-signed-main.yml",
     "central-extension-attested.yml",
@@ -37,13 +38,14 @@ P5_WORKFLOWS = frozenset({
     "promote-legacy-verified-release.yml", "requalify-merged-candidate-signed.yml",
     "verified-pin-automerge.yml", "verify-signed-candidate-readonly.yml",
     "external-direct-get-issuer.yml", "publication-policy-projection.yml",
+    "central-postmerge-candidate-audit.yml", "automatic-postmerge-audit-readonly.yml",
 })
 P5_SCRIPT_PATTERNS = (
     "local-auth*", "local_auth*", "*local-authorized-candidate*", "*publisher*",
     "*signing*", "*signed*", "*attest*", "*admission*", "*release-authorization*",
     "*publication-policy*", "*unattended-policy*", "*fleet-control*", "*fleet-policy*",
     "*fleet-publish*", "*verify-scheduled-fleet-candidate*", "*fleet_candidate_origin*",
-    "*fleet-candidate*",
+    "*fleet-candidate*", "*postmerge*",
 )
 P3_ROOTS = frozenset({"scripts", "common", "windows", "tests", "schema"})
 PATH_DENIAL_ORDER = ("P5", "P7", "P4", "P3", "P6")

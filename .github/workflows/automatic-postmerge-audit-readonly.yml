@@ -6,6 +6,32 @@ on:
       verified_signed_build_intent:
         description: Exact original candidate evidence bound; only permits a fresh attested build, never a Release
         value: ${{ jobs.observe.outputs.verified_signed_build_intent }}
+    inputs:
+      central_mode:
+        description: Enable central pgextwin/build candidate postmerge audit (JSON artifact only, no boolean SHA output)
+        required: false
+        type: boolean
+        default: false
+      expected_extension:
+        description: Expected central extension name passed from central caller for independent cross-check
+        required: false
+        type: string
+        default: ''
+      expected_candidate_branch:
+        description: Expected central candidate branch passed from central caller for independent cross-check
+        required: false
+        type: string
+        default: ''
+      expected_candidate_pr:
+        description: Expected central candidate PR number passed from central caller for independent cross-check
+        required: false
+        type: string
+        default: ''
+      expected_merge_sha:
+        description: Expected central merge commit SHA passed from central caller for independent cross-check
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -14,7 +40,8 @@ jobs:
   observe:
     name: Authenticate protected candidate merge from real GitHub bytes
     if: >-
-      ${{ github.event_name == 'push' &&
+      ${{ github.repository != 'pgextwin/build' &&
+          github.event_name == 'push' &&
           github.ref == 'refs/heads/main' &&
           github.event.created == false &&
           github.event.deleted == false }}
@@ -96,3 +123,65 @@ jobs:
         if: success()
         run: |
           echo 'AUTHENTICATED_NATIVE_MERGED_CANDIDATE; NO signing, no PUBLISH, no Release, no tag, no Catalog mutation.' >> "$GITHUB_STEP_SUMMARY"
+
+  observe_central:
+    name: Authenticate central protected candidate merge from real GitHub bytes (NONPUBLISHING)
+    if: >-
+      ${{ github.repository == 'pgextwin/build' &&
+          inputs.central_mode == true &&
+          'push' == github.event_name &&
+          'refs/heads/main' == github.ref &&
+          github.run_attempt == '1' &&
+          !github.event.created &&
+          !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      checks: read
+    steps:
+      - name: Checkout immutable central observer at pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - name: Set up Python for central read-only postmerge audit
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+      - name: Install jsonschema for central postmerge audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'jsonschema>=4,<5'
+      - name: Run 10-stage central candidate postmerge audit (READ ONLY, NONPUBLISHING)
+        id: central_audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_EXTENSION: ${{ inputs.expected_extension }}
+          EXPECTED_CANDIDATE_BRANCH: ${{ inputs.expected_candidate_branch }}
+          EXPECTED_CANDIDATE_PR: ${{ inputs.expected_candidate_pr }}
+          EXPECTED_MERGE_SHA: ${{ inputs.expected_merge_sha }}
+          REUSABLE_WORKFLOW_SHA: ${{ job.workflow_sha }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/central-postmerge-audit-live.py \
+            --out "$RUNNER_TEMP/central-postmerge-candidate-audit.json" \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Upload nonpublishing central postmerge candidate audit JSON artifact
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-postmerge-candidate-audit-${{ steps.central_audit.outputs.extension }}-nonpublishing
+          path: ${{ runner.temp }}/central-postmerge-candidate-audit.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Record nonpublishing audit completion
+        if: success()
+        run: |
+          echo 'MERGED_CENTRAL_CANDIDATE_NONPUBLISHING; JSON artifact only, NO boolean SHA evidence, NO signing, NO PUBLISH.' >> "$GITHUB_STEP_SUMMARY"

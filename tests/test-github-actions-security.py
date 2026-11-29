@@ -573,6 +573,107 @@ def central_publisher_errors(raw):
 
 errors.extend(central_publisher_errors((WORKFLOW_DIR / "publisher-candidate-intake.yml").read_bytes()))
 
+
+def central_postmerge_errors(caller_text: str, reusable_text: str, upload_reference: str) -> list[str]:
+    import yaml
+
+    problems: list[str] = []
+    caller = yaml.safe_load(caller_text)
+    reusable = yaml.safe_load(reusable_text)
+    if not isinstance(caller, dict) or not isinstance(reusable, dict):
+        return ["central postmerge workflows must be valid YAML mappings"]
+
+    # Caller checks: read-only, no boolean intent reference, cancel-in-progress: false, env-passed inputs
+    if "verified_signed_build_intent" in caller_text or "intent_result" in caller_text:
+        problems.append("central-postmerge-candidate-audit.yml must not reference verified_signed_build_intent")
+    if re.search(r"^\s*[a-z-]+:\s*(?:write|write-all)\s*$", caller_text, re.MULTILINE):
+        problems.append("central-postmerge-candidate-audit.yml must be strictly read-only")
+    caller_conc = caller.get("concurrency")
+    if not isinstance(caller_conc, dict) or caller_conc.get("cancel-in-progress") is not False:
+        problems.append("central-postmerge-candidate-audit.yml top-level concurrency must set cancel-in-progress: false")
+
+    caller_jobs = caller.get("jobs") or {}
+    classify = caller_jobs.get("classify_push")
+    audit_job = caller_jobs.get("audit_central_candidate")
+    if not isinstance(classify, dict) or not isinstance(audit_job, dict):
+        return problems + ["central-postmerge-candidate-audit.yml must define classify_push and audit_central_candidate"]
+    audit_conc = audit_job.get("concurrency")
+    if not isinstance(audit_conc, dict) or audit_conc.get("cancel-in-progress") is not False:
+        problems.append("audit_central_candidate concurrency must set cancel-in-progress: false")
+    if audit_job.get("uses") != "./.github/workflows/automatic-postmerge-audit-readonly.yml":
+        problems.append("audit_central_candidate must call ./.github/workflows/automatic-postmerge-audit-readonly.yml")
+    for step in classify.get("steps", []):
+        run_cmd = step.get("run", "")
+        if "${{" in run_cmd and ("github.event." in run_cmd or "inputs." in run_cmd):
+            problems.append("classify_push must pass event/input values via env:, not inline in run:")
+        action = step.get("uses", "")
+        if action and not re.fullmatch(r"actions/[a-z-]+@[a-f0-9]{40}", action):
+            problems.append(f"classify_push: invalid pinned action {action}")
+        if action and not re.search(
+            rf"^\s*(?:- )?uses:\s*{re.escape(action)}\s+# v[0-9]+\.[0-9]+\.[0-9]+\s*$",
+            caller_text,
+            re.MULTILINE,
+        ):
+            problems.append(f"classify_push: missing same-line version comment for {action}")
+
+    # Reusable checks: observe vs observe_central repository isolation, no boolean output on observe_central, artifact upload
+    if re.search(r"^\s*[a-z-]+:\s*(?:write|write-all)\s*$", reusable_text, re.MULTILINE):
+        problems.append("automatic-postmerge-audit-readonly.yml must be strictly read-only")
+    rjobs = reusable.get("jobs") or {}
+    obs = rjobs.get("observe")
+    obs_c = rjobs.get("observe_central")
+    if not isinstance(obs, dict) or not isinstance(obs_c, dict):
+        return problems + ["automatic-postmerge-audit-readonly.yml must define observe and observe_central"]
+    if "github.repository != 'pgextwin/build'" not in str(obs.get("if", "")):
+        problems.append("automatic-postmerge-audit-readonly.yml observe job must exclude pgextwin/build")
+    obs_c_if = str(obs_c.get("if", ""))
+    if "github.repository == 'pgextwin/build'" not in obs_c_if or "inputs.central_mode == true" not in obs_c_if:
+        problems.append("observe_central job must require github.repository == 'pgextwin/build' and inputs.central_mode == true")
+    if "outputs" in obs_c:
+        problems.append("observe_central job must not define job outputs (JSON artifact only)")
+    obs_c_dump = yaml.dump(obs_c)
+    if "verified_signed_build_intent" in obs_c_dump or "intent_result" in obs_c_dump:
+        problems.append("observe_central job must not reference verified_signed_build_intent or intent_result")
+
+    obs_c_steps = obs_c.get("steps") or []
+    has_artifact_upload = False
+    for step in obs_c_steps:
+        run_cmd = step.get("run", "")
+        if "${{" in run_cmd and ("inputs." in run_cmd or "github.event." in run_cmd):
+            problems.append("observe_central must pass inputs/event values via env:, not inline in run:")
+        action = step.get("uses", "")
+        if action:
+            if not re.fullmatch(r"actions/[a-z-]+@[a-f0-9]{40}", action):
+                problems.append(f"observe_central: invalid pinned action {action}")
+            if not re.search(
+                rf"^\s*(?:- )?uses:\s*{re.escape(action)}\s+# v[0-9]+\.[0-9]+\.[0-9]+\s*$",
+                reusable_text,
+                re.MULTILINE,
+            ):
+                problems.append(f"observe_central: missing same-line version comment for {action}")
+            if action == upload_reference:
+                with_block = step.get("with") or {}
+                if (
+                    str(with_block.get("name", "")).startswith("central-postmerge-candidate-audit-")
+                    and with_block.get("if-no-files-found") == "error"
+                ):
+                    has_artifact_upload = True
+    if not has_artifact_upload:
+        problems.append("observe_central must upload central-postmerge-candidate-audit-* artifact with pinned v7.0.2 action")
+    return problems
+
+
+central_postmerge_caller = WORKFLOW_DIR / "central-postmerge-candidate-audit.yml"
+central_postmerge_reusable = WORKFLOW_DIR / "automatic-postmerge-audit-readonly.yml"
+if not all(path.is_file() for path in (central_postmerge_caller, central_postmerge_reusable)) or upload_v7 is None:
+    errors.append("central postmerge workflows and validate.yml upload-artifact v7.0.2 pin are required")
+else:
+    errors.extend(central_postmerge_errors(
+        central_postmerge_caller.read_text(encoding="utf-8"),
+        central_postmerge_reusable.read_text(encoding="utf-8"),
+        upload_v7.group(1),
+    ))
+
 if errors:
     print("GitHub Actions trust policy validation failed:", file=sys.stderr)
     for error in errors:
