@@ -406,8 +406,8 @@ class CentralK3Admission(unittest.TestCase):
         write(sibling, fixture.intents[15])
         caller = (ROOT / auth.CALLER).read_text(encoding="utf-8")
         for line in ('intent="intent/$EXTENSION/$PG_MAJOR/central-signed-main-intent.json"',
-                     "--output-table evidence/claims.json", "--output evidence/audit.json",
-                     "name: central-claims-${{ matrix.extension }}-pg${{ matrix.major }}", "path: evidence/",
+                     "--output-table verify-evidence/claims.json", "--output verify-evidence/audit.json",
+                     "name: central-claims-${{ matrix.extension }}-pg${{ matrix.major }}", "path: verify-evidence/",
                      "name: central-signed-main-intent-nonpublishing", "path: intent"):
             self.assertIn(line, caller)
         for major in MAJORS:

@@ -159,7 +159,7 @@ jobs:
             --slsa-json verify-evidence/slsa.json --spdx-json verify-evidence/spdx.json --intent "$intent" \
             --expected-event "$GITHUB_EVENT_NAME" --major "$PG_MAJOR" --output-table verify-evidence/claims.json
           gh api "repos/pgextwin/build/actions/runs/$GITHUB_RUN_ID" > verify-evidence/run.json
-          python scripts/central-signed-main-audit.py --run-json evidence/run.json --intent "$intent" \
+          python scripts/central-signed-main-audit.py --run-json verify-evidence/run.json --intent "$intent" \
             --claims-report verify-evidence/claims.json --output verify-evidence/audit.json
 
       - name: Upload the claims comparison and run audit
