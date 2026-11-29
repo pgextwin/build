@@ -36,6 +36,38 @@ issuance = load_script("local-auth-issuance")
 local_auth_central = load_script("local_auth_central")
 
 
+def central_manifest_path(extension):
+    return f"extensions/{extension}/extension.json"
+
+
+def has_central_manifest(extension, *, root=ROOT):
+    try:
+        candidate_branch.validate_extension_name(extension)
+    except ValueError:
+        return False
+    ext_dir = root / "extensions" / extension
+    manifest = ext_dir / "extension.json"
+    return (not ext_dir.is_symlink() and ext_dir.is_dir()
+            and not manifest.is_symlink() and manifest.is_file())
+
+
+def route_for(repository, extension=None, *, root=ROOT):
+    if repository == receipt.BUILD:
+        try:
+            candidate_branch.validate_extension_name(extension)
+        except ValueError as exc:
+            raise receipt.Denied("central target requires a valid extension name") from exc
+        receipt.need(has_central_manifest(extension, root=root),
+                     "central extension manifest is missing from protected build main")
+        return f"pgextwin/{extension}", receipt.BUILD, central_manifest_path(extension)
+    owner, sep, ext_name = repository.partition("/")
+    receipt.need(owner == "pgextwin" and sep == "/" and bool(ext_name),
+                 "repository must be a pgextwin extension repository")
+    if extension is not None:
+        receipt.need(extension == ext_name, "extension name does not match repository")
+    return repository, None, MANIFEST
+
+
 def execution_mode(*, central_policy=None):
     if central_policy is not None:
         return central_policy.get("mode")
@@ -104,11 +136,16 @@ def select(report, context):
     lines = []
     for repository in repositories(context):
         row, mode = target(report, context, repository)
+        extension = repository.partition("/")[2]
+        central = has_central_manifest(extension)
+        target_repo = receipt.BUILD if central else repository
+        target_sha = context[1]["commit"]["sha"] if central else row["mainSha"]
         decision = "update detected" if mode == "candidate" else "no update"
-        lines.append(f"- `{repository}` at `{row['mainSha']}` — {decision}")
+        lines.append(f"- `{target_repo}` ({extension}) at `{target_sha}` — {decision}" if central
+                     else f"- `{repository}` at `{row['mainSha']}` — {decision}")
         if mode == "candidate":
-            matrix.append({"repository": repository, "sha": row["mainSha"],
-                           "extension": repository.split("/")[1]})
+            matrix.append({"repository": target_repo, "sha": target_sha,
+                           "extension": extension})
     return matrix, lines
 
 
@@ -287,6 +324,7 @@ def main():
     parser.add_argument("action", choices=("select", "plan", "propose"))
     parser.add_argument("--snapshot", required=True, type=Path)
     parser.add_argument("--repository")
+    parser.add_argument("--extension")
     parser.add_argument("--record", type=Path)
     parser.add_argument("--decision-id", type=int)
     parser.add_argument("--origin", type=Path)
@@ -310,14 +348,20 @@ def main():
             emit("GITHUB_OUTPUT", "matrix=" + json.dumps({"include": matrix}))
             emit("GITHUB_OUTPUT", "has_updates=" + str(bool(matrix)).lower())
         elif args.action == "plan":
-            record = checked_plan(report, context, args.repository, fetch=read_api)
+            fleet_repo, target_repo, manifest_path = route_for(args.repository, args.extension)
+            record = checked_plan(report, context, fleet_repo, fetch=read_api,
+                                  target_repository=target_repo, manifest_path=manifest_path)
             args.record.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
             emit("GITHUB_OUTPUT", "candidate=" + str(record["status"] == "candidate").lower())
             emit("GITHUB_OUTPUT", "authorization_mode=" + execution_mode())
-            emit("GITHUB_STEP_SUMMARY", f"`{args.repository}` candidate decision: {record['status']}")
+            target_label = f"`{target_repo}` ({args.extension})" if target_repo else f"`{fleet_repo}`"
+            emit("GITHUB_STEP_SUMMARY", f"{target_label} candidate decision: {record['status']}")
         else:
-            propose(report, context, args.repository, candidate.read(args.record), app_writer(), fetch=read_api,
-                    origin_path=args.origin, decision_id=args.decision_id, auth_evidence_path=args.auth_evidence)
+            fleet_repo, target_repo, manifest_path = route_for(args.repository, args.extension)
+            propose(report, context, fleet_repo, candidate.read(args.record), app_writer(), fetch=read_api,
+                    origin_path=args.origin, decision_id=args.decision_id,
+                    target_repository=target_repo, manifest_path=manifest_path,
+                    auth_evidence_path=args.auth_evidence)
         return 0
     except (candidate.WatchError, OSError, ValueError, KeyError, TypeError,
             local_auth.subprocess.SubprocessError) as exc:
