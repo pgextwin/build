@@ -714,6 +714,54 @@
       }
     }
   },
+  "if": {
+    "required": [
+      "admission"
+    ],
+    "properties": {
+      "admission": {
+        "type": "object",
+        "required": [
+          "issuanceMode"
+        ],
+        "properties": {
+          "issuanceMode": {
+            "const": "initial-central"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "canonicalReferences": {
+        "required": [
+          "issuerInitialAnchorRef",
+          "issuerInitialAnchorFile"
+        ]
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "canonicalReferences": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "issuerInitialAnchorRef"
+              ]
+            },
+            {
+              "required": [
+                "issuerInitialAnchorFile"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
   "$defs": {
     "sha": {
       "type": "string",

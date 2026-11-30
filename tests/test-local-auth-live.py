@@ -889,14 +889,25 @@ class CentralCandidateBindingTests(unittest.TestCase):
             with self.subTest(extension=ext):
                 upstream_repo = f"upstream/{ext}"
                 lic_bytes = f"License for {ext}\n".encode()
+                registry_doc = json.loads(registry_raw.decode("utf-8"))
+                fleet_strategy = next(
+                    row["strategy"] for row in registry_doc["entries"]
+                    if row["repository"] == f"pgextwin/{ext}"
+                )
                 ext_doc = {
                     "schemaVersion": 1, "name": ext,
                     "upstream": {"repository": upstream_repo},
                     "license": {"verifyAgainstUpstream": True},
+                    "watch": {
+                        "source": "github",
+                        "strategy": fleet_strategy,
+                        "prereleases": False,
+                    },
                 }
                 ext_raw = json.dumps(ext_doc).encode()
                 ext_blob = hashlib.sha1(f"blob {len(ext_raw)}\0".encode() + ext_raw).hexdigest()
                 state = {
+                    "registry_raw": registry_raw,
                     "tags": [],
                     "issue": {"number": 311, "state": "open"},
                     "comment": {
@@ -919,8 +930,10 @@ class CentralCandidateBindingTests(unittest.TestCase):
                         return {"path": authority.AUTHORITY, "encoding": "base64", "sha": policy_blob,
                                 "content": base64.b64encode(policy_raw).decode()}
                     if url == f"{base_api}/contents/{authority.MANIFEST}?ref={sha}":
-                        return {"path": authority.MANIFEST, "encoding": "base64", "sha": registry_blob,
-                                "content": base64.b64encode(registry_raw).decode()}
+                        cur_raw = state["registry_raw"]
+                        cur_blob = hashlib.sha1(f"blob {len(cur_raw)}\0".encode() + cur_raw).hexdigest()
+                        return {"path": authority.MANIFEST, "encoding": "base64", "sha": cur_blob,
+                                "content": base64.b64encode(cur_raw).decode()}
                     if url == f"{base_api}/git/matching-refs/tags/{ext}/":
                         return state["tags"]
                     if url == f"{base_api}/issues/311":
@@ -1000,6 +1013,31 @@ class CentralCandidateBindingTests(unittest.TestCase):
                         with self.assertRaisesRegex(authority.verifier.TicketRejected, "INVALID_INITIAL_ANCHOR"):
                             authority.prepare_initial(authority.BUILD, sha, comment_id,
                                                       fetch=fetch, now=now, extension=ext)
+                        state["issue"]["state"] = "open"
+                        # Fleet mode != "BUILD" (OFF / WATCH) refused fail-closed via fleet.decide()
+                        for disabled_mode in ("OFF", "WATCH"):
+                            mod_registry = json.loads(registry_raw.decode("utf-8"))
+                            for row in mod_registry["entries"]:
+                                if row["repository"] == f"pgextwin/{ext}":
+                                    row["mode"] = disabled_mode
+                                    row["candidateEnabled"] = False
+                            state["registry_raw"] = json.dumps(mod_registry).encode("utf-8")
+                            with self.subTest(fleet_mode=disabled_mode), self.assertRaisesRegex(
+                                authority.verifier.TicketRejected, "CANDIDATE_DISABLED"
+                            ):
+                                authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                          fetch=fetch, now=now, extension=ext)
+                        # Fleet mode == "BUILD" with candidateEnabled == False refused fail-closed
+                        mod_registry = json.loads(registry_raw.decode("utf-8"))
+                        for row in mod_registry["entries"]:
+                            if row["repository"] == f"pgextwin/{ext}":
+                                row["mode"] = "BUILD"
+                                row["candidateEnabled"] = False
+                        state["registry_raw"] = json.dumps(mod_registry).encode("utf-8")
+                        with self.assertRaises(authority.candidate.WatchError):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                      fetch=fetch, now=now, extension=ext)
+                        state["registry_raw"] = registry_raw
 
     def test_live_github_get_allows_initial_anchor_readonly_endpoints(self):
         prefix = "repos/" + live.ISSUER_REPOSITORY

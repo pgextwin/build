@@ -19,9 +19,9 @@ In `scripts/central-publisher-contract.py`, `admit()` runs `check_main()`, `chec
     4. **Authentic signing event**: `live_run["event"]` must be in `CENTRAL_AUTHENTIC_EVENTS` (`"schedule"` or `"issue_comment"`).
 
 ### Critical operational constraints discovered from code
-1. **15-minute ticket TTL (`verify-local-authorized-candidate.py`)**:
-   - `expiresAt - issuedAt <= 15 minutes` (issuer signs 10 minutes = 600s) and `now < expiresAt`.
-   - Every `publish-central` phase (`central_publisher_intake_request`, `isolated_central_formal_publisher` `prepare` and `publish`) must complete **within the ticket TTL**. Expired tickets always fail with `K3_TICKET_EXPIRED_OR_INVALID_WINDOW`.
+1. **10-minute effective ticket TTL (`sign_ticket.py`) / 15-minute verifier upper bound (`verify-local-authorized-candidate.py`)**:
+   - The issuer (`sign_ticket.py`) signs tickets with a **10-minute (600s) effective TTL**; the verifier (`verify-local-authorized-candidate.py`) enforces `expiresAt - issuedAt <= 15 minutes` as an upper bound and `now < expiresAt`.
+   - Every `publish-central` phase (`central_publisher_intake_request`, `isolated_central_formal_publisher` `prepare` and `publish`) must complete **within the 10-minute effective ticket TTL**. Expired tickets always fail with `K3_TICKET_EXPIRED_OR_INVALID_WINDOW`.
 2. **Protected `main` HEAD alignment (`check_main` / `verify_main`)**:
    - Merging an arming PR advances `pgextwin/build` `main`. Any M1 signing run produced on an older SHA will fail with `CPUB_PROTECTED_SHA_MISMATCH`. A fresh M1 signing run on the post-merge `main` HEAD is required.
 3. **Two production issuance paths (`scripts/local-auth-candidate.py`)**:
@@ -31,9 +31,9 @@ In `scripts/central-publisher-contract.py`, `admit()` runs `check_main()`, `chec
    - **Path B (`issuance_mode: initial-central`)**:
      - Dedicated, explicit issuance contract for initial central publication of already-latest extensions on `pgextwin/build` (applies generally to `pg_permissions`, `pg_bigm`, `pgaudit`, and all F3a migrations).
      - Replaces `STABLE_UPDATE_REQUIRED` + `consumer_run_id` with a two-layer freshness and anti-replay anchor:
-       1. **Owner Issue #311 command anchor**: An unedited (`created_at == updated_at`) comment on open non-PR `pgextwin/build` Issue #311 by owner `ShutenOishi` (`id == 27071164`, `type == "User"`), posted within 15 minutes of issuance (`-60s <= age <= 900s`), with exact body `/pgextwin authorize-initial ext=<ext> sha=<target_main_sha>`, combined with an initial-publication guard requiring `git/matching-refs/tags/<ext>/ == []` on `pgextwin/build`.
+       1. **Owner Issue #311 command anchor**: An unedited (`created_at == updated_at`) comment on open non-PR `pgextwin/build` Issue #311 by owner `ShutenOishi` (`id == 27071164`, `type == "User"`), posted within the 15-minute owner-comment freshness window (`INITIAL_ANCHOR_MAX_AGE`, `-60s <= age <= 900s`), with exact body `/pgextwin authorize-initial ext=<ext> sha=<target_main_sha>`, combined with an initial-publication guard requiring `git/matching-refs/tags/<ext>/ == []` on `pgextwin/build`.
        2. **Pre-signing create-only issuer anchor claim**: Before signing with `LOCAL_AUTH_SIGNING_KEY`, `pgextwin/local-auth-issuer` atomically creates `refs/initial-anchors/<owner_comment_id>` (`anchor.json`) via `scripts/claim_initial_anchor.py`. Replaying a comment ID fails closed with `ANCHOR_CONFLICT` (exit 3) before signing.
-     - Preserves every existing verification unchanged: LA1 Ed25519 signature, `refs/claims/<requestId>` (`claim.json`), epoch 2 / revocation checks, 15-minute TTL, `resolve_target_set`, `versioned_sources` byte-for-byte license verification, and ZIP/attestation byte integrity. K3 independently verifies `refs/initial-anchors/<owner_comment_id>` and `anchor.json`.
+     - Preserves every existing verification unchanged: LA1 Ed25519 signature, `refs/claims/<requestId>` (`claim.json`), epoch 2 / revocation checks, 10-minute effective ticket TTL (15-minute verifier upper bound), `resolve_target_set`, `versioned_sources` byte-for-byte license verification, and ZIP/attestation byte integrity. K3 independently verifies `refs/initial-anchors/<owner_comment_id>` and `anchor.json`.
 
 ---
 
@@ -75,7 +75,7 @@ PR-B9 (`#722`) established that `metadata/automation-fleet.json` is strictly a 2
    - `use_test_fixture`: `false`
 
 ### Path B: Initial central publication (`issuance_mode: initial-central`)
-1. **Post the owner anchor comment on `pgextwin/build` Issue #311** (must not be edited; valid for 15 minutes and single-use):
+1. **Post the owner anchor comment on `pgextwin/build` Issue #311** (must not be edited; 15-minute owner-comment freshness window via `INITIAL_ANCHOR_MAX_AGE` and single-use):
    ```text
    /pgextwin authorize-initial ext=<extension> sha=<40-hex protected main SHA>
    ```
@@ -115,7 +115,7 @@ Construct compact JSON with the exact 8 keys required by `scripts/local-auth-liv
   "ticketSha256": "<claim-result.json .ticketSha256>"
 }
 ```
-Verify that `sha256sum /tmp/issuer-ticket/ticket.json` matches `ticketSha256` and that `expiresAt` in `ticket.json` has enough remaining time within the 15-minute TTL window (10-minute default issuer lifetime).
+Verify that `sha256sum /tmp/issuer-ticket/ticket.json` matches `ticketSha256` and that `expiresAt` in `ticket.json` has enough remaining time within the 10-minute effective ticket TTL (defined by `sign_ticket.py`; verifier upper bound is 15 minutes).
 
 ---
 
@@ -132,7 +132,7 @@ Configure both items on `pgextwin/build` (at repository level, because `central_
 
 ---
 
-## 5. (d) End-to-End Live Sequence (Path B, Fitting Inside the 15-Minute TTL)
+## 5. (d) End-to-End Live Sequence (Path B, Fitting Inside the 10-Minute Effective Ticket TTL)
 
 Because M1 signing (`central-signed-main.yml`) takes several minutes and does **not** require a ticket, always complete M1 signing **before** issuing the short-lived Path B ticket:
 
@@ -140,7 +140,7 @@ Because M1 signing (`central-signed-main.yml`) takes several minutes and does **
 2. **Ensure `CENTRAL_PUBLISHER_ISSUER_READ_TOKEN` is set** as a repository secret on `pgextwin/build`.
 3. **Run M1 central signing FIRST on `<NEW_MAIN_SHA>`**:
    - Post `/pgextwin sign-main <extension>` on `pgextwin/build` Issue #311 (or wait for the scheduled run) and wait until `central-signed-main.yml` finishes with `conclusion=success`, `attempt=1`, `head_sha=<NEW_MAIN_SHA>`. Record `<NEW_SIGNING_RUN_ID>`.
-4. **Start the 15-minute TTL window — post the Path B owner anchor comment on Issue #311**:
+4. **Start the 15-minute owner-comment freshness window (`INITIAL_ANCHOR_MAX_AGE`) — post the Path B owner anchor comment on Issue #311**:
    ```text
    /pgextwin authorize-initial ext=<extension> sha=<NEW_MAIN_SHA>
    ```
@@ -150,7 +150,7 @@ Because M1 signing (`central-signed-main.yml`) takes several minutes and does **
    ```bash
    gh variable set CENTRAL_PUBLISHER_K3_ISSUANCE_POLICY -R pgextwin/build --body '<8-field-compact-json>'
    ```
-7. **Immediately post the owner publish command on `pgextwin/build` Issue #311** (Steps 5–7 together take ~3–5 minutes, well within the 10-minute issuer lifetime / 15-minute LA1 TTL):
+7. **Immediately post the owner publish command on `pgextwin/build` Issue #311** (Steps 5–7 together take ~3–5 minutes, well within the 10-minute effective ticket TTL defined by `sign_ticket.py`; the 15-minute window is `INITIAL_ANCHOR_MAX_AGE` for the owner comment and the LA1 verifier upper bound):
    ```text
    /pgextwin publish-central ext=<extension> pg=19 sha=<NEW_MAIN_SHA> run=<NEW_SIGNING_RUN_ID> attempt=1 tag=<extension>/v<version>-windows.1
    ```

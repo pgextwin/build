@@ -18,7 +18,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -1051,6 +1051,43 @@ class CentralK3Admission(unittest.TestCase):
         fixture.inputs["consumerRunId"] = 100
         fixture.resign()
         self.reject(fixture, "K3_TARGET_EXTENSION_MISMATCH")
+
+    def test_tc28_schema_enforces_admission_and_canonical_references_coupling(self):
+        path_a_result = self.fixture().verify()
+        path_b_result = self.make_path_b_fixture().verify()
+        self.assert_schema(path_a_result)
+        self.assert_schema(path_b_result)
+
+        anchor_ref = deepcopy(path_b_result["canonicalReferences"]["issuerInitialAnchorRef"])
+        anchor_file = deepcopy(path_b_result["canonicalReferences"]["issuerInitialAnchorFile"])
+
+        # Path A admission mixed with Path B canonicalReferences must be rejected
+        for name, extra_refs in (
+            ("path_a_with_both_anchor_refs", {
+                "issuerInitialAnchorRef": anchor_ref,
+                "issuerInitialAnchorFile": anchor_file,
+            }),
+            ("path_a_with_only_anchor_ref", {"issuerInitialAnchorRef": anchor_ref}),
+            ("path_a_with_only_anchor_file", {"issuerInitialAnchorFile": anchor_file}),
+        ):
+            with self.subTest(case=name):
+                mixed = deepcopy(path_a_result)
+                mixed["canonicalReferences"].update(extra_refs)
+                with self.assertRaises(ValidationError):
+                    self.assert_schema(mixed)
+
+        # Path B admission missing issuerInitialAnchorRef / issuerInitialAnchorFile must be rejected
+        for name, drop_keys in (
+            ("path_b_missing_both_anchor_refs", ("issuerInitialAnchorRef", "issuerInitialAnchorFile")),
+            ("path_b_missing_anchor_ref", ("issuerInitialAnchorRef",)),
+            ("path_b_missing_anchor_file", ("issuerInitialAnchorFile",)),
+        ):
+            with self.subTest(case=name):
+                incomplete = deepcopy(path_b_result)
+                for key in drop_keys:
+                    del incomplete["canonicalReferences"][key]
+                with self.assertRaises(ValidationError):
+                    self.assert_schema(incomplete)
 
 if __name__ == "__main__":
     unittest.main()

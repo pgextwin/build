@@ -157,6 +157,14 @@ def versioned_sources(extension, repository, target_sha, fetch, now, *, extensio
     return sources
 
 
+def _require_fleet_candidate_allowed(registry, extension_obj, watch):
+    candidate_policy = candidate.publication_policy.load_candidate_policy(ROOT)
+    allowed, _ = fleet.decide(registry, "pgextwin/" + extension_obj["name"], extension_obj, watch,
+                              "candidate", candidate_policy)
+    need(allowed, "CANDIDATE_DISABLED")
+    return candidate_policy
+
+
 def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now=None,
             extension=None, registered_extensions=None, changes=None):
     is_central = repository == BUILD
@@ -217,11 +225,8 @@ def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now
             if not isinstance(exc.__cause__, HTTPError) or exc.__cause__.code != 404:
                 raise
     watch = candidate.resolve_watch(extension_obj, legacy_watch)
-    candidate_policy = candidate.publication_policy.load_candidate_policy(ROOT)
     branch_style = candidate_branch.branch_style_for_repository(repository, extension_obj["name"])
-    allowed, _ = fleet.decide(registry, "pgextwin/" + extension_obj["name"], extension_obj, watch,
-                              "candidate", candidate_policy)
-    need(allowed, "CANDIDATE_DISABLED")
+    candidate_policy = _require_fleet_candidate_allowed(registry, extension_obj, watch)
     plan = candidate.plan(extension_obj, watch, candidate_policy, fetch=fetch,
                           lifecycle=candidate.read(ROOT / LIFECYCLE), branch_style=branch_style)
     need(plan["status"] == "candidate" and plan["updates"] and all(
@@ -371,6 +376,8 @@ def prepare_initial(repository, target_sha, owner_comment_id, *, fetch=candidate
     manifest_file = file_at(fetch, BUILD, manifest_path, target_sha)
     extension_obj = github_contents.decode_json_file(manifest_file, manifest_path)
     need(extension_obj.get("name") == extension, "INVALID_CENTRAL_EXTENSION")
+    watch = candidate.resolve_watch(extension_obj, None)
+    _require_fleet_candidate_allowed(registry, extension_obj, watch)
     need(isinstance(extension_obj.get("license"), dict)
          and extension_obj["license"].get("verifyAgainstUpstream") is True,
          "LICENSE_VERIFICATION_REQUIRED")
