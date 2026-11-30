@@ -23,6 +23,7 @@
     "pg_track_settings",
     "pgtap",
     "pldebugger",
-    "pg_partman"
+    "pg_partman",
+    "odbc_fdw"
   ]
 }
