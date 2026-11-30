@@ -157,6 +157,14 @@ def versioned_sources(extension, repository, target_sha, fetch, now, *, extensio
     return sources
 
 
+def _require_fleet_candidate_allowed(registry, extension_obj, watch):
+    candidate_policy = candidate.publication_policy.load_candidate_policy(ROOT)
+    allowed, _ = fleet.decide(registry, "pgextwin/" + extension_obj["name"], extension_obj, watch,
+                              "candidate", candidate_policy)
+    need(allowed, "CANDIDATE_DISABLED")
+    return candidate_policy
+
+
 def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now=None,
             extension=None, registered_extensions=None, changes=None):
     is_central = repository == BUILD
@@ -217,11 +225,8 @@ def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now
             if not isinstance(exc.__cause__, HTTPError) or exc.__cause__.code != 404:
                 raise
     watch = candidate.resolve_watch(extension_obj, legacy_watch)
-    candidate_policy = candidate.publication_policy.load_candidate_policy(ROOT)
     branch_style = candidate_branch.branch_style_for_repository(repository, extension_obj["name"])
-    allowed, _ = fleet.decide(registry, "pgextwin/" + extension_obj["name"], extension_obj, watch,
-                              "candidate", candidate_policy)
-    need(allowed, "CANDIDATE_DISABLED")
+    candidate_policy = _require_fleet_candidate_allowed(registry, extension_obj, watch)
     plan = candidate.plan(extension_obj, watch, candidate_policy, fetch=fetch,
                           lifecycle=candidate.read(ROOT / LIFECYCLE), branch_style=branch_style)
     need(plan["status"] == "candidate" and plan["updates"] and all(
@@ -295,23 +300,155 @@ def authorize(ticket, inputs, issuance, prepared, *, now, api=live.github_get, c
     return dict(evidence, status="AUTHORIZED_CANDIDATE", authorized=True)
 
 
+
+
+def _verify_owner_initial_comment(fetch, extension, target_sha, owner_comment_id, now):
+    verifier._positive_integer(owner_comment_id, "INVALID_INITIAL_ANCHOR")
+    issue = fetch(f"{API}{BUILD}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}")
+    need(isinstance(issue, dict)
+         and type(issue.get("number")) is int
+         and issue["number"] == local_auth_central.INITIAL_ANCHOR_ISSUE
+         and issue.get("state") == "open"
+         and "pull_request" not in issue, "INVALID_INITIAL_ANCHOR")
+    comment = fetch(f"{API}{BUILD}/issues/comments/{owner_comment_id}")
+    need(isinstance(comment, dict)
+         and type(comment.get("id")) is int and comment["id"] == owner_comment_id
+         and comment.get("issue_url") == f"{API}{BUILD}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}",
+         "INVALID_INITIAL_ANCHOR")
+    user = comment.get("user")
+    need(isinstance(user, dict)
+         and user.get("login") == local_auth_central.INITIAL_ANCHOR_OWNER
+         and type(user.get("id")) is int and user["id"] == local_auth_central.INITIAL_ANCHOR_OWNER_ID
+         and user.get("type") == "User", "INITIAL_ANCHOR_UNAUTHORIZED")
+    created_at, updated_at = comment.get("created_at"), comment.get("updated_at")
+    need(isinstance(created_at, str) and created_at == updated_at, "INITIAL_ANCHOR_EDITED")
+    created = verifier._timestamp(created_at, "INVALID_INITIAL_ANCHOR")
+    age = now - created
+    need(-local_auth_central.INITIAL_ANCHOR_FUTURE_SKEW <= age <= local_auth_central.INITIAL_ANCHOR_MAX_AGE,
+         "INITIAL_ANCHOR_STALE")
+    expected_command = local_auth_central.initial_command(extension, target_sha)
+    need(comment.get("body") == expected_command, "INVALID_INITIAL_ANCHOR")
+    return {
+        "kind": local_auth_central.INITIAL_ANCHOR_KIND,
+        "issueNumber": local_auth_central.INITIAL_ANCHOR_ISSUE,
+        "commentId": owner_comment_id,
+        "actorLogin": local_auth_central.INITIAL_ANCHOR_OWNER,
+        "actorId": local_auth_central.INITIAL_ANCHOR_OWNER_ID,
+        "createdAt": created_at,
+        "command": expected_command,
+    }
+
+
+def prepare_initial(repository, target_sha, owner_comment_id, *, fetch=candidate.api, now=None,
+                    extension=None, registered_extensions=None):
+    """Prepare Path B (initial-central) ticket bindings anchored by an owner Issue #311 command."""
+    if now is None:
+        now = datetime.now(timezone.utc)
+    need(repository == BUILD, "CENTRAL_REPOSITORY_MISMATCH")
+    need(local_auth_central.valid_extension_name(extension), "INVALID_CENTRAL_EXTENSION")
+    verifier._hex(target_sha, 40, "INVALID_MAIN_SHA")
+    central, policy = load_authority(fetch)
+    local_auth_central.validate_policy(policy, now)
+    enforce_policy(policy, now)
+    need(candidate.execute("git", "-C", str(ROOT), "rev-parse", "HEAD") == central,
+         "CENTRAL_CHECKOUT_CHANGED")
+    registry_file = file_at(fetch, BUILD, MANIFEST, central)
+    registry = github_contents.decode_json_file(registry_file, MANIFEST)
+    entries = fleet.validate(registry)
+    registered = (local_auth_central.registered_extensions(entries) if registered_extensions is None
+                  else registered_extensions)
+    local_auth_central.need(
+        isinstance(registered, (set, frozenset)) and extension in registered
+        and all(isinstance(name, str) for name in registered), "EXTENSION_NOT_REGISTERED")
+    need(protected_sha(fetch, BUILD) == target_sha and target_sha == central, "TARGET_MAIN_CHANGED")
+    repo = fetch(API + BUILD)
+    need(repo.get("full_name") == BUILD and repo.get("default_branch") == "main",
+         "TARGET_REPOSITORY_MISMATCH")
+    verifier._positive_integer(repo["id"], "TARGET_REPOSITORY_MISMATCH")
+
+    # Path B is strictly for initial central publication before any central release tag exists.
+    existing_tags = fetch(f"{API}{BUILD}/git/matching-refs/tags/{quote(extension, safe='')}/")
+    need(isinstance(existing_tags, list), "INITIAL_TAG_CHECK_FAILED")
+    need(len(existing_tags) == 0, "INITIAL_RELEASE_ALREADY_EXISTS")
+
+    anchor = _verify_owner_initial_comment(fetch, extension, target_sha, owner_comment_id, now)
+    manifest_path = f"extensions/{extension}/extension.json"
+    manifest_file = file_at(fetch, BUILD, manifest_path, target_sha)
+    extension_obj = github_contents.decode_json_file(manifest_file, manifest_path)
+    need(extension_obj.get("name") == extension, "INVALID_CENTRAL_EXTENSION")
+    watch = candidate.resolve_watch(extension_obj, None)
+    _require_fleet_candidate_allowed(registry, extension_obj, watch)
+    need(isinstance(extension_obj.get("license"), dict)
+         and extension_obj["license"].get("verifyAgainstUpstream") is True,
+         "LICENSE_VERIFICATION_REQUIRED")
+    local_auth_central.enforce_central_initial(
+        policy=policy, repository=BUILD, extension=extension,
+        registered_extensions=registered, target_sha=target_sha, now=now)
+    sources = versioned_sources(extension_obj, BUILD, target_sha, fetch, now,
+                                extension_name=extension)
+    need(protected_sha(fetch, BUILD) == central, "PROTECTED_MAIN_CHANGED")
+    inputs = {
+        "operation": "candidate",
+        "issuanceMode": local_auth_central.INITIAL_ISSUANCE_MODE,
+        "repository": BUILD,
+        "extension": extension,
+        "targetMainSha": target_sha,
+        "initialAnchor": anchor,
+        "sources": sources,
+        "centralScope": local_auth_central.central_initial_scope(extension),
+    }
+    bindings = {
+        "operation": "candidate", "repository": BUILD, "repositoryId": repo["id"],
+        "targetMainSha": target_sha, "policySha": central, "centralMainSha": central,
+        "verifierSha": central, "manifestBlob": manifest_file["sha"],
+        "upstreamSourcesSha256": hashlib.sha256(verifier.canonical_json(sources)).hexdigest(),
+        "issuerKeyId": policy["issuerKeyId"], "policyEpoch": policy["policyEpoch"],
+    }
+    anchor_record = {
+        "mode": local_auth_central.INITIAL_ISSUANCE_MODE,
+        "repository": BUILD,
+        "extension": extension,
+        "targetMainSha": target_sha,
+        "ownerCommentId": owner_comment_id,
+        "commentCreatedAt": anchor["createdAt"],
+        "policyEpoch": policy["policyEpoch"],
+    }
+    return policy, frozenset(entries), bindings, verifier.canonical_json(inputs), anchor_record
+
+
 if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("fleet-candidate", local_auth_central.INITIAL_ISSUANCE_MODE),
+                        default="fleet-candidate")
     parser.add_argument("--repository", required=True)
     parser.add_argument("--target", required=True)
-    parser.add_argument("--consumer-run", required=True, type=int)
+    parser.add_argument("--consumer-run", type=int)
+    parser.add_argument("--owner-comment-id", type=int)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--extension")
     args = parser.parse_args()
     try:
-        policy, _, bindings, inputs = prepare(args.repository, args.target, args.consumer_run,
-                                              extension=args.extension)
-        args.output.mkdir(exist_ok=True)
-        (args.output / "inputs.json").write_bytes(inputs)
-        (args.output / "bindings.json").write_bytes(verifier.canonical_json(bindings))
-        (args.output / "issuer-public-key.txt").write_text(policy["issuerPublicKey"] + "\n")
+        if args.mode == local_auth_central.INITIAL_ISSUANCE_MODE:
+            need(args.consumer_run is None, "INVALID_ISSUANCE_MODE_INPUTS")
+            need(args.owner_comment_id is not None, "INVALID_INITIAL_ANCHOR")
+            policy, _, bindings, inputs, anchor_record = prepare_initial(
+                args.repository, args.target, args.owner_comment_id, extension=args.extension)
+            args.output.mkdir(exist_ok=True)
+            (args.output / "inputs.json").write_bytes(inputs)
+            (args.output / "bindings.json").write_bytes(verifier.canonical_json(bindings))
+            (args.output / "issuer-public-key.txt").write_text(policy["issuerPublicKey"] + "\n")
+            (args.output / "initial-anchor.json").write_bytes(verifier.canonical_json(anchor_record))
+        else:
+            need(args.owner_comment_id is None, "INVALID_ISSUANCE_MODE_INPUTS")
+            need(args.consumer_run is not None, "INVALID_CONSUMER_RUN")
+            policy, _, bindings, inputs = prepare(args.repository, args.target, args.consumer_run,
+                                                  extension=args.extension)
+            args.output.mkdir(exist_ok=True)
+            (args.output / "inputs.json").write_bytes(inputs)
+            (args.output / "bindings.json").write_bytes(verifier.canonical_json(bindings))
+            (args.output / "issuer-public-key.txt").write_text(policy["issuerPublicKey"] + "\n")
     except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
         print("Local authorization candidate refused: " + str(exc), file=sys.stderr)
         sys.exit(1)

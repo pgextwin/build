@@ -51,6 +51,16 @@ P3_ROOTS = frozenset({"scripts", "common", "windows", "tests", "schema"})
 PATH_DENIAL_ORDER = ("P5", "P7", "P4", "P3", "P6")
 BINDING_MISMATCH = "RUN_CLAIM_CHANGE_BINDING_MISMATCH"
 CENTRAL_SCOPE_UNIT = "extension"
+INITIAL_ISSUANCE_MODE = "initial-central"
+INITIAL_ANCHOR_KIND = "owner_issue_comment"
+INITIAL_ANCHOR_ISSUE = 311
+INITIAL_ANCHOR_OWNER = "ShutenOishi"
+INITIAL_ANCHOR_OWNER_ID = 27071164
+INITIAL_ANCHOR_MAX_AGE = timedelta(minutes=15)
+INITIAL_ANCHOR_FUTURE_SKEW = timedelta(seconds=60)
+INITIAL_ANCHOR_FIELDS = frozenset({
+    "kind", "issueNumber", "commentId", "actorLogin", "actorId", "createdAt", "command",
+})
 CENTRAL_RATE_LIMITS = {
     "maxUnresolvedCandidatesPerRepository": 1,
     "candidateAuthorizationsPerRepositoryPer15Minutes": 1,
@@ -208,6 +218,31 @@ def central_scope(extension, branch):
             "allowedPaths": [manifest], "operation": "candidate", "publication": False}
 
 
+def initial_command(extension, target_sha):
+    need(valid_extension_name(extension), "INVALID_EXTENSION_NAME")
+    verifier._hex(target_sha, 40, "INVALID_MAIN_SHA")
+    return f"/pgextwin authorize-initial ext={extension} sha={target_sha}"
+
+
+def central_initial_scope(extension):
+    manifest = f"extensions/{extension}/extension.json"
+    return {"extension": extension, "manifestPath": manifest,
+            "issuanceMode": INITIAL_ISSUANCE_MODE,
+            "allowedPaths": [manifest], "operation": "candidate", "publication": False}
+
+
+def validate_initial_anchor(anchor, *, extension, target_sha, code="INVALID_INITIAL_ANCHOR"):
+    need(type(anchor) is dict and set(anchor) == INITIAL_ANCHOR_FIELDS, code)
+    need(anchor["kind"] == INITIAL_ANCHOR_KIND, code)
+    need(type(anchor["issueNumber"]) is int and anchor["issueNumber"] == INITIAL_ANCHOR_ISSUE, code)
+    verifier._positive_integer(anchor["commentId"], code)
+    need(anchor["actorLogin"] == INITIAL_ANCHOR_OWNER
+         and type(anchor["actorId"]) is int and anchor["actorId"] == INITIAL_ANCHOR_OWNER_ID, code)
+    verifier._timestamp(anchor["createdAt"], code)
+    need(anchor["command"] == initial_command(extension, target_sha), code)
+    return anchor
+
+
 def _check_branch(branch, extension, expected_candidate_id, allow_legacy_reuse):
     try:
         parsed = parse_branch(branch, expected_extension=None, allow_legacy=allow_legacy_reuse,
@@ -353,3 +388,79 @@ def enforce_central_candidate(*, policy, repository, extension, registered_exten
         _check_binding(auth_binding, policy, extension, branch, changes,
                        allow_legacy_reuse=allow_legacy_reuse)
     return build_run_claim_change_evidence(policy, extension, branch, scope_mode, paths, kinds, auth_binding)
+
+
+def _check_initial_binding(binding, policy, extension, target_sha):
+    need(type(binding) is dict, BINDING_MISMATCH)
+    ticket, inputs, live = (binding.get(key) for key in ("ticket", "inputs_obj", "live_evidence"))
+    need(all(type(obj) is dict for obj in (ticket, inputs, live)), BINDING_MISMATCH)
+    verifier._positive_integer(ticket.get("policyEpoch"), BINDING_MISMATCH)
+    need(ticket.get("operation") == inputs.get("operation") == "candidate"
+         and inputs.get("issuanceMode") == INITIAL_ISSUANCE_MODE
+         and inputs.get("extension") == extension
+         and inputs.get("targetMainSha") == target_sha
+         and ticket.get("repository") == inputs.get("repository") == CENTRAL_REPOSITORY
+         and ticket.get("targetMainSha") == target_sha
+         and ticket.get("centralMainSha") == target_sha
+         and ticket.get("policyEpoch") == policy["policyEpoch"]
+         and ticket.get("issuerKeyId") == policy["issuerKeyId"], BINDING_MISMATCH)
+    comment_id = binding.get("owner_comment_id")
+    verifier._positive_integer(comment_id, BINDING_MISMATCH)
+    anchor = validate_initial_anchor(inputs.get("initialAnchor"), extension=extension,
+                                     target_sha=target_sha, code=BINDING_MISMATCH)
+    need(anchor["commentId"] == comment_id, BINDING_MISMATCH)
+
+    verifier._hex(ticket.get("requestId"), 32, BINDING_MISMATCH)
+    need(live.get("authorized") is False and live.get("publication") is False
+         and live.get("requestId") == ticket["requestId"], BINDING_MISMATCH)
+    verifier._positive_integer(live.get("issuerRunId"), BINDING_MISMATCH)
+    need(live.get("issuerRepository") == live_verifier.ISSUER_REPOSITORY
+         and type(live.get("issuerRunAttempt")) is int and live["issuerRunAttempt"] == 1,
+         BINDING_MISMATCH)
+    verifier._hex(live.get("claimCommitSha"), 40, BINDING_MISMATCH)
+    verifier._hex(live.get("ticketSha256"), 64, BINDING_MISMATCH)
+
+    scope = inputs.get("centralScope")
+    need(type(scope) is dict and scope == central_initial_scope(extension)
+         and scope["publication"] is False, BINDING_MISMATCH)
+    try:
+        inputs_sha = hashlib.sha256(canonical_json(inputs)).hexdigest()
+    except ValueError as exc:
+        raise TicketRejected(BINDING_MISMATCH) from exc
+    need(ticket.get("inputsSha256") == inputs_sha, BINDING_MISMATCH)
+
+
+def enforce_central_initial(*, policy, repository, extension, registered_extensions, target_sha,
+                            now=None, operation="candidate", publication=False,
+                            auth_binding=None, require_binding=False):
+    """Enforce policy, identity, and live binding for Path B initial central issuance."""
+    ticket = auth_binding.get("ticket") if type(auth_binding) is dict else None
+    validate_policy(policy, datetime.now(timezone.utc) if now is None else now, ticket)
+    need(publication is False, "PUBLICATION_DENIED")
+    need(operation == "candidate", "OPERATION_NOT_ALLOWED")
+    need(repository == CENTRAL_REPOSITORY, "CENTRAL_REPOSITORY_MISMATCH")
+    need(valid_extension_name(extension), "INVALID_EXTENSION_NAME")
+    verifier._hex(target_sha, 40, "INVALID_MAIN_SHA")
+    need(isinstance(registered_extensions, (set, frozenset))
+         and extension in registered_extensions
+         and all(isinstance(name, str) for name in registered_extensions), "EXTENSION_NOT_REGISTERED")
+    if require_binding or auth_binding is not None:
+        _check_initial_binding(auth_binding, policy, extension, target_sha)
+    manifest = f"extensions/{extension}/extension.json"
+    initial_anchor = issuer_run = claim = None
+    if auth_binding is not None:
+        live = auth_binding["live_evidence"]
+        initial_anchor = {"repository": CENTRAL_REPOSITORY, "issueNumber": INITIAL_ANCHOR_ISSUE,
+                          "commentId": auth_binding["owner_comment_id"]}
+        issuer_run = {"repository": live["issuerRepository"], "runId": live["issuerRunId"],
+                      "attempt": live["issuerRunAttempt"]}
+        claim = {key: live[key] for key in ("requestId", "claimCommitSha", "ticketSha256")}
+    return {
+        "schemaVersion": 1, "status": "AUTHORIZED_CENTRAL_INITIAL",
+        "authorized": True, "publication": False, "operation": "candidate",
+        "issuanceMode": INITIAL_ISSUANCE_MODE, "repository": CENTRAL_REPOSITORY,
+        "policy": {key: policy[key] for key in ("mode", "policyEpoch", "issuerKeyId")},
+        "initialAnchor": initial_anchor, "issuerRun": issuer_run, "claim": claim,
+        "target": {"extension": extension, "targetMainSha": target_sha,
+                   "paths": [manifest], "pathClasses": ["P1"]},
+    }

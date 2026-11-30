@@ -789,5 +789,61 @@ class Boundary(unittest.TestCase):
                                                         now=NOW, attestation_check=f.attest))
 
 
+    def test_TC_26_path_b_initial_central_ticket_passes_central_publisher_intake(self):
+        f = self.fixture()
+        comment_id = 888999
+        anchor_commit = "8" * 40
+        anchor = {
+            "kind": c.k3.local_auth_central.INITIAL_ANCHOR_KIND,
+            "issueNumber": c.k3.local_auth_central.INITIAL_ANCHOR_ISSUE,
+            "commentId": comment_id,
+            "actorLogin": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER,
+            "actorId": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
+            "createdAt": "2026-11-28T15:25:00Z",
+            "command": c.k3.local_auth_central.initial_command(f.k3.extension, MAIN),
+        }
+        f.k3.inputs = {
+            "operation": "candidate",
+            "issuanceMode": c.k3.local_auth_central.INITIAL_ISSUANCE_MODE,
+            "repository": c.REPOSITORY,
+            "extension": f.k3.extension,
+            "targetMainSha": MAIN,
+            "initialAnchor": anchor,
+            "sources": list(f.k3.sources.values()),
+            "centralScope": c.k3.local_auth_central.central_initial_scope(f.k3.extension),
+        }
+        anchor_doc = {
+            "mode": c.k3.local_auth_central.INITIAL_ISSUANCE_MODE,
+            "repository": c.REPOSITORY,
+            "extension": f.k3.extension,
+            "targetMainSha": MAIN,
+            "ownerCommentId": comment_id,
+            "commentCreatedAt": anchor["createdAt"],
+            "policyEpoch": f.k3.authority["policyEpoch"],
+            "issuerRepository": c.k3.live.ISSUER_REPOSITORY,
+            "issuerRunId": str(f.k3.issuance["runId"]),
+            "issuerRunAttempt": "1",
+            "recordedAt": "2026-11-28T15:29:55Z",
+        }
+        prefix = f"repos/{c.k3.live.ISSUER_REPOSITORY}"
+        f.k3.issuer[f"{prefix}/git/ref/initial-anchors/{comment_id}"] = {
+            "ref": f"refs/initial-anchors/{comment_id}",
+            "object": {"type": "commit", "sha": anchor_commit},
+        }
+        f.k3.issuer[f"{prefix}/contents/anchor.json?ref={anchor_commit}"] = previous["contents"](
+            "anchor.json", c.k3.ticket_verifier.canonical_json(anchor_doc))
+        f.k3.resign()
+        f.args.ticket.write_bytes(f.k3.raw_ticket)
+        f.args.inputs.write_bytes(f.k3.raw_inputs)
+        previous["write"](f.args.issuance_policy, f.k3.issuance)
+
+        document = intake.intake(f.args, f, SimpleNamespace(get=f.k3.issuer_api), f.env, now=NOW, attestation_check=f.attest)
+        self.assertEqual(document["request"], f.request)
+
+        # Removing the issuer initial-anchor ref must fail closed with CPUB_K3_ADMISSION_DENIED.
+        del f.k3.issuer[f"{prefix}/git/ref/initial-anchors/{comment_id}"]
+        self.denied(c.K3, lambda: intake.intake(f.args, f, SimpleNamespace(get=f.k3.issuer_api), f.env,
+                                                now=NOW, attestation_check=f.attest))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

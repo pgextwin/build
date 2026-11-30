@@ -55,6 +55,8 @@ AUTHORITY_FIELDS = {"schemaVersion", "mode", "policyEpoch", "issuerKeyId", "issu
                     "targetSet", "allowedOperations", "publication", "boundaries", "rateLimits"}
 RATE_LIMITS = local_auth_central.CENTRAL_RATE_LIMITS
 INPUT_FIELDS = {"operation", "consumerRunId", "repository", "plan", "sources", "centralScope"}
+INITIAL_INPUT_FIELDS = {"operation", "issuanceMode", "repository", "extension",
+                        "targetMainSha", "initialAnchor", "sources", "centralScope"}
 AUDIT_FILES = {"audit.json", "claims.json", "run.json", "slsa.json", "spdx.json"}
 CHECKS = ("authorityPresent", "targetExtension", "postgresqlSeries", "operation",
           "validityWindow", "signature", "targetSha", "signingRunBinding", "nonPublishing")
@@ -244,8 +246,60 @@ def verify_claim(ticket, inputs_bytes, authority, repositories, now, issuance_po
                                            "claim.json", claim_file["sha"], raw_claim)
 
 
+def verify_initial_anchor_claim(issuer_api, anchor, extension, ticket_base_sha, ticket,
+                                authority, evidence, references):
+    comment_id = anchor["commentId"]
+    prefix = f"repos/{live.ISSUER_REPOSITORY}"
+    with reject_as("K3_CLAIM_INVALID"):
+        ref = auth.object_or_empty(issuer_api(f"{prefix}/git/ref/initial-anchors/{comment_id}"))
+        obj = auth.object_or_empty(ref.get("object"))
+        anchor_commit = obj.get("sha")
+        require(ref.get("ref") == f"refs/initial-anchors/{comment_id}"
+                and obj.get("type") == "commit"
+                and auth.matches(auth.SHA, anchor_commit), "K3_CLAIM_INVALID")
+        anchor_file = auth.object_or_empty(
+            issuer_api(f"{prefix}/contents/anchor.json?ref={anchor_commit}"))
+        require(anchor_file.get("type") == "file" and anchor_file.get("path") == "anchor.json"
+                and anchor_file.get("encoding") == "base64", "K3_CLAIM_INVALID")
+        raw_anchor = github_contents.decode_file(anchor_file, "anchor.json")
+        anchor_doc = json_object(raw_anchor)
+        require(ticket_verifier.canonical_json(anchor_doc) == raw_anchor, "K3_CLAIM_INVALID")
+        expected_anchor = {
+            "mode": local_auth_central.INITIAL_ISSUANCE_MODE,
+            "repository": REPOSITORY,
+            "extension": extension,
+            "targetMainSha": ticket_base_sha,
+            "ownerCommentId": comment_id,
+            "commentCreatedAt": anchor["createdAt"],
+            "policyEpoch": authority["policyEpoch"],
+            "issuerRepository": live.ISSUER_REPOSITORY,
+            "issuerRunId": str(evidence["issuerRunId"]),
+            "issuerRunAttempt": "1",
+        }
+        require(set(anchor_doc) == set(expected_anchor) | {"recordedAt"}
+                and all(anchor_doc.get(key) == value for key, value in expected_anchor.items()),
+                "K3_CLAIM_INVALID")
+        recorded = ticket_verifier._timestamp(anchor_doc["recordedAt"])
+        comment_created = ticket_verifier._timestamp(anchor["createdAt"])
+        issued = ticket_verifier._timestamp(ticket["issuedAt"])
+        expires = ticket_verifier._timestamp(ticket["expiresAt"])
+        skew = local_auth_central.INITIAL_ANCHOR_FUTURE_SKEW
+        max_age = local_auth_central.INITIAL_ANCHOR_MAX_AGE
+        require(-skew <= (issued - comment_created) <= max_age
+                and comment_created - skew <= recorded <= issued + skew
+                and recorded < expires, "K3_CLAIM_INVALID")
+    references["issuerInitialAnchorRef"] = {
+        "repository": live.ISSUER_REPOSITORY,
+        "ref": f"refs/initial-anchors/{comment_id}",
+        "commitSha": anchor_commit,
+    }
+    references["issuerInitialAnchorFile"] = file_reference(
+        live.ISSUER_REPOSITORY, anchor_commit, "anchor.json", anchor_file["sha"], raw_anchor)
+    return anchor_commit
+
+
 def verify_scope(ticket, inputs, extension, manifest, ticket_base_sha, manifest_blob,
-                 authority, registered, now, evidence):
+                 authority, registered, now, evidence, *, issuer_api=None, references=None):
     code = "K3_TARGET_EXTENSION_MISMATCH"
     require(ticket["repository"] == REPOSITORY, code)
     require(all(ticket[key] == ticket_base_sha
@@ -253,6 +307,32 @@ def verify_scope(ticket, inputs, extension, manifest, ticket_base_sha, manifest_
             and ticket["manifestBlob"] == manifest_blob, "K3_SHA_MISMATCH")
     require(not has_j05(inputs), "K3_J05_FORBIDDEN")
     require(inputs.get("operation") == "candidate", "K3_OPERATION_NOT_ALLOWED")
+    if inputs.get("issuanceMode") == local_auth_central.INITIAL_ISSUANCE_MODE:
+        require(inputs.keys() == INITIAL_INPUT_FIELDS and inputs["repository"] == REPOSITORY
+                and inputs["extension"] == extension, code)
+        require(inputs["targetMainSha"] == ticket_base_sha, "K3_SHA_MISMATCH")
+        scope = auth.object_or_empty(inputs["centralScope"])
+        require(isinstance(inputs["centralScope"], dict), code)
+        require(scope.get("publication") is False, "K3_PUBLICATION_FORBIDDEN")
+        with reject_as(code):
+            anchor = local_auth_central.validate_initial_anchor(
+                inputs["initialAnchor"], extension=extension, target_sha=ticket_base_sha, code=code)
+        require(scope == local_auth_central.central_initial_scope(extension), code)
+        require(sha256(ticket_verifier.canonical_json(inputs["sources"])) == ticket["upstreamSourcesSha256"],
+                "K3_SHA_MISMATCH")
+        with reject_as(code):
+            local_auth_central.enforce_central_initial(
+                policy=authority, repository=REPOSITORY, extension=extension,
+                registered_extensions=registered, target_sha=ticket_base_sha,
+                now=now, require_binding=True,
+                auth_binding={"ticket": ticket, "inputs_obj": inputs, "live_evidence": evidence,
+                              "owner_comment_id": anchor["commentId"]})
+        require(issuer_api is not None and references is not None, "K3_CLAIM_INVALID")
+        anchor_commit = verify_initial_anchor_claim(
+            issuer_api, anchor, extension, ticket_base_sha, ticket, authority, evidence, references)
+        return {"mode": local_auth_central.INITIAL_ISSUANCE_MODE, "extension": extension,
+                "anchor": anchor, "anchorCommitSha": anchor_commit}
+
     require(inputs.keys() == INPUT_FIELDS and inputs["repository"] == REPOSITORY, code)
     plan = auth.object_or_empty(inputs["plan"])
     scope = auth.object_or_empty(inputs["centralScope"])
@@ -273,7 +353,7 @@ def verify_scope(ticket, inputs, extension, manifest, ticket_base_sha, manifest_
             expected_candidate_id=branch.candidate_id, now=now, require_binding=True,
             auth_binding={"ticket": ticket, "inputs_obj": inputs, "live_evidence": evidence,
                           "consumer_run_id": inputs["consumerRunId"]})
-    return branch
+    return {"mode": "fleet-candidate", "extension": branch.extension, "branch": branch}
 
 
 def verify_series(declaration, admission, lifecycle, inputs, extension, now):
@@ -446,7 +526,7 @@ def verify_zips(dist_dir, declaration, admission, sources, signing):
     return {major: (name, *identities[major]) for major, name in names.items()}
 
 
-def build_result(*, now, references, authority, ticket, ticket_base_sha, inputs, branch, claim,
+def build_result(*, now, references, authority, ticket, ticket_base_sha, inputs, scope_info, claim,
                  evidence, issuance_policy, upstream, sources, signing, identities):
     first_intent = next(iter(signing.values()))[0]
     main_sha = first_intent["head_sha"]
@@ -471,7 +551,7 @@ def build_result(*, now, references, authority, ticket, ticket_base_sha, inputs,
         name, digest, size = identities[major]
         results.append({
             "zipName": name, "zipSha256": digest, "zipSizeBytes": size,
-            "extension": branch.extension, "postgresqlMajor": major,
+            "extension": scope_info["extension"], "postgresqlMajor": major,
             "upstreamRepository": upstream, "upstreamRef": source["ref"],
             "upstreamVersion": source["version"], "upstreamCommitSha": source["commit"],
             "upstreamTarballSha256": signing[major][0]["upstream_tarball_sha256"],
@@ -496,11 +576,18 @@ def build_result(*, now, references, authority, ticket, ticket_base_sha, inputs,
             "signingEvent": first_intent["authentic_event"], "signingActor": first_intent["actor_login"],
         },
         "admission": {
-            "extension": branch.extension, "operation": "candidate", "publication": False,
-            "branch": branch.branch, "candidateId": branch.candidate_id, "requestId": request_id,
+            "extension": scope_info["extension"], "operation": "candidate", "publication": False,
+            **({
+                "issuanceMode": local_auth_central.INITIAL_ISSUANCE_MODE,
+                "initialAnchor": {**scope_info["anchor"], "anchorCommitSha": scope_info["anchorCommitSha"]},
+            } if scope_info["mode"] == local_auth_central.INITIAL_ISSUANCE_MODE else {
+                "branch": scope_info["branch"].branch,
+                "candidateId": scope_info["branch"].candidate_id,
+                "consumerRunId": inputs["consumerRunId"],
+            }),
+            "requestId": request_id,
             "ticketSha256": evidence["ticketSha256"], "inputsSha256": ticket["inputsSha256"],
             "upstreamSourcesSha256": ticket["upstreamSourcesSha256"],
-            "consumerRunId": inputs["consumerRunId"],
             "delegationWindow": {"startsAt": authority["delegationStartsAt"],
                                  "endsAt": authority["delegationEndsAt"]},
             "ticketWindow": {key: ticket[key] for key in ("issuedAt", "notBefore", "expiresAt")},
@@ -574,8 +661,9 @@ def verify_central_k3_admission(*, extension, central_main_sha, reusable_pin_sha
         fetch_central_protected_snapshot(central_api, ticket_base_sha, manifest,
                                          references, binding, "K3_SHA_MISMATCH")
     inputs = json_object(raw_inputs_bytes)
-    branch = verify_scope(ticket, inputs, extension, manifest, ticket_base_sha,
-                          references[binding]["blobSha"], authority, registered, now, evidence)
+    scope_info = verify_scope(ticket, inputs, extension, manifest, ticket_base_sha,
+                              references[binding]["blobSha"], authority, registered, now, evidence,
+                              issuer_api=issuer_api, references=references)
 
     # 5. Verify the declared versions and the exact admitted, maintained series.
     admission_raw = fetch_central_protected_snapshot(central_api, central_main_sha, ADMISSION_PATH,
@@ -605,7 +693,7 @@ def verify_central_k3_admission(*, extension, central_main_sha, reusable_pin_sha
     # 9. Produce deterministic schema-checked evidence.
     with reject_as("K3_RESULT_SCHEMA_INVALID"):
         return build_result(now=now, references=references, authority=authority, ticket=ticket,
-                            ticket_base_sha=ticket_base_sha, inputs=inputs, branch=branch, claim=claim,
+                            ticket_base_sha=ticket_base_sha, inputs=inputs, scope_info=scope_info, claim=claim,
                             evidence=evidence, issuance_policy=issuance_policy, upstream=upstream,
                             sources=sources, signing=signing, identities=identities)
 

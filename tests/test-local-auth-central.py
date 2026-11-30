@@ -364,5 +364,80 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
                       auth_binding=binding | {"consumer_run_id": 999}, require_binding=True)
 
 
+    def test_path_b_initial_central_scope_anchor_and_binding_enforcement(self):
+        target_sha = "a" * 40
+        comment_id = 424242
+        command = central.initial_command(EXTENSION, target_sha)
+        self.assertEqual(command, f"/pgextwin authorize-initial ext={EXTENSION} sha={target_sha}")
+        anchor = {
+            "kind": central.INITIAL_ANCHOR_KIND,
+            "issueNumber": central.INITIAL_ANCHOR_ISSUE,
+            "commentId": comment_id,
+            "actorLogin": central.INITIAL_ANCHOR_OWNER,
+            "actorId": central.INITIAL_ANCHOR_OWNER_ID,
+            "createdAt": "2026-11-29T00:00:00Z",
+            "command": command,
+        }
+        scope = central.central_initial_scope(EXTENSION)
+        self.assertEqual(scope["issuanceMode"], central.INITIAL_ISSUANCE_MODE)
+        self.assertIs(scope["publication"], False)
+        inputs = {
+            "operation": "candidate",
+            "issuanceMode": central.INITIAL_ISSUANCE_MODE,
+            "repository": central.CENTRAL_REPOSITORY,
+            "extension": EXTENSION,
+            "targetMainSha": target_sha,
+            "initialAnchor": anchor,
+            "sources": [],
+            "centralScope": scope,
+        }
+        request_id = "f" * 32
+        ticket = {
+            "operation": "candidate",
+            "repository": central.CENTRAL_REPOSITORY,
+            "requestId": request_id,
+            "targetMainSha": target_sha,
+            "centralMainSha": target_sha,
+            "policyEpoch": POLICY["policyEpoch"],
+            "issuerKeyId": POLICY["issuerKeyId"],
+            "inputsSha256": hashlib.sha256(central.canonical_json(inputs)).hexdigest(),
+        }
+        live = {
+            "authorized": False,
+            "publication": False,
+            "requestId": request_id,
+            "issuerRepository": "pgextwin/local-auth-issuer",
+            "issuerRunId": 120,
+            "issuerRunAttempt": 1,
+            "claimCommitSha": "c" * 40,
+            "ticketSha256": "d" * 64,
+        }
+        binding = {"ticket": ticket, "inputs_obj": inputs, "live_evidence": live,
+                   "owner_comment_id": comment_id}
+        evidence = central.enforce_central_initial(
+            policy=POLICY, repository=central.CENTRAL_REPOSITORY, extension=EXTENSION,
+            registered_extensions={EXTENSION, "pgaudit", "pg_permissions"},
+            target_sha=target_sha, now=NOW, auth_binding=binding, require_binding=True)
+        self.assertEqual(evidence["status"], "AUTHORIZED_CENTRAL_INITIAL")
+        self.assertEqual(evidence["issuanceMode"], central.INITIAL_ISSUANCE_MODE)
+        self.assertIs(evidence["authorized"], True)
+        self.assertIs(evidence["publication"], False)
+        self.assertEqual(evidence["initialAnchor"]["commentId"], comment_id)
+
+        for bad_binding in (
+            binding | {"owner_comment_id": comment_id + 1},
+            binding | {"inputs_obj": dict(inputs, issuanceMode="fleet-candidate")},
+            binding | {"inputs_obj": dict(inputs, initialAnchor=dict(anchor, actorId=1))},
+            binding | {"inputs_obj": dict(inputs, centralScope=dict(scope, publication=True))},
+            binding | {"ticket": dict(ticket, inputsSha256="0" * 64)},
+            binding | {"live_evidence": dict(live, authorized=True)},
+        ):
+            with self.subTest(bad_binding=bad_binding), self.assertRaises(central.TicketRejected) as caught:
+                central.enforce_central_initial(
+                    policy=POLICY, repository=central.CENTRAL_REPOSITORY, extension=EXTENSION,
+                    registered_extensions={EXTENSION}, target_sha=target_sha, now=NOW,
+                    auth_binding=bad_binding, require_binding=True)
+            self.assertEqual(caught.exception.code, central.BINDING_MISMATCH)
+
 if __name__ == "__main__":
     unittest.main()

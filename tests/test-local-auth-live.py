@@ -851,5 +851,212 @@ class CentralCandidateBindingTests(unittest.TestCase):
         self.assertEqual(result["status"], "AUTHORIZED_CANDIDATE")
 
 
+    def test_path_b_prepare_initial_positive_for_pilots_and_negatives(self):
+        from datetime import datetime, timedelta, timezone
+        sha = "a" * 40
+        now = datetime(2026, 11, 29, 12, 5, 0, tzinfo=timezone.utc)
+        comment_id = 777888
+        base_api = authority.API + authority.BUILD
+        policy = json.loads((ROOT / "metadata/local-candidate-authority.json").read_text(encoding="utf-8"))
+        registry_raw = (ROOT / authority.MANIFEST).read_bytes()
+        registry_blob = hashlib.sha1(f"blob {len(registry_raw)}\0".encode() + registry_raw).hexdigest()
+        policy_raw = (ROOT / authority.AUTHORITY).read_bytes()
+        policy_blob = hashlib.sha1(f"blob {len(policy_raw)}\0".encode() + policy_raw).hexdigest()
+
+        def b64_file(path, raw):
+            blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+            return {"path": path, "encoding": "base64", "size": len(raw), "sha": blob,
+                    "content": base64.b64encode(raw).decode()}
+
+        for ext, matrix_entries in (
+            ("pg_permissions", [
+                {"major": 15, "upstreamCommit": "1" * 40, "upstreamRef": "REL_1_6", "upstreamVersion": "1.6",
+                 "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"}]},
+                {"major": 19, "upstreamCommit": "1" * 40, "upstreamRef": "REL_1_6", "upstreamVersion": "1.6",
+                 "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"}]},
+            ]),
+            ("pg_bigm", [
+                {"major": 17, "upstreamCommit": "2" * 40, "upstreamRef": "v1.2-20240606", "upstreamVersion": "1.2",
+                 "licenseFiles": [{"repositoryPath": "licenses/COPYRIGHT", "upstreamPath": "COPYRIGHT"}]},
+            ]),
+            ("pgaudit", [
+                {"major": 15, "upstreamCommit": "3" * 40, "upstreamRef": "1.7.0", "upstreamVersion": "1.7.0",
+                 "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"}]},
+                {"major": 19, "upstreamCommit": "4" * 40, "upstreamRef": "19.0", "upstreamVersion": "19.0",
+                 "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"}]},
+            ]),
+        ):
+            with self.subTest(extension=ext):
+                upstream_repo = f"upstream/{ext}"
+                lic_bytes = f"License for {ext}\n".encode()
+                registry_doc = json.loads(registry_raw.decode("utf-8"))
+                fleet_strategy = next(
+                    row["strategy"] for row in registry_doc["entries"]
+                    if row["repository"] == f"pgextwin/{ext}"
+                )
+                ext_doc = {
+                    "schemaVersion": 1, "name": ext,
+                    "upstream": {"repository": upstream_repo},
+                    "license": {"verifyAgainstUpstream": True},
+                    "watch": {
+                        "source": "github",
+                        "strategy": fleet_strategy,
+                        "prereleases": False,
+                    },
+                }
+                ext_raw = json.dumps(ext_doc).encode()
+                ext_blob = hashlib.sha1(f"blob {len(ext_raw)}\0".encode() + ext_raw).hexdigest()
+                state = {
+                    "registry_raw": registry_raw,
+                    "tags": [],
+                    "issue": {"number": 311, "state": "open"},
+                    "comment": {
+                        "id": comment_id,
+                        "issue_url": f"{base_api}/issues/311",
+                        "user": {"login": "ShutenOishi", "id": 27071164, "type": "User"},
+                        "created_at": "2026-11-29T12:00:00Z",
+                        "updated_at": "2026-11-29T12:00:00Z",
+                        "body": f"/pgextwin authorize-initial ext={ext} sha={sha}",
+                    },
+                    "main_sha": sha,
+                }
+
+                def fetch(url):
+                    if url == base_api + "/branches/main":
+                        return {"name": "main", "protected": True, "commit": {"sha": state["main_sha"]}}
+                    if url == base_api:
+                        return {"full_name": authority.BUILD, "default_branch": "main", "id": 999}
+                    if url == f"{base_api}/contents/{authority.AUTHORITY}?ref={sha}":
+                        return {"path": authority.AUTHORITY, "encoding": "base64", "sha": policy_blob,
+                                "content": base64.b64encode(policy_raw).decode()}
+                    if url == f"{base_api}/contents/{authority.MANIFEST}?ref={sha}":
+                        cur_raw = state["registry_raw"]
+                        cur_blob = hashlib.sha1(f"blob {len(cur_raw)}\0".encode() + cur_raw).hexdigest()
+                        return {"path": authority.MANIFEST, "encoding": "base64", "sha": cur_blob,
+                                "content": base64.b64encode(cur_raw).decode()}
+                    if url == f"{base_api}/git/matching-refs/tags/{ext}/":
+                        return state["tags"]
+                    if url == f"{base_api}/issues/311":
+                        return state["issue"]
+                    if url == f"{base_api}/issues/comments/{comment_id}":
+                        return state["comment"]
+                    if url == f"{base_api}/contents/extensions/{ext}/extension.json?ref={sha}":
+                        return {"path": f"extensions/{ext}/extension.json", "encoding": "base64",
+                                "sha": ext_blob, "content": base64.b64encode(ext_raw).decode()}
+                    if url.startswith(f"{authority.API}{upstream_repo}/contents/"):
+                        rel = url.removeprefix(f"{authority.API}{upstream_repo}/contents/").split("?", 1)[0]
+                        return b64_file(rel, lic_bytes)
+                    if url.startswith(f"{base_api}/contents/extensions/{ext}/licenses/"):
+                        rel = url.removeprefix(f"{base_api}/contents/").split("?", 1)[0]
+                        return b64_file(rel, lic_bytes)
+                    raise AssertionError(f"unexpected URL: {url}")
+
+                with patch.object(authority.candidate, "execute", return_value=sha),                         patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
+                    pol, repos, bindings, raw_inputs, anchor_record = authority.prepare_initial(
+                        authority.BUILD, sha, comment_id, fetch=fetch, now=now, extension=ext)
+                self.assertEqual(pol["policyEpoch"], 2)
+                self.assertEqual(len(repos), 26)
+                self.assertEqual(bindings["repository"], authority.BUILD)
+                self.assertEqual(bindings["manifestBlob"], ext_blob)
+                self.assertEqual(bindings["targetMainSha"], sha)
+                inputs_obj = json.loads(raw_inputs)
+                self.assertEqual(inputs_obj["issuanceMode"], "initial-central")
+                self.assertEqual(inputs_obj["extension"], ext)
+                self.assertEqual(inputs_obj["targetMainSha"], sha)
+                self.assertEqual(inputs_obj["initialAnchor"]["commentId"], comment_id)
+                self.assertEqual(len(inputs_obj["sources"]), len(matrix_entries))
+                self.assertEqual(anchor_record["ownerCommentId"], comment_id)
+                self.assertEqual(anchor_record["extension"], ext)
+                self.assertEqual(anchor_record["targetMainSha"], sha)
+
+                if ext == "pg_permissions":
+                    # Negative checks for Path B
+                    with patch.object(authority.candidate, "execute", return_value=sha),                             patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
+                        # Non-central repository refused
+                        with self.assertRaisesRegex(authority.verifier.TicketRejected, "CENTRAL_REPOSITORY_MISMATCH"):
+                            authority.prepare_initial("pgextwin/pg_permissions", sha, comment_id,
+                                                      fetch=fetch, now=now, extension=ext)
+                        # Unregistered extension refused
+                        with self.assertRaisesRegex(authority.verifier.TicketRejected, "EXTENSION_NOT_REGISTERED"):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                      fetch=fetch, now=now, extension="unknown_ext")
+                        # Existing central release tag refused
+                        state["tags"] = [{"ref": "refs/tags/pg_permissions/v1.6-windows.1"}]
+                        with self.assertRaisesRegex(authority.verifier.TicketRejected, "INITIAL_RELEASE_ALREADY_EXISTS"):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                      fetch=fetch, now=now, extension=ext)
+                        state["tags"] = []
+                        # Stale comment (> 15 min) refused
+                        with self.assertRaisesRegex(authority.verifier.TicketRejected, "INITIAL_ANCHOR_STALE"):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id, fetch=fetch,
+                                                      now=now + timedelta(minutes=11), extension=ext)
+                        # Edited comment refused
+                        state["comment"]["updated_at"] = "2026-11-29T12:00:05Z"
+                        with self.assertRaisesRegex(authority.verifier.TicketRejected, "INITIAL_ANCHOR_EDITED"):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                      fetch=fetch, now=now, extension=ext)
+                        state["comment"]["updated_at"] = "2026-11-29T12:00:00Z"
+                        # Non-owner actor refused
+                        state["comment"]["user"]["login"] = "someone_else"
+                        with self.assertRaisesRegex(authority.verifier.TicketRejected, "INITIAL_ANCHOR_UNAUTHORIZED"):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                      fetch=fetch, now=now, extension=ext)
+                        state["comment"]["user"]["login"] = "ShutenOishi"
+                        # Wrong command refused
+                        state["comment"]["body"] = f"/pgextwin authorize-initial ext=pg_bigm sha={sha}"
+                        with self.assertRaisesRegex(authority.verifier.TicketRejected, "INVALID_INITIAL_ANCHOR"):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                      fetch=fetch, now=now, extension=ext)
+                        state["comment"]["body"] = f"/pgextwin authorize-initial ext={ext} sha={sha}"
+                        # Closed issue refused
+                        state["issue"]["state"] = "closed"
+                        with self.assertRaisesRegex(authority.verifier.TicketRejected, "INVALID_INITIAL_ANCHOR"):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                      fetch=fetch, now=now, extension=ext)
+                        state["issue"]["state"] = "open"
+                        # Fleet mode != "BUILD" (OFF / WATCH) refused fail-closed via fleet.decide()
+                        for disabled_mode in ("OFF", "WATCH"):
+                            mod_registry = json.loads(registry_raw.decode("utf-8"))
+                            for row in mod_registry["entries"]:
+                                if row["repository"] == f"pgextwin/{ext}":
+                                    row["mode"] = disabled_mode
+                                    row["candidateEnabled"] = False
+                            state["registry_raw"] = json.dumps(mod_registry).encode("utf-8")
+                            with self.subTest(fleet_mode=disabled_mode), self.assertRaisesRegex(
+                                authority.verifier.TicketRejected, "CANDIDATE_DISABLED"
+                            ):
+                                authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                          fetch=fetch, now=now, extension=ext)
+                        # Fleet mode == "BUILD" with candidateEnabled == False refused fail-closed
+                        mod_registry = json.loads(registry_raw.decode("utf-8"))
+                        for row in mod_registry["entries"]:
+                            if row["repository"] == f"pgextwin/{ext}":
+                                row["mode"] = "BUILD"
+                                row["candidateEnabled"] = False
+                        state["registry_raw"] = json.dumps(mod_registry).encode("utf-8")
+                        with self.assertRaises(authority.candidate.WatchError):
+                            authority.prepare_initial(authority.BUILD, sha, comment_id,
+                                                      fetch=fetch, now=now, extension=ext)
+                        state["registry_raw"] = registry_raw
+
+    def test_live_github_get_allows_initial_anchor_readonly_endpoints(self):
+        prefix = "repos/" + live.ISSUER_REPOSITORY
+        ok_resp = subprocess.CompletedProcess(["gh"], 0, b"{}", b"")
+        for endpoint in (
+            f"{prefix}/git/ref/initial-anchors/123456",
+            f"{prefix}/contents/anchor.json?ref={'a' * 40}",
+        ):
+            with self.subTest(endpoint=endpoint), patch.object(live.subprocess, "run", return_value=ok_resp):
+                self.assertEqual(live.github_get(endpoint), {})
+        for bad in (
+            f"{prefix}/git/ref/initial-anchors/0",
+            f"{prefix}/git/ref/initial-anchors/abc",
+            f"{prefix}/contents/anchor.json?ref=main",
+            f"{prefix}/contents/other.json?ref={'a' * 40}",
+        ):
+            with self.subTest(bad=bad), self.assertRaises(live.verifier.TicketRejected) as caught:
+                live.github_get(bad)
+            self.assertEqual(caught.exception.code, "LIVE_ENDPOINT_DENIED")
+
 if __name__ == "__main__":
     unittest.main()
