@@ -931,8 +931,9 @@ class CentralK3Admission(unittest.TestCase):
                 self.assertEqual(fixture.issuer_calls, [])
 
 
-    def make_path_b_fixture(self, *, extension="pg_permissions", event="issue_comment", comment_id=555123):
-        fixture = self.fixture(extension=extension, event=event)
+    def make_path_b_fixture(self, *, extension="pg_permissions", event="issue_comment",
+                            comment_id=555123, ticket_base=MAIN):
+        fixture = self.fixture(extension=extension, event=event, ticket_base=ticket_base)
         anchor_commit = "9" * 40
         anchor = {
             "kind": k3.local_auth_central.INITIAL_ANCHOR_KIND,
@@ -941,14 +942,14 @@ class CentralK3Admission(unittest.TestCase):
             "actorLogin": k3.local_auth_central.INITIAL_ANCHOR_OWNER,
             "actorId": k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
             "createdAt": "2026-11-28T15:25:00Z",
-            "command": k3.local_auth_central.initial_command(extension, MAIN),
+            "command": k3.local_auth_central.initial_command(extension, ticket_base),
         }
         fixture.inputs = {
             "operation": "candidate",
             "issuanceMode": k3.local_auth_central.INITIAL_ISSUANCE_MODE,
             "repository": k3.REPOSITORY,
             "extension": extension,
-            "targetMainSha": MAIN,
+            "targetMainSha": ticket_base,
             "initialAnchor": anchor,
             "sources": list(fixture.sources.values()),
             "centralScope": k3.local_auth_central.central_initial_scope(extension),
@@ -957,7 +958,7 @@ class CentralK3Admission(unittest.TestCase):
             "mode": k3.local_auth_central.INITIAL_ISSUANCE_MODE,
             "repository": k3.REPOSITORY,
             "extension": extension,
-            "targetMainSha": MAIN,
+            "targetMainSha": ticket_base,
             "ownerCommentId": comment_id,
             "commentCreatedAt": anchor["createdAt"],
             "policyEpoch": fixture.authority["policyEpoch"],
@@ -1088,6 +1089,12 @@ class CentralK3Admission(unittest.TestCase):
                     del incomplete["canonicalReferences"][key]
                 with self.assertRaises(ValidationError):
                     self.assert_schema(incomplete)
+
+    def test_tc29_path_b_rejects_ticket_base_sha_mismatch(self):
+        # F23-26 / PB-M1: Path B (initial-central) must require ticket_base_sha == central_main_sha.
+        fixture = self.make_path_b_fixture(ticket_base=BASE)
+        self.reject(fixture, "K3_SHA_MISMATCH")
+
 
 if __name__ == "__main__":
     unittest.main()
