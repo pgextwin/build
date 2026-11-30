@@ -269,4 +269,89 @@ for head_branch, accepted in (
     assert row["lastWindowsCi"] == (m.compact_run(scoped_run) if accepted else None)
     assert row["lastCandidateStatus"] == ("NATIVE_CI_SUCCESS_UNVERIFIED" if accepted else "NOT_RUN")
 
+# F23-11: Central repository (pgextwin/build) candidate-audit retrieval and explicit allow_legacy=False.
+central_repo = "pgextwin/build"
+central_ext = "pg_permissions"
+central_branch = "auto-candidate/" + central_ext + "/" + "b" * 20
+legacy_branch = "auto-candidate/" + "b" * 20
+parsed_central = m.observed_candidate_branch(central_repo, central_branch, central_ext)
+assert parsed_central.style == "central" and parsed_central.extension == central_ext
+for bad_branch, bad_ext in (
+    (legacy_branch, central_ext),
+    (central_branch, None),
+    ("auto-candidate/pgaudit/" + "b" * 20, central_ext),
+):
+    try:
+        m.observed_candidate_branch(central_repo, bad_branch, bad_ext)
+    except m.WatchError:
+        pass
+    else:
+        raise AssertionError(f"F23-11: central observed_candidate_branch must reject {(bad_branch, bad_ext)}")
+
+central_dispatch_run = {
+    "id": 303, "event": "workflow_dispatch", "status": "completed", "conclusion": "success",
+    "head_branch": central_branch, "head_sha": "5" * 40, "run_attempt": 1,
+    "html_url": "https://github.com/pgextwin/build/actions/runs/303",
+}
+central_audit_payload = {
+    "schemaVersion": 1, "runId": 303, "extension": central_ext, "status": "VERIFIED",
+    "branchSha": "5" * 40,
+    "majors": [{"major": 17, "status": "SUCCESS", "sourceSha": "6" * 40}],
+}
+
+class _FakeCompletedProcess:
+    returncode = 0
+    stderr = ""
+
+def _make_fake_download(payload):
+    def _fake_run(cmd, **kwargs):
+        out_dir = Path(cmd[cmd.index("--dir") + 1])
+        (out_dir / "candidate-audit.json").write_text(json.dumps(payload), encoding="utf-8")
+        return _FakeCompletedProcess()
+    return _fake_run
+
+def central_audit_request(url):
+    if "/actions/runs/303/artifacts" in url:
+        return {"artifacts": [{"id": 901, "name": "candidate-audit", "expired": False}]}
+    if "/windows.yml/runs?event=workflow_dispatch" in url:
+        return {"workflow_runs": [central_dispatch_run]}
+    return fixture_request(url)
+
+orig_subprocess_run = m.subprocess.run
+try:
+    m.request = central_audit_request
+    m.subprocess.run = _make_fake_download(central_audit_payload)
+
+    fetched = m.fetch_audit(central_repo, central_dispatch_run, extension=central_ext)
+    assert fetched["extension"] == central_ext and fetched["status"] == "VERIFIED"
+
+    try:
+        m.fetch_audit(central_repo, central_dispatch_run)
+    except m.WatchError:
+        pass
+    else:
+        raise AssertionError("F23-11: central fetch_audit without extension must fail closed")
+
+    m.subprocess.run = _make_fake_download({**central_audit_payload, "extension": "build"})
+    try:
+        m.fetch_audit(central_repo, central_dispatch_run, extension=central_ext)
+    except m.WatchError:
+        pass
+    else:
+        raise AssertionError("F23-11: central fetch_audit must reject mismatched 'build' extension")
+
+    m.subprocess.run = _make_fake_download(central_audit_payload)
+    central_row = m.one(
+        {"repository": central_repo, "extension": central_ext, "mode": "BUILD", "scheduleUtc": "0 0 * * *"},
+        {},
+    )
+    assert not central_row["errors"], central_row["errors"]
+    assert central_row["extension"] == central_ext
+    assert central_row["candidateCiMode"] == "LEGACY_DISPATCH"
+    assert central_row["lastCandidateStatus"] == "VERIFIED"
+    assert central_row["lastSuccessfulCandidate"]["runId"] == 303
+    assert central_row["lastSuccessfulUpstreamShas"] == {"17": "6" * 40}
+finally:
+    m.subprocess.run = orig_subprocess_run
+
 print("17-extension genuine protected-current-main schedule and native PR CI status fixtures passed")
