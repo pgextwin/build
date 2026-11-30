@@ -29,8 +29,10 @@ function Invoke-VswhereVersion {
     )
 
     $rawLines = @(& $VswherePath @Arguments)
-    if ($LASTEXITCODE -ne 0) {
-        throw "vswhere.exe ($Label) failed with exit code $LASTEXITCODE while detecting Visual Studio."
+    $exitCode = $LASTEXITCODE
+    Write-Host "[diag] vswhere query '$Label': exit=$exitCode lines=$($rawLines.Count)"
+    if ($exitCode -ne 0) {
+        throw "vswhere.exe ($Label) failed with exit code $exitCode while detecting Visual Studio."
     }
 
     foreach ($line in $rawLines) {
@@ -46,14 +48,60 @@ function Invoke-VswhereVersion {
 }
 
 $programFilesX86 = ${env:ProgramFiles(x86)}
+$vswhere = if ([string]::IsNullOrWhiteSpace($programFilesX86)) { "" } else { Join-Path $programFilesX86 "Microsoft Visual Studio\Installer\vswhere.exe" }
+$vswhereExists = (-not [string]::IsNullOrWhiteSpace($vswhere)) -and (Test-Path -LiteralPath $vswhere)
+Write-Host "[diag] ProgramFiles(x86)='$programFilesX86' vswhere='$vswhere' exists=$vswhereExists"
+
+$vs18Enterprise = "C:\Program Files\Microsoft Visual Studio\18\Enterprise"
+$vs18Exists = Test-Path -LiteralPath $vs18Enterprise
+Write-Host "[diag] Test-Path '$vs18Enterprise' = $vs18Exists"
+if ($vs18Exists) {
+    $childDirs = @(Get-ChildItem -LiteralPath $vs18Enterprise -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+    Write-Host "[diag] VS 18 Enterprise child dirs: $($childDirs -join ', ')"
+}
+
+$cmakeCmd = Get-Command cmake -ErrorAction SilentlyContinue
+if ($null -ne $cmakeCmd) {
+    $cmakeVersionLines = @(& cmake --version 2>&1)
+    $cmakeExit = $LASTEXITCODE
+    $cmakeFirstLine = ""
+    foreach ($line in $cmakeVersionLines) {
+        if ($null -ne $line) {
+            $trimmed = "$line".Trim()
+            if (-not [string]::IsNullOrWhiteSpace($trimmed)) {
+                $cmakeFirstLine = $trimmed
+                break
+            }
+        }
+    }
+    Write-Host "[diag] cmake --version (exit=$cmakeExit): $cmakeFirstLine"
+} else {
+    Write-Host "[diag] cmake: not-found"
+}
+
+$clCmd = Get-Command cl.exe -ErrorAction SilentlyContinue
+$clInfo = if ($null -ne $clCmd) { "found ($($clCmd.Source))" } else { "not-found" }
+Write-Host "[diag] Get-Command cl.exe: $clInfo"
+
 if ([string]::IsNullOrWhiteSpace($programFilesX86)) {
     throw "ProgramFiles(x86) environment variable is not set; cannot locate vswhere.exe."
 }
 
-$vswhere = Join-Path $programFilesX86 "Microsoft Visual Studio\Installer\vswhere.exe"
-if (-not (Test-Path -LiteralPath $vswhere)) {
+if (-not $vswhereExists) {
     throw "vswhere.exe was not found at '$vswhere'; cannot detect installed Visual Studio generator."
 }
+
+$vswhereAllLines = @(& $vswhere -all -format json 2>&1)
+$vswhereAllExit = $LASTEXITCODE
+$vswhereAllJoined = (@($vswhereAllLines | Where-Object { $null -ne $_ } | ForEach-Object { "$_" }) -join "`n").Trim()
+$vswhereAllSummary = if ([string]::IsNullOrWhiteSpace($vswhereAllJoined)) {
+    "EMPTY"
+} elseif ($vswhereAllJoined.Length -gt 2000) {
+    $vswhereAllJoined.Substring(0, 2000)
+} else {
+    $vswhereAllJoined
+}
+Write-Host "[diag] vswhere -all -format json (exit=$vswhereAllExit, len=$($vswhereAllJoined.Length)): $vswhereAllSummary"
 
 $queries = @(
     @{
@@ -83,7 +131,7 @@ foreach ($query in $queries) {
 }
 
 if ([string]::IsNullOrWhiteSpace($vsVersion)) {
-    throw "vswhere.exe did not return a Visual Studio installationVersion across default, prerelease, unfiltered, and unfiltered-prerelease queries."
+    throw "vswhere.exe did not return a Visual Studio installationVersion across default, prerelease, unfiltered, and unfiltered-prerelease queries. vswhere -all -format json (exit=$vswhereAllExit): $vswhereAllSummary"
 }
 
 if ($vsVersion -notmatch '^(\d+)\.') {
