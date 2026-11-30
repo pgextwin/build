@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "name": "pgaudit",
+  "upstream": {
+    "repository": "pgaudit/pgaudit",
+    "perPostgresql": {
+      "15": {
+        "ref": "1.7.2",
+        "version": "1.7.2",
+        "commit": "aa1b7f37869564fb3a51d281ebd5666da940dcd5"
+      },
+      "16": {
+        "ref": "16.2",
+        "version": "16.2",
+        "commit": "25c56a8c778e63f320bb0ff813197dbb7a0eb8fa"
+      },
+      "17": {
+        "ref": "17.2",
+        "version": "17.2",
+        "commit": "0ba8e31123ee511850c78ab678de7f7706ba79dd"
+      },
+      "18": {
+        "ref": "18.1",
+        "version": "18.1",
+        "commit": "91b7db030d44c1b5585f851de1923eeec1b2d625"
+      },
+      "19": {
+        "ref": "19.0",
+        "version": "19.0",
+        "commit": "ee057ae20ec67997746aa10771d696c6406d7270"
+      }
+    }
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pgaudit.dll",
+        "destination": "lib/pgaudit.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pgaudit.control",
+        "destination": "share/extension/pgaudit.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pgaudit.conf",
+        "destination": "UPSTREAM-pgaudit.conf",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      }
+    ],
+    "packageInfo": [
+      "pgAudit Windows binary package",
+      "==============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pgAudit version:     {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC",
+      "License:             PostgreSQL license; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pgAudit source.",
+      "pgAudit must be loaded through shared_preload_libraries before CREATE EXTENSION."
+    ],
+    "perPostgresql": {
+      "15": {
+        "sqlVersion": "1.7.2",
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pgaudit--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 3
+          }
+        ]
+      },
+      "16": {
+        "sqlVersion": "16.2",
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pgaudit--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 3
+          }
+        ]
+      },
+      "17": {
+        "sqlVersion": "17.2",
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pgaudit--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 3
+          }
+        ]
+      },
+      "18": {
+        "sqlVersion": "18.1",
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pgaudit--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 2
+          }
+        ]
+      },
+      "19": {
+        "sqlVersion": "19.0",
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pgaudit--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 1
+          }
+        ]
+      }
+    }
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases-per-postgresql",
+    "prereleases": false,
+    "perPostgresql": {
+      "15": {
+        "tagPattern": "^(?P<version>1\\.7\\.[0-9]+)$"
+      },
+      "16": {
+        "tagPattern": "^(?P<version>16\\.[0-9]+)$"
+      },
+      "17": {
+        "tagPattern": "^(?P<version>17\\.[0-9]+)$"
+      },
+      "18": {
+        "tagPattern": "^(?P<version>18\\.[0-9]+)$"
+      },
+      "19": {
+        "tagPattern": "^(?P<version>19\\.[0-9]+)$",
+        "informational": true
+      }
+    }
+  }
+}
