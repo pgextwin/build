@@ -522,10 +522,11 @@ class LaunchableTargetsTests(unittest.TestCase):
             self.assertEqual(
                 router.launchable_targets(["pg_bigm", "pgaudit"], Path(tmp)), [])
             # The live tree launches exactly the subtrees that have
-            # landed: F2-2 pilot 1 (pg_permissions) so far. Each
+            # landed: F2-2 pilots 1-2 (pg_permissions, pg_bigm) so far. Each
             # accommodation PR updates this expectation lockstep.
             self.assertEqual(
-                router.launchable_targets(REGISTERED, ROOT), ["pg_permissions"])
+                router.launchable_targets(REGISTERED, ROOT),
+                ["pg_bigm", "pg_permissions"])
 
     def test_launchable_targets_ignore_files_in_place_of_subtrees(self):
         with TemporaryDirectory() as tmp:
@@ -1276,10 +1277,10 @@ class CliTests(unittest.TestCase):
 
     def test_cli_json_output_includes_the_launch_fields(self):
         proc = self.run_cli(json.dumps(
-            [{"filename": "extensions/pg_bigm/extension.json", "status": "modified"}]))
+            [{"filename": "extensions/pgaudit/extension.json", "status": "modified"}]))
         self.assertEqual(proc.returncode, 0, proc.stderr)
         result = json.loads(proc.stdout)
-        # The live tree has no extensions/ subtrees yet, so the routed
+        # pgaudit has not landed under extensions/ yet, so the routed
         # target is reported but nothing is launchable (B2-SOL-M1).
         self.assertEqual(result["launch_targets"], [])
         self.assertEqual(result["launch_matrix"], {"include": []})
@@ -1289,7 +1290,7 @@ class CliTests(unittest.TestCase):
         # B2-SOL-M1: the $GITHUB_OUTPUT form the resolver job publishes
         # carries the launch matrix in a fromJSON-ready single line.
         proc = self.run_cli(json.dumps(
-            [{"filename": "extensions/pg_bigm/extension.json", "status": "modified"}]),
+            [{"filename": "extensions/pgaudit/extension.json", "status": "modified"}]),
             "--format", "github")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         lines = dict(line.split("=", 1) for line in proc.stdout.strip().splitlines())
@@ -1297,7 +1298,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(lines["has_launch_targets"], "false")
         self.assertEqual(json.loads(lines["launch_matrix"]), {"include": []})
         self.assertEqual(json.loads(lines["matrix"]),
-                         {"include": [{"extension": "pg_bigm"}]})
+                         {"include": [{"extension": "pgaudit"}]})
 
     def test_cli_launch_matrix_with_a_present_subtree(self):
         # B2-SOL-M1: with a packaging subtree present in the tree, the
