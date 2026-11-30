@@ -16,6 +16,35 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+function Invoke-VswhereVersion {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$VswherePath,
+
+        [Parameter(Mandatory = $true)]
+        [string[]]$Arguments,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Label
+    )
+
+    $rawLines = @(& $VswherePath @Arguments)
+    if ($LASTEXITCODE -ne 0) {
+        throw "vswhere.exe ($Label) failed with exit code $LASTEXITCODE while detecting Visual Studio."
+    }
+
+    foreach ($line in $rawLines) {
+        if ($null -ne $line) {
+            $trimmed = "$line".Trim()
+            if (-not [string]::IsNullOrWhiteSpace($trimmed)) {
+                return $trimmed
+            }
+        }
+    }
+
+    return ""
+}
+
 $programFilesX86 = ${env:ProgramFiles(x86)}
 if ([string]::IsNullOrWhiteSpace($programFilesX86)) {
     throw "ProgramFiles(x86) environment variable is not set; cannot locate vswhere.exe."
@@ -26,28 +55,35 @@ if (-not (Test-Path -LiteralPath $vswhere)) {
     throw "vswhere.exe was not found at '$vswhere'; cannot detect installed Visual Studio generator."
 }
 
-$vswhereArgs = @(
-    "-latest",
-    "-products", "*",
-    "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-    "-property", "installationVersion"
-)
-$vsVersionRaw = (& $vswhere @vswhereArgs) | Select-Object -First 1
-if ($LASTEXITCODE -ne 0) {
-    throw "vswhere.exe failed with exit code $LASTEXITCODE while detecting Visual Studio."
-}
-
-$vsVersion = ([string]$vsVersionRaw).Trim()
-if ([string]::IsNullOrWhiteSpace($vsVersion)) {
-    $vsVersionRaw = (& $vswhere @vswhereArgs -prerelease) | Select-Object -First 1
-    if ($LASTEXITCODE -ne 0) {
-        throw "vswhere.exe (-prerelease) failed with exit code $LASTEXITCODE while detecting Visual Studio."
+$queries = @(
+    @{
+        Label = "default"
+        Args  = @("-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationVersion")
+    },
+    @{
+        Label = "prerelease"
+        Args  = @("-latest", "-prerelease", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationVersion")
+    },
+    @{
+        Label = "unfiltered"
+        Args  = @("-latest", "-property", "installationVersion")
+    },
+    @{
+        Label = "unfiltered-prerelease"
+        Args  = @("-latest", "-prerelease", "-products", "*", "-property", "installationVersion")
     }
-    $vsVersion = ([string]$vsVersionRaw).Trim()
+)
+
+$vsVersion = ""
+foreach ($query in $queries) {
+    $vsVersion = Invoke-VswhereVersion -VswherePath $vswhere -Arguments $query.Args -Label $query.Label
+    if (-not [string]::IsNullOrWhiteSpace($vsVersion)) {
+        break
+    }
 }
 
 if ([string]::IsNullOrWhiteSpace($vsVersion)) {
-    throw "vswhere.exe did not find an installed Visual Studio instance with VC x86/x64 tools."
+    throw "vswhere.exe did not return a Visual Studio installationVersion across default, prerelease, unfiltered, and unfiltered-prerelease queries."
 }
 
 if ($vsVersion -notmatch '^(\d+)\.') {
