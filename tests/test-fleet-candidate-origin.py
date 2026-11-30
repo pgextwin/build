@@ -414,5 +414,20 @@ class FleetCandidateOrigin(TestCase):
         self.assertNotIn("candidateOrigin", result)
 
 
+    def test_central_repository_denied_by_legacy_only_origin_functions(self):
+        # F23-12: Legacy-only origin functions must explicitly reject pgextwin/build.
+        pr = native_fixture.fixture()["pr"]
+        pr["head"]["ref"] = origin.candidate_branch.format_branch("pg_ivm", "d" * 20, "central")
+        evidence = Evidence(pr, CENTRAL_REPO)
+        with self.assertRaisesRegex(origin.Denied, "central repository pgextwin/build"):
+            origin.scope(CENTRAL_REPO)
+        with self.assertRaisesRegex(origin.Denied, "central repository pgextwin/build"):
+            origin.validate_run(evidence.reads.__getitem__, CENTRAL_REPO, evidence.pr, evidence.record)
+        with self.assertRaisesRegex(origin.Denied, "central repository pgextwin/build"):
+            origin.verify(CENTRAL_REPO, evidence.pr, api=evidence.reads.__getitem__)
+        # artifact_prefix() explicitly preserves the shared central origin artifact prefix.
+        self.assertEqual(origin.artifact_prefix(CENTRAL_REPO), "candidate-origin-build-")
+
+
 if __name__ == "__main__":
     main()
