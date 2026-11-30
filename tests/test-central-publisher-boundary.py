@@ -732,15 +732,26 @@ class Boundary(unittest.TestCase):
         f = self.fixture()
         f.prepare()
         f.args.fleet_config = ROOT / c.k3.FLEET_PATH
-        self.denied(c.POLICY, f.publish)  # NP-31 (pg_bigm is not opted in)
+        # Unarmed extension (pgaudit) fails closed on checked-in fleet + central policy.
+        self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, "pgaudit",
+                    ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
+        # Disabling central-publisher.json fails publish closed before any mint or write (NP-31).
+        disabled_path = write(f.directory / "central-policy-disabled-publish.json", {
+            "schemaVersion": 1, "repository": c.REPOSITORY, "enabled": False,
+            "reason": "Central Publisher enabled",
+        })
+        f.args.central_publisher_policy = disabled_path
+        self.denied(c.POLICY, f.publish)
         self.assertEqual(f.token_log, [])
         self.assertEqual(f.writes, [])
         self.assertFalse(f.args.recovery_file.exists())
-        # Armed pilot extension (pg_permissions) passes check_policy via checked-in
+        # Armed pilot extensions (pg_permissions, pg_bigm) pass check_policy via checked-in
         # 26-extension fleet + P5-protected metadata/central-publisher.json.
-        armed = c.check_policy(ROOT / c.k3.FLEET_PATH, "pg_permissions",
-                               ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
-        self.assertIn(c.REPOSITORY, {row["repository"] for row in armed["entries"]})
+        for ext in ("pg_permissions", "pg_bigm"):
+            with self.subTest(case="armed-pilot", extension=ext):
+                armed = c.check_policy(ROOT / c.k3.FLEET_PATH, ext,
+                                       ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
+                self.assertIn(c.REPOSITORY, {row["repository"] for row in armed["entries"]})
         self.assertEqual(c.k3.local_auth_central.classify_central_path(c.CENTRAL_PUBLISHER_POLICY_PATH),
                          ("P5", None))
         for label, bad_policy in (
@@ -753,9 +764,10 @@ class Boundary(unittest.TestCase):
             ("extra_field", {"schemaVersion": 1, "repository": c.REPOSITORY, "enabled": True,
                              "reason": "Central Publisher enabled", "extra": 1}),
         ):
-            with self.subTest(case="NP-31-central-policy", label=label):
-                bad_path = write(f.directory / f"central-policy-{label}.json", bad_policy)
-                self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, "pg_permissions", bad_path)
+            bad_path = write(f.directory / f"central-policy-{label}.json", bad_policy)
+            for ext in ("pg_permissions", "pg_bigm"):
+                with self.subTest(case="NP-31-central-policy", label=label, extension=ext):
+                    self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, ext, bad_path)
 
     def test_TC_23_pg14_eol_uses_explicit_reference_dates(self):
         f = self.fixture()
