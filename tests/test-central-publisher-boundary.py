@@ -659,6 +659,63 @@ class Boundary(unittest.TestCase):
             receipt["packages"][0][key] = value
             self.denied(manifest.INCOMPLETE, manifest.attach, pending, receipt, CATALOG_COMMIT, pending["entries"])
 
+    def test_TC_20b_full_cohort_receipt_attaches_target_extension_and_rejects_defects(self):
+        f = self.fixture()
+        pending = self.pending(f, (16, 17))
+        base = f.receipt(pending)
+        unrelated = [
+            {
+                "extension": "hypopg",
+                "pgMajor": "16",
+                "releaseTag": "v1.4.5-windows.2",
+                "catalogCommit": CATALOG_COMMIT,
+                "relativePath": "pg16/hypopg-1.4.5-pg16-windows-x64.zip",
+                "sha256": "1" * 64,
+                "bytes": 12345,
+                "repositoryId": 111111,
+                "releaseId": 222222,
+                "assetId": 333333,
+            },
+            {
+                "extension": "orafce",
+                "pgMajor": "17",
+                "releaseTag": "v4.17.2-windows.1",
+                "catalogCommit": CATALOG_COMMIT,
+                "relativePath": "pg17/orafce-4.17.2-pg17-windows-x64.zip",
+                "sha256": "2" * 64,
+                "bytes": 23456,
+                "repositoryId": 444444,
+                "releaseId": 555555,
+                "assetId": 666666,
+            },
+        ]
+        cohort_packages = [unrelated[0], *base["packages"], unrelated[1]]
+        cohort_receipt = {**base, "zipCount": len(cohort_packages), "packages": cohort_packages}
+
+        # Positive: extracts only target extension rows and records extracted zipCount
+        complete = manifest.attach(pending, cohort_receipt, CATALOG_COMMIT, pending["entries"])
+        self.assertEqual(complete["stageStatus"], manifest.COMPLETE)
+        self.assertEqual(len(complete["entries"]), 2)
+        for row in complete["entries"]:
+            self.assertEqual(row["cliReceipt"]["zipCount"], 2)
+            self.assertEqual(row["cliReceipt"]["catalogCommit"], CATALOG_COMMIT)
+        manifest.validate(complete, pending["entries"], require_complete=True)
+
+        # Negative 1: target row sha256 mismatch inside full-cohort receipt
+        bad_sha = deepcopy(cohort_receipt)
+        bad_sha["packages"][1]["sha256"] = "0" * 64
+        self.denied(manifest.MISMATCH, manifest.attach, pending, bad_sha, CATALOG_COMMIT, pending["entries"])
+
+        # Negative 2: missing one target row (extracted count < expected_targets)
+        missing_target = deepcopy(cohort_receipt)
+        missing_target["packages"] = [unrelated[0], base["packages"][0], unrelated[1]]
+        missing_target["zipCount"] = len(missing_target["packages"])
+        self.denied(manifest.INCOMPLETE, manifest.attach, pending, missing_target, CATALOG_COMMIT, pending["entries"])
+
+        # Negative 3: overall zipCount != len(receipt.packages)
+        bad_count = {**cohort_receipt, "zipCount": len(cohort_packages) + 1}
+        self.denied(manifest.INCOMPLETE, manifest.attach, pending, bad_count, CATALOG_COMMIT, pending["entries"])
+
     def test_TC_21_missing_bundle_and_corrupt_zip_rejected(self):
         f = self.fixture()
         folder = f.k3.artifacts / c.artifact_names(f.request["ext"], 17)[1]

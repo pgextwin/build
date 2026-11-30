@@ -178,11 +178,18 @@ def attach(manifest, receipt, catalog_commit, expected_targets):
         packages = receipt.get("packages")
         count = receipt.get("zipCount")
         require(type(packages) is list and contract.positive(count)
-                and count == len(packages) == len(expected_targets), INCOMPLETE)
+                and count == len(packages)
+                and all(isinstance(item, dict) for item in packages), INCOMPLETE)
+        if len(packages) == len(expected_targets):
+            selected = packages
+        else:
+            selected = [item for item in packages if item.get("extension") == manifest["extension"]]
+            require(len(selected) == len(expected_targets), INCOMPLETE)
+        selected_count = len(selected)
         output = deepcopy(manifest)
         rows = {(row["extension"], row["pgMajor"]): row for row in output["entries"]}
         repository_id = None
-        for item in packages:
+        for item in selected:
             extension = item["extension"]
             require(extension == manifest["extension"], contract.EXT)
             key = (extension, receipt_major(item["pgMajor"]))
@@ -203,7 +210,7 @@ def attach(manifest, receipt, catalog_commit, expected_targets):
                     and item.get("sha256") == row["sha256"], MISMATCH)
             row["cliReceipt"] = {**RECEIPT_CONSTANTS, "catalogCommit": catalog_commit,
                                  "relativePath": path, "bytes": item["bytes"],
-                                 "sha256": item["sha256"], "zipCount": count}
+                                 "sha256": item["sha256"], "zipCount": selected_count}
         require(not rows, INCOMPLETE)
         output["stageStatus"] = COMPLETE
         return validate(output, expected_targets, require_complete=True)
