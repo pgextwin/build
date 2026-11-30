@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 24145,
+        "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pgaudit-1.7.2-pg15-windows-x64.zip",
+        "sha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgaudit",
+      "fileName": "pgaudit-1.7.2-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-1.7.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
+          "size": 24145,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-1.7.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
+          "size": 24145,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-1.7.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
+          "size": 24145,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 812092712,
+        "assetName": "pgaudit-1.7.2-pg15-windows-x64.zip",
+        "assetSha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
+        "assetSize": 24145,
+        "publishedAt": "2026-11-30T09:54:09Z",
+        "releaseId": 463173209,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgaudit/v19.0-windows.1",
+        "tag": "pgaudit/v19.0-windows.1"
+      },
+      "sha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
+      "size": 24145
+    },
+    {
+      "cliReceipt": {
+        "bytes": 24648,
+        "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pgaudit-16.2-pg16-windows-x64.zip",
+        "sha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgaudit",
+      "fileName": "pgaudit-16.2-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-16.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
+          "size": 24648,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-16.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
+          "size": 24648,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-16.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
+          "size": 24648,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 812092765,
+        "assetName": "pgaudit-16.2-pg16-windows-x64.zip",
+        "assetSha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
+        "assetSize": 24648,
+        "publishedAt": "2026-11-30T09:54:09Z",
+        "releaseId": 463173209,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgaudit/v19.0-windows.1",
+        "tag": "pgaudit/v19.0-windows.1"
+      },
+      "sha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
+      "size": 24648
+    },
+    {
+      "cliReceipt": {
+        "bytes": 24856,
+        "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pgaudit-17.2-pg17-windows-x64.zip",
+        "sha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgaudit",
+      "fileName": "pgaudit-17.2-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-17.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
+          "size": 24856,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-17.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
+          "size": 24856,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-17.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
+          "size": 24856,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 812092810,
+        "assetName": "pgaudit-17.2-pg17-windows-x64.zip",
+        "assetSha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
+        "assetSize": 24856,
+        "publishedAt": "2026-11-30T09:54:09Z",
+        "releaseId": 463173209,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgaudit/v19.0-windows.1",
+        "tag": "pgaudit/v19.0-windows.1"
+      },
+      "sha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
+      "size": 24856
+    },
+    {
+      "cliReceipt": {
+        "bytes": 24694,
+        "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pgaudit-18.1-pg18-windows-x64.zip",
+        "sha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgaudit",
+      "fileName": "pgaudit-18.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-18.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
+          "size": 24694,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-18.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
+          "size": 24694,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-18.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
+          "size": 24694,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 812092850,
+        "assetName": "pgaudit-18.1-pg18-windows-x64.zip",
+        "assetSha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
+        "assetSize": 24694,
+        "publishedAt": "2026-11-30T09:54:09Z",
+        "releaseId": 463173209,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgaudit/v19.0-windows.1",
+        "tag": "pgaudit/v19.0-windows.1"
+      },
+      "sha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
+      "size": 24694
+    },
+    {
+      "cliReceipt": {
+        "bytes": 24318,
+        "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pgaudit-19.0-pg19-windows-x64.zip",
+        "sha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgaudit",
+      "fileName": "pgaudit-19.0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-19.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
+          "size": 24318,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-19.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
+          "size": 24318,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgaudit",
+          "fileName": "pgaudit-19.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
+          "size": 24318,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 812092895,
+        "assetName": "pgaudit-19.0-pg19-windows-x64.zip",
+        "assetSha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
+        "assetSize": 24318,
+        "publishedAt": "2026-11-30T09:54:09Z",
+        "releaseId": 463173209,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgaudit/v19.0-windows.1",
+        "tag": "pgaudit/v19.0-windows.1"
+      },
+      "sha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
+      "size": 24318
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pgaudit",
+  "od01Tag": "pgaudit/v19.0-windows.1",
+  "protectedMainSha": "047bd96bd4c98aa697302b4a1b84179c1795db37",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 46393400841,
+  "stageStatus": "COMPLETE_T0_T3"
+}
