@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (pg_permissions)",
+  "extension": "pg_permissions",
+  "measuredAt": "2026-11-30T11:47:00+09:00",
+  "inputs": {
+    "catalogCommitFeed": "66602c978f9eb4d75540c88ac2600e91761a4450",
+    "catalogMain": "ab91d5dd44f5871aa278f09aad23c80e066a2dbc",
+    "buildMain": "74d51fae6a2935d80453ce9adb148a4c0baaa813",
+    "manifest": {
+      "path": "evidence/central-manifests/pg_permissions/central-zip-t0-t3-manifest.json",
+      "sha256": "e77e50e209d45a81",
+      "stageStatus": "COMPLETE_T0_T3",
+      "hostRunId": 46342447020,
+      "hostArtifactId": 15343015341
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "sourceRunId": 46340887704,
+      "artifactId": 15341592499,
+      "zipCount": 126,
+      "packages": 126,
+      "pgPermissionsRows": 5
+    },
+    "v09Run": {
+      "runId": 46342557035,
+      "conclusion": "success",
+      "v09Measurement": "PASS",
+      "v09FixedCliBytes": "PASS",
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "66602c978f9eb4d75540c88ac2600e91761a4450",
+      "zipCount": 126,
+      "extensionCount": 26
+    }
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (run locally, pwsh 7.4.6, -Source 66602c978f9eb4d75540c88ac2600e91761a4450)",
+    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (catalog main ab91d5dd, release_obj = live GitHub Release 462783188)"
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "pg_permissions pg17 receipt row sha256 first hex char flipped",
+      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for pg_permissions|17",
+      "python": "FAIL: C2_RECEIPT_BINDING_MISMATCH (row disagrees with manifest cliReceipt for pg17)"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "pg_permissions pg19 receipt row removed, zipCount set to 125",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: C2_RECEIPT_COUNT_MISMATCH (receipt rows for pg_permissions 4 != manifest entries 5)"
+    },
+    {
+      "id": "zipcount-mismatch",
+      "mutation": "receipt zipCount set to 999, packages unchanged (126)",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: C2_RECEIPT_COUNT_MISMATCH (zipCount 999 does not match packages length)"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}
