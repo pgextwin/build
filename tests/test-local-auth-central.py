@@ -439,5 +439,14 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
                     auth_binding=bad_binding, require_binding=True)
             self.assertEqual(caught.exception.code, central.BINDING_MISMATCH)
 
+    def test_registered_extensions_excludes_central_repository(self):
+        # F23-14: pgextwin/build in input must never be turned into a "build" extension name.
+        repos = [central.CENTRAL_REPOSITORY, "pgextwin/pg_bigm", "pgextwin/pgaudit"]
+        result = central.registered_extensions(repos)
+        self.assertEqual(result, frozenset({"pg_bigm", "pgaudit"}))
+        self.assertNotIn("build", result)
+        self.assertEqual(central.registered_extensions({central.CENTRAL_REPOSITORY}), frozenset())
+
+
 if __name__ == "__main__":
     unittest.main()
