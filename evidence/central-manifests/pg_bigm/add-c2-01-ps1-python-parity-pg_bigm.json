@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (pg_bigm)",
+  "extension": "pg_bigm",
+  "measuredAt": "2026-11-30T15:29:23+09:00",
+  "inputs": {
+    "catalogCommitFeed": "29f56a98b8a762dbc7a45c6356f7fb4077f381c4",
+    "catalogMain": "29f56a98b8a762dbc7a45c6356f7fb4077f381c4",
+    "buildMain": "15900ba01b08cf5dd20406aefd8a2c6c2a06cb3d",
+    "manifest": {
+      "path": "evidence/central-manifests/pg_bigm/central-zip-t0-t3-manifest.json",
+      "sha256": "023e1434babcde49867762a607bb842132923d340917e441e860a46914bf2db5",
+      "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+      "combinedArraySha256": "c0641d356a87b0a79cf4a4b2bd4a67c4a840e86c5514848301af45d0dcb623e5",
+      "stageStatus": "COMPLETE_T0_T3",
+      "hostRunId": 46364313317,
+      "hostArtifactId": 15351627288,
+      "hostCombinedArtifactId": 15351846102
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "sourceRunId": 46359513895,
+      "artifactId": 15348974787,
+      "zipCount": 126,
+      "packages": 126,
+      "pgBigmRows": 5
+    },
+    "v09Run": {
+      "runId": 46364372056,
+      "conclusion": "success",
+      "v09Measurement": "PASS",
+      "v09FixedCliBytes": "PASS",
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "29f56a98b8a762dbc7a45c6356f7fb4077f381c4",
+      "zipCount": 126,
+      "extensionCount": 26,
+      "summaryArtifactId": 15351840980,
+      "receiptArtifactId": 15351875938
+    }
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (run locally, pwsh 7.4.6, -Source 29f56a98b8a762dbc7a45c6356f7fb4077f381c4, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json)",
+    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (catalog main 29f56a98, release_obj = live GitHub Release 462931051)"
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "pg_bigm pg17 receipt row sha256 first hex char flipped",
+      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for pg_bigm|17",
+      "python": "FAIL: C2_RECEIPT_BINDING_MISMATCH (DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('pg_bigm', '17', 'pg_bigm-v1.2-20261118-pg17-windows-x64.zip'))"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "pg_bigm pg19 receipt row removed, zipCount set to 125",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: C2_RECEIPT_COUNT_MISMATCH (Receipt rows for 'pg_bigm' (4) != manifest entries (5))"
+    },
+    {
+      "id": "zipcount-mismatch",
+      "mutation": "receipt zipCount set to 999, packages unchanged (126)",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length)"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}
