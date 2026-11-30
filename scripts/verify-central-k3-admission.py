@@ -299,7 +299,8 @@ def verify_initial_anchor_claim(issuer_api, anchor, extension, ticket_base_sha, 
 
 
 def verify_scope(ticket, inputs, extension, manifest, ticket_base_sha, manifest_blob,
-                 authority, registered, now, evidence, *, issuer_api=None, references=None):
+                 authority, registered, now, evidence, *, issuer_api=None, references=None,
+                 central_main_sha=None):
     code = "K3_TARGET_EXTENSION_MISMATCH"
     require(ticket["repository"] == REPOSITORY, code)
     require(all(ticket[key] == ticket_base_sha
@@ -308,6 +309,7 @@ def verify_scope(ticket, inputs, extension, manifest, ticket_base_sha, manifest_
     require(not has_j05(inputs), "K3_J05_FORBIDDEN")
     require(inputs.get("operation") == "candidate", "K3_OPERATION_NOT_ALLOWED")
     if inputs.get("issuanceMode") == local_auth_central.INITIAL_ISSUANCE_MODE:
+        require(central_main_sha is None or ticket_base_sha == central_main_sha, "K3_SHA_MISMATCH")
         require(inputs.keys() == INITIAL_INPUT_FIELDS and inputs["repository"] == REPOSITORY
                 and inputs["extension"] == extension, code)
         require(inputs["targetMainSha"] == ticket_base_sha, "K3_SHA_MISMATCH")
@@ -663,7 +665,8 @@ def verify_central_k3_admission(*, extension, central_main_sha, reusable_pin_sha
     inputs = json_object(raw_inputs_bytes)
     scope_info = verify_scope(ticket, inputs, extension, manifest, ticket_base_sha,
                               references[binding]["blobSha"], authority, registered, now, evidence,
-                              issuer_api=issuer_api, references=references)
+                              issuer_api=issuer_api, references=references,
+                              central_main_sha=central_main_sha)
 
     # 5. Verify the declared versions and the exact admitted, maintained series.
     admission_raw = fetch_central_protected_snapshot(central_api, central_main_sha, ADMISSION_PATH,
