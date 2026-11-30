@@ -86,7 +86,17 @@ def compact_run(run):
             "updatedAt":run.get("updated_at"),"status":run.get("status"),"conclusion":run.get("conclusion"),
             "event":run.get("event"),"branch":run.get("head_branch"),"headSha":run.get("head_sha"),"runAttempt":run.get("run_attempt")}
 
-def fetch_audit(repo,run):
+def fetch_audit(repo,run,extension=None):
+    expected_extension=extension
+    if expected_extension is None:
+        if repo == candidate_branch.CENTRAL_REPOSITORY:
+            raise WatchError("central candidate audit requires explicit extension")
+        expected_extension=repo.split("/")[-1]
+    else:
+        try:
+            candidate_branch.validate_extension_name(expected_extension)
+        except ValueError as exc:
+            raise WatchError("invalid candidate audit extension") from exc
     artifacts=most_recent(request(BASE+repo+"/actions/runs/"+str(run["id"])+"/artifacts?per_page=100"),"artifacts")
     matches=[a for a in artifacts if a.get("name")=="candidate-audit" and not a.get("expired")]
     if len(matches)!=1:
@@ -101,17 +111,22 @@ def fetch_audit(repo,run):
             raise WatchError("downloaded candidate audit JSON missing")
         data=json.loads(target.read_text(encoding="utf-8"))
     if (data.get("schemaVersion")!=1 or data.get("runId")!=run.get("id") or
-        data.get("extension")!=repo.split("/")[-1] or data.get("status") not in {"VERIFIED","FAILED"}):
+        data.get("extension")!=expected_extension or data.get("status") not in {"VERIFIED","FAILED"}):
         raise WatchError("candidate audit has inconsistent identity")
     return data
 
 def observed_candidate_branch(repo, branch, extension=None):
     if type(repo) is not str or not re.fullmatch(r"pgextwin/[a-z][a-z0-9_]*", repo):
         raise WatchError("invalid candidate repository")
-    if repo != candidate_branch.CENTRAL_REPOSITORY:
+    is_central = repo == candidate_branch.CENTRAL_REPOSITORY
+    if is_central:
+        if extension is None:
+            raise WatchError("central candidate branch requires explicit extension")
+    else:
         extension = repo.removeprefix("pgextwin/")
     try:
-        return candidate_branch.parse_branch(branch, expected_extension=extension)
+        return candidate_branch.parse_branch(
+            branch, expected_extension=extension, allow_legacy=not is_central)
     except ValueError as exc:
         raise WatchError("invalid candidate branch for " + repo) from exc
 
@@ -276,14 +291,14 @@ def one(entry,lifecycle,schedule_utc=None):
         if candidates:
             latest=candidates[0]
             row["lastCandidateStatus"]="RUNNING" if latest.get("status")!="completed" else "FAILED_OR_UNVERIFIED"
-            audit=fetch_audit(repo,latest) if latest.get("status")=="completed" else None
+            audit=fetch_audit(repo,latest,extension=extension) if latest.get("status")=="completed" else None
             if audit:
                 row["lastCandidateStatus"]=audit["status"] if latest.get("conclusion")=="success" else "FAILED"
                 row["perMajor"]=audit.get("majors",[])
             for run in candidates:
                 if run.get("conclusion")!="success":
                     continue
-                older=fetch_audit(repo,run)
+                older=fetch_audit(repo,run,extension=extension)
                 if older and older.get("status")=="VERIFIED":
                     row["lastSuccessfulCandidate"]={"runId":run["id"],"url":run.get("html_url"),
                         "packagingCommit":older.get("branchSha")}
