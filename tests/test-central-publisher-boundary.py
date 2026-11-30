@@ -732,8 +732,8 @@ class Boundary(unittest.TestCase):
         f = self.fixture()
         f.prepare()
         f.args.fleet_config = ROOT / c.k3.FLEET_PATH
-        # Unarmed extension (pgaudit) fails closed on checked-in fleet + central policy.
-        self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, "pgaudit",
+        # Unarmed extension (plpgsql_check) fails closed on checked-in fleet + central policy.
+        self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, "plpgsql_check",
                     ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
         # Disabling central-publisher.json fails publish closed before any mint or write (NP-31).
         disabled_path = write(f.directory / "central-policy-disabled-publish.json", {
@@ -745,9 +745,9 @@ class Boundary(unittest.TestCase):
         self.assertEqual(f.token_log, [])
         self.assertEqual(f.writes, [])
         self.assertFalse(f.args.recovery_file.exists())
-        # Armed pilot extensions (pg_permissions, pg_bigm) pass check_policy via checked-in
+        # Armed pilot extensions (pg_permissions, pg_bigm, pgaudit) pass check_policy via checked-in
         # 26-extension fleet + P5-protected metadata/central-publisher.json.
-        for ext in ("pg_permissions", "pg_bigm"):
+        for ext in ("pg_permissions", "pg_bigm", "pgaudit"):
             with self.subTest(case="armed-pilot", extension=ext):
                 armed = c.check_policy(ROOT / c.k3.FLEET_PATH, ext,
                                        ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
@@ -765,7 +765,7 @@ class Boundary(unittest.TestCase):
                              "reason": "Central Publisher enabled", "extra": 1}),
         ):
             bad_path = write(f.directory / f"central-policy-{label}.json", bad_policy)
-            for ext in ("pg_permissions", "pg_bigm"):
+            for ext in ("pg_permissions", "pg_bigm", "pgaudit"):
                 with self.subTest(case="NP-31-central-policy", label=label, extension=ext):
                     self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, ext, bad_path)
 
