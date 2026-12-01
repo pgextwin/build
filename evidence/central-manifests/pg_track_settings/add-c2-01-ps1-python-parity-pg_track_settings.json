@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (pg_track_settings + 4-extension cohort)",
+  "extension": "pg_track_settings",
+  "measuredAt": "2026-12-01T14:12:40+09:00",
+  "inputs": {
+    "catalogCommitFeed": "10324b3a52a74ae4e5f27599694446d05c81f299",
+    "catalogMain": "10324b3a52a74ae4e5f27599694446d05c81f299",
+    "buildMain": "4060fc1d32643f76ba77a14d7deb44ab7272f06a",
+    "manifest": {
+      "path": "evidence/central-manifests/pg_track_settings/central-zip-t0-t3-manifest.json",
+      "sha256": "657dc5ff38dc65f67a0add896c6e171c10014622cb31e0f3af92a04d27f358a5",
+      "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+      "combinedArraySha256": "ec9c1ef0c461108e3bea63fe088a66bd17a6ba1b56a23954d86c614d3d542556",
+      "stageStatus": "COMPLETE_T0_T3",
+      "hostRunId": 46580013723,
+      "hostArtifactId": 15453794748,
+      "hostCombinedArtifactId": 15455240030
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "sourceRunId": 46580307124,
+      "artifactId": 15454827141,
+      "zipCount": 127,
+      "packages": 127,
+      "pgPermissionsRows": 5,
+      "pgBigmRows": 5,
+      "pgauditRows": 5,
+      "pgTrackSettingsRows": 5
+    },
+    "v09Run": {
+      "runId": 46580307124,
+      "conclusion": "success",
+      "v09Measurement": "PASS",
+      "v09FixedCliBytes": "PASS",
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
+      "zipCount": 127,
+      "extensionCount": 26,
+      "summaryArtifactId": 15455555535,
+      "receiptArtifactId": 15454827141
+    }
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (run locally, pwsh 7.4.6, -Source 10324b3a52a74ae4e5f27599694446d05c81f299, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json)",
+    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (catalog main 10324b3a, 4 extensions pg_permissions/pg_bigm/pgaudit/pg_track_settings, release_obj = live GitHub Releases 462783188/462931051/463173209/464274665)"
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 4-extension manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "pg_track_settings pg17 receipt row sha256 first hex char flipped",
+      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for pg_track_settings|17",
+      "python": "FAIL: pg_track_settings: C2_RECEIPT_BINDING_MISMATCH (DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('pg_track_settings', '17', 'pg_track_settings-2.1.2-pg17-windows-x64.zip'))"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "pg_track_settings pg19 receipt row removed, zipCount set to 126",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: pg_track_settings: C2_RECEIPT_COUNT_MISMATCH (Receipt rows for 'pg_track_settings' (4) != manifest entries (5))"
+    },
+    {
+      "id": "zipcount-mismatch",
+      "mutation": "receipt zipCount set to 999, packages unchanged (127)",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: pg_permissions: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_bigm: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgaudit: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_track_settings: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length)"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}
