@@ -904,6 +904,127 @@ class AdapterExecutionTests(unittest.TestCase):
             self.assertEqual(observed["git_config_nosystem"], "1")
             self.assertFalse(observed["appdata_is_parent"])
 
+    @staticmethod
+    def _win_oserror(winerror, message):
+        exc = PermissionError(13, message)
+        exc.winerror = winerror
+        return exc
+
+    def test_clean_home_cleanup_recovers_after_simulated_winerror_32_and_5(self):
+        # F23-28: simulated WinError 32 then WinError 5 recovers on retry with backoff.
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ext = self.make_tree(root)
+            diag_dir = root / "diagnostics"
+            probe = ext / "tests" / "ok.ps1"
+            probe.write_text("print('adapter-ok')\n", encoding="utf-8")
+
+            real_rmtree = shutil.rmtree
+            attempts = []
+            sleeps = []
+
+            def flaky_rmtree(path, *args, **kwargs):
+                attempts.append(Path(path))
+                if len(attempts) == 1:
+                    raise self._win_oserror(32, "sharing violation")
+                if len(attempts) == 2:
+                    raise self._win_oserror(5, "access denied")
+                return real_rmtree(path, *args, **kwargs)
+
+            with mock.patch.object(package.shutil, "rmtree", side_effect=flaky_rmtree), \
+                 mock.patch.object(package.time, "sleep", side_effect=sleeps.append):
+                result = package.run_adapter_script(
+                    probe,
+                    ("-PostgreSqlMajor", "17"),
+                    extension_root=ext,
+                    executable=sys.executable,
+                    diagnostics_dir=diag_dir,
+                )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "adapter-ok")
+            self.assertEqual(len(attempts), 3)
+            self.assertEqual(sleeps, [0.2, 0.4])
+            self.assertFalse(attempts[0].exists())
+
+            diag_file = diag_dir / "adapter-cleanup-diagnostics-pg17.json"
+            self.assertTrue(diag_file.is_file())
+            diag = json.loads(diag_file.read_text(encoding="utf-8"))
+            self.assertEqual(diag["cleanHome"], str(attempts[0]))
+            self.assertEqual(diag["attempts"], 3)
+            self.assertEqual(diag["finalStatus"], "CLEANED_AFTER_RETRY")
+            self.assertEqual(diag["lastWinError"], 5)
+
+    def test_clean_home_cleanup_exhaustion_continues_with_warning_and_diagnostics(self):
+        # F23-28: exhausting all 5 retries must not override adapter success and must
+        # emit a warning log plus adapter-cleanup-diagnostics-pg<major>.json.
+        import io
+        for winerror, major in ((32, "18"), (5, "19")):
+            with self.subTest(winerror=winerror, major=major), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                ext = self.make_tree(root)
+                diag_dir = root / "diagnostics"
+                probe = ext / "tests" / "ok.ps1"
+                probe.write_text("print('adapter-ok')\n", encoding="utf-8")
+
+                attempts = []
+                sleeps = []
+                stderr_buf = io.StringIO()
+
+                def always_fail(path, *args, **kwargs):
+                    attempts.append(Path(path))
+                    raise self._win_oserror(winerror, f"WinError {winerror}")
+
+                try:
+                    with mock.patch.object(package.shutil, "rmtree", side_effect=always_fail), \
+                         mock.patch.object(package.time, "sleep", side_effect=sleeps.append), \
+                         mock.patch.object(package.sys, "stderr", stderr_buf):
+                        result = package.run_adapter_script(
+                            probe,
+                            ("-PostgreSqlMajor", major),
+                            extension_root=ext,
+                            executable=sys.executable,
+                            diagnostics_dir=diag_dir,
+                        )
+
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), "adapter-ok")
+                    self.assertEqual(len(attempts), 5)
+                    self.assertEqual(sleeps, [0.2, 0.4, 0.8, 1.6])
+                    self.assertAlmostEqual(sum(sleeps), 3.0)
+                    self.assertIn("WARNING:", stderr_buf.getvalue())
+                    self.assertIn(f"lastWinError={winerror}", stderr_buf.getvalue())
+
+                    diag_file = diag_dir / f"adapter-cleanup-diagnostics-pg{major}.json"
+                    self.assertTrue(diag_file.is_file())
+                    diag = json.loads(diag_file.read_text(encoding="utf-8"))
+                    self.assertEqual(diag["cleanHome"], str(attempts[0]))
+                    self.assertEqual(diag["attempts"], 5)
+                    self.assertEqual(diag["finalStatus"], "DEFERRED_TO_RUNNER_TEMP")
+                    self.assertEqual(diag["lastWinError"], winerror)
+                finally:
+                    if attempts and attempts[0].exists():
+                        shutil.rmtree(attempts[0], ignore_errors=True)
+
+    def test_clean_home_cleanup_clears_readonly_attribute_before_removal(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            clean_home = root / "pgextwin-adapter-home-ro"
+            nested = clean_home / "sub"
+            nested.mkdir(parents=True)
+            ro_file = nested / "locked.txt"
+            ro_file.write_text("readonly", encoding="utf-8")
+            ro_file.chmod(0o400)
+            nested.chmod(0o500)
+            diag_dir = root / "diagnostics"
+            diag = package.cleanup_adapter_home(
+                clean_home, pg_major="17", diagnostics_dir=diag_dir,
+            )
+            self.assertFalse(clean_home.exists())
+            self.assertEqual(diag["attempts"], 1)
+            self.assertEqual(diag["finalStatus"], "CLEANED")
+            self.assertIsNone(diag["lastWinError"])
+
 
 class LicenseTests(unittest.TestCase):
     def test_upstream_form_match_passes(self):
