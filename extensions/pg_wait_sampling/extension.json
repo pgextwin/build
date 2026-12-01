@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_wait_sampling",
+  "upstream": {
+    "repository": "postgrespro/pg_wait_sampling",
+    "ref": "v1.1.11",
+    "version": "1.1.11",
+    "commit": "7e3a5fc937393596c0a51c5881dd63d7208408d1"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_wait_sampling.dll",
+        "destination": "lib/pg_wait_sampling.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_wait_sampling.control",
+        "destination": "share/extension/pg_wait_sampling.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_wait_sampling--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 2,
+        "requiredMatches": [
+          "pg_wait_sampling--1.1.sql",
+          "pg_wait_sampling--1.0--1.1.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.1",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "pg_wait_sampling Windows package",
+      "==============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_wait_sampling version: {version}",
+      "SQL default_version: 1.1",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pg_wait_sampling source.",
+      "Requires shared_preload_libraries=pg_wait_sampling."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
