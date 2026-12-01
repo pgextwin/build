@@ -528,7 +528,7 @@ class LaunchableTargetsTests(unittest.TestCase):
             # updates this expectation lockstep.
             self.assertEqual(
                 router.launchable_targets(REGISTERED, ROOT),
-                ["hypopg", "pg_bigm", "pg_permissions", "pg_profile", "pg_track_settings", "pgaudit", "pgtap"])
+                ["hypopg", "pg_bigm", "pg_permissions", "pg_profile", "pg_track_settings", "pg_wait_sampling", "pgaudit", "pgtap"])
 
     def test_launchable_targets_ignore_files_in_place_of_subtrees(self):
         with TemporaryDirectory() as tmp:
