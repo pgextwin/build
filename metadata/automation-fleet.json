@@ -46,7 +46,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "Standing authorization for eligible new stable signed releases; exact protected local policy, native candidate CI, original signed main/push, independent Sigstore, scoped Publisher and create-only gates remain mandatory."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_repack",
@@ -73,7 +73,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "Standing authorization for eligible new stable signed releases; exact protected local policy, native candidate CI, original signed main/push, independent Sigstore, scoped Publisher and create-only gates remain mandatory."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/plpgsql_check",
@@ -181,7 +181,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_show_plans 2.1.8 own-build registration; shared owner-source route, PG15\u201318, exact upstream LICENSE."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_profile",
