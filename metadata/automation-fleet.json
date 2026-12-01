@@ -190,7 +190,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_profile 4.16 SQL-only registration for PG15 through PG18 with the exact upstream LICENSE."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pldebugger",
