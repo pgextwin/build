@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 def import_file(name, path):
@@ -41,7 +42,80 @@ def valid_manifest():
                "zipMembers": 158},
         now=NOW - timedelta(seconds=1))
 
+TOKEN = "synthetic-test-token-long-enough-to-validate"
+
+
+class FakeScopedAPI:
+    def __init__(self, bad=None):
+        self.bad = bad
+        self.calls = []
+        self.revoked = False
+
+    def __call__(self, method, path, auth, body=None):
+        self.calls.append((method, path))
+        if path == "/app":
+            return {"id": 15368 if self.bad == "wrong-app" else pin.APP,
+                    "slug": pin.APP_SLUG}
+        if path == f"/app/installations/{pin.INSTALL}":
+            return {"id": pin.INSTALL, "app_id": pin.APP,
+                    "repository_selection": "all" if self.bad == "all" else "selected",
+                    "permissions": {**pin.PERMISSIONS,
+                                    **({"actions": "write"} if self.bad == "overprivileged" else {})},
+                    "account": {"login": "pgextwin"}, "suspended_at": None}
+        if path == f"/app/installations/{pin.INSTALL}/access_tokens":
+            return {"token": TOKEN, "repository_selection": "selected",
+                    "permissions": pin.PERMISSIONS,
+                    "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=30))
+                    .isoformat().replace("+00:00", "Z")}
+        if path == "/installation/repositories?per_page=100":
+            if self.revoked and self.bad != "token-still-live":
+                raise HTTPError("https://api.github.com", 403 if self.bad == "revoke-403" else 401,
+                                "revoked", {}, None)
+            return {"total_count": 2 if self.bad == "two-repos" else 1,
+                    "repositories": [{"full_name": "pgextwin/build"
+                                      if self.bad == "other-repo" else pin.CATALOG,
+                                      "id": pin.CATALOG_REPO_ID}]}
+        if path == "/installation/token":
+            self.revoked = True
+            return {}
+        raise AssertionError("Unexpected API route " + method + " " + path)
+
+
 class Tests(unittest.TestCase):
+    def test_scoped_catalog_token_rejects_expanded_scope_and_proves_revocation(self):
+        for bad in ("wrong-app", "all", "overprivileged", "two-repos", "other-repo",
+                    "revoke-403", "token-still-live"):
+            with self.subTest(bad=bad):
+                api = FakeScopedAPI(bad)
+                with self.assertRaises(pin.Denied):
+                    with pin.scoped_catalog_token(api, lambda key, app: "synthetic-jwt",
+                                                  "synthetic-private-key", sleep=lambda _: None):
+                        pass
+                if bad in ("two-repos", "other-repo", "revoke-403", "token-still-live"):
+                    self.assertTrue(api.revoked)
+
+    def test_scoped_catalog_token_mints_catalog_only_then_delete_and_same_token_401(self):
+        api = FakeScopedAPI()
+        with pin.scoped_catalog_token(api, lambda key, app: "synthetic-jwt",
+                                      "synthetic-private-key", sleep=lambda _: None) as token:
+            self.assertEqual(TOKEN, token)
+        self.assertEqual(api.calls[-2:], [
+            ("DELETE", "/installation/token"),
+            ("GET", "/installation/repositories?per_page=100"),
+        ])
+        self.assertTrue(api.revoked)
+
+    def test_secondary_pin_scripts_use_local_scoped_token_helper(self):
+        for name in ("external-direct-get-hypopg-pin-pr.py",
+                     "external-direct-get-portalcorp-pin-pr.py"):
+            source = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+            with self.subTest(script=name):
+                self.assertNotIn("old.APP_MODULE", source)
+                self.assertIn("old.load_app_primitives()", source)
+                self.assertIn("old.scoped_catalog_token", source)
+
+    def test_public_pin_module_has_no_route_y_admission_dependency(self):
+        self.assertFalse(hasattr(pin, "APP_MODULE"))
     def test_exact_original_manifest_is_short_lived(self):
         d = valid_manifest()
         self.assertEqual(pin.verify_manifest(d, build_sha=BUILD,

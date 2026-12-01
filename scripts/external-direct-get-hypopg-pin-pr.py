@@ -147,11 +147,10 @@ def main():
         expiry = verify_hypopg_manifest(doc, build_sha, catalog_sha, runid,
                                         datetime.now(timezone.utc))
         old.verify_sigstore(env["SIGNED_METADATA_DIR"], build_sha)
-        helpers = old.load_module("hypopg_existing_app_proposal_helpers", old.APP_MODULE)
+        api, jwt = old.load_app_primitives()
         key = env.pop("EXTERNAL_DIRECT_PROVIDER_APP_PRIVATE_KEY")
-        with helpers.scoped_catalog_token(
-                helpers.shared._existing.api, helpers.shared._existing.jwt, key) as token:
-            number = make_pr(helpers.shared._existing.api, token, runid,
+        with old.scoped_catalog_token(api, jwt, key) as token:
+            number = make_pr(api, token, runid,
                              catalog_sha, files, expiry)
         print(f"HYPOPG_THREE_PG_SIGNED_METADATA_PROTECTED_PR={number} "
               "ZIP=NONE RELEASE=NONE APP_TOKEN_REVOKED=TRUE")

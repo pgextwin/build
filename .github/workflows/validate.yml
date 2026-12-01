@@ -78,7 +78,7 @@ jobs:
         run: python tests/test-probe-external-direct-provider-app.py
 
       - name: Reject forged external Publisher source, overbroad App and Release write (NO CREDENTIALS)
-        run: python tests/test-external-direct-source-pr-admission.py
+        run: python tests/test-external-direct-get-public-pin-pr.py
       - name: Require original-owner, protected-main and no-mirror signed GET-only issuer (OFFLINE)
         run: python tests/test-external-direct-get-issuer.py
 
