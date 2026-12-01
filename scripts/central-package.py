@@ -49,6 +49,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 SHA40_RE = re.compile(r"^[0-9a-fA-F]{40}\Z")
@@ -643,9 +644,118 @@ def adapter_script_kind(script_path, extension_root):
     )
 
 
+ADAPTER_CLEANUP_MAX_ATTEMPTS = 5
+ADAPTER_CLEANUP_RETRY_DELAYS = (0.2, 0.4, 0.8, 1.6)
+
+
+def _resolve_adapter_pg_major(script_args, env, pg_major=None):
+    if pg_major is not None:
+        return str(pg_major)
+    flag_names = {"-postgresqlmajor", "--postgresql-major", "-pgmajor", "--pg-major"}
+    args_list = [str(arg) for arg in (script_args or ())]
+    for idx, arg in enumerate(args_list):
+        lowered = arg.lower()
+        if lowered in flag_names and idx + 1 < len(args_list):
+            return args_list[idx + 1]
+        for flag in flag_names:
+            if lowered.startswith(flag + "="):
+                return arg.split("=", 1)[1]
+    for source in (env, os.environ):
+        if isinstance(source, dict):
+            for key in ("PG_MAJOR", "POSTGRESQL_MAJOR"):
+                value = source.get(key)
+                if value:
+                    return str(value)
+    return "unknown"
+
+
+def _clear_readonly_onerror(func, path, exc_info):
+    target = Path(path)
+    for candidate in (target.parent, target):
+        try:
+            os.chmod(candidate, 0o700)
+        except OSError:
+            pass
+    func(path)
+
+
+def _write_cleanup_diagnostics(diagnostics, pg_major, diagnostics_dir, clean_home):
+    target_dir = (
+        Path(diagnostics_dir)
+        if diagnostics_dir is not None
+        else Path(os.environ.get("RUNNER_TEMP") or clean_home.parent)
+    )
+    diag_path = target_dir / f"adapter-cleanup-diagnostics-pg{pg_major}.json"
+    try:
+        target_dir.mkdir(parents=True, exist_ok=True)
+        diag_path.write_text(json.dumps(diagnostics, indent=2) + "\n", encoding="utf-8")
+    except OSError as exc:
+        print(
+            f"WARNING: failed to write adapter cleanup diagnostics to '{diag_path}': {exc}",
+            file=sys.stderr,
+        )
+        return None
+    return diag_path
+
+
+def cleanup_adapter_home(clean_home, *, pg_major="unknown", diagnostics_dir=None,
+                         max_attempts=ADAPTER_CLEANUP_MAX_ATTEMPTS,
+                         retry_delays=ADAPTER_CLEANUP_RETRY_DELAYS,
+                         sleep_fn=None):
+    """Remove an adapter clean_home directory with chmod 0o700 and exponential backoff.
+
+    On Windows, lingering file handles can trigger WinError 32 (sharing violation)
+    or WinError 5 (access denied) when removing the temporary directory. Retries up
+    to ``max_attempts`` times (~3s total backoff) and, if still locked, emits a
+    warning and diagnostics JSON without overriding the adapter's build/test result.
+    """
+    clean_home_path = Path(clean_home)
+    last_win_error = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            try:
+                os.chmod(clean_home_path, 0o700)
+            except OSError:
+                pass
+            shutil.rmtree(clean_home_path, onerror=_clear_readonly_onerror)
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
+            last_win_error = getattr(exc, "winerror", None)
+            if attempt < max_attempts:
+                delay = retry_delays[min(attempt - 1, len(retry_delays) - 1)] if retry_delays else 0
+                (time.sleep if sleep_fn is None else sleep_fn)(delay)
+            continue
+        final_status = "CLEANED" if attempt == 1 else "CLEANED_AFTER_RETRY"
+        diagnostics = {
+            "cleanHome": str(clean_home_path),
+            "attempts": attempt,
+            "finalStatus": final_status,
+            "lastWinError": last_win_error,
+        }
+        if diagnostics_dir is not None or final_status == "CLEANED_AFTER_RETRY":
+            _write_cleanup_diagnostics(diagnostics, pg_major, diagnostics_dir, clean_home_path)
+        return diagnostics
+
+    diagnostics = {
+        "cleanHome": str(clean_home_path),
+        "attempts": max_attempts,
+        "finalStatus": "DEFERRED_TO_RUNNER_TEMP",
+        "lastWinError": last_win_error,
+    }
+    diag_path = _write_cleanup_diagnostics(diagnostics, pg_major, diagnostics_dir, clean_home_path)
+    print(
+        f"WARNING: failed to clean up adapter clean_home '{clean_home_path}' after "
+        f"{max_attempts} attempts (lastWinError={last_win_error}); deferred to runner temp. "
+        f"Diagnostics: {diag_path}",
+        file=sys.stderr,
+    )
+    return diagnostics
+
+
 def run_adapter_script(script_path, script_args=(), *, extension_root,
                        base_env=None, extra_values=None, timeout=None,
-                       executable=None):
+                       executable=None, pg_major=None, diagnostics_dir=None):
     """Run one adapter-area script through the common execution boundary.
 
     This is the only entry the common foundation uses to execute
@@ -691,11 +801,19 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
         argv = [exe, "-NoProfile", "-File", str(resolved_script), *script_args]
     else:
         argv = [exe, str(resolved_script), *script_args]
-    with tempfile.TemporaryDirectory(prefix="pgextwin-adapter-home-") as clean_home:
-        _bind_clean_home(env, Path(clean_home))
+    clean_home = Path(tempfile.mkdtemp(prefix="pgextwin-adapter-home-"))
+    resolved_major = _resolve_adapter_pg_major(script_args, env, pg_major=pg_major)
+    try:
+        _bind_clean_home(env, clean_home)
         return subprocess.run(
             argv, cwd=resolved_root, env=env, timeout=timeout,
             capture_output=True, text=True, check=False,
+        )
+    finally:
+        cleanup_adapter_home(
+            clean_home,
+            pg_major=resolved_major,
+            diagnostics_dir=diagnostics_dir,
         )
 
 
