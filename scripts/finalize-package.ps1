@@ -78,6 +78,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+. (Join-Path $PSScriptRoot 'msvc-direct-build.ps1')
+
 # Preserve the actual event in package metadata. The finalizer never
 # authorizes publication. A genuine owner issue_comment is a separate signing
 # source only after the independent, live-GET, fail-closed owner verifier passes.
@@ -165,22 +167,8 @@ function Resolve-MsvcCompilerVersion {
         $candidates.Add($command.Source)
     }
 
-    $programFilesX86 = [Environment]::GetEnvironmentVariable("ProgramFiles(x86)")
-    if (-not [string]::IsNullOrWhiteSpace($programFilesX86)) {
-        $vswhere = Join-Path $programFilesX86 "Microsoft Visual Studio\Installer\vswhere.exe"
-        if (Test-Path $vswhere) {
-            $installation = [string](& $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1)
-            if (-not [string]::IsNullOrWhiteSpace($installation)) {
-                $toolsRoot = Join-Path $installation.Trim() "VC\Tools\MSVC"
-                $toolRoots = @(Get-ChildItem -Path $toolsRoot -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending)
-                foreach ($toolRoot in $toolRoots) {
-                    $candidate = Join-Path $toolRoot.FullName "bin\Hostx64\x64\cl.exe"
-                    if (Test-Path $candidate) {
-                        $candidates.Add($candidate)
-                    }
-                }
-            }
-        }
+    foreach ($candidate in (Get-MsvcCompilerCandidates)) {
+        $candidates.Add($candidate)
     }
 
     foreach ($candidate in $candidates | Select-Object -Unique) {
