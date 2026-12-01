@@ -79,6 +79,18 @@ class FleetReleaseGapTests(TestCase):
             with self.assertRaises(gap.GapDenied):
                 gap.stem("pgextwin/hypopg", bad)
 
+    def test_central_pin_uses_build_main_and_extension_release_history(self):
+        observation = scan()
+        observation["extensions"][0]["manifestRepository"] = "pgextwin/build"
+
+        def get_central(url):
+            self.assertNotEqual(url, gap.BASE + "pgextwin/hypopg/branches/main")
+            return get(url)
+
+        result = gap.report(registry(), observation, get_central)
+        self.assertEqual(result["indeterminate"], 0)
+        self.assertEqual(result["extensions"][0]["observedTag"], "v1.4.5-windows.1")
+
     def test_per_major_pg19_stem_follows_reviewed_admission_scope(self):
         current = {"18": {"version": "18.1"}, "19": {"version": "19.0"}}
         self.assertEqual(gap.stem("pgextwin/pgaudit", current), "v19.0")

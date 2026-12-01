@@ -34,6 +34,8 @@ def encoded(value):
 def fixture(url):
     if url.endswith("/branches/main"):
         return {"protected":True, "commit":{"sha":sha}}
+    if url == w.BASE + w.BUILD + "/git/trees/" + sha + "?recursive=1":
+        return {"truncated": False, "tree": []}
     if url.endswith("/contents/config/extension.json?ref=" + sha):
         return encoded({"name":"pgtap", "upstream":{"repository":"theory/pgtap",
                            "ref":"v1.3.4","version":"1.3.4","commit":"b"*40},
@@ -60,6 +62,49 @@ class ReadonlyFleet(TestCase):
         self.assertEqual(row["mainSha"],sha)
         self.assertEqual(row["status"],"up-to-date")
         self.assertEqual(row["updates"],[])
+
+    def test_scan_uses_central_manifest_and_falls_back_only_when_absent(self):
+        central, legacy = "pgextwin/pg_profile", "pgextwin/pgtap"
+        legacy_sha = "b" * 40
+        manifest_path = "extensions/pg_profile/extension.json"
+        policy = json.loads((ROOT / "metadata/automation-fleet.json").read_text())
+        policy["entries"] = [entry for entry in policy["entries"]
+                             if entry["repository"] in (central, legacy)]
+        manifest = json.loads((ROOT / manifest_path).read_text())
+        upstream = manifest["upstream"]
+
+        def respond(url):
+            if url == w.BASE + w.BUILD + "/git/trees/" + sha + "?recursive=1":
+                return {"truncated": False, "tree": [
+                    {"path": manifest_path, "type": "blob", "mode": "100644"},
+                    {"path": "extensions/pgtap/adapter.ps1", "type": "blob", "mode": "100644"},
+                ]}
+            if url == w.BASE + w.BUILD + "/branches/main":
+                return fixture(url)
+            if url == w.BASE + w.BUILD + f"/contents/{manifest_path}?ref={sha}":
+                return encoded(manifest)
+            if url == w.BASE + legacy + "/branches/main":
+                return {"protected": True, "commit": {"sha": legacy_sha}}
+            if url.startswith(w.BASE + legacy + "/contents/"):
+                return fixture(url.removesuffix(legacy_sha) + sha)
+            if url == w.BASE + upstream["repository"] + "/releases?per_page=100":
+                return [{"tag_name": upstream["ref"], "draft": False, "prerelease": False}]
+            if url == w.BASE + "theory/pgtap/releases?per_page=100":
+                return fixture(url)
+            self.fail("Unexpected API request " + url)
+
+        report = w.scan(policy, respond)
+        rows = {row["repository"]: row for row in report["extensions"]}
+        self.assertEqual(report["updatesDetected"], 0)
+        self.assertEqual(report["indeterminate"], 0)
+        self.assertEqual((rows[central]["manifestRepository"], rows[central]["mainSha"]), (w.BUILD, sha))
+        self.assertEqual((rows[legacy]["manifestRepository"], rows[legacy]["mainSha"]), (legacy, legacy_sha))
+
+        del manifest["watch"]
+        report = w.scan(policy, respond)
+        self.assertEqual(report["indeterminate"], 1)
+        row = next(row for row in report["extensions"] if row["repository"] == central)
+        self.assertEqual(row["status"], "INDETERMINATE")
 
     def test_pinned_watch_fallback_in_scan_and_replay(self):
         repository = "pgextwin/pgtap"
@@ -119,9 +164,9 @@ class ReadonlyFleet(TestCase):
         repository = "pgextwin/pgtap"
         snapshot = w.snapshot
 
-        def scoped_snapshot(repo, entry, fetch):
+        def scoped_snapshot(repo, entry, fetch, **kwargs):
             if repo == repository:
-                return snapshot(repo, entry, fetch)
+                return snapshot(repo, entry, fetch, **kwargs)
             return {"repository": repo, "mainSha": sha, "status": "up-to-date", "updates": []}
 
         for endpoint in ("/releases?per_page=100", f"/{repository}/branches/main"):
