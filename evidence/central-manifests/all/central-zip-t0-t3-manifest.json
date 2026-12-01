@@ -4,7 +4,7 @@
       {
         "cliReceipt": {
           "bytes": 49578,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -70,7 +70,7 @@
       {
         "cliReceipt": {
           "bytes": 49572,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -136,7 +136,7 @@
       {
         "cliReceipt": {
           "bytes": 49577,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -202,7 +202,7 @@
       {
         "cliReceipt": {
           "bytes": 49575,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -268,7 +268,7 @@
       {
         "cliReceipt": {
           "bytes": 49575,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -346,7 +346,7 @@
       {
         "cliReceipt": {
           "bytes": 30907,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -412,7 +412,7 @@
       {
         "cliReceipt": {
           "bytes": 31453,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -478,7 +478,7 @@
       {
         "cliReceipt": {
           "bytes": 31451,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -544,7 +544,7 @@
       {
         "cliReceipt": {
           "bytes": 32135,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -610,7 +610,7 @@
       {
         "cliReceipt": {
           "bytes": 31725,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -688,7 +688,7 @@
       {
         "cliReceipt": {
           "bytes": 24145,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -754,7 +754,7 @@
       {
         "cliReceipt": {
           "bytes": 24648,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -820,7 +820,7 @@
       {
         "cliReceipt": {
           "bytes": 24856,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -886,7 +886,7 @@
       {
         "cliReceipt": {
           "bytes": 24694,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -952,7 +952,7 @@
       {
         "cliReceipt": {
           "bytes": 24318,
-          "catalogCommit": "08a8845cd1c260829e53de56545e78768c19d150",
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
           "distributionAuthorized": false,
           "installAuthorized": false,
           "provenanceVerified": false,
@@ -1023,6 +1023,348 @@
     "schemaVersion": 1,
     "signingRunAttempt": 1,
     "signingRunId": 46393400841,
+    "stageStatus": "COMPLETE_T0_T3"
+  },
+  {
+    "entries": [
+      {
+        "cliReceipt": {
+          "bytes": 30958,
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg15/pg_track_settings-2.1.2-pg15-windows-x64.zip",
+          "sha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_track_settings",
+        "fileName": "pg_track_settings-2.1.2-pg15-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+            "size": 30958,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+            "size": 30958,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+            "size": 30958,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 15,
+        "release": {
+          "assetId": 815737568,
+          "assetName": "pg_track_settings-2.1.2-pg15-windows-x64.zip",
+          "assetSha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+          "assetSize": 30958,
+          "publishedAt": "2026-12-01T04:18:05Z",
+          "releaseId": 464274665,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_track_settings/v2.1.2-windows.1",
+          "tag": "pg_track_settings/v2.1.2-windows.1"
+        },
+        "sha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+        "size": 30958
+      },
+      {
+        "cliReceipt": {
+          "bytes": 30956,
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg16/pg_track_settings-2.1.2-pg16-windows-x64.zip",
+          "sha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_track_settings",
+        "fileName": "pg_track_settings-2.1.2-pg16-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+            "size": 30956,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+            "size": 30956,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+            "size": 30956,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 16,
+        "release": {
+          "assetId": 815737600,
+          "assetName": "pg_track_settings-2.1.2-pg16-windows-x64.zip",
+          "assetSha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+          "assetSize": 30956,
+          "publishedAt": "2026-12-01T04:18:05Z",
+          "releaseId": 464274665,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_track_settings/v2.1.2-windows.1",
+          "tag": "pg_track_settings/v2.1.2-windows.1"
+        },
+        "sha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+        "size": 30956
+      },
+      {
+        "cliReceipt": {
+          "bytes": 30956,
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg17/pg_track_settings-2.1.2-pg17-windows-x64.zip",
+          "sha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_track_settings",
+        "fileName": "pg_track_settings-2.1.2-pg17-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+            "size": 30956,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+            "size": 30956,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+            "size": 30956,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 17,
+        "release": {
+          "assetId": 815737628,
+          "assetName": "pg_track_settings-2.1.2-pg17-windows-x64.zip",
+          "assetSha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+          "assetSize": 30956,
+          "publishedAt": "2026-12-01T04:18:05Z",
+          "releaseId": 464274665,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_track_settings/v2.1.2-windows.1",
+          "tag": "pg_track_settings/v2.1.2-windows.1"
+        },
+        "sha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+        "size": 30956
+      },
+      {
+        "cliReceipt": {
+          "bytes": 30955,
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg18/pg_track_settings-2.1.2-pg18-windows-x64.zip",
+          "sha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_track_settings",
+        "fileName": "pg_track_settings-2.1.2-pg18-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+            "size": 30955,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+            "size": 30955,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+            "size": 30955,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 18,
+        "release": {
+          "assetId": 815737654,
+          "assetName": "pg_track_settings-2.1.2-pg18-windows-x64.zip",
+          "assetSha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+          "assetSize": 30955,
+          "publishedAt": "2026-12-01T04:18:05Z",
+          "releaseId": 464274665,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_track_settings/v2.1.2-windows.1",
+          "tag": "pg_track_settings/v2.1.2-windows.1"
+        },
+        "sha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+        "size": 30955
+      },
+      {
+        "cliReceipt": {
+          "bytes": 30957,
+          "catalogCommit": "10324b3a52a74ae4e5f27599694446d05c81f299",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg19/pg_track_settings-2.1.2-pg19-windows-x64.zip",
+          "sha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_track_settings",
+        "fileName": "pg_track_settings-2.1.2-pg19-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+            "size": 30957,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+            "size": 30957,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_track_settings",
+            "fileName": "pg_track_settings-2.1.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+            "size": 30957,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 19,
+        "release": {
+          "assetId": 815737675,
+          "assetName": "pg_track_settings-2.1.2-pg19-windows-x64.zip",
+          "assetSha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+          "assetSize": 30957,
+          "publishedAt": "2026-12-01T04:18:05Z",
+          "releaseId": 464274665,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_track_settings/v2.1.2-windows.1",
+          "tag": "pg_track_settings/v2.1.2-windows.1"
+        },
+        "sha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+        "size": 30957
+      }
+    ],
+    "expectedTargetCount": 5,
+    "extension": "pg_track_settings",
+    "od01Tag": "pg_track_settings/v2.1.2-windows.1",
+    "protectedMainSha": "d6d21489d93ab27b0cf113dd4bcc1a5f72ae4da1",
+    "schemaVersion": 1,
+    "signingRunAttempt": 1,
+    "signingRunId": 46573573208,
     "stageStatus": "COMPLETE_T0_T3"
   }
 ]
