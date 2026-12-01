@@ -209,7 +209,11 @@ def load_policy(root=BUILD_ROOT):
 
 
 def registered_extensions(repositories):
-    return frozenset(repo.split("/", 1)[1] for repo in repositories)
+    return frozenset(
+        repo.split("/", 1)[1]
+        for repo in repositories
+        if repo != CENTRAL_REPOSITORY
+    )
 
 
 def central_scope(extension, branch):
