@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "name": "wal2json",
+  "upstream": {
+    "repository": "eulerto/wal2json",
+    "ref": "wal2json_2_7",
+    "version": "2.7",
+    "commit": "1fd8720d0145fba505822727c30cf0c5cc96f66f"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-only"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "wal2json.dll",
+        "destination": "lib/wal2json.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfoFinalNewline": false,
+    "packageInfo": [
+      "wal2json Windows x64 output plugin (unofficial pgextwin pilot)",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: Windows x64",
+      "License: BSD-3-Clause; see LICENSE",
+      "",
+      "Install lib/wal2json.dll in PostgreSQL/lib, set wal_level=logical and configure logical replication slots.",
+      "PostgreSQL security-updated versions require output_plugin_libraries to include wal2json.",
+      "This is an output plugin, not a SQL extension: DO NOT run CREATE EXTENSION wal2json.",
+      "Official documentation: https://www.postgresql.org/docs/{pgMajor}/runtime-config-replication.html"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^wal2json_(?P<version>[0-9]+_[0-9]+)$"
+  }
+}
