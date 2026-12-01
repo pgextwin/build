@@ -56,6 +56,38 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Upload pg_profile central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_profile
+          path: evidence/central-manifests/pg_profile/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload hypopg central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-hypopg
+          path: evidence/central-manifests/hypopg/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pg_wait_sampling central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_wait_sampling
+          path: evidence/central-manifests/pg_wait_sampling/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pg_failover_slots central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_failover_slots
+          path: evidence/central-manifests/pg_failover_slots/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Upload combined all-central T0-T3 manifest array artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
