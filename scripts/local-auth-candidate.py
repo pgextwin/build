@@ -137,6 +137,12 @@ def versioned_sources(extension, repository, target_sha, fetch, now, *, extensio
                     need(len(sections) == 2, "INVALID_PGTAP_LICENSE_SECTION")
                     # pgTap places the complete license at the end of README.md.
                     raw = sections[1]
+                elif "upstreamStartMarker" in mapping:
+                    marker = mapping["upstreamStartMarker"]
+                    need(type(marker) is str and marker, "INVALID_LICENSE_START_MARKER")
+                    offset = raw.find(marker.encode("utf-8"))
+                    need(offset >= 0, "VERSIONED_LICENSE_MISMATCH")
+                    raw = raw[offset:]
                 need(raw == license_at(repository, repo_license_path(local), target_sha),
                      "VERSIONED_LICENSE_MISMATCH")
                 licenses.append(dict(mapping, sha256=hashlib.sha256(raw).hexdigest()))

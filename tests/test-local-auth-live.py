@@ -316,6 +316,62 @@ class LiveBindingTests(unittest.TestCase):
             with self.assertRaisesRegex(authority.verifier.TicketRejected, "VERSIONED_LICENSE_MISMATCH"):
                 authority.versioned_sources(*args)
 
+    def test_central_pgtap_license_verifies_upstream_start_marker(self):
+        upstream = "theory/pgtap"
+        target_sha, upstream_sha = "1" * 40, "2" * 40
+        prefix = b"pgTAP\n=====\n\nIntro\n\nCopyright and License\n---------------------\n\n"
+        license_bytes = b"Copyright (c) 2008-2024 David E. Wheeler.\nPostgreSQL License.\n"
+        mapping = {
+            "repositoryPath": "licenses/LICENSE",
+            "upstreamPath": "README.md",
+            "upstreamStartMarker": "Copyright (c)",
+        }
+        entry = {
+            "major": 17,
+            "upstreamCommit": upstream_sha,
+            "upstreamRef": "v1.3.4",
+            "upstreamVersion": "1.3.4",
+            "licenseFiles": [mapping],
+        }
+        files = {
+            (upstream, "README.md", upstream_sha): prefix + license_bytes,
+            (authority.BUILD, "extensions/pgtap/licenses/LICENSE", target_sha): license_bytes,
+        }
+
+        def read_file(fetch, repo, path, sha):
+            raw = files[(repo, path, sha)]
+            return {"path": path, "encoding": "base64", "size": len(raw),
+                    "sha": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                    "content": base64.b64encode(raw).decode()}
+
+        ext_obj = {"name": "pgtap", "upstream": {"repository": upstream}}
+        with patch.object(authority, "build_matrix", return_value=("true", [entry])), patch.object(
+                authority, "file_at", side_effect=read_file):
+            sources = authority.versioned_sources(
+                ext_obj, authority.BUILD, target_sha, None, self.now, extension_name="pgtap")
+            self.assertEqual(sources[0]["licenses"][0]["sha256"], hashlib.sha256(license_bytes).hexdigest())
+            self.assertEqual(sources[0]["licenses"][0]["repositoryPath"], "licenses/LICENSE")
+            self.assertEqual(sources[0]["licenses"][0]["upstreamStartMarker"], "Copyright (c)")
+
+            files[(authority.BUILD, "extensions/pgtap/licenses/LICENSE", target_sha)] = license_bytes + b"tampered\n"
+            with self.assertRaisesRegex(authority.verifier.TicketRejected, "VERSIONED_LICENSE_MISMATCH"):
+                authority.versioned_sources(
+                    ext_obj, authority.BUILD, target_sha, None, self.now, extension_name="pgtap")
+            files[(authority.BUILD, "extensions/pgtap/licenses/LICENSE", target_sha)] = license_bytes
+
+            files[(upstream, "README.md", upstream_sha)] = b"pgTAP\n=====\n\nNo license marker here.\n"
+            with self.assertRaisesRegex(authority.verifier.TicketRejected, "VERSIONED_LICENSE_MISMATCH"):
+                authority.versioned_sources(
+                    ext_obj, authority.BUILD, target_sha, None, self.now, extension_name="pgtap")
+            files[(upstream, "README.md", upstream_sha)] = prefix + license_bytes
+
+            for bad_marker in ("", None, 123):
+                with self.subTest(bad_marker=bad_marker):
+                    mapping["upstreamStartMarker"] = bad_marker
+                    with self.assertRaisesRegex(authority.verifier.TicketRejected, "INVALID_LICENSE_START_MARKER"):
+                        authority.versioned_sources(
+                            ext_obj, authority.BUILD, target_sha, None, self.now, extension_name="pgtap")
+
     def test_packaging_and_build_licenses_are_checked_at_target_sha(self):
         repository = "pgextwin/pldebugger"
         upstream = "EnterpriseDB/pldebugger"
