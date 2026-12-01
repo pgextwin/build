@@ -525,8 +525,8 @@ class LaunchableTargetsTests(unittest.TestCase):
             self.assertEqual(
                 router.launchable_targets(REGISTERED, ROOT),
                 ["hypopg", "pg_bigm", "pg_failover_slots", "pg_permissions",
-                 "pg_profile", "pg_track_settings", "pg_wait_sampling", "pgaudit",
-                 "pgtap", "set_user", "wal2json"])
+                 "pg_profile", "pg_qualstats", "pg_track_settings", "pg_wait_sampling",
+                 "pgaudit", "pgtap", "set_user", "wal2json"])
 
     def test_launchable_targets_ignore_files_in_place_of_subtrees(self):
         with TemporaryDirectory() as tmp:
