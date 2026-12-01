@@ -353,4 +353,71 @@ if (-not $invalidDateFailed) {
     throw "Expected resolver to reject an EffectiveDate outside yyyy-MM-dd format."
 }
 
+$startMarkerManifest = New-TemporaryFile
+$startMarkerOutput = New-TemporaryFile
+try {
+    $manifestObj = [ordered]@{
+        schemaVersion = 1
+        name          = "fixture-start-marker"
+        upstream      = [ordered]@{
+            repository = "example/fixture-start-marker"
+            ref        = "v1.0.0"
+            version    = "1.0.0"
+            commit     = "968eb53a33114e83042b3bdb0c664b5b80cf8bdf"
+        }
+        postgresql    = [ordered]@{
+            majors = @(14, 16)
+        }
+        windows       = [ordered]@{
+            architecture = "x64"
+        }
+        license       = [ordered]@{
+            verifyAgainstUpstream = $true
+            files                 = @(
+                [ordered]@{
+                    repositoryPath      = "licenses/LICENSE"
+                    upstreamPath        = "README.md"
+                    upstreamStartMarker = "Copyright (c)"
+                }
+            )
+        }
+    }
+    $manifestObj | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $startMarkerManifest.FullName -Encoding utf8
+    $env:GITHUB_OUTPUT = $startMarkerOutput.FullName
+
+    & $resolver `
+        -ExtensionConfigPath $startMarkerManifest.FullName `
+        -PostgreSqlConfigPath $postgresFixture `
+        -EffectiveDate "2026-10-06"
+
+    $startMarkerValues = @{}
+    foreach ($line in (Get-Content -LiteralPath $startMarkerOutput.FullName)) {
+        $parts = $line -split "=", 2
+        if ($parts.Count -eq 2) {
+            $startMarkerValues[$parts[0]] = $parts[1]
+        }
+    }
+
+    $startMarkerLicenseFiles = @($startMarkerValues["license_files"] | ConvertFrom-Json)
+    if ($startMarkerLicenseFiles.Count -ne 1 -or
+        $startMarkerLicenseFiles[0].repositoryPath -cne "licenses/LICENSE" -or
+        $startMarkerLicenseFiles[0].upstreamPath -cne "README.md" -or
+        $startMarkerLicenseFiles[0].upstreamStartMarker -cne "Copyright (c)") {
+        throw "Expected upstreamStartMarker to be preserved in license_files output."
+    }
+
+    $startMarkerMatrix = $startMarkerValues["matrix"] | ConvertFrom-Json
+    foreach ($entry in $startMarkerMatrix.include) {
+        if (@($entry.licenseFiles).Count -ne 1 -or
+            $entry.licenseFiles[0].repositoryPath -cne "licenses/LICENSE" -or
+            $entry.licenseFiles[0].upstreamPath -cne "README.md" -or
+            $entry.licenseFiles[0].upstreamStartMarker -cne "Copyright (c)") {
+            throw "Expected upstreamStartMarker to be preserved in matrix entry for PostgreSQL $($entry.major)."
+        }
+    }
+}
+finally {
+    Remove-Item $startMarkerManifest, $startMarkerOutput -Force -ErrorAction SilentlyContinue
+}
+
 Write-Host "resolve-matrix.ps1 self-tests passed."
