@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "name": "pgtap",
+  "upstream": {
+    "repository": "theory/pgtap",
+    "ref": "v1.3.4",
+    "version": "1.3.4",
+    "commit": "968eb53a33114e83042b3bdb0c664b5b80cf8bdf"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "upstream",
+        "path": "pgtap.control",
+        "destination": "share/extension/pgtap.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pgtap--{version}.sql",
+        "destination": "share/extension/pgtap--{version}.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "licenseDocument",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pgtap unofficial Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "Version:             {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "README.md",
+        "upstreamStartMarker": "Copyright (c)"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v?(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
