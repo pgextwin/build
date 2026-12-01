@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 20737,
+        "catalogCommit": "04a85da7bf3680c42b1adefce5760616b717dd95",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pg_wait_sampling-v1.1.11-pg15-windows-x64.zip",
+        "sha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_wait_sampling",
+      "fileName": "pg_wait_sampling-v1.1.11-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+          "size": 20737,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+          "size": 20737,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+          "size": 20737,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 817755565,
+        "assetName": "pg_wait_sampling-v1.1.11-pg15-windows-x64.zip",
+        "assetSha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+        "assetSize": 20737,
+        "publishedAt": "2026-12-01T14:23:57Z",
+        "releaseId": 464892159,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_wait_sampling/v1.1.11-windows.1",
+        "tag": "pg_wait_sampling/v1.1.11-windows.1"
+      },
+      "sha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+      "size": 20737
+    },
+    {
+      "cliReceipt": {
+        "bytes": 20736,
+        "catalogCommit": "04a85da7bf3680c42b1adefce5760616b717dd95",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pg_wait_sampling-v1.1.11-pg16-windows-x64.zip",
+        "sha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_wait_sampling",
+      "fileName": "pg_wait_sampling-v1.1.11-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+          "size": 20736,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+          "size": 20736,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+          "size": 20736,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 817755597,
+        "assetName": "pg_wait_sampling-v1.1.11-pg16-windows-x64.zip",
+        "assetSha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+        "assetSize": 20736,
+        "publishedAt": "2026-12-01T14:23:57Z",
+        "releaseId": 464892159,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_wait_sampling/v1.1.11-windows.1",
+        "tag": "pg_wait_sampling/v1.1.11-windows.1"
+      },
+      "sha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+      "size": 20736
+    },
+    {
+      "cliReceipt": {
+        "bytes": 20752,
+        "catalogCommit": "04a85da7bf3680c42b1adefce5760616b717dd95",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_wait_sampling-v1.1.11-pg17-windows-x64.zip",
+        "sha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_wait_sampling",
+      "fileName": "pg_wait_sampling-v1.1.11-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+          "size": 20752,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+          "size": 20752,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+          "size": 20752,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 817755627,
+        "assetName": "pg_wait_sampling-v1.1.11-pg17-windows-x64.zip",
+        "assetSha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+        "assetSize": 20752,
+        "publishedAt": "2026-12-01T14:23:57Z",
+        "releaseId": 464892159,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_wait_sampling/v1.1.11-windows.1",
+        "tag": "pg_wait_sampling/v1.1.11-windows.1"
+      },
+      "sha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+      "size": 20752
+    },
+    {
+      "cliReceipt": {
+        "bytes": 20713,
+        "catalogCommit": "04a85da7bf3680c42b1adefce5760616b717dd95",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_wait_sampling-v1.1.11-pg18-windows-x64.zip",
+        "sha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_wait_sampling",
+      "fileName": "pg_wait_sampling-v1.1.11-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+          "size": 20713,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+          "size": 20713,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+          "size": 20713,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 817755657,
+        "assetName": "pg_wait_sampling-v1.1.11-pg18-windows-x64.zip",
+        "assetSha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+        "assetSize": 20713,
+        "publishedAt": "2026-12-01T14:23:57Z",
+        "releaseId": 464892159,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_wait_sampling/v1.1.11-windows.1",
+        "tag": "pg_wait_sampling/v1.1.11-windows.1"
+      },
+      "sha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+      "size": 20713
+    },
+    {
+      "cliReceipt": {
+        "bytes": 20726,
+        "catalogCommit": "04a85da7bf3680c42b1adefce5760616b717dd95",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pg_wait_sampling-v1.1.11-pg19-windows-x64.zip",
+        "sha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_wait_sampling",
+      "fileName": "pg_wait_sampling-v1.1.11-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+          "size": 20726,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+          "size": 20726,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_wait_sampling",
+          "fileName": "pg_wait_sampling-v1.1.11-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+          "size": 20726,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 817755690,
+        "assetName": "pg_wait_sampling-v1.1.11-pg19-windows-x64.zip",
+        "assetSha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+        "assetSize": 20726,
+        "publishedAt": "2026-12-01T14:23:57Z",
+        "releaseId": 464892159,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_wait_sampling/v1.1.11-windows.1",
+        "tag": "pg_wait_sampling/v1.1.11-windows.1"
+      },
+      "sha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+      "size": 20726
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pg_wait_sampling",
+  "od01Tag": "pg_wait_sampling/v1.1.11-windows.1",
+  "protectedMainSha": "5aa2a646be79d089dac25634cced73c9e780210c",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 46663922712,
+  "stageStatus": "COMPLETE_T0_T3"
+}
