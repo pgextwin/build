@@ -233,6 +233,7 @@ function Invoke-MsvcRootCandidate {
         [string[]]$ToolsToVerify,
 
         [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
         [System.Collections.Generic.List[string]]$CheckedCandidates
     )
 
