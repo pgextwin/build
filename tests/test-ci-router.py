@@ -521,12 +521,6 @@ class LaunchableTargetsTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             self.assertEqual(
                 router.launchable_targets(["pg_bigm", "pgaudit"], Path(tmp)), [])
-            # Each accommodation PR updates this list of launchable extensions.
-            self.assertEqual(
-                router.launchable_targets(REGISTERED, ROOT),
-                ["hypopg", "pg_bigm", "pg_failover_slots", "pg_permissions",
-                 "pg_profile", "pg_qualstats", "pg_show_plans", "pg_track_settings", "pg_wait_sampling",
-                 "pgaudit", "pgtap", "set_user", "wal2json"])
 
     def test_launchable_targets_ignore_files_in_place_of_subtrees(self):
         with TemporaryDirectory() as tmp:
@@ -1276,12 +1270,14 @@ class CliTests(unittest.TestCase):
         self.assertEqual(json.loads(lines["matrix"]), {"include": []})
 
     def test_cli_json_output_includes_the_launch_fields(self):
-        proc = self.run_cli(json.dumps(
-            [{"filename": "extensions/plpgsql_check/extension.json", "status": "modified"}]))
+        with TemporaryDirectory() as tmp:
+            proc = self.run_cli(json.dumps(
+                [{"filename": "extensions/plpgsql_check/extension.json", "status": "modified"}]),
+                "--extensions-root", tmp)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         result = json.loads(proc.stdout)
-        # plpgsql_check has not landed under extensions/ yet, so the routed
-        # target is reported but nothing is launchable (B2-SOL-M1).
+        # The fixture tree has no packaging subtree for the routed target.
+        self.assertEqual(result["targets"], ["plpgsql_check"])
         self.assertEqual(result["launch_targets"], [])
         self.assertEqual(result["launch_matrix"], {"include": []})
         self.assertIs(result["has_launch_targets"], False)
@@ -1289,9 +1285,10 @@ class CliTests(unittest.TestCase):
     def test_cli_github_output_carries_the_launch_contract(self):
         # B2-SOL-M1: the $GITHUB_OUTPUT form the resolver job publishes
         # carries the launch matrix in a fromJSON-ready single line.
-        proc = self.run_cli(json.dumps(
-            [{"filename": "extensions/plpgsql_check/extension.json", "status": "modified"}]),
-            "--format", "github")
+        with TemporaryDirectory() as tmp:
+            proc = self.run_cli(json.dumps(
+                [{"filename": "extensions/plpgsql_check/extension.json", "status": "modified"}]),
+                "--extensions-root", tmp, "--format", "github")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         lines = dict(line.split("=", 1) for line in proc.stdout.strip().splitlines())
         self.assertEqual(lines["has_targets"], "true")
@@ -1299,6 +1296,26 @@ class CliTests(unittest.TestCase):
         self.assertEqual(json.loads(lines["launch_matrix"]), {"include": []})
         self.assertEqual(json.loads(lines["matrix"]),
                          {"include": [{"extension": "plpgsql_check"}]})
+
+    def test_cli_launch_matrix_matches_the_central_declarations(self):
+        # Use the central declarations independently of the router's
+        # directory scan and registered-extension set.
+        expected = sorted(
+            path.parent.name
+            for path in (ROOT / "extensions").glob("*/extension.json")
+            if path.is_file()
+        )
+        self.assertTrue(expected, "no central extension declarations found")
+        # validate.yml uses this unclassified path to route all registered targets.
+        proc = self.run_cli(json.dumps(
+            [{"filename": "unclassified-fallback", "status": "added"}]))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertEqual(result["targets"], sorted(set(REGISTERED).union(expected)))
+        self.assertEqual(result["launch_targets"], expected)
+        self.assertEqual(result["launch_matrix"],
+                         {"include": [{"extension": name} for name in expected]})
+        self.assertIs(result["has_launch_targets"], True)
 
     def test_cli_launch_matrix_with_a_present_subtree(self):
         # B2-SOL-M1: with a packaging subtree present in the tree, the
