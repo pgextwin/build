@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (pg_profile + 6-extension cohort)",
+  "extension": "pg_profile",
+  "measuredAt": "2026-12-01T21:24:49+09:00",
+  "inputs": {
+    "catalogCommitFeed": "fe82d48e87a344531ead4ffd0412c8d7fdc0bf0c",
+    "catalogMain": "fe82d48e87a344531ead4ffd0412c8d7fdc0bf0c",
+    "buildMain": "a7352ef39ca75a18c70b6401b36113a0168f3ab4",
+    "manifest": {
+      "path": "evidence/central-manifests/pg_profile/central-zip-t0-t3-manifest.json",
+      "sha256": "0e56ee9a5bb0619876fc3d93f9b17d9def97aef234c80d434a1624330d5789e8",
+      "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+      "combinedArraySha256": "11280dbb14d970d4d6632cd2f71e435689dcf4019c5cdabbdcccb87c745e10f6",
+      "stageStatus": "COMPLETE_T0_T3",
+      "hostRunId": 46641629641,
+      "hostArtifactId": 15484459224,
+      "hostCombinedArtifactId": 15484294262
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "sourceRunId": 46642006926,
+      "artifactId": 15484867404,
+      "zipCount": 127,
+      "packages": 127,
+      "pgPermissionsRows": 5,
+      "pgBigmRows": 5,
+      "pgauditRows": 5,
+      "pgTrackSettingsRows": 5,
+      "pgtapRows": 5,
+      "pgProfileRows": 5
+    },
+    "v09Run": {
+      "runId": 46642006926,
+      "conclusion": "success",
+      "v09Measurement": "PASS",
+      "v09FixedCliBytes": "PASS",
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "fe82d48e87a344531ead4ffd0412c8d7fdc0bf0c",
+      "zipCount": 127,
+      "extensionCount": 26,
+      "summaryArtifactId": 15486152225,
+      "receiptArtifactId": 15484867404
+    }
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (run locally, pwsh 7.4.6, -Source fe82d48e87a344531ead4ffd0412c8d7fdc0bf0c, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json)",
+    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (catalog main fe82d48e, 6 extensions pg_permissions/pg_bigm/pgaudit/pg_track_settings/pgtap/pg_profile, release_obj = live GitHub Releases 462783188/462931051/463173209/464274665/464430880/464639831)"
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 6-extension manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "pg_profile pg17 receipt row sha256 first hex char flipped",
+      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for pg_profile|17",
+      "python": "FAIL: pg_profile: C2_RECEIPT_BINDING_MISMATCH (DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('pg_profile', '17', 'pg_profile-4.16-pg17-windows-x64.zip'))"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "pg_profile pg19 receipt row removed, zipCount set to 126",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: pg_profile: C2_RECEIPT_COUNT_MISMATCH (Receipt rows for 'pg_profile' (4) != manifest entries (5))"
+    },
+    {
+      "id": "zipcount-mismatch",
+      "mutation": "receipt zipCount set to 999, packages unchanged (127)",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: pg_permissions: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_bigm: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgaudit: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_track_settings: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgtap: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_profile: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length)"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}
