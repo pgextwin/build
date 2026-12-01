@@ -180,7 +180,7 @@ function Resolve-LicenseFileList {
         $propertyNames = @($file.PSObject.Properties.Name)
         if ($propertyNames -cnotcontains "origin") {
             foreach ($name in $propertyNames) {
-                if ($name -cnotin @("repositoryPath", "upstreamPath")) {
+                if ($name -cnotin @("repositoryPath", "upstreamPath", "upstreamStartMarker")) {
                     throw "Unsupported property '$name' in $Context entry."
                 }
             }
@@ -192,6 +192,10 @@ function Resolve-LicenseFileList {
                 [string]::IsNullOrWhiteSpace($file.upstreamPath)) {
                 throw "Each $Context entry must define non-empty 'repositoryPath' and 'upstreamPath'."
             }
+            if ($propertyNames -ccontains "upstreamStartMarker" -and
+                ($file.upstreamStartMarker -isnot [string] -or [string]::IsNullOrWhiteSpace($file.upstreamStartMarker))) {
+                throw "Each $Context entry defining 'upstreamStartMarker' must use a non-empty string."
+            }
 
             $repoPath = [string]$file.repositoryPath
             $repoKey = $repoPath.ToLowerInvariant()
@@ -200,10 +204,14 @@ function Resolve-LicenseFileList {
             }
             $upstreamRepoPaths[$repoKey] = $true
 
-            $resolved.Add([ordered]@{
+            $entry = [ordered]@{
                 repositoryPath = $repoPath
                 upstreamPath   = [string]$file.upstreamPath
-            })
+            }
+            if ($propertyNames -ccontains "upstreamStartMarker") {
+                $entry["upstreamStartMarker"] = [string]$file.upstreamStartMarker
+            }
+            $resolved.Add($entry)
             $upstreamCount++
         }
         else {
