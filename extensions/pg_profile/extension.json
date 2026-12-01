@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_profile",
+  "upstream": {
+    "repository": "zubkov-andrei/pg_profile",
+    "ref": "4.16",
+    "version": "4.16",
+    "commit": "0e80bd0251cf1603b72504dc693f78382563495f"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_profile.control",
+        "destination": "share/extension/pg_profile.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_profile--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 2,
+        "requiredMatches": [
+          "pg_profile--{version}.sql",
+          "pg_profile--4.15--4.16.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      }
+    ],
+    "packageInfo": [
+      "pg_profile Windows package",
+      "==============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_profile version: {version}",
+      "SQL default_version: {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            not-applicable",
+      "License:             PostgreSQL-style; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pg_profile source.",
+      "pg_profile is a SQL-only extension. Requires dblink and plpgsql."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v?(?P<version>[0-9]+(?:\\.[0-9]+){1,2})$"
+  }
+}
