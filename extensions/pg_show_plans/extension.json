@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_show_plans",
+  "upstream": {
+    "repository": "cybertec-postgresql/pg_show_plans",
+    "ref": "v2.1.8",
+    "version": "2.1.8",
+    "commit": "92ecb21f8f2307a4bc7db8f01623599e75930fc2"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_show_plans.dll",
+        "destination": "lib/pg_show_plans.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_show_plans.control",
+        "destination": "share/extension/pg_show_plans.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_show_plans--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 4
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      }
+    ],
+    "sqlVersion": "2.1",
+    "packageInfo": [
+      "pg_show_plans Windows package",
+      "==============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_show_plans version: {version}",
+      "SQL default_version: 2.1",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL-style; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pg_show_plans source.",
+      "Requires shared_preload_libraries=pg_show_plans."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+(?:\\.[0-9]+){2})$"
+  }
+}
