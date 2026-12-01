@@ -95,10 +95,16 @@ class TransitionTests(unittest.TestCase):
             registry=deepcopy(objects[0])
             extra=deepcopy(registry["entries"][0]);extra["repository"]="pgextwin/future_extension"
             registry["entries"].append(extra)
-            def observed(repo,entry,fetch):
+            def observed(repo,entry,fetch,*,central_sha=None):
                 return {"repository":repo,"mainSha":"a"*40,"status":"up-to-date","updates":[]}
+            def fetch(url):
+                if url == watch.BASE + watch.BUILD + "/branches/main":
+                    return {"protected":True,"commit":{"sha":"a"*40}}
+                if url == watch.BASE + watch.BUILD + "/git/trees/" + "a"*40 + "?recursive=1":
+                    return {"truncated":False,"tree":[]}
+                self.fail("unexpected API request " + url)
             with patch.object(watch,"bounded_snapshot",side_effect=observed):
-                result=watch.scan(registry,fetch=lambda _:self.fail("no network expected"))
+                result=watch.scan(registry,fetch)
             self.assertEqual(result["fleetSize"],len(registry["entries"]))
             self.assertEqual({r["repository"] for r in result["extensions"]},
                              {r["repository"] for r in registry["entries"]})

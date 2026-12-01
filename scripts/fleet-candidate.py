@@ -36,18 +36,13 @@ issuance = load_script("local-auth-issuance")
 local_auth_central = load_script("local_auth_central")
 
 
-def central_manifest_path(extension):
-    return f"extensions/{extension}/extension.json"
-
-
 def has_central_manifest(extension, *, root=ROOT):
     try:
         candidate_branch.validate_extension_name(extension)
     except ValueError:
         return False
-    ext_dir = root / "extensions" / extension
-    manifest = ext_dir / "extension.json"
-    return (not ext_dir.is_symlink() and ext_dir.is_dir()
+    manifest = root / fleet.central_manifest_path(extension)
+    return (not manifest.parent.is_symlink()
             and not manifest.is_symlink() and manifest.is_file())
 
 
@@ -59,7 +54,7 @@ def route_for(repository, extension=None, *, root=ROOT):
             raise receipt.Denied("central target requires a valid extension name") from exc
         receipt.need(has_central_manifest(extension, root=root),
                      "central extension manifest is missing from protected build main")
-        return f"pgextwin/{extension}", receipt.BUILD, central_manifest_path(extension)
+        return f"pgextwin/{extension}", receipt.BUILD, fleet.central_manifest_path(extension)
     owner, sep, ext_name = repository.partition("/")
     receipt.need(owner == "pgextwin" and sep == "/" and bool(ext_name),
                  "repository must be a pgextwin extension repository")
@@ -115,15 +110,15 @@ def same_run():
     return run, branch, scans[0], registry
 
 
-def target(report, context, repository):
+def target(report, context, repository, *, target_repository=None):
     receipt.need(repository in repositories(context), "repository is outside the direct candidate rollout")
     receipt.need(report.get("indeterminate") == 0, "indeterminate fleet scan cannot select candidates")
     run, branch, scan, registry = context
     rows = [row for row in report["extensions"] if row.get("repository") == repository]
     receipt.need(len(rows) == 1, "unique target scan row required")
     row = rows[0]
-    current = receipt.api(receipt.HOST + repository + "/branches/main",
-                          os.environ["PGEXTWIN_SCAN_READ_TOKEN"])
+    current = branch if target_repository == receipt.BUILD else receipt.api(
+        receipt.HOST + repository + "/branches/main", os.environ["PGEXTWIN_SCAN_READ_TOKEN"])
     sha = branch["commit"]["sha"]
     mode = receipt.validate(report, run, branch, current, repository, row["mainSha"],
                             sha, datetime.now(timezone.utc), registry=registry,
@@ -135,14 +130,14 @@ def select(report, context):
     matrix = []
     lines = []
     for repository in repositories(context):
-        row, mode = target(report, context, repository)
         extension = repository.partition("/")[2]
         central = has_central_manifest(extension)
         target_repo = receipt.BUILD if central else repository
-        target_sha = context[1]["commit"]["sha"] if central else row["mainSha"]
+        row, mode = target(report, context, repository, target_repository=target_repo)
+        target_sha = row["mainSha"]
         decision = "update detected" if mode == "candidate" else "no update"
         lines.append(f"- `{target_repo}` ({extension}) at `{target_sha}` — {decision}" if central
-                     else f"- `{repository}` at `{row['mainSha']}` — {decision}")
+                     else f"- `{repository}` at `{target_sha}` — {decision}")
         if mode == "candidate":
             matrix.append({"repository": target_repo, "sha": target_sha,
                            "extension": extension})
@@ -151,10 +146,10 @@ def select(report, context):
 
 def checked_plan(report, context, repository, fetch=candidate.api, *,
                  target_repository=None, manifest_path=MANIFEST, watch_path=WATCH):
-    row, mode = target(report, context, repository)
+    row, mode = target(report, context, repository, target_repository=target_repository)
     receipt.need(mode == "candidate", "proposals require a detected update in this run")
     effective_repo = target_repository or repository
-    base_sha = context[1]["commit"]["sha"] if effective_repo == receipt.BUILD else row["mainSha"]
+    base_sha = row["mainSha"]
     receipt.need(candidate.execute("git", "rev-parse", "HEAD") == base_sha
                  and candidate.execute("git", "remote", "get-url", "origin") ==
                  "https://github.com/" + effective_repo
@@ -215,8 +210,8 @@ def propose(report, context, repository, record, writer, fetch=candidate.api, *,
         issuance_scope = {"extension": fresh["extension"]}
         authorize_scope = {"changes": planned_changes}
     _, branch, _, _ = context
-    row, _ = target(report, context, repository)
-    base_sha = branch["commit"]["sha"] if central else row["mainSha"]
+    row, _ = target(report, context, repository, target_repository=target_repository)
+    base_sha = row["mainSha"]
     writer_kwargs = {}
     if central or execution_mode() == "ENFORCE":
         run_id = int(os.environ["GITHUB_RUN_ID"])

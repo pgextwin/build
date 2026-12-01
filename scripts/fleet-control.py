@@ -13,6 +13,11 @@ from update_watch_lib import WatchError, github_get_json, load_watch
 CONTROL_URL = "https://api.github.com/repos/pgextwin/build/contents/metadata/automation-fleet.json?ref=main"
 BUILD_ROOT = Path(__file__).resolve().parents[1]
 
+
+def central_manifest_path(extension):
+    return f"extensions/{extension}/extension.json"
+
+
 _policy_spec=importlib.util.spec_from_file_location("shared_fleet_policy",Path(__file__).with_name("fleet-policy.py"))
 fleet_policy=importlib.util.module_from_spec(_policy_spec)
 _policy_spec.loader.exec_module(fleet_policy)

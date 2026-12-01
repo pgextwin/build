@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daily stable-upstream audit of all fleet entries; GET-only, never a candidate."""
+"""Hourly stable-upstream audit of all fleet entries; GET-only, never a candidate."""
 from __future__ import annotations
 
 import argparse
@@ -23,6 +23,7 @@ spec = importlib.util.spec_from_file_location("fleet_control", ROOT / "scripts/f
 fleet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fleet)
 BASE = "https://api.github.com/repos/"
+BUILD = "pgextwin/build"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -49,29 +50,41 @@ def load_at_commit(repository, sha, path, fetch, *, missing_ok=False):
     return doc
 
 
-def snapshot(repository, entry, fetch):
+def protected_main(repository, fetch):
     before = fetch(BASE + repository + "/branches/main")
     if not isinstance(before, dict) or before.get("protected") is not True:
         raise WatchError("unprotected or unverifiable upstream manifest main")
     sha = (before.get("commit") or {}).get("sha")
     if not isinstance(sha, str) or not SHA.fullmatch(sha):
         raise WatchError("unknown protected main commit")
-    ext = load_at_commit(repository, sha, "config/extension.json", fetch)
-    legacy_watch = load_at_commit(repository, sha, "config/update-watch.json", fetch, missing_ok=True)
-    watch = resolve_watch(ext, legacy_watch)
-    if ext.get("name") != repository.split("/")[-1]:
+    return sha
+
+
+def snapshot(repository, entry, fetch, *, central_sha=None):
+    extension = repository.split("/")[-1]
+    if central_sha is not None:
+        source, sha = BUILD, central_sha
+        ext = load_at_commit(source, sha, fleet.central_manifest_path(extension), fetch)
+        watch = resolve_watch(ext)
+    else:
+        source, sha = repository, protected_main(repository, fetch)
+        ext = load_at_commit(source, sha, "config/extension.json", fetch)
+        legacy_watch = load_at_commit(source, sha, "config/update-watch.json", fetch, missing_ok=True)
+        watch = resolve_watch(ext, legacy_watch)
+    if ext.get("name") != extension:
         raise WatchError("extension identity mismatch")
     validate_watch_semantics(ext, watch)
     if watch.get("strategy") != entry["strategy"]:
         raise WatchError("local watch strategy differs from central fleet")
+    row = {"repository": repository, "manifestRepository": source, "mainSha": sha}
     if entry["mode"] == "OFF":
-        return {"repository": repository, "mainSha": sha, "status": "CENTRALLY_DISABLED", "updates": []}
-    observed = detect_extension_update(ext, watch, fetch, utc_now(), "pgextwin/build", sha)
-    after = fetch(BASE + repository + "/branches/main")
+        return {**row, "status": "CENTRALLY_DISABLED", "updates": []}
+    observed = detect_extension_update(ext, watch, fetch, utc_now(), BUILD, sha)
+    after = fetch(BASE + source + "/branches/main")
     if (not isinstance(after, dict) or after.get("protected") is not True
             or (after.get("commit") or {}).get("sha") != sha):
         raise WatchError("protected extension main changed during audit")
-    return {"repository": repository, "mainSha": sha, "status": observed["status"],
+    return {**row, "status": observed["status"],
             "updates": observed.get("updates", []),
             "candidate": observed.get("candidate"), "current": observed.get("current")}
 
@@ -107,10 +120,10 @@ def safe_failure_code(exc):
     return "AUDIT_EXCEPTION"
 
 
-def bounded_snapshot(repository, entry, fetch, pause=time.sleep):
+def bounded_snapshot(repository, entry, fetch, pause=time.sleep, *, central_sha=None):
     for attempt in range(2):
         try:
-            return snapshot(repository, entry, fetch)
+            return snapshot(repository, entry, fetch, central_sha=central_sha)
         except WatchError as exc:
             if attempt == 0 and transient_upstream_error(exc):
                 pause(2)
@@ -121,10 +134,24 @@ def bounded_snapshot(repository, entry, fetch, pause=time.sleep):
 
 def scan(registry, fetch):
     entries = fleet.validate(registry)
+    build_sha = protected_main(BUILD, fetch)
+    # Enumerate paths at one protected SHA so a missing file is distinguishable
+    # from an unavailable or broken central declaration, including during replay.
+    tree = fetch(BASE + BUILD + "/git/trees/" + build_sha + "?recursive=1")
+    if (not isinstance(tree, dict) or tree.get("truncated") is not False
+            or not isinstance(tree.get("tree"), list)):
+        raise WatchError("incomplete central manifest inventory")
+    paths = {item["path"]: item for item in tree["tree"]}
     results = []
     for repository, entry in sorted(entries.items()):
         try:
-            results.append(bounded_snapshot(repository, entry, fetch))
+            path = fleet.central_manifest_path(repository.split("/")[-1])
+            manifest = paths.get(path)
+            if manifest is not None and (manifest.get("type") != "blob"
+                                         or manifest.get("mode") not in {"100644", "100755"}):
+                raise WatchError("central manifest is not a regular file")
+            results.append(bounded_snapshot(repository, entry, fetch,
+                                            central_sha=build_sha if manifest is not None else None))
         except (WatchError, KeyError, TypeError, ValueError, OSError) as exc:
             results.append({"repository": repository, "status": "INDETERMINATE",
                             "updates": [], "reason": type(exc).__name__,

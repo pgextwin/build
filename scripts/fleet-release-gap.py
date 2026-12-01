@@ -90,7 +90,9 @@ def report(fleet, scan, get):
             current_sha = source.get("mainSha")
             require(type(current_sha) is str and SHA.fullmatch(current_sha),
                     "unbound source main SHA")
-            branch = get(BASE + repo + "/branches/main")
+            manifest_repo = source.get("manifestRepository", repo)
+            require(manifest_repo in (repo, "pgextwin/build"), "unknown manifest repository")
+            branch = get(BASE + manifest_repo + "/branches/main")
             require(type(branch) is dict and branch.get("protected") is True
                     and (branch.get("commit") or {}).get("sha") == current_sha,
                     "protected main drift since upstream observation")

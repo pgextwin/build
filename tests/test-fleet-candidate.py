@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 spec = importlib.util.spec_from_file_location("fleet_candidate", ROOT / "scripts/fleet-candidate.py")
 direct = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(direct)
+fleet_watch = direct.load_script("fleet-upstream-watch")
 
 REPO = "pgextwin/pg_ivm"
 BUILD_SHA = "a" * 40
@@ -42,16 +43,17 @@ def branch(sha):
     return {"protected": True, "commit": {"sha": sha}}
 
 
-def fixture(updated=True):
+def fixture(updated=True, *, build_sha=BUILD_SHA):
     now = datetime.now(timezone.utc)
-    run = {"id": 100, "status": "in_progress", "conclusion": None, "head_sha": BUILD_SHA,
+    run = {"id": 100, "status": "in_progress", "conclusion": None, "head_sha": build_sha,
            "event": "schedule", "path": direct.receipt.WATCH_PATH, "head_branch": "main",
            "repository": {"full_name": direct.receipt.BUILD}, "run_attempt": 1,
            "created_at": (now - timedelta(minutes=4)).isoformat()}
     scan = {"name": "readonly-fleet", "conclusion": "success", "status": "completed",
-            "run_id": 100, "run_attempt": 1, "head_sha": BUILD_SHA,
+            "run_id": 100, "run_attempt": 1, "head_sha": build_sha,
             "completed_at": (now - timedelta(minutes=1)).isoformat()}
-    rows = [{"repository": row["repository"], "mainSha": TARGET_SHA,
+    rows = [{"repository": row["repository"], "mainSha": (
+             build_sha if direct.has_central_manifest(row["repository"].split("/")[-1]) else TARGET_SHA),
              "status": "up-to-date", "updates": []} for row in REGISTRY["entries"]]
     if updated:
         row = next(row for row in rows if row["repository"] == REPO)
@@ -60,7 +62,7 @@ def fixture(updated=True):
               "publication": "DENY", "candidatePrCreated": False, "fleetSize": len(rows),
               "indeterminate": 0, "updatesDetected": int(updated), "extensions": rows,
               "generatedAt": (now - timedelta(minutes=2)).isoformat()}
-    return report, (run, branch(BUILD_SHA), scan, REGISTRY)
+    return report, (run, branch(build_sha), scan, REGISTRY)
 
 
 def fetch(url):
@@ -134,8 +136,46 @@ class FleetCandidate(TestCase):
                 patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY):
             self.exercise_plan_to_proposal(direct.receipt.BUILD, closed_predecessor=True)
 
+    def central_report(self, manifest, build_sha=BUILD_SHA):
+        manifest_path = "extensions/pg_ivm/extension.json"
+        build_url = fleet_watch.BASE + fleet_watch.BUILD
+        registry = dict(REGISTRY, entries=[row for row in REGISTRY["entries"] if row["repository"] == REPO])
+
+        def scan_fetch(url):
+            if url == build_url + "/branches/main":
+                return branch(build_sha)
+            if url == build_url + f"/git/trees/{build_sha}?recursive=1":
+                return {"truncated": False, "tree": [
+                    {"path": manifest_path, "type": "blob", "mode": "100644"},
+                ]}
+            if url == build_url + f"/contents/{manifest_path}?ref={build_sha}":
+                return {"encoding": "base64", "content": base64.b64encode(json.dumps(manifest).encode()).decode()}
+            return fetch(url)
+
+        result = fleet_watch.scan(registry, scan_fetch)
+        self.assertEqual(result["indeterminate"], 0)
+        report, context = fixture(updated=False, build_sha=build_sha)
+        report["extensions"] = [result["extensions"][0] if row["repository"] == REPO else row
+                                for row in report["extensions"]]
+        report["updatesDetected"] = result["updatesDetected"]
+        return report, context
+
+    def test_merged_central_pin_clears_the_candidate_without_reading_legacy_main(self):
+        manifest = dict(MANIFEST, upstream=dict(MANIFEST["upstream"], **UPDATE["candidate"], commit=UPDATE_SHA))
+        report, context = self.central_report(manifest, build_sha="d" * 40)
+        has_manifest = direct.has_central_manifest
+        with patch.object(direct, "execution_mode", return_value="ENFORCE"), \
+                patch.object(direct, "has_central_manifest", side_effect=lambda name: name == "pg_ivm" or has_manifest(name)), \
+                patch.object(direct.receipt, "api", wraps=direct.receipt.api) as api:
+            matrix, summary = direct.select(report, context)
+            self.assertEqual(matrix, [])
+            self.assertTrue(any("`pgextwin/build` (pg_ivm)" in line for line in summary))
+            self.assertEqual(report["updatesDetected"], 0)
+            self.assertNotIn(direct.receipt.HOST + REPO + "/branches/main",
+                             [args[0] for args, _ in api.call_args_list])
+
     def exercise_plan_to_proposal(self, target_repository, *, closed_predecessor=False):
-        report, context = fixture()
+        report, context = self.central_report(MANIFEST) if target_repository else fixture()
         repo_name = target_repository or REPO
         base_sha = BUILD_SHA if target_repository else TARGET_SHA
         manifest_path = "extensions/pg_ivm/extension.json" if target_repository else direct.MANIFEST
@@ -186,8 +226,11 @@ class FleetCandidate(TestCase):
                 return "https://github.com/" + repo_name + "/pull/123"
             return ""
 
-        matrix, _ = direct.select(report, context)
-        self.assertEqual(matrix, [{"repository": REPO, "sha": TARGET_SHA, "extension": "pg_ivm"}])
+        has_manifest = direct.has_central_manifest
+        with patch.object(direct, "has_central_manifest", side_effect=(
+                lambda name: (target_repository is not None and name == "pg_ivm") or has_manifest(name))):
+            matrix, _ = direct.select(report, context)
+        self.assertEqual(matrix, [{"repository": repo_name, "sha": base_sha, "extension": "pg_ivm"}])
         previous = Path.cwd()
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {"RUNNER_TEMP": tmp}), \
                 patch.object(direct.candidate, "execute", execute):
