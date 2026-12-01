@@ -98,7 +98,16 @@ def proof_bytes(record, number):
     return canonical({"origin": record, "pullRequest": number})
 
 
+def require_legacy_repository(repository):
+    require(repository != BUILD,
+            "central repository pgextwin/build is outside legacy fleet_candidate_origin")
+
+
 def artifact_prefix(repo):
+    if repo == BUILD:
+        # Shared with scripts/fleet-candidate.py and scripts/central-postmerge-audit.py
+        # for central candidate origin artifacts ("candidate-origin-build-<sha256>").
+        return "candidate-origin-build-"
     return "candidate-origin-" + repo.split("/")[1] + "-"
 
 
@@ -129,6 +138,7 @@ def json_get(path, token):
 
 
 def scope(repository):
+    require_legacy_repository(repository)
     require(type(repository) is str and REPO.fullmatch(repository), "invalid candidate target")
     fleet = json.loads((ROOT / "metadata/automation-fleet.json").read_text(encoding="utf-8"))
     rows = [row for row in fleet["entries"] if row.get("repository") == repository]
@@ -188,6 +198,7 @@ def unique(rows, name):
 
 
 def validate_run(api, repository, pr, record):
+    require_legacy_repository(repository)
     run_id = record.get("runId")
     source = record.get("runSha")
     decision_id = record.get("decisionArtifactId")
@@ -319,6 +330,7 @@ def verify_regeneration_chain(api, repository, record):
 
 def verify(repository, pr, *, api=github):
     """Verify the App route independently of any caller-supplied PR audit."""
+    require_legacy_repository(repository)
     scope(repository)
     record = parse_marker(pr.get("body"))
     decision = validate_pr(repository, pr, record)
