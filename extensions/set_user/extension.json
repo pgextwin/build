@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "name": "set_user",
+  "upstream": {
+    "repository": "pgaudit/set_user",
+    "ref": "REL4_3_0",
+    "version": "4.3.0",
+    "commit": "45fc481de6874c2afc5199d7efbd2e32c66d702e"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "set_user.dll",
+        "destination": "lib/set_user.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "set_user.control",
+        "destination": "share/extension/set_user.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/set_user.h",
+        "destination": "include/set_user.h",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "CHANGELOG.md",
+        "destination": "UPSTREAM-CHANGELOG.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      },
+      {
+        "source": "buildOutput",
+        "path": "set_user--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 1,
+        "requiredMatches": [
+          "set_user--{version}.sql"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 14
+      }
+    ],
+    "packageInfo": [
+      "set_user Windows binary package",
+      "===============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "set_user version:    {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC",
+      "License:             PostgreSQL License; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official set_user source.",
+      "The package also includes include/set_user.h because upstream install exposes this header",
+      "for extensions that register set_user post-execution hooks."
+    ],
+    "sqlVersion": "4.3.0"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^REL(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+  }
+}

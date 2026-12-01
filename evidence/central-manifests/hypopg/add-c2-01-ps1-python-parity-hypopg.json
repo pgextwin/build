@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (hypopg + 8-extension cohort)",
+  "extension": "hypopg",
+  "measuredAt": "2026-12-02T00:19:45+09:00",
+  "inputs": {
+    "catalogCommitFeed": "04a85da7bf3680c42b1adefce5760616b717dd95",
+    "catalogMain": "04a85da7bf3680c42b1adefce5760616b717dd95",
+    "buildMain": "5bd401411d5bb79697dc4ea9341098f80e41586e",
+    "manifest": {
+      "path": "evidence/central-manifests/hypopg/central-zip-t0-t3-manifest.json",
+      "sha256": "ccd17e1c8639487f53c9bcacdd6c6dc06b13382da2fecb75f17f74728938a88b",
+      "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+      "combinedArraySha256": "b380e70bbf6c6bb73c15d5db4fea27be43d32baa01eb36f42156e74e3354333f",
+      "stageStatus": "COMPLETE_T0_T3",
+      "hostRunId": 46676364732,
+      "hostArtifactId": 15502014187,
+      "hostCombinedArtifactId": 15502153941
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "sourceRunId": 46676501468,
+      "artifactId": 15503955954,
+      "zipCount": 127,
+      "packages": 127,
+      "pgPermissionsRows": 5,
+      "pgBigmRows": 5,
+      "pgauditRows": 5,
+      "pgTrackSettingsRows": 5,
+      "pgtapRows": 5,
+      "pgProfileRows": 5,
+      "hypopgRows": 5,
+      "pgWaitSamplingRows": 5
+    },
+    "v09Run": {
+      "runId": 46676501468,
+      "conclusion": "success",
+      "v09Measurement": "PASS",
+      "v09FixedCliBytes": "PASS",
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "04a85da7bf3680c42b1adefce5760616b717dd95",
+      "zipCount": 127,
+      "extensionCount": 26,
+      "summaryArtifactId": 15503371262,
+      "receiptArtifactId": 15503955954
+    }
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (run locally, pwsh 7.4.6, -Source 04a85da7bf3680c42b1adefce5760616b717dd95, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json)",
+    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (catalog main 04a85da7, 8 extensions pg_permissions/pg_bigm/pgaudit/pg_track_settings/pgtap/pg_profile/hypopg/pg_wait_sampling, release_obj = live GitHub Releases 462783188/462931051/463173209/464274665/464430880/464639831/464755956/464892159)"
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 8-extension manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "hypopg pg17 receipt row sha256 first hex char flipped",
+      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for hypopg|17",
+      "python": "FAIL: hypopg: C2_RECEIPT_BINDING_MISMATCH (DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('hypopg', '17', 'hypopg-1.4.5-pg17-windows-x64.zip'))"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "hypopg pg19 receipt row removed, zipCount set to 126",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: hypopg: C2_RECEIPT_COUNT_MISMATCH (Receipt rows for 'hypopg' (4) != manifest entries (5))"
+    },
+    {
+      "id": "zipcount-mismatch",
+      "mutation": "receipt zipCount set to 999, packages unchanged (127)",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: pg_permissions: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_bigm: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgaudit: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_track_settings: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgtap: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_profile: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); hypopg: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_wait_sampling: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length)"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}

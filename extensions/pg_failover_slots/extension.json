@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_failover_slots",
+  "upstream": {
+    "repository": "EnterpriseDB/pg_failover_slots",
+    "ref": "v1.2.1",
+    "version": "1.2.1",
+    "commit": "27b1ef236ddd8488be6707196517fb4f9aa90140"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-only"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_failover_slots.dll",
+        "destination": "lib/pg_failover_slots.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pg_failover_slots Windows package",
+      "=================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_failover_slots version: {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pg_failover_slots source.",
+      "Shared-preload library only (no CREATE EXTENSION, no SQL files).",
+      "Requires shared_preload_libraries=pg_failover_slots."
+    ],
+    "packageInfoFinalNewline": true
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-tags",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+(?:\\.[0-9]+){2})$"
+  }
+}
