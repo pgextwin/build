@@ -47,7 +47,7 @@ PR-B9 (`#722`) established that `metadata/automation-fleet.json` is strictly a 2
 ### Exact arming changes in this repository
 1. **`metadata/automation-fleet.json`**:
    - Keep the 26-extension entries unchanged (no `pgextwin/build` row).
-   - Update the target extension's entry `"reason"` to `"Central publication enabled"` (currently armed: `pgextwin/pg_permissions`, `pgextwin/pg_bigm`, `pgextwin/pgaudit`, `pgextwin/pg_track_settings`, `pgextwin/pgtap`, `pgextwin/pg_profile`, `pgextwin/hypopg`, `pgextwin/pg_wait_sampling`, `pgextwin/pg_failover_slots`, `pgextwin/wal2json`, `pgextwin/set_user`).
+   - Update the target extension's entry `"reason"` to `"Central publication enabled"` (currently armed: `pgextwin/pg_permissions`, `pgextwin/pg_bigm`, `pgextwin/pgaudit`, `pgextwin/pg_track_settings`, `pgextwin/pgtap`, `pgextwin/pg_profile`, `pgextwin/hypopg`, `pgextwin/pg_wait_sampling`, `pgextwin/pg_failover_slots`, `pgextwin/wal2json`, `pgextwin/set_user`, `pgextwin/pg_qualstats`).
 2. **`metadata/central-publisher.json`** (P5-protected policy under `metadata/`):
    ```json
    {
