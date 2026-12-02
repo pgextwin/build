@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 25149,
+        "catalogCommit": "00e702863f85bfb0a3b454d556b50a0945b91c9e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.zip",
+        "sha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "odbc_fdw",
+      "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
+          "size": 25149,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
+          "size": 25149,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
+          "size": 25149,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 822689113,
+        "assetName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.zip",
+        "assetSha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
+        "assetSize": 25149,
+        "publishedAt": "2026-12-02T14:47:33Z",
+        "releaseId": 466454948,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1",
+        "tag": "odbc_fdw/v0.5.2.3-windows.1"
+      },
+      "sha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
+      "size": 25149
+    },
+    {
+      "cliReceipt": {
+        "bytes": 25162,
+        "catalogCommit": "00e702863f85bfb0a3b454d556b50a0945b91c9e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.zip",
+        "sha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "odbc_fdw",
+      "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
+          "size": 25162,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
+          "size": 25162,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
+          "size": 25162,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 822689153,
+        "assetName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.zip",
+        "assetSha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
+        "assetSize": 25162,
+        "publishedAt": "2026-12-02T14:47:33Z",
+        "releaseId": 466454948,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1",
+        "tag": "odbc_fdw/v0.5.2.3-windows.1"
+      },
+      "sha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
+      "size": 25162
+    },
+    {
+      "cliReceipt": {
+        "bytes": 25123,
+        "catalogCommit": "00e702863f85bfb0a3b454d556b50a0945b91c9e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.zip",
+        "sha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "odbc_fdw",
+      "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
+          "size": 25123,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
+          "size": 25123,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
+          "size": 25123,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 822689178,
+        "assetName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.zip",
+        "assetSha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
+        "assetSize": 25123,
+        "publishedAt": "2026-12-02T14:47:33Z",
+        "releaseId": 466454948,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1",
+        "tag": "odbc_fdw/v0.5.2.3-windows.1"
+      },
+      "sha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
+      "size": 25123
+    },
+    {
+      "cliReceipt": {
+        "bytes": 25150,
+        "catalogCommit": "00e702863f85bfb0a3b454d556b50a0945b91c9e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.zip",
+        "sha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "odbc_fdw",
+      "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
+          "size": 25150,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
+          "size": 25150,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
+          "size": 25150,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 822689203,
+        "assetName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.zip",
+        "assetSha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
+        "assetSize": 25150,
+        "publishedAt": "2026-12-02T14:47:33Z",
+        "releaseId": 466454948,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1",
+        "tag": "odbc_fdw/v0.5.2.3-windows.1"
+      },
+      "sha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
+      "size": 25150
+    },
+    {
+      "cliReceipt": {
+        "bytes": 25154,
+        "catalogCommit": "00e702863f85bfb0a3b454d556b50a0945b91c9e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.zip",
+        "sha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "odbc_fdw",
+      "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
+          "size": 25154,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
+          "size": 25154,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "odbc_fdw",
+          "fileName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
+          "size": 25154,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 822689249,
+        "assetName": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.zip",
+        "assetSha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
+        "assetSize": 25154,
+        "publishedAt": "2026-12-02T14:47:33Z",
+        "releaseId": 466454948,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1",
+        "tag": "odbc_fdw/v0.5.2.3-windows.1"
+      },
+      "sha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
+      "size": 25154
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "odbc_fdw",
+  "od01Tag": "odbc_fdw/v0.5.2.3-windows.1",
+  "protectedMainSha": "d29d0d78c8f8ce26a4911fcc56928406fb53d469",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 46900517071,
+  "stageStatus": "COMPLETE_T0_T3"
+}
