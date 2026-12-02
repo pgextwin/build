@@ -395,6 +395,9 @@ def _validate_relative_path(path, label):
 # PowerShell profiles, ...) through the environment.
 ADAPTER_ENV_ALLOWLIST = frozenset({
     "PATH", "PATHEXT", "COMSPEC", "SYSTEMROOT", "WINDIR",
+    "SYSTEMDRIVE", "PROGRAMDATA", "ALLUSERSPROFILE",
+    "COMMONPROGRAMFILES", "COMMONPROGRAMFILES(X86)", "COMMONPROGRAMW6432",
+    "COMPUTERNAME", "USERNAME", "USERDOMAIN", "PUBLIC",
     "TEMP", "TMP", "TMPDIR", "PROGRAMFILES",
     "PROGRAMFILES(X86)", "PROGRAMW6432", "NUMBER_OF_PROCESSORS",
     "PROCESSOR_ARCHITECTURE", "OS", "LANG", "LC_ALL", "TZ",
@@ -771,7 +774,21 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
     directory -- never the caller's directory and never an unresolved
     path -- so settings or credential files sitting in the caller's
     workspace, or in the parent account's home, are not part of the
-    execution context. ``executable`` is a test seam for the
+    execution context.
+
+    CB70-12 ``kind == "test"`` carve-out: smoke tests under ``tests/``
+    may depend on Windows local runtime state stored under the real
+    profile's ``LOCALAPPDATA`` (for example SQL Server LocalDB /
+    ``SqlLocalDB`` instance state, which fails to start against an
+    empty clean home). Immediately after ``_bind_clean_home``, and
+    exclusively when ``kind == "test"``, ``LOCALAPPDATA`` is restored
+    from ``source_env`` if present and non-empty (falling back to the
+    clean-home path otherwise). Credentials and isolation of ``HOME``,
+    ``USERPROFILE``, ``APPDATA``, ``GH_CONFIG_DIR``, and
+    ``GIT_CONFIG_*`` remain strictly enforced, and ``kind == "adapter"``
+    keeps ``LOCALAPPDATA`` bound to ``clean_home`` as well.
+
+    ``executable`` is a test seam for the
     PowerShell executable; by default pwsh (PowerShell 7) is resolved
     from PATH and invoked with -NoProfile -File. PowerShell 7 is
     required: Windows PowerShell 5.1 reads BOM-less sources with the
@@ -782,13 +799,12 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
     and ubuntu-latest runners) ship pwsh, so the requirement does
     not change any existing execution path.
     """
-    _kind, resolved_script, resolved_root = adapter_script_kind(
+    kind, resolved_script, resolved_root = adapter_script_kind(
         script_path, extension_root
     )
     assert_adapter_script_encoding(resolved_script)
-    env = build_adapter_environment(
-        dict(os.environ) if base_env is None else base_env, extra_values
-    )
+    source_env = dict(os.environ) if base_env is None else base_env
+    env = build_adapter_environment(source_env, extra_values)
     exe = executable or shutil.which("pwsh")
     if exe is None:
         raise RuntimeError(
@@ -805,6 +821,15 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
     resolved_major = _resolve_adapter_pg_major(script_args, env, pg_major=pg_major)
     try:
         _bind_clean_home(env, clean_home)
+        if kind == "test":
+            # CB70-12 minimal carve-out for kind == "test": restore real-profile
+            # LOCALAPPDATA for Windows local runtime dependencies (e.g. LocalDB)
+            # while keeping credentials and HOME/USERPROFILE/APPDATA/GH_CONFIG_DIR/
+            # GIT_CONFIG_* isolated under clean_home.
+            for key, value in source_env.items():
+                if key.upper() == "LOCALAPPDATA" and isinstance(value, str) and value:
+                    env["LOCALAPPDATA"] = value
+                    break
         return subprocess.run(
             argv, cwd=resolved_root, env=env, timeout=timeout,
             capture_output=True, text=True, check=False,
