@@ -4036,5 +4036,347 @@
     "signingRunAttempt": 1,
     "signingRunId": 46768286726,
     "stageStatus": "COMPLETE_T0_T3"
+  },
+  {
+    "entries": [
+      {
+        "cliReceipt": {
+          "bytes": 74931,
+          "catalogCommit": "032ce981066c1a53adcb7cb95fd637de002472b3",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg15/pg_qualstats-2.1.4-pg15-windows-x64.zip",
+          "sha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_qualstats",
+        "fileName": "pg_qualstats-2.1.4-pg15-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
+            "size": 74931,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
+            "size": 74931,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
+            "size": 74931,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 15,
+        "release": {
+          "assetId": 819662877,
+          "assetName": "pg_qualstats-2.1.4-pg15-windows-x64.zip",
+          "assetSha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
+          "assetSize": 74931,
+          "publishedAt": "2026-12-01T23:13:15Z",
+          "releaseId": 465588818,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_qualstats/v2.1.4-windows.1",
+          "tag": "pg_qualstats/v2.1.4-windows.1"
+        },
+        "sha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
+        "size": 74931
+      },
+      {
+        "cliReceipt": {
+          "bytes": 74875,
+          "catalogCommit": "032ce981066c1a53adcb7cb95fd637de002472b3",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg16/pg_qualstats-2.1.4-pg16-windows-x64.zip",
+          "sha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_qualstats",
+        "fileName": "pg_qualstats-2.1.4-pg16-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
+            "size": 74875,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
+            "size": 74875,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
+            "size": 74875,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 16,
+        "release": {
+          "assetId": 819662902,
+          "assetName": "pg_qualstats-2.1.4-pg16-windows-x64.zip",
+          "assetSha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
+          "assetSize": 74875,
+          "publishedAt": "2026-12-01T23:13:15Z",
+          "releaseId": 465588818,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_qualstats/v2.1.4-windows.1",
+          "tag": "pg_qualstats/v2.1.4-windows.1"
+        },
+        "sha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
+        "size": 74875
+      },
+      {
+        "cliReceipt": {
+          "bytes": 74822,
+          "catalogCommit": "032ce981066c1a53adcb7cb95fd637de002472b3",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg17/pg_qualstats-2.1.4-pg17-windows-x64.zip",
+          "sha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_qualstats",
+        "fileName": "pg_qualstats-2.1.4-pg17-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
+            "size": 74822,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
+            "size": 74822,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
+            "size": 74822,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 17,
+        "release": {
+          "assetId": 819662929,
+          "assetName": "pg_qualstats-2.1.4-pg17-windows-x64.zip",
+          "assetSha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
+          "assetSize": 74822,
+          "publishedAt": "2026-12-01T23:13:15Z",
+          "releaseId": 465588818,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_qualstats/v2.1.4-windows.1",
+          "tag": "pg_qualstats/v2.1.4-windows.1"
+        },
+        "sha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
+        "size": 74822
+      },
+      {
+        "cliReceipt": {
+          "bytes": 74798,
+          "catalogCommit": "032ce981066c1a53adcb7cb95fd637de002472b3",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg18/pg_qualstats-2.1.4-pg18-windows-x64.zip",
+          "sha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_qualstats",
+        "fileName": "pg_qualstats-2.1.4-pg18-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
+            "size": 74798,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
+            "size": 74798,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
+            "size": 74798,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 18,
+        "release": {
+          "assetId": 819662966,
+          "assetName": "pg_qualstats-2.1.4-pg18-windows-x64.zip",
+          "assetSha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
+          "assetSize": 74798,
+          "publishedAt": "2026-12-01T23:13:15Z",
+          "releaseId": 465588818,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_qualstats/v2.1.4-windows.1",
+          "tag": "pg_qualstats/v2.1.4-windows.1"
+        },
+        "sha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
+        "size": 74798
+      },
+      {
+        "cliReceipt": {
+          "bytes": 74835,
+          "catalogCommit": "032ce981066c1a53adcb7cb95fd637de002472b3",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg19/pg_qualstats-2.1.4-pg19-windows-x64.zip",
+          "sha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "pg_qualstats",
+        "fileName": "pg_qualstats-2.1.4-pg19-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
+            "size": 74835,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
+            "size": 74835,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pg_qualstats",
+            "fileName": "pg_qualstats-2.1.4-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
+            "size": 74835,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 19,
+        "release": {
+          "assetId": 819663002,
+          "assetName": "pg_qualstats-2.1.4-pg19-windows-x64.zip",
+          "assetSha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
+          "assetSize": 74835,
+          "publishedAt": "2026-12-01T23:13:15Z",
+          "releaseId": 465588818,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_qualstats/v2.1.4-windows.1",
+          "tag": "pg_qualstats/v2.1.4-windows.1"
+        },
+        "sha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
+        "size": 74835
+      }
+    ],
+    "expectedTargetCount": 5,
+    "extension": "pg_qualstats",
+    "od01Tag": "pg_qualstats/v2.1.4-windows.1",
+    "protectedMainSha": "61a7c67c01f4fe28c8f7b00f515eab6bafe34b10",
+    "schemaVersion": 1,
+    "signingRunAttempt": 1,
+    "signingRunId": 46765442118,
+    "stageStatus": "COMPLETE_T0_T3"
   }
 ]
