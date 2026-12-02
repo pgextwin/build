@@ -55,35 +55,174 @@ function Write-LocalDbDiagnostics {
         [string]$InstanceName
     )
 
-    Write-Output "----- LocalDB diagnostics ($InstanceName) -----"
-    Write-Output "LOCALAPPDATA=$($env:LOCALAPPDATA)"
-    Write-Output "USERPROFILE=$($env:USERPROFILE)"
-    if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
-        Write-Output 'LocalDB error.log path unavailable because LOCALAPPDATA is empty.'
-        return
+    try {
+        Write-Host "----- LocalDB diagnostics [1/4]: environment ($InstanceName) -----"
+        $envNames = @(
+            'LOCALAPPDATA', 'USERPROFILE', 'APPDATA', 'HOME',
+            'HOMEDRIVE', 'HOMEPATH', 'TEMP', 'TMP',
+            'USERNAME', 'USERDOMAIN', 'COMPUTERNAME', 'PROGRAMDATA'
+        )
+        foreach ($name in $envNames) {
+            $value = [Environment]::GetEnvironmentVariable($name)
+            if ([string]::IsNullOrEmpty($value)) {
+                Write-Host "$name=<unset>"
+            }
+            else {
+                Write-Host "$name=$value"
+            }
+        }
     }
-    $errorLogPath = Join-Path $env:LOCALAPPDATA "Microsoft\Microsoft SQL Server Local DB\Instances\$InstanceName\error.log"
-    if (Test-Path -LiteralPath $errorLogPath -PathType Leaf) {
-        Write-Output "----- LocalDB error.log ($errorLogPath) -----"
-        Get-Content -LiteralPath $errorLogPath | ForEach-Object { Write-Output $_ }
+    catch {
+        Write-Host "LocalDB diagnostics [1/4] failed: $_"
     }
-    else {
-        Write-Output "LocalDB error.log not found at: $errorLogPath"
+
+    try {
+        Write-Host "----- LocalDB diagnostics [2/4]: SqlLocalDB.exe info $InstanceName -----"
+        $prevErrorAction = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            $infoLines = @(& SqlLocalDB.exe info $InstanceName 2>&1)
+            $infoExitCode = $LASTEXITCODE
+        }
+        finally {
+            $ErrorActionPreference = $prevErrorAction
+        }
+        foreach ($line in $infoLines) {
+            Write-Host "$line"
+        }
+        Write-Host "SqlLocalDB.exe info exit code: $infoExitCode"
+    }
+    catch {
+        Write-Host "LocalDB diagnostics [2/4] failed: $_"
+    }
+
+    try {
+        Write-Host "----- LocalDB diagnostics [3/4]: instance directory & error*.log ($InstanceName) -----"
+        $regDataDirectory = $null
+        $regPath = 'HKCU:\SOFTWARE\Microsoft\Microsoft SQL Server\UserInstances'
+        if (Test-Path -LiteralPath $regPath) {
+            $matchedKey = $false
+            foreach ($subkey in @(Get-ChildItem -LiteralPath $regPath -ErrorAction SilentlyContinue)) {
+                $props = Get-ItemProperty -LiteralPath $subkey.PSPath -ErrorAction SilentlyContinue
+                if ($null -eq $props) { continue }
+                $instProp = $props.PSObject.Properties['InstanceName']
+                if ($null -eq $instProp -or [string]$instProp.Value -ine $InstanceName) { continue }
+                $matchedKey = $true
+                $verProp = $props.PSObject.Properties['Version']
+                $dataDirProp = $props.PSObject.Properties['DataDirectory']
+                $verVal = if ($null -ne $verProp) { [string]$verProp.Value } else { '<unset>' }
+                $dataDirVal = if ($null -ne $dataDirProp) { [string]$dataDirProp.Value } else { '' }
+                $dataDirDisplay = if ([string]::IsNullOrWhiteSpace($dataDirVal)) { '<unset>' } else { $dataDirVal }
+                Write-Host "Registry match: Key=$($subkey.PSChildName), Version=$verVal, DataDirectory=$dataDirDisplay"
+                if (-not [string]::IsNullOrWhiteSpace($dataDirVal) -and [string]::IsNullOrWhiteSpace($regDataDirectory)) {
+                    $regDataDirectory = $dataDirVal
+                }
+            }
+            if (-not $matchedKey) {
+                Write-Host "No UserInstances registry subkey matched InstanceName '$InstanceName'."
+            }
+        }
+        else {
+            Write-Host "Registry path not found: $regPath"
+        }
+
+        $candidates = [System.Collections.Generic.List[string]]::new()
+        $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+
+        $rawCandidates = [System.Collections.Generic.List[string]]::new()
+        if (-not [string]::IsNullOrWhiteSpace($regDataDirectory)) {
+            $rawCandidates.Add($regDataDirectory)
+        }
+        $localAppData = [Environment]::GetEnvironmentVariable('LOCALAPPDATA')
+        if (-not [string]::IsNullOrWhiteSpace($localAppData)) {
+            $rawCandidates.Add((Join-Path $localAppData "Microsoft\Microsoft SQL Server Local DB\Instances\$InstanceName"))
+        }
+        $userProfile = [Environment]::GetEnvironmentVariable('USERPROFILE')
+        if (-not [string]::IsNullOrWhiteSpace($userProfile)) {
+            $rawCandidates.Add((Join-Path $userProfile "AppData\Local\Microsoft\Microsoft SQL Server Local DB\Instances\$InstanceName"))
+        }
+
+        foreach ($cand in $rawCandidates) {
+            if (-not [string]::IsNullOrWhiteSpace($cand) -and $seen.Add($cand)) {
+                $candidates.Add($cand)
+            }
+        }
+
+        if ($candidates.Count -eq 0) {
+            Write-Host 'No candidate LocalDB instance directories available.'
+        }
+
+        foreach ($dir in $candidates) {
+            if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
+                Write-Host "Candidate directory not found: $dir"
+                continue
+            }
+            Write-Host "Candidate directory found: $dir"
+            $entries = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)
+            if ($entries.Count -eq 0) {
+                Write-Host '  (directory is empty)'
+            }
+            else {
+                foreach ($entry in $entries) {
+                    $sizeText = if ($entry.PSIsContainer) { '<DIR>' } else { [string]$entry.Length }
+                    Write-Host ("  {0}  Length={1}  LastWriteTimeUtc={2:o}" -f $entry.Name, $sizeText, $entry.LastWriteTimeUtc)
+                }
+            }
+
+            $errorLogs = @(Get-ChildItem -LiteralPath $dir -Filter 'error*.log' -File -ErrorAction SilentlyContinue)
+            if ($errorLogs.Count -eq 0) {
+                Write-Host "  No error*.log files found in: $dir"
+            }
+            else {
+                foreach ($logFile in $errorLogs) {
+                    try {
+                        Write-Host "----- LocalDB error log: $($logFile.FullName) (tail 200) -----"
+                        Get-Content -LiteralPath $logFile.FullName -Tail 200 | ForEach-Object { Write-Host $_ }
+                    }
+                    catch {
+                        Write-Host "Failed to read $($logFile.FullName): $_"
+                    }
+                }
+            }
+        }
+    }
+    catch {
+        Write-Host "LocalDB diagnostics [3/4] failed: $_"
+    }
+
+    try {
+        Write-Host '----- LocalDB diagnostics [4/4]: Application event log (last 10m, LocalDB|SQL, top 20) -----'
+        $events = @(
+            Get-WinEvent -FilterHashtable @{
+                LogName   = 'Application'
+                StartTime = (Get-Date).AddMinutes(-10)
+            } -ErrorAction SilentlyContinue |
+            Where-Object { $null -ne $_.ProviderName -and $_.ProviderName -match 'LocalDB|SQL' } |
+            Sort-Object TimeCreated -Descending |
+            Select-Object -First 20
+        )
+        if ($events.Count -eq 0) {
+            Write-Host 'No matching Application event log entries in the last 10 minutes.'
+        }
+        else {
+            foreach ($ev in $events) {
+                $timeText = if ($null -ne $ev.TimeCreated) { $ev.TimeCreated.ToString('o') } else { '<null>' }
+                $msg = if ($null -ne $ev.Message) { ($ev.Message -replace "(\r?\n)+", ' | ').Trim() } else { '<empty>' }
+                Write-Host ("[{0}] Id={1} Level={2} Provider={3} Message={4}" -f $timeText, $ev.Id, $ev.LevelDisplayName, $ev.ProviderName, $msg)
+            }
+        }
+    }
+    catch {
+        Write-Host "LocalDB diagnostics [4/4] failed: $_"
     }
 }
 
 try {
     & SqlLocalDB.exe create $instance
-    if ($LASTEXITCODE -ne 0) {
-        Write-LocalDbDiagnostics -InstanceName $instance
-        throw 'Could not create the LocalDB instance'
-    }
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create the LocalDB instance' }
     $localDbCreated = $true
     & SqlLocalDB.exe start $instance
-    if ($LASTEXITCODE -ne 0) {
-        Write-LocalDbDiagnostics -InstanceName $instance
-        throw 'Could not start the LocalDB instance'
-    }
+    if ($LASTEXITCODE -ne 0) { throw 'Could not start the LocalDB instance' }
 
     & (Join-Path $bin 'initdb.exe') -D $data -U postgres -A trust --encoding=UTF8 --no-locale
     if ($LASTEXITCODE -ne 0) { throw 'initdb failed' }
@@ -132,6 +271,7 @@ $$;
     Write-Host "PASS: odbc_fdw PG$PostgreSqlMajor functional smoke test"
 }
 catch {
+    Write-LocalDbDiagnostics -InstanceName $instance
     if (Test-Path $log) {
         Write-Host '----- PostgreSQL test log -----'
         Get-Content $log -Tail 250 | ForEach-Object { Write-Host $_ }
