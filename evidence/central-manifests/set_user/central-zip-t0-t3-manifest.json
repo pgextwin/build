@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 29563,
+        "catalogCommit": "b7cf0809b8f46c161c3930e812a7ebf0f4092671",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/set_user-REL4_3_0-pg15-windows-x64.zip",
+        "sha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "set_user",
+      "fileName": "set_user-REL4_3_0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+          "size": 29563,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+          "size": 29563,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+          "size": 29563,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 819602183,
+        "assetName": "set_user-REL4_3_0-pg15-windows-x64.zip",
+        "assetSha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+        "assetSize": 29563,
+        "publishedAt": "2026-12-01T22:54:01Z",
+        "releaseId": 465564019,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1",
+        "tag": "set_user/v4.3.0-windows.1"
+      },
+      "sha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+      "size": 29563
+    },
+    {
+      "cliReceipt": {
+        "bytes": 29788,
+        "catalogCommit": "b7cf0809b8f46c161c3930e812a7ebf0f4092671",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/set_user-REL4_3_0-pg16-windows-x64.zip",
+        "sha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "set_user",
+      "fileName": "set_user-REL4_3_0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+          "size": 29788,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+          "size": 29788,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+          "size": 29788,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 819602226,
+        "assetName": "set_user-REL4_3_0-pg16-windows-x64.zip",
+        "assetSha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+        "assetSize": 29788,
+        "publishedAt": "2026-12-01T22:54:01Z",
+        "releaseId": 465564019,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1",
+        "tag": "set_user/v4.3.0-windows.1"
+      },
+      "sha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+      "size": 29788
+    },
+    {
+      "cliReceipt": {
+        "bytes": 29793,
+        "catalogCommit": "b7cf0809b8f46c161c3930e812a7ebf0f4092671",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/set_user-REL4_3_0-pg17-windows-x64.zip",
+        "sha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "set_user",
+      "fileName": "set_user-REL4_3_0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+          "size": 29793,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+          "size": 29793,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+          "size": 29793,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 819602255,
+        "assetName": "set_user-REL4_3_0-pg17-windows-x64.zip",
+        "assetSha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+        "assetSize": 29793,
+        "publishedAt": "2026-12-01T22:54:01Z",
+        "releaseId": 465564019,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1",
+        "tag": "set_user/v4.3.0-windows.1"
+      },
+      "sha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+      "size": 29793
+    },
+    {
+      "cliReceipt": {
+        "bytes": 29785,
+        "catalogCommit": "b7cf0809b8f46c161c3930e812a7ebf0f4092671",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/set_user-REL4_3_0-pg18-windows-x64.zip",
+        "sha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "set_user",
+      "fileName": "set_user-REL4_3_0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+          "size": 29785,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+          "size": 29785,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+          "size": 29785,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 819602288,
+        "assetName": "set_user-REL4_3_0-pg18-windows-x64.zip",
+        "assetSha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+        "assetSize": 29785,
+        "publishedAt": "2026-12-01T22:54:01Z",
+        "releaseId": 465564019,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1",
+        "tag": "set_user/v4.3.0-windows.1"
+      },
+      "sha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+      "size": 29785
+    },
+    {
+      "cliReceipt": {
+        "bytes": 29776,
+        "catalogCommit": "b7cf0809b8f46c161c3930e812a7ebf0f4092671",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/set_user-REL4_3_0-pg19-windows-x64.zip",
+        "sha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "set_user",
+      "fileName": "set_user-REL4_3_0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+          "size": 29776,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+          "size": 29776,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "set_user",
+          "fileName": "set_user-REL4_3_0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+          "size": 29776,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 819602318,
+        "assetName": "set_user-REL4_3_0-pg19-windows-x64.zip",
+        "assetSha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+        "assetSize": 29776,
+        "publishedAt": "2026-12-01T22:54:01Z",
+        "releaseId": 465564019,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1",
+        "tag": "set_user/v4.3.0-windows.1"
+      },
+      "sha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+      "size": 29776
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "set_user",
+  "od01Tag": "set_user/v4.3.0-windows.1",
+  "protectedMainSha": "09c206e14404a4de9772712f0a27ae783a0594f9",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 46762615450,
+  "stageStatus": "COMPLETE_T0_T3"
+}
