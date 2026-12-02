@@ -526,20 +526,22 @@ def central_publisher_errors(raw):
 
     jobs = (b"  central_publisher_intake_request:", b"  isolated_central_formal_publisher:")
     owner = b"  isolated_owner_source_formal_publisher:"
-    combo = b"  isolated_external_direct_catalog_pr:"
-    if any(raw.count(marker) != 1 for marker in (*jobs, owner, combo)):
-        return ["central Publisher and existing owner/Combo 6 jobs must occur exactly once"]
-    start, publisher, end, combo_start = (raw.index(marker) for marker in (*jobs, owner, combo))
-    if not start < publisher < end < combo_start:
-        return ["central Publisher jobs must be inserted before the existing owner and Combo 6 jobs"]
+    retired = (b"isolated_external_direct_catalog_pr", b"/pgextwin external-direct propose-pg18",
+               b"external-direct-source-pr-admission.py")
+    if any(raw.count(marker) != 1 for marker in (*jobs, owner)):
+        return ["central Publisher jobs and existing owner job must occur exactly once"]
+    start, publisher, end = (raw.index(marker) for marker in (*jobs, owner))
+    if not start < publisher < end:
+        return ["central Publisher jobs must be inserted before the existing owner job"]
     result = []
     for name, segment, expected in (
         ("PREFIX", raw[:start], "b74f8f84c5f0781132b29490f7979fc01b3349b674d3a65c5a6c926c418d6e1b"),
-        ("SUFFIX", raw[end:], "4305bcc14fd603d34f69bcea22f5be8fd255cb7aa399b07680cab8f548b08612"),
-        ("COMBO6", raw[combo_start:], "03a7be885792674048a6f31d8d27297afd34076c759de916cc92f00f8cce657a"),
+        ("SUFFIX", raw[end:], "d68558e3cd6c50b92f79e9775b9d1ce29e08ee732431b20e6ff2e594a4e5bcb0"),
     ):
         if sha256(segment).hexdigest() != expected:
             result.append(f"publisher-candidate-intake.yml: {name} changed")
+    if any(marker in raw for marker in retired):
+        result.append("retired external direct Catalog PR route must remain absent")
     intake, publish = raw[start:publisher].decode(), raw[publisher:end].decode()
     for job in (intake, publish):
         for check in ("github.event_name == 'issue_comment'", "github.ref == 'refs/heads/main'",

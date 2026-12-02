@@ -10,6 +10,7 @@ protected merge and genuine postmerge checks are separately mandatory.
 from __future__ import annotations
 
 import base64
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
 import importlib.util
@@ -19,12 +20,18 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_MODULE = ROOT / "scripts/external-direct-source-pr-admission.py"
 ISSUER_MODULE = ROOT / "scripts/external-direct-get-issuer.py"
 BUILD = "pgextwin/build"
 CATALOG = "pgextwin/catalog"
+APP = 5609317
+INSTALL = 178510512
+APP_SLUG = "pgextwin-external-direct-publisher"
+PERMISSIONS = {"metadata": "read", "contents": "write", "pull_requests": "write"}
+CATALOG_REPO_ID = 1405939279
 ENVIRONMENT = "external-direct-provider-publisher"
 ENV_ID = 26208765001
 OWNER_ID = 27071164
@@ -52,6 +59,65 @@ class Denied(ValueError):
 def require(ok, why):
     if not ok:
         raise Denied("external public signed GET pin PR DENY: " + why)
+
+
+def load_app_primitives():
+    """Reuse the current Direct GET issuer's existing App API/JWT primitives."""
+    return load_module("issue112_get_issuer", ISSUER_MODULE).load_external_app_helpers()
+
+
+@contextmanager
+def scoped_catalog_token(api, jwt, private_key, *, sleep=time.sleep):
+    """Restrict the App token to Catalog and prove same-token revocation."""
+    require(type(private_key) is str and bool(private_key), "missing App key")
+    assertion = jwt(private_key, APP)
+    ident = api("GET", "/app", assertion)
+    require(ident.get("id") == APP and ident.get("slug") == APP_SLUG,
+            "App JWT identity mismatch")
+    install = api("GET", f"/app/installations/{INSTALL}", assertion)
+    require(install.get("id") == INSTALL and install.get("app_id") == APP
+            and install.get("repository_selection") == "selected"
+            and install.get("permissions") == PERMISSIONS
+            and install.get("account", {}).get("login") == "pgextwin"
+            and install.get("suspended_at") is None,
+            "App installation identity or permissions mismatch")
+    token = None
+    try:
+        grant = api("POST", f"/app/installations/{INSTALL}/access_tokens", assertion,
+                    {"repositories": ["catalog"], "permissions": PERMISSIONS})
+        require(type(grant) is dict, "no scoped token")
+        token = grant.get("token")
+        require(type(token) is str and len(token) > 20
+                and grant.get("repository_selection") == "selected"
+                and grant.get("permissions") == PERMISSIONS,
+                "scoped token grant altered")
+        expiry = grant.get("expires_at")
+        require(type(expiry) is str and expiry.endswith("Z"), "missing token expiry")
+        remaining = datetime.fromisoformat(expiry.replace("Z", "+00:00")) - datetime.now(timezone.utc)
+        require(timedelta(seconds=60) < remaining <= timedelta(hours=1),
+                "token expiry outside boundary")
+        repos = api("GET", "/installation/repositories?per_page=100", token)
+        require(repos.get("total_count") == 1 and type(repos.get("repositories")) is list
+                and len(repos["repositories"]) == 1
+                and repos["repositories"][0].get("full_name") == CATALOG
+                and repos["repositories"][0].get("id") == CATALOG_REPO_ID,
+                "token scope not exactly Catalog")
+        yield token
+    finally:
+        if type(token) is str and token:
+            api("DELETE", "/installation/token", token)
+            revoked = False
+            for delay in (0, 0.5, 1, 2):
+                if delay:
+                    sleep(delay)
+                try:
+                    api("GET", "/installation/repositories?per_page=100", token)
+                except HTTPError as exc:
+                    if exc.code == 401:
+                        revoked = True
+                        break
+                    raise Denied("token not verifiably revoked") from None
+            require(revoked, "same-token 401 revocation missing")
 
 def load_module(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -278,10 +344,10 @@ def main():
         expires = verify_manifest(admission, build_sha=build_sha,
             catalog_sha=catalog_sha, run_id=run_id, now=datetime.now(timezone.utc))
         verify_sigstore(directory, build_sha)
-        old = load_module("issue112_source_pr_helpers", APP_MODULE)
+        api, jwt = load_app_primitives()
         key = env.pop("EXTERNAL_DIRECT_PROVIDER_APP_PRIVATE_KEY")
-        with old.scoped_catalog_token(old.shared._existing.api, old.shared._existing.jwt, key) as token:
-            number = make_pr(api=old.shared._existing.api, token=token,
+        with scoped_catalog_token(api, jwt, key) as token:
+            number = make_pr(api=api, token=token,
                 run_id=run_id, catalog_sha=catalog_sha,
                 contents=contents, expires=expires)
         print(f"SIGNED_GET_ONLY_METADATA_PR={number} "

@@ -775,13 +775,15 @@ class Boundary(unittest.TestCase):
         self.assertNotIn(14, c.identity.maintained_majors(f.k3.declaration, f.k3.lifecycle, date(2026, 11, 13)))
         self.assertEqual(f.issue()["entries"][0]["pgMajor"], 15)
 
-    def test_TC_24_security_rules_protect_combo_6_and_pin_actions(self):
+    def test_TC_24_security_rules_keep_route_y_retired_and_pin_actions(self):
         checker = runpy.run_path(str(ROOT / "tests/test-github-actions-security.py"))
         check = checker["central_publisher_errors"]
         path = ROOT / ".github/workflows/publisher-candidate-intake.yml"
         raw = path.read_bytes()
         self.assertEqual(check(raw), [])
-        unsafe = (raw.replace(b"  isolated_external_direct_catalog_pr:", b"  renamed_combo:"),
+        unsafe = (raw + b"\n  isolated_external_direct_catalog_pr:\n    runs-on: ubuntu-latest\n",
+                  raw + b"\n/pgextwin external-direct propose-pg18\n",
+                  raw + b"\nexternal-direct-source-pr-admission.py\n",
                   raw.replace(b"  isolated_owner_source_formal_publisher:", b"  renamed_owner:"),
                   raw.replace(b"central-publisher-intake-formal", b"central-publisher-intake"),
                   raw.replace(b"actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1\n"

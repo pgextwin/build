@@ -131,11 +131,10 @@ def main():
         expires=verify_portalcorp_manifest(doc,build,catalog,verified_run,
                                            datetime.now(timezone.utc))
         old.verify_sigstore(env["SIGNED_METADATA_DIR"],build)
-        helpers=old.load_module("portalcorp_exact_app",old.APP_MODULE)
+        api,jwt=old.load_app_primitives()
         private=env.pop("EXTERNAL_DIRECT_PROVIDER_APP_PRIVATE_KEY")
-        with helpers.scoped_catalog_token(
-                helpers.shared._existing.api,helpers.shared._existing.jwt,private) as token:
-            number=make_pr(helpers.shared._existing.api,token,
+        with old.scoped_catalog_token(api,jwt,private) as token:
+            number=make_pr(api,token,
                            verified_run,catalog,files,expires)
         print(f"PORTALCORP_SIGNED_PIN_CATALOG_PR={number} APP_REVOKED=TRUE ZIP_UPLOAD=NONE MIRROR=DENY")
     except Exception:
