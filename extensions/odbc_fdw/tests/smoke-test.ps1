@@ -49,12 +49,41 @@ $started = $false
 $passed = $false
 New-Item -Path $root -ItemType Directory -Force | Out-Null
 
+function Write-LocalDbDiagnostics {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$InstanceName
+    )
+
+    Write-Output "----- LocalDB diagnostics ($InstanceName) -----"
+    Write-Output "LOCALAPPDATA=$($env:LOCALAPPDATA)"
+    Write-Output "USERPROFILE=$($env:USERPROFILE)"
+    if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+        Write-Output 'LocalDB error.log path unavailable because LOCALAPPDATA is empty.'
+        return
+    }
+    $errorLogPath = Join-Path $env:LOCALAPPDATA "Microsoft\Microsoft SQL Server Local DB\Instances\$InstanceName\error.log"
+    if (Test-Path -LiteralPath $errorLogPath -PathType Leaf) {
+        Write-Output "----- LocalDB error.log ($errorLogPath) -----"
+        Get-Content -LiteralPath $errorLogPath | ForEach-Object { Write-Output $_ }
+    }
+    else {
+        Write-Output "LocalDB error.log not found at: $errorLogPath"
+    }
+}
+
 try {
     & SqlLocalDB.exe create $instance
-    if ($LASTEXITCODE -ne 0) { throw 'Could not create the LocalDB instance' }
+    if ($LASTEXITCODE -ne 0) {
+        Write-LocalDbDiagnostics -InstanceName $instance
+        throw 'Could not create the LocalDB instance'
+    }
     $localDbCreated = $true
     & SqlLocalDB.exe start $instance
-    if ($LASTEXITCODE -ne 0) { throw 'Could not start the LocalDB instance' }
+    if ($LASTEXITCODE -ne 0) {
+        Write-LocalDbDiagnostics -InstanceName $instance
+        throw 'Could not start the LocalDB instance'
+    }
 
     & (Join-Path $bin 'initdb.exe') -D $data -U postgres -A trust --encoding=UTF8 --no-locale
     if ($LASTEXITCODE -ne 0) { throw 'initdb failed' }
