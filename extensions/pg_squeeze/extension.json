@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_squeeze",
   "upstream": {
-    "repository": "Cybertec-PostgreSQL/pg_squeeze",
+    "repository": "cybertec-postgresql/pg_squeeze",
     "ref": "REL1_9_6",
     "version": "1.9.6",
     "commit": "778d170749988bdb00c1170d2dc5954540368e8b"

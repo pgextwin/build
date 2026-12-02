@@ -20,7 +20,7 @@ $ErrorActionPreference = "Stop"
 
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'extension.json') -Raw | ConvertFrom-Json
 $expected = [string]$config.upstream.commit
-if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $config.upstream.repository -cne 'cybertec-postgresql/pg_squeeze') {
+if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $config.upstream.repository -cne 'Cybertec-PostgreSQL/pg_squeeze') {
     throw 'Invalid upstream identity'
 }
 $actual = (& git -C $UpstreamDir rev-parse HEAD).Trim().ToLowerInvariant()
