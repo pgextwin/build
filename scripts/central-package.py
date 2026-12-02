@@ -778,15 +778,18 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
 
     CB70-12 ``kind == "test"`` carve-out: smoke tests under ``tests/``
     may depend on Windows local runtime state stored under the real
-    profile's ``LOCALAPPDATA`` (for example SQL Server LocalDB /
-    ``SqlLocalDB`` instance state, which fails to start against an
-    empty clean home). Immediately after ``_bind_clean_home``, and
-    exclusively when ``kind == "test"``, ``LOCALAPPDATA`` is restored
-    from ``source_env`` if present and non-empty (falling back to the
-    clean-home path otherwise). Credentials and isolation of ``HOME``,
-    ``USERPROFILE``, ``APPDATA``, ``GH_CONFIG_DIR``, and
-    ``GIT_CONFIG_*`` remain strictly enforced, and ``kind == "adapter"``
-    keeps ``LOCALAPPDATA`` bound to ``clean_home`` as well.
+    profile's local application data (for example SQL Server LocalDB /
+    ``SqlLocalDB`` calls ``SHGetKnownFolderPath(FOLDERID_LocalAppData)``,
+    which expands ``%USERPROFILE%\AppData\Local`` and fails when
+    ``USERPROFILE`` points at an empty clean home). Immediately after
+    ``_bind_clean_home``, and exclusively when ``kind == "test"``,
+    ``LOCALAPPDATA`` and ``USERPROFILE`` are restored from ``source_env``
+    if present and non-empty (falling back to their clean-home paths
+    otherwise). Credential stripping, ``pwsh -NoProfile``, clean-home
+    isolation of ``HOME``, ``HOMEDRIVE``, ``HOMEPATH``, ``APPDATA``,
+    ``XDG_CONFIG_HOME``, ``GH_CONFIG_DIR``, and ``GIT_CONFIG_*``, and
+    full ``clean_home`` isolation for ``kind == "adapter"`` remain
+    strictly enforced.
 
     ``executable`` is a test seam for the
     PowerShell executable; by default pwsh (PowerShell 7) is resolved
@@ -823,13 +826,17 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
         _bind_clean_home(env, clean_home)
         if kind == "test":
             # CB70-12 minimal carve-out for kind == "test": restore real-profile
-            # LOCALAPPDATA for Windows local runtime dependencies (e.g. LocalDB)
-            # while keeping credentials and HOME/USERPROFILE/APPDATA/GH_CONFIG_DIR/
-            # GIT_CONFIG_* isolated under clean_home.
-            for key, value in source_env.items():
-                if key.upper() == "LOCALAPPDATA" and isinstance(value, str) and value:
-                    env["LOCALAPPDATA"] = value
-                    break
+            # LOCALAPPDATA and USERPROFILE because Windows SHGetKnownFolderPath
+            # (FOLDERID_LocalAppData, used by LocalDB) expands
+            # %USERPROFILE%\AppData\Local. Credential stripping, pwsh -NoProfile,
+            # clean_home isolation of HOME/HOMEDRIVE/HOMEPATH/APPDATA/
+            # XDG_CONFIG_HOME/GH_CONFIG_DIR/GIT_CONFIG_*, and full
+            # kind == "adapter" isolation remain strictly enforced.
+            for target_name in ("LOCALAPPDATA", "USERPROFILE"):
+                for key, value in source_env.items():
+                    if key.upper() == target_name and isinstance(value, str) and value:
+                        env[target_name] = value
+                        break
         return subprocess.run(
             argv, cwd=resolved_root, env=env, timeout=timeout,
             capture_output=True, text=True, check=False,
