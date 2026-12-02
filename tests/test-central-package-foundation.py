@@ -575,6 +575,35 @@ class AdapterEnvironmentTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     package.build_adapter_environment(self.base_env(), extra_values=extra)
 
+    def test_windows_os_base_variables_allowlisted_and_protected(self):
+        # Non-secret Windows OS base variables pass through from base_env,
+        # while secrets remain stripped and extra_values cannot override
+        # allowlisted base variables.
+        windows_base_vars = {
+            "SYSTEMDRIVE": "C:",
+            "PROGRAMDATA": "C:\\ProgramData",
+            "ALLUSERSPROFILE": "C:\\ProgramData",
+            "COMMONPROGRAMFILES": "C:\\Program Files\\Common Files",
+            "COMMONPROGRAMFILES(X86)": "C:\\Program Files (x86)\\Common Files",
+            "COMMONPROGRAMW6432": "C:\\Program Files\\Common Files",
+            "COMPUTERNAME": "RUNNER-WIN25",
+            "USERNAME": "runneradmin",
+            "USERDOMAIN": "RUNNER-WIN25",
+            "PUBLIC": "C:\\Users\\Public",
+        }
+        base = self.base_env()
+        base.update(windows_base_vars)
+        env = package.build_adapter_environment(base)
+        for key, expected in windows_base_vars.items():
+            with self.subTest(allowlisted=key):
+                self.assertEqual(env.get(key), expected)
+        for secret_key in self.SECRET_ENV:
+            self.assertNotIn(secret_key, env)
+        for key in windows_base_vars:
+            with self.subTest(override_rejected=key):
+                with self.assertRaises(ValueError):
+                    package.build_adapter_environment(base, extra_values={key: "override"})
+
 
 class AdapterExecutionTests(unittest.TestCase):
     """CB70-12: the common execution entry enforces the boundary.
@@ -903,6 +932,140 @@ class AdapterExecutionTests(unittest.TestCase):
             self.assertFalse(observed["gh_hosts_via_config_dir"])
             self.assertEqual(observed["git_config_nosystem"], "1")
             self.assertFalse(observed["appdata_is_parent"])
+
+    def test_test_kind_restores_localappdata_while_preserving_isolation(self):
+        # CB70-12 kind == "test" carve-out: LOCALAPPDATA is restored from
+        # base_env (case-insensitively) for Windows local runtime dependencies
+        # such as LocalDB, while HOME, USERPROFILE, APPDATA, GH_CONFIG_DIR,
+        # GIT_CONFIG_NOSYSTEM stay bound to clean_home and secrets never leak.
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ext = self.make_tree(root)
+            parent_home = root / "parent-home"
+            parent_local_appdata = str(parent_home / "AppData" / "Local")
+            probe = ext / "tests" / "probe.ps1"
+            probe.write_text(
+                "import json, os\n"
+                f"secret_keys = {sorted(self.SECRET_ENV)!r}\n"
+                "print(json.dumps({\n"
+                "    'HOME': os.environ.get('HOME'),\n"
+                "    'USERPROFILE': os.environ.get('USERPROFILE'),\n"
+                "    'APPDATA': os.environ.get('APPDATA'),\n"
+                "    'LOCALAPPDATA': os.environ.get('LOCALAPPDATA'),\n"
+                "    'GH_CONFIG_DIR': os.environ.get('GH_CONFIG_DIR'),\n"
+                "    'GIT_CONFIG_NOSYSTEM': os.environ.get('GIT_CONFIG_NOSYSTEM'),\n"
+                "    'leaked': [k for k in secret_keys if os.environ.get(k)],\n"
+                "}))\n",
+                encoding="utf-8",
+            )
+            base_env = {
+                k: v for k, v in os.environ.items() if k.upper() != "LOCALAPPDATA"
+            }
+            base_env.update(self.SECRET_ENV)
+            base_env.update({
+                "HOME": str(parent_home),
+                "USERPROFILE": str(parent_home),
+                "APPDATA": str(parent_home / "AppData" / "Roaming"),
+                "LocalAppData": parent_local_appdata,
+            })
+            result = package.run_adapter_script(
+                probe, extension_root=ext, base_env=base_env,
+                executable=sys.executable,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            observed = json.loads(result.stdout)
+            self.assertEqual(observed["LOCALAPPDATA"], parent_local_appdata)
+            self.assertEqual(observed["leaked"], [])
+            self.assertEqual(observed["GIT_CONFIG_NOSYSTEM"], "1")
+            clean_home = Path(observed["HOME"])
+            self.assertNotEqual(clean_home, parent_home)
+            self.assertEqual(observed["USERPROFILE"], str(clean_home))
+            self.assertEqual(observed["APPDATA"], str(clean_home / "AppData" / "Roaming"))
+            self.assertEqual(observed["GH_CONFIG_DIR"], str(clean_home / "gh"))
+            for key in ("HOME", "USERPROFILE", "APPDATA", "GH_CONFIG_DIR"):
+                self.assertFalse(observed[key].startswith(str(parent_home)))
+
+    def test_adapter_kind_keeps_localappdata_isolated_in_clean_home(self):
+        # CB70-12: kind == "adapter" receives no carve-out; LOCALAPPDATA
+        # remains bound to clean_home alongside all other managed names.
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ext = self.make_tree(root)
+            parent_home = root / "parent-home"
+            parent_local_appdata = str(parent_home / "AppData" / "Local")
+            adapter = ext / "adapter.ps1"
+            adapter.write_text(
+                "import json, os\n"
+                f"secret_keys = {sorted(self.SECRET_ENV)!r}\n"
+                "print(json.dumps({\n"
+                "    'HOME': os.environ.get('HOME'),\n"
+                "    'USERPROFILE': os.environ.get('USERPROFILE'),\n"
+                "    'APPDATA': os.environ.get('APPDATA'),\n"
+                "    'LOCALAPPDATA': os.environ.get('LOCALAPPDATA'),\n"
+                "    'GH_CONFIG_DIR': os.environ.get('GH_CONFIG_DIR'),\n"
+                "    'GIT_CONFIG_NOSYSTEM': os.environ.get('GIT_CONFIG_NOSYSTEM'),\n"
+                "    'leaked': [k for k in secret_keys if os.environ.get(k)],\n"
+                "}))\n",
+                encoding="utf-8",
+            )
+            base_env = {
+                k: v for k, v in os.environ.items() if k.upper() != "LOCALAPPDATA"
+            }
+            base_env.update(self.SECRET_ENV)
+            base_env.update({
+                "HOME": str(parent_home),
+                "USERPROFILE": str(parent_home),
+                "APPDATA": str(parent_home / "AppData" / "Roaming"),
+                "LOCALAPPDATA": parent_local_appdata,
+            })
+            result = package.run_adapter_script(
+                adapter, extension_root=ext, base_env=base_env,
+                executable=sys.executable,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            observed = json.loads(result.stdout)
+            clean_home = Path(observed["HOME"])
+            self.assertEqual(observed["LOCALAPPDATA"], str(clean_home / "AppData" / "Local"))
+            self.assertNotEqual(observed["LOCALAPPDATA"], parent_local_appdata)
+            self.assertFalse(observed["LOCALAPPDATA"].startswith(str(parent_home)))
+            self.assertEqual(observed["leaked"], [])
+            self.assertEqual(observed["GIT_CONFIG_NOSYSTEM"], "1")
+            self.assertEqual(observed["USERPROFILE"], str(clean_home))
+            self.assertEqual(observed["APPDATA"], str(clean_home / "AppData" / "Roaming"))
+            self.assertEqual(observed["GH_CONFIG_DIR"], str(clean_home / "gh"))
+
+    def test_test_kind_falls_back_to_clean_home_when_localappdata_unset(self):
+        # When base_env omits LOCALAPPDATA (or sets it to empty string),
+        # kind == "test" falls back to clean_home / "AppData" / "Local".
+        for case, extra_localappdata in (("missing", None), ("empty", "")):
+            with self.subTest(case=case), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                ext = self.make_tree(root)
+                probe = ext / "tests" / "probe.ps1"
+                probe.write_text(
+                    "import json, os\n"
+                    "print(json.dumps({\n"
+                    "    'HOME': os.environ.get('HOME'),\n"
+                    "    'LOCALAPPDATA': os.environ.get('LOCALAPPDATA'),\n"
+                    "}))\n",
+                    encoding="utf-8",
+                )
+                base_env = {
+                    k: v for k, v in os.environ.items() if k.upper() != "LOCALAPPDATA"
+                }
+                if extra_localappdata is not None:
+                    base_env["LOCALAPPDATA"] = extra_localappdata
+                result = package.run_adapter_script(
+                    probe, extension_root=ext, base_env=base_env,
+                    executable=sys.executable,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                observed = json.loads(result.stdout)
+                clean_home = Path(observed["HOME"])
+                self.assertEqual(
+                    observed["LOCALAPPDATA"],
+                    str(clean_home / "AppData" / "Local"),
+                )
 
     @staticmethod
     def _win_oserror(winerror, message):
