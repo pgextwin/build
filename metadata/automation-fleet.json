@@ -226,7 +226,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_squeeze 1.9.4 own-build registration for PG15 through PG18 with the exact upstream PostgreSQL License."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/odbc_fdw",
