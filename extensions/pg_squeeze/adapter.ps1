@@ -71,11 +71,11 @@ $patchPath = Join-Path $PSScriptRoot 'patches\pg_squeeze-win32.patch'
 if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
     throw "Patch missing: $patchPath"
 }
-& git -C $UpstreamDir apply --check $patchPath
+& git -C $UpstreamDir apply --check --ignore-space-change $patchPath
 if ($LASTEXITCODE -ne 0) {
     throw 'Windows compatibility patch does not apply cleanly to the pinned pg_squeeze source'
 }
-& git -C $UpstreamDir apply $patchPath
+& git -C $UpstreamDir apply --ignore-space-change $patchPath
 if ($LASTEXITCODE -ne 0) {
     throw 'Could not apply the pg_squeeze Windows compatibility patch'
 }
