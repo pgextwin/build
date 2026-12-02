@@ -395,6 +395,9 @@ def _validate_relative_path(path, label):
 # PowerShell profiles, ...) through the environment.
 ADAPTER_ENV_ALLOWLIST = frozenset({
     "PATH", "PATHEXT", "COMSPEC", "SYSTEMROOT", "WINDIR",
+    "SYSTEMDRIVE", "PROGRAMDATA", "ALLUSERSPROFILE",
+    "COMMONPROGRAMFILES", "COMMONPROGRAMFILES(X86)", "COMMONPROGRAMW6432",
+    "COMPUTERNAME", "USERNAME", "USERDOMAIN", "PUBLIC",
     "TEMP", "TMP", "TMPDIR", "PROGRAMFILES",
     "PROGRAMFILES(X86)", "PROGRAMW6432", "NUMBER_OF_PROCESSORS",
     "PROCESSOR_ARCHITECTURE", "OS", "LANG", "LC_ALL", "TZ",
@@ -771,7 +774,24 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
     directory -- never the caller's directory and never an unresolved
     path -- so settings or credential files sitting in the caller's
     workspace, or in the parent account's home, are not part of the
-    execution context. ``executable`` is a test seam for the
+    execution context.
+
+    CB70-12 ``kind == "test"`` carve-out: smoke tests under ``tests/``
+    may depend on Windows local runtime state stored under the real
+    profile's local application data (for example SQL Server LocalDB /
+    ``SqlLocalDB`` calls ``SHGetKnownFolderPath(FOLDERID_LocalAppData)``,
+    which expands ``%USERPROFILE%\AppData\Local`` and fails when
+    ``USERPROFILE`` points at an empty clean home). Immediately after
+    ``_bind_clean_home``, and exclusively when ``kind == "test"``,
+    ``LOCALAPPDATA`` and ``USERPROFILE`` are restored from ``source_env``
+    if present and non-empty (falling back to their clean-home paths
+    otherwise). Credential stripping, ``pwsh -NoProfile``, clean-home
+    isolation of ``HOME``, ``HOMEDRIVE``, ``HOMEPATH``, ``APPDATA``,
+    ``XDG_CONFIG_HOME``, ``GH_CONFIG_DIR``, and ``GIT_CONFIG_*``, and
+    full ``clean_home`` isolation for ``kind == "adapter"`` remain
+    strictly enforced.
+
+    ``executable`` is a test seam for the
     PowerShell executable; by default pwsh (PowerShell 7) is resolved
     from PATH and invoked with -NoProfile -File. PowerShell 7 is
     required: Windows PowerShell 5.1 reads BOM-less sources with the
@@ -782,13 +802,12 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
     and ubuntu-latest runners) ship pwsh, so the requirement does
     not change any existing execution path.
     """
-    _kind, resolved_script, resolved_root = adapter_script_kind(
+    kind, resolved_script, resolved_root = adapter_script_kind(
         script_path, extension_root
     )
     assert_adapter_script_encoding(resolved_script)
-    env = build_adapter_environment(
-        dict(os.environ) if base_env is None else base_env, extra_values
-    )
+    source_env = dict(os.environ) if base_env is None else base_env
+    env = build_adapter_environment(source_env, extra_values)
     exe = executable or shutil.which("pwsh")
     if exe is None:
         raise RuntimeError(
@@ -805,6 +824,19 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
     resolved_major = _resolve_adapter_pg_major(script_args, env, pg_major=pg_major)
     try:
         _bind_clean_home(env, clean_home)
+        if kind == "test":
+            # CB70-12 minimal carve-out for kind == "test": restore real-profile
+            # LOCALAPPDATA and USERPROFILE because Windows SHGetKnownFolderPath
+            # (FOLDERID_LocalAppData, used by LocalDB) expands
+            # %USERPROFILE%\AppData\Local. Credential stripping, pwsh -NoProfile,
+            # clean_home isolation of HOME/HOMEDRIVE/HOMEPATH/APPDATA/
+            # XDG_CONFIG_HOME/GH_CONFIG_DIR/GIT_CONFIG_*, and full
+            # kind == "adapter" isolation remain strictly enforced.
+            for target_name in ("LOCALAPPDATA", "USERPROFILE"):
+                for key, value in source_env.items():
+                    if key.upper() == target_name and isinstance(value, str) and value:
+                        env[target_name] = value
+                        break
         return subprocess.run(
             argv, cwd=resolved_root, env=env, timeout=timeout,
             capture_output=True, text=True, check=False,
