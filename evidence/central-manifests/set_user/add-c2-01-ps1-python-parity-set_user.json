@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (set_user + 13-extension cohort)",
+  "extension": "set_user",
+  "measuredAt": "2026-12-02T13:11:01+09:00",
+  "inputs": {
+    "catalogCommitFeed": "032ce981066c1a53adcb7cb95fd637de002472b3",
+    "catalogMain": "032ce981066c1a53adcb7cb95fd637de002472b3",
+    "buildMain": "b956a3dc4e2beeafc5af7bd0cdbd365996f6f09e",
+    "manifest": {
+      "path": "evidence/central-manifests/set_user/central-zip-t0-t3-manifest.json",
+      "sha256": "b3853cbb45890c892702df3bc78505bef013fc0b93eaa0d3d9871467b1400f23",
+      "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+      "combinedArraySha256": "a1bd399788b235fb7f3c002b1c6f00c9f7ff43f3651223a0314636039499acba",
+      "stageStatus": "COMPLETE_T0_T3",
+      "hostRunId": 46807239204,
+      "hostArtifactId": 15569771377,
+      "hostCombinedArtifactId": 15569836269
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "sourceRunId": 46807329952,
+      "artifactId": 15569695906,
+      "zipCount": 127,
+      "packages": 127,
+      "pgPermissionsRows": 5,
+      "pgBigmRows": 5,
+      "pgauditRows": 5,
+      "pgTrackSettingsRows": 5,
+      "pgtapRows": 5,
+      "pgProfileRows": 5,
+      "hypopgRows": 5,
+      "pgWaitSamplingRows": 5,
+      "pgFailoverSlotsRows": 4,
+      "wal2jsonRows": 5,
+      "setUserRows": 5,
+      "pgQualstatsRows": 5,
+      "pgShowPlansRows": 5
+    },
+    "v09Run": {
+      "runId": 46807329952,
+      "conclusion": "success",
+      "v09Measurement": "PASS",
+      "v09FixedCliBytes": "PASS",
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "032ce981066c1a53adcb7cb95fd637de002472b3",
+      "zipCount": 127,
+      "extensionCount": 26,
+      "summaryArtifactId": 15569906160,
+      "receiptArtifactId": 15569695906
+    }
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (run locally, pwsh 7.4.6, -Source 032ce981066c1a53adcb7cb95fd637de002472b3, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json)",
+    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (catalog main 032ce981, 13 extensions pg_permissions/pg_bigm/pgaudit/pg_track_settings/pgtap/pg_profile/hypopg/pg_wait_sampling/pg_failover_slots/wal2json/set_user/pg_qualstats/pg_show_plans, release_obj = live GitHub Releases 462783188/462931051/463173209/464274665/464430880/464639831/464755956/464892159/465113348/465550694/465564019/465588818/465606451)"
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 13-extension manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "set_user pg17 receipt row sha256 first hex char flipped",
+      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for set_user|17",
+      "python": "FAIL: set_user: C2_RECEIPT_BINDING_MISMATCH (DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('set_user', '17', 'set_user-REL4_3_0-pg17-windows-x64.zip'))"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "set_user pg19 receipt row removed, zipCount set to 126",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: set_user: C2_RECEIPT_COUNT_MISMATCH (Receipt rows for 'set_user' (4) != manifest entries (5))"
+    },
+    {
+      "id": "zipcount-mismatch",
+      "mutation": "receipt zipCount set to 999, packages unchanged (127)",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: pg_permissions: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_bigm: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgaudit: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_track_settings: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgtap: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_profile: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); hypopg: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_wait_sampling: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_failover_slots: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); wal2json: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); set_user: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_qualstats: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_show_plans: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length)"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}
