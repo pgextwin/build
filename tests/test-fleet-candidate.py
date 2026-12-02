@@ -29,6 +29,7 @@ TARGET_SHA = "b" * 40
 UPDATE_SHA = "c" * 40
 UPSTREAM = "sraoss/pg_ivm"
 WRITER = (direct.origin.BOT, direct.origin.APP["botUserId"])
+CREATE_GITHUB_APP_TOKEN_USES = "actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc"
 REGISTRY = json.loads((ROOT / "metadata/automation-fleet.json").read_text(encoding="utf-8"))
 AUTHORITY_POLICY = dict(direct.local_auth_central.load_policy(ROOT), delegationEndsAt="2099-01-01T00:00:00Z")
 MANIFEST = {"name": "pg_ivm", "postgresql": {"majors": [17, 18]},
@@ -486,7 +487,7 @@ class FleetCandidate(TestCase):
         issuer_id = "\n        id: issuer\n"
         self.assertIn(issuer_id, writer)
         issuer, proposal, *_ = writer.split(issuer_id, 1)[1].split("\n      - ")
-        self.assertIn("actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1", issuer)
+        self.assertIn(CREATE_GITHUB_APP_TOKEN_USES, issuer)
         self.assertIn("client-id: ${{ vars.PGEXTWIN_FLEET_CANDIDATE_APP_CLIENT_ID }}", issuer)
         self.assertIn("private-key: ${{ secrets.fleet_candidate_app_private_key }}", issuer)
         self.assertIn("          owner: pgextwin\n", issuer)
@@ -508,7 +509,7 @@ class FleetCandidate(TestCase):
         execute_steps = writer_wf["jobs"]["execute"]["steps"]
         writer_step = next(step for step in execute_steps if step.get("id") == "writer")
         self.assertEqual(writer_step["uses"],
-                         "actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1")
+                         CREATE_GITHUB_APP_TOKEN_USES)
         self.assertEqual(writer_step["with"]["owner"], "pgextwin")
         expected_repo_expr = "${{ inputs.repository == 'pgextwin/build' && 'build' || inputs.extension }}"
         self.assertEqual(writer_step["with"]["repositories"], expected_repo_expr)
