@@ -1,0 +1,154 @@
+diff --git a/pg_squeeze.c b/pg_squeeze.c
+index 13cc0c2..d13ac77 100644
+--- a/pg_squeeze.c
++++ b/pg_squeeze.c
+@@ -74,7 +74,7 @@ extern PGDLLIMPORT bool FirstSnapshotSet;
+ #endif
+ 
+ #ifdef PG_MODULE_MAGIC_EXT
+-PG_MODULE_MAGIC_EXT(.name = "pg_squeeze", .version = "1.9.5");
++PG_MODULE_MAGIC_EXT(.name = "pg_squeeze", .version = "1.9.6");
+ #else
+ PG_MODULE_MAGIC;
+ #endif
+@@ -325,7 +325,6 @@ _PG_init(void)
+  * to the commit 240e0dbacd (in the master branch). It's not worth supporting
+  * lower versions of pg_squeeze on lower versions of PG server.
+  */
+-extern Datum squeeze_table(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(squeeze_table);
+ Datum
+ squeeze_table(PG_FUNCTION_ARGS)
+@@ -3384,7 +3383,6 @@ swap_toast_names(Oid relid1, Oid toastrelid1, Oid relid2, Oid toastrelid2)
+  * Retrieve the "fillfactor" storage option in a convenient way, so we don't
+  * have to parse pg_class(reloptions) value at SQL level.
+  */
+-extern Datum get_heap_fillfactor(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(get_heap_fillfactor);
+ Datum
+@@ -3410,7 +3408,6 @@ get_heap_fillfactor(PG_FUNCTION_ARGS)
+ /*
+  * Return fraction of free space in a relation, as indicated by FSM.
+  */
+-extern Datum get_heap_freespace(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(get_heap_freespace);
+ Datum
+diff --git a/pg_squeeze.h b/pg_squeeze.h
+index 96f6b27..8583cee 100644
+--- a/pg_squeeze.h
++++ b/pg_squeeze.h
+@@ -248,6 +248,17 @@ typedef struct WorkerConInit
+ 	char	   *rolename;
+ } WorkerConInit;
+ 
++#ifdef WIN32
++#define SQUEEZE_WIN32_BGWORKER_AUTOSTART 1
++
++/* Windows workers need connection data that can cross a process boundary. */
++typedef struct WorkerConInitWin32
++{
++	char		dbname[NAMEDATALEN];
++	char		rolename[NAMEDATALEN];
++} WorkerConInitWin32;
++#endif
++
+ /*
+  * The same for interactive start of the worker. In this case we can no longer
+  * add anything to the TopMemoryContext of postmaster, so
+diff --git a/pgstatapprox.c b/pgstatapprox.c
+--- a/pgstatapprox.c
++++ b/pgstatapprox.c
+@@ -276,13 +276,14 @@
+ 	if (!(rel->rd_rel->relkind == RELKIND_RELATION ||
+ 		  rel->rd_rel->relkind == RELKIND_MATVIEW ||
+ 		  rel->rd_rel->relkind == RELKIND_TOASTVALUE))
++#if PG_VERSION_NUM >= 150000
+ 		ereport(ERROR,
+-#if PG_VERSION_NUM >= 150000
+ 				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+ 				 errmsg("relation \"%s\" is of wrong relation kind",
+ 						RelationGetRelationName(rel)),
+ 				 errdetail_relkind_not_supported(rel->rd_rel->relkind)));
+ #else
++		ereport(ERROR,
+ 				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+ 				 errmsg("\"%s\" is not a table, materialized view, or TOAST table",
+ 						RelationGetRelationName(rel))));
+diff --git a/worker.c b/worker.c
+index 815c4f8..2863fef 100644
+--- a/worker.c
++++ b/worker.c
+@@ -391,7 +391,6 @@ squeeze_stop_worker(PG_FUNCTION_ARGS)
+  * This is a replacement for the squeeze_table() function so that pg_squeeze
+  * >= 1.6 can still expose the functionality via the postgres executor.
+  */
+-extern Datum squeeze_table_new(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(squeeze_table_new);
+ Datum
+@@ -745,8 +744,7 @@ start_worker_internal(bool scheduler, int task_idx,
+  * Convenience routine to allocate the structure in TopMemoryContext. We need
+  * it to survive fork and initialization of the worker.
+  *
+- * (The allocation cannot be avoided as BackgroundWorker.bgw_extra does not
+- * provide enough space for us.)
++ * On Windows only the names are copied into BackgroundWorker.bgw_extra.
+  */
+ WorkerConInit *
+ allocate_worker_con_info(char *dbname, char *rolename)
+@@ -786,7 +784,20 @@ squeeze_initialize_bgworker(BackgroundWorker *worker,
+ 
+ 	if (con_init != NULL)
+ 	{
++#ifdef WIN32
++		WorkerConInitWin32 con;
++
++		StaticAssertStmt(sizeof(WorkerConInitWin32) <= BGW_EXTRALEN,
++						 "WorkerConInitWin32 is too big");
++		memset(&con, 0, sizeof(con));
++		if (strlcpy(con.dbname, con_init->dbname, sizeof(con.dbname)) >= sizeof(con.dbname) ||
++			strlcpy(con.rolename, con_init->rolename, sizeof(con.rolename)) >= sizeof(con.rolename))
++			elog(ERROR, "database or role name is too long for squeeze worker");
++		worker->bgw_main_arg = (Datum) SQUEEZE_WIN32_BGWORKER_AUTOSTART;
++		memcpy(worker->bgw_extra, &con, sizeof(con));
++#else
+ 		worker->bgw_main_arg = (Datum) PointerGetDatum(con_init);
++#endif
+ 		dbname = con_init->dbname;
+ 		scheduler = true;
+ 	}
+@@ -857,12 +868,23 @@ squeeze_worker_main(Datum main_arg)
+ 
+ 	if (arg != (Datum) 0)
+ 	{
++#ifdef WIN32
++		WorkerConInitWin32 con;
++
++		if (arg != (Datum) SQUEEZE_WIN32_BGWORKER_AUTOSTART)
++			elog(ERROR, "invalid squeeze worker startup mode");
++
++		memcpy(&con, MyBgworkerEntry->bgw_extra, sizeof(con));
++		am_i_scheduler = true;
++		BackgroundWorkerInitializeConnection(con.dbname, con.rolename, 0);
++#else
+ 		WorkerConInit *con;
+ 
+ 		con = (WorkerConInit *) DatumGetPointer(arg);
+ 		am_i_scheduler = true;
+ 		BackgroundWorkerInitializeConnection(con->dbname, con->rolename, 0	/* flags */
+ 			);
++#endif
+ 	}
+ 	else
+ 	{
+@@ -2043,7 +2065,7 @@ process_task_internal(MemoryContext task_cxt)
+ 		 */
+ 		appendStringInfo(&query,
+ 						 "INSERT INTO squeeze.log(tabschema, tabname, started, finished, ins_initial, ins, upd, del) \
+-VALUES (%s, %s, '%s', clock_timestamp(), %ld, %ld, %ld, %ld)",
++VALUES (%s, %s, '%s', clock_timestamp(), " INT64_FORMAT ", " INT64_FORMAT ", " INT64_FORMAT ", " INT64_FORMAT ")",
+ 						 quote_literal_cstr(NameStr(*relschema)),
+ 						 quote_literal_cstr(NameStr(*relname)),
+ 						 start_ts_str,
