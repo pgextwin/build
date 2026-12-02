@@ -933,11 +933,13 @@ class AdapterExecutionTests(unittest.TestCase):
             self.assertEqual(observed["git_config_nosystem"], "1")
             self.assertFalse(observed["appdata_is_parent"])
 
-    def test_test_kind_restores_localappdata_while_preserving_isolation(self):
-        # CB70-12 kind == "test" carve-out: LOCALAPPDATA is restored from
-        # base_env (case-insensitively) for Windows local runtime dependencies
-        # such as LocalDB, while HOME, USERPROFILE, APPDATA, GH_CONFIG_DIR,
-        # GIT_CONFIG_NOSYSTEM stay bound to clean_home and secrets never leak.
+    def test_test_kind_restores_localappdata_and_userprofile_while_preserving_isolation(self):
+        # CB70-12 kind == "test" carve-out: LOCALAPPDATA and USERPROFILE are
+        # restored from base_env (case-insensitively) for Windows local runtime
+        # dependencies such as LocalDB (SHGetKnownFolderPath), while HOME,
+        # HOMEDRIVE, HOMEPATH, APPDATA, XDG_CONFIG_HOME, GH_CONFIG_DIR,
+        # GIT_CONFIG_GLOBAL, and GIT_CONFIG_NOSYSTEM stay bound to clean_home
+        # and secrets never leak.
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             ext = self.make_tree(root)
@@ -949,24 +951,31 @@ class AdapterExecutionTests(unittest.TestCase):
                 f"secret_keys = {sorted(self.SECRET_ENV)!r}\n"
                 "print(json.dumps({\n"
                 "    'HOME': os.environ.get('HOME'),\n"
+                "    'HOMEDRIVE': os.environ.get('HOMEDRIVE'),\n"
+                "    'HOMEPATH': os.environ.get('HOMEPATH'),\n"
                 "    'USERPROFILE': os.environ.get('USERPROFILE'),\n"
                 "    'APPDATA': os.environ.get('APPDATA'),\n"
                 "    'LOCALAPPDATA': os.environ.get('LOCALAPPDATA'),\n"
+                "    'XDG_CONFIG_HOME': os.environ.get('XDG_CONFIG_HOME'),\n"
                 "    'GH_CONFIG_DIR': os.environ.get('GH_CONFIG_DIR'),\n"
+                "    'GIT_CONFIG_GLOBAL': os.environ.get('GIT_CONFIG_GLOBAL'),\n"
                 "    'GIT_CONFIG_NOSYSTEM': os.environ.get('GIT_CONFIG_NOSYSTEM'),\n"
                 "    'leaked': [k for k in secret_keys if os.environ.get(k)],\n"
                 "}))\n",
                 encoding="utf-8",
             )
             base_env = {
-                k: v for k, v in os.environ.items() if k.upper() != "LOCALAPPDATA"
+                k: v for k, v in os.environ.items()
+                if k.upper() not in ("LOCALAPPDATA", "USERPROFILE")
             }
             base_env.update(self.SECRET_ENV)
             base_env.update({
                 "HOME": str(parent_home),
-                "USERPROFILE": str(parent_home),
+                "HOMEDRIVE": "Z:",
+                "HOMEPATH": "\\parent-home",
                 "APPDATA": str(parent_home / "AppData" / "Roaming"),
                 "LocalAppData": parent_local_appdata,
+                "UserProfile": str(parent_home),
             })
             result = package.run_adapter_script(
                 probe, extension_root=ext, base_env=base_env,
@@ -975,19 +984,26 @@ class AdapterExecutionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             observed = json.loads(result.stdout)
             self.assertEqual(observed["LOCALAPPDATA"], parent_local_appdata)
+            self.assertEqual(observed["USERPROFILE"], str(parent_home))
             self.assertEqual(observed["leaked"], [])
             self.assertEqual(observed["GIT_CONFIG_NOSYSTEM"], "1")
             clean_home = Path(observed["HOME"])
             self.assertNotEqual(clean_home, parent_home)
-            self.assertEqual(observed["USERPROFILE"], str(clean_home))
+            expected_drive, expected_tail = os.path.splitdrive(str(clean_home))
+            self.assertEqual(observed["HOMEDRIVE"], expected_drive)
+            self.assertEqual(observed["HOMEPATH"], expected_tail or str(clean_home))
             self.assertEqual(observed["APPDATA"], str(clean_home / "AppData" / "Roaming"))
+            self.assertEqual(observed["XDG_CONFIG_HOME"], str(clean_home / ".config"))
             self.assertEqual(observed["GH_CONFIG_DIR"], str(clean_home / "gh"))
-            for key in ("HOME", "USERPROFILE", "APPDATA", "GH_CONFIG_DIR"):
+            self.assertEqual(observed["GIT_CONFIG_GLOBAL"], str(clean_home / ".gitconfig"))
+            self.assertNotEqual(observed["HOMEDRIVE"], "Z:")
+            self.assertNotEqual(observed["HOMEPATH"], "\\parent-home")
+            for key in ("HOME", "HOMEPATH", "APPDATA", "XDG_CONFIG_HOME", "GH_CONFIG_DIR", "GIT_CONFIG_GLOBAL"):
                 self.assertFalse(observed[key].startswith(str(parent_home)))
 
-    def test_adapter_kind_keeps_localappdata_isolated_in_clean_home(self):
-        # CB70-12: kind == "adapter" receives no carve-out; LOCALAPPDATA
-        # remains bound to clean_home alongside all other managed names.
+    def test_adapter_kind_keeps_localappdata_and_userprofile_isolated_in_clean_home(self):
+        # CB70-12: kind == "adapter" receives no carve-out; LOCALAPPDATA and
+        # USERPROFILE remain bound to clean_home alongside all other managed names.
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             ext = self.make_tree(root)
@@ -999,24 +1015,31 @@ class AdapterExecutionTests(unittest.TestCase):
                 f"secret_keys = {sorted(self.SECRET_ENV)!r}\n"
                 "print(json.dumps({\n"
                 "    'HOME': os.environ.get('HOME'),\n"
+                "    'HOMEDRIVE': os.environ.get('HOMEDRIVE'),\n"
+                "    'HOMEPATH': os.environ.get('HOMEPATH'),\n"
                 "    'USERPROFILE': os.environ.get('USERPROFILE'),\n"
                 "    'APPDATA': os.environ.get('APPDATA'),\n"
                 "    'LOCALAPPDATA': os.environ.get('LOCALAPPDATA'),\n"
+                "    'XDG_CONFIG_HOME': os.environ.get('XDG_CONFIG_HOME'),\n"
                 "    'GH_CONFIG_DIR': os.environ.get('GH_CONFIG_DIR'),\n"
+                "    'GIT_CONFIG_GLOBAL': os.environ.get('GIT_CONFIG_GLOBAL'),\n"
                 "    'GIT_CONFIG_NOSYSTEM': os.environ.get('GIT_CONFIG_NOSYSTEM'),\n"
                 "    'leaked': [k for k in secret_keys if os.environ.get(k)],\n"
                 "}))\n",
                 encoding="utf-8",
             )
             base_env = {
-                k: v for k, v in os.environ.items() if k.upper() != "LOCALAPPDATA"
+                k: v for k, v in os.environ.items()
+                if k.upper() not in ("LOCALAPPDATA", "USERPROFILE")
             }
             base_env.update(self.SECRET_ENV)
             base_env.update({
                 "HOME": str(parent_home),
-                "USERPROFILE": str(parent_home),
+                "HOMEDRIVE": "Z:",
+                "HOMEPATH": "\\parent-home",
                 "APPDATA": str(parent_home / "AppData" / "Roaming"),
-                "LOCALAPPDATA": parent_local_appdata,
+                "LocalAppData": parent_local_appdata,
+                "UserProfile": str(parent_home),
             })
             result = package.run_adapter_script(
                 adapter, extension_root=ext, base_env=base_env,
@@ -1025,36 +1048,63 @@ class AdapterExecutionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             observed = json.loads(result.stdout)
             clean_home = Path(observed["HOME"])
+            expected_drive, expected_tail = os.path.splitdrive(str(clean_home))
             self.assertEqual(observed["LOCALAPPDATA"], str(clean_home / "AppData" / "Local"))
-            self.assertNotEqual(observed["LOCALAPPDATA"], parent_local_appdata)
-            self.assertFalse(observed["LOCALAPPDATA"].startswith(str(parent_home)))
-            self.assertEqual(observed["leaked"], [])
-            self.assertEqual(observed["GIT_CONFIG_NOSYSTEM"], "1")
             self.assertEqual(observed["USERPROFILE"], str(clean_home))
+            self.assertEqual(observed["HOMEDRIVE"], expected_drive)
+            self.assertEqual(observed["HOMEPATH"], expected_tail or str(clean_home))
             self.assertEqual(observed["APPDATA"], str(clean_home / "AppData" / "Roaming"))
+            self.assertEqual(observed["XDG_CONFIG_HOME"], str(clean_home / ".config"))
             self.assertEqual(observed["GH_CONFIG_DIR"], str(clean_home / "gh"))
+            self.assertEqual(observed["GIT_CONFIG_GLOBAL"], str(clean_home / ".gitconfig"))
+            self.assertEqual(observed["GIT_CONFIG_NOSYSTEM"], "1")
+            self.assertEqual(observed["leaked"], [])
+            for key in (
+                "HOME", "HOMEPATH", "USERPROFILE", "APPDATA", "LOCALAPPDATA",
+                "XDG_CONFIG_HOME", "GH_CONFIG_DIR", "GIT_CONFIG_GLOBAL",
+            ):
+                self.assertFalse(observed[key].startswith(str(parent_home)))
 
-    def test_test_kind_falls_back_to_clean_home_when_localappdata_unset(self):
-        # When base_env omits LOCALAPPDATA (or sets it to empty string),
-        # kind == "test" falls back to clean_home / "AppData" / "Local".
-        for case, extra_localappdata in (("missing", None), ("empty", "")):
+    def test_test_kind_falls_back_to_clean_home_when_localappdata_or_userprofile_unset(self):
+        # When base_env omits LOCALAPPDATA or USERPROFILE (or sets either to
+        # empty string), kind == "test" falls back to clean_home / "AppData" /
+        # "Local" and str(clean_home) respectively.
+        cases = (
+            ("both_missing", None, None),
+            ("both_empty", "", ""),
+            ("localappdata_missing", None, "SET_PARENT"),
+            ("localappdata_empty", "", "SET_PARENT"),
+            ("userprofile_missing", "SET_LOCAL", None),
+            ("userprofile_empty", "SET_LOCAL", ""),
+        )
+        for case, local_spec, profile_spec in cases:
             with self.subTest(case=case), TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 ext = self.make_tree(root)
+                parent_home = root / "parent-home"
+                parent_local_appdata = str(parent_home / "AppData" / "Local")
                 probe = ext / "tests" / "probe.ps1"
                 probe.write_text(
                     "import json, os\n"
                     "print(json.dumps({\n"
                     "    'HOME': os.environ.get('HOME'),\n"
                     "    'LOCALAPPDATA': os.environ.get('LOCALAPPDATA'),\n"
+                    "    'USERPROFILE': os.environ.get('USERPROFILE'),\n"
                     "}))\n",
                     encoding="utf-8",
                 )
                 base_env = {
-                    k: v for k, v in os.environ.items() if k.upper() != "LOCALAPPDATA"
+                    k: v for k, v in os.environ.items()
+                    if k.upper() not in ("LOCALAPPDATA", "USERPROFILE")
                 }
-                if extra_localappdata is not None:
-                    base_env["LOCALAPPDATA"] = extra_localappdata
+                if local_spec == "SET_LOCAL":
+                    base_env["LOCALAPPDATA"] = parent_local_appdata
+                elif local_spec is not None:
+                    base_env["LOCALAPPDATA"] = local_spec
+                if profile_spec == "SET_PARENT":
+                    base_env["USERPROFILE"] = str(parent_home)
+                elif profile_spec is not None:
+                    base_env["USERPROFILE"] = profile_spec
                 result = package.run_adapter_script(
                     probe, extension_root=ext, base_env=base_env,
                     executable=sys.executable,
@@ -1062,10 +1112,18 @@ class AdapterExecutionTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 observed = json.loads(result.stdout)
                 clean_home = Path(observed["HOME"])
-                self.assertEqual(
-                    observed["LOCALAPPDATA"],
-                    str(clean_home / "AppData" / "Local"),
+                expected_local = (
+                    parent_local_appdata
+                    if local_spec == "SET_LOCAL"
+                    else str(clean_home / "AppData" / "Local")
                 )
+                expected_profile = (
+                    str(parent_home)
+                    if profile_spec == "SET_PARENT"
+                    else str(clean_home)
+                )
+                self.assertEqual(observed["LOCALAPPDATA"], expected_local)
+                self.assertEqual(observed["USERPROFILE"], expected_profile)
 
     @staticmethod
     def _win_oserror(winerror, message):
