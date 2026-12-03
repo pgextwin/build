@@ -63,7 +63,8 @@
         "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
         "tag": "pg_variables/v1.2.1-windows.1"
       },
-      "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff"
+      "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+    "size": 31210
     },
     {
       "cliReceipt": {
@@ -128,7 +129,8 @@
         "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
         "tag": "pg_variables/v1.2.1-windows.1"
       },
-      "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241"
+      "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+    "size": 31366
     },
     {
       "cliReceipt": {
@@ -193,7 +195,8 @@
         "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
         "tag": "pg_variables/v1.2.1-windows.1"
       },
-      "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738"
+      "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+    "size": 31367
     },
     {
       "cliReceipt": {
@@ -258,7 +261,8 @@
         "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
         "tag": "pg_variables/v1.2.1-windows.1"
       },
-      "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f"
+      "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+    "size": 31394
     }
   ],
   "expectedTargetCount": 4,
