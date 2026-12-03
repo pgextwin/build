@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_partman",
+  "upstream": {
+    "repository": "pgpartman/pg_partman",
+    "ref": "v5.5.1",
+    "version": "5.5.1",
+    "commit": "e0a6c384a6c77846d2560f9251089339c9637814"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "upstream",
+        "path": "pg_partman.control",
+        "destination": "share/extension/pg_partman.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_partman--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 1,
+        "requiredMatches": [
+          "pg_partman--{version}.sql"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pg_partman--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 101
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_partman_bgw.dll",
+        "destination": "lib/pg_partman_bgw.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pg_partman Windows SQL + optional native BGW package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: Windows x64",
+      "Packaging mode: SQL-only by default, optional native BGW (preload opt-in)",
+      "Compiler: MSVC (BGW); SQL functions remain pure SQL/PLpgSQL",
+      "License: PostgreSQL; see LICENSE",
+      "BGW: optional lib/pg_partman_bgw.dll; only configured databases run scheduled maintenance."
+    ],
+    "packageInfoFinalNewline": true
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE.txt"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
