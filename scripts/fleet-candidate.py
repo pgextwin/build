@@ -15,7 +15,7 @@ import candidate_branch
 import fleet_candidate_origin as origin
 
 ROOT = Path(__file__).resolve().parents[1]
-PILOTS = ("pgextwin/pg_ivm",)
+PILOTS = ("pgextwin/pg_stat_monitor",)
 APP_SLUG = origin.APP["slug"]
 MANIFEST = "config/extension.json"
 WATCH = "config/update-watch.json"

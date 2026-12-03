@@ -1,0 +1,474 @@
+#Requires -Version 7.0
+<#
+.SYNOPSIS
+    Builds the pg_ivm Windows package for one PostgreSQL major.
+
+.DESCRIPTION
+    Builds upstream pg_ivm v1.17 (commit 678c37861080aa221b859cefaca98725646dbf7c)
+    with MSVC x64 and the pinned Meson 1.8.3 and Ninja 1.11.1.4 installed
+    from PyPI, following the upstream Meson route
+    (python -m mesonbuild.mesonmain setup --buildtype release --backend ninja,
+    then python -m mesonbuild.mesonmain compile).
+
+    The export surface is a checked-in audit, not a scan of whatever the
+    source happens to declare: the adapter reads the 8 SQL-callable C
+    functions listed in this file, cross-checks each one against the
+    PG_FUNCTION_INFO_V1() declarations in the root *.c files and against
+    the install and upgrade SQL, and fails on any missing, duplicate,
+    unapproved or newly discovered declaration. It also verifies
+    PG_MODULE_MAGIC in pg_ivm.c and the _PG_init definition there,
+    generates pgextwin.exports.def (LIBRARY pg_ivm, Pg_magic_func,
+    _PG_init and the audited function / pg_finfo_<function> pairs), and
+    inserts vs_module_defs: 'pgextwin.exports.def' into the single
+    expected Meson shared_module(module_name, ...) block. The upstream
+    source is copied to a disposable directory first, so the checked-out
+    source is never patched in place; the copy's meson.build is the only
+    file changed, and the build directory is disposable as well.
+
+    For PostgreSQL 19 the build passes -Dc_std=c11, because PostgreSQL 19
+    headers use C11 constructs rejected by Meson's default mode.
+    The built pg_ivm.dll is copied to the build output directory for
+    packaging. The control file and the SQL files are shipped from the
+    pinned upstream checkout by the packaging step, not by this adapter;
+    this adapter only verifies that they report SQL version 1.17.
+
+    The legacy PG14 compatibility edits (createas.c and the generated
+    ruleutils_14.c) are not applied: central builds target PostgreSQL
+    15-19 only.
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$PgRoot,
+
+    [Parameter(Mandatory = $true)]
+    [string]$UpstreamDir,
+
+    [Parameter(Mandatory = $true)]
+    [string]$BuildOutputDir,
+
+    [Parameter(Mandatory = $true)]
+    [int]$PostgreSqlMajor
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$script:PinnedName = 'pg_ivm'
+$script:PinnedUpstreamRepository = 'sraoss/pg_ivm'
+$script:PinnedUpstreamRef = 'v1.17'
+$script:PinnedUpstreamVersion = '1.17'
+$script:PinnedUpstreamCommit = '678c37861080aa221b859cefaca98725646dbf7c'
+$script:PinnedSqlVersion = '1.17'
+$script:MesonVersion = '1.8.3'
+$script:NinjaVersion = '1.11.1.4'
+
+# Export audit for the pinned commit above. Do not carry this list forward
+# to a different pin; regenerate and review it when the source changes.
+$script:AuditedFunctions = @(
+    'IVM_immediate_before',
+    'IVM_immediate_maintenance',
+    'IVM_prevent_immv_change',
+    'create_immv',
+    'get_immv_def',
+    'ivm_visible_in_prestate',
+    'refresh_immv',
+    'restore_immv'
+)
+
+function Fail {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Message
+    )
+    throw $Message
+}
+
+function Test-Executable {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Path
+    )
+    return (Test-Path -LiteralPath $Path -PathType Leaf)
+}
+
+function Get-ExtensionDeclaration {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $ExtensionRoot
+    )
+    $declarationPath = Join-Path -Path $ExtensionRoot -ChildPath 'extension.json'
+    if (-not (Test-Path -LiteralPath $declarationPath -PathType Leaf)) {
+        Fail "Extension declaration was not found at '$declarationPath'."
+    }
+    $raw = Get-Content -LiteralPath $declarationPath -Raw -Encoding utf8
+    $declaration = $raw | ConvertFrom-Json
+    if ($null -eq $declaration) {
+        Fail "Extension declaration at '$declarationPath' could not be parsed."
+    }
+    return $declaration
+}
+
+function Confirm-PinnedExtensionIdentity {
+    param(
+        [Parameter(Mandatory = $true)]
+        [object] $Declaration
+    )
+    if ($Declaration.name -ne $script:PinnedName) {
+        Fail "Extension name '$($Declaration.name)' does not match the pinned name '$script:PinnedName'."
+    }
+    if ($Declaration.upstream.repository -ne $script:PinnedUpstreamRepository) {
+        Fail "Upstream repository '$($Declaration.upstream.repository)' does not match the pinned repository '$script:PinnedUpstreamRepository'."
+    }
+    if ($Declaration.upstream.ref -ne $script:PinnedUpstreamRef) {
+        Fail "Upstream ref '$($Declaration.upstream.ref)' does not match the pinned ref '$script:PinnedUpstreamRef'."
+    }
+    if ($Declaration.upstream.version -ne $script:PinnedUpstreamVersion) {
+        Fail "Upstream version '$($Declaration.upstream.version)' does not match the pinned version '$script:PinnedUpstreamVersion'."
+    }
+    if ($Declaration.upstream.commit -ne $script:PinnedUpstreamCommit) {
+        Fail "Upstream commit '$($Declaration.upstream.commit)' does not match the pinned commit '$script:PinnedUpstreamCommit'."
+    }
+    if ([string]$Declaration.packaging.sqlVersion -ne $script:PinnedSqlVersion) {
+        Fail "Packaging SQL version '$($Declaration.packaging.sqlVersion)' does not match the pinned SQL version '$script:PinnedSqlVersion'."
+    }
+}
+
+function Get-UpstreamHeadCommit {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $UpstreamDir
+    )
+    $output = & git.exe -C $UpstreamDir rev-parse HEAD 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Failed to read the upstream source HEAD: $($output -join [Environment]::NewLine)"
+    }
+    return ($output | Out-String).Trim()
+}
+
+function Get-PgMajorFromConfig {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $PgConfigPath
+    )
+    $output = & $PgConfigPath --version 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "pg_config.exe --version failed: $($output -join [Environment]::NewLine)"
+    }
+    $versionText = ($output | Out-String).Trim()
+    if ($versionText -notmatch 'PostgreSQL\s+(\d+)\.') {
+        Fail "Could not determine the PostgreSQL major from pg_config output: '$versionText'."
+    }
+    return [int] $Matches[1]
+}
+
+function Get-SqlCallableFunctions {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SourceRoot
+    )
+    # pg_ivm keeps its C sources at the repository root (there is no src/
+    # subdirectory), so scan the root *.c files.
+    $sourceDirectory = $SourceRoot
+    $sourceFiles = @(Get-ChildItem -LiteralPath $sourceDirectory -Filter '*.c' -File -ErrorAction Stop)
+    if ($sourceFiles.Count -eq 0) {
+        Fail "No C source files were found in '$sourceDirectory'."
+    }
+    $functions = @()
+    foreach ($sourceFile in $sourceFiles) {
+        $content = Get-Content -LiteralPath $sourceFile.FullName -Raw -Encoding utf8
+        $matches = [regex]::Matches($content, 'PG_FUNCTION_INFO_V1\(\s*([A-Za-z0-9_]+)\s*\)')
+        foreach ($match in $matches) {
+            $functions += $match.Groups[1].Value
+        }
+    }
+    if ($functions.Count -eq 0) {
+        Fail "No PG_FUNCTION_INFO_V1() declarations were found in the upstream sources."
+    }
+    $unique = @($functions | Sort-Object -Unique)
+    if ($unique.Count -ne $functions.Count) {
+        Fail 'Duplicate PG_FUNCTION_INFO_V1() declarations were found in the upstream sources.'
+    }
+    return $unique
+}
+
+function Confirm-ExportAudit {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string[]] $DiscoveredFunctions
+    )
+    $missing = @($script:AuditedFunctions | Where-Object { $DiscoveredFunctions -notcontains $_ })
+    if ($missing.Count -gt 0) {
+        Fail "Audited functions are missing from the upstream sources: $($missing -join ', ')."
+    }
+    $unapproved = @($DiscoveredFunctions | Where-Object { $script:AuditedFunctions -notcontains $_ })
+    if ($unapproved.Count -gt 0) {
+        Fail "Unapproved PG_FUNCTION_INFO_V1() declarations were found in the upstream sources; the export audit must be regenerated and reviewed: $($unapproved -join ', ')."
+    }
+}
+
+function Test-ModuleMagicAndInit {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SourceRoot
+    )
+    $modulePath = Join-Path -Path $SourceRoot -ChildPath 'pg_ivm.c'
+    if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) {
+        Fail "Module source was not found at '$modulePath'."
+    }
+    $content = Get-Content -LiteralPath $modulePath -Raw -Encoding utf8
+    if ($content -notmatch 'PG_MODULE_MAGIC') {
+        Fail 'PG_MODULE_MAGIC was not found in pg_ivm.c.'
+    }
+    # pg_ivm uses the classic PG_MODULE_MAGIC; macro, which carries no
+    # module name or version, so there is no name or version string to
+    # check here (unlike extensions that use PG_MODULE_MAGIC_EXT).
+    if ($content -notmatch 'void\s+_PG_init\s*\(') {
+        Fail '_PG_init was not found in pg_ivm.c.'
+    }
+}
+
+function Confirm-SqlEntryPoints {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string[]] $SqlPaths
+    )
+    # Check all 19 install and upgrade scripts together: restore_immv was
+    # introduced by pg_ivm--1.14--1.15.sql and revised by
+    # pg_ivm--1.16--1.17.sql, so it appears in no install script.
+    $sql = ($SqlPaths | ForEach-Object { Get-Content -LiteralPath $_ -Raw -Encoding utf8 }) -join "`n"
+    foreach ($function in $script:AuditedFunctions) {
+        if ($sql -notmatch [regex]::Escape($function)) {
+            Fail "Audited function '$function' is not referenced as a C entry point in the install or upgrade SQL."
+        }
+    }
+}
+
+# The Ninja binary reports its own version (1.11.1.git.kitware.jobserver-1),
+# not the pip package version, so verify the installed package metadata
+# instead of the binary --version output.
+function Get-PythonModuleVersion {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $PythonPath,
+
+        [Parameter(Mandatory = $true)]
+        [string] $Package,
+
+        [Parameter(Mandatory = $true)]
+        [string] $ExpectedVersion,
+
+        [Parameter(Mandatory = $true)]
+        [string] $Label
+    )
+    $output = & $PythonPath -c "import importlib.metadata,sys; print(importlib.metadata.version(sys.argv[1]))" $Package 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "$Label version check failed: $($output -join [Environment]::NewLine)"
+    }
+    $version = ($output | Out-String).Trim()
+    if ($version -ne $ExpectedVersion) {
+        Fail "$Label version '$version' does not match the pinned version '$ExpectedVersion'."
+    }
+}
+
+function New-ExportDefinition {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $DefinitionPath
+    )
+    $exports = @('Pg_magic_func', '_PG_init') + $script:AuditedFunctions
+    foreach ($function in $script:AuditedFunctions) {
+        $exports += "pg_finfo_$function"
+    }
+    $definitionLines = @('LIBRARY pg_ivm', 'EXPORTS') + $exports
+    Set-Content -LiteralPath $DefinitionPath -Value $definitionLines -Encoding ascii
+}
+
+function Add-MesonModuleDefs {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SourceCopy
+    )
+    $mesonPath = Join-Path -Path $SourceCopy -ChildPath 'meson.build'
+    if (-not (Test-Path -LiteralPath $mesonPath -PathType Leaf)) {
+        Fail "Upstream meson.build was not found at '$mesonPath'."
+    }
+    $lines = Get-Content -LiteralPath $mesonPath -Encoding utf8
+    if (($lines -join "`n") -match 'vs_module_defs') {
+        Fail 'Upstream meson.build already contains vs_module_defs; refusing to patch it.'
+    }
+    $moduleLibIndices = @(0..($lines.Count - 1) | Where-Object { $lines[$_] -match '^\s*shared_module\s*\(\s*module_name\s*,\s*$' })
+    if ($moduleLibIndices.Count -ne 1) {
+        Fail 'Upstream meson.build shared_module(module_name, ...) block has changed (expected exactly one match); refusing to patch it.'
+    }
+    $dependencyIndices = @(0..($lines.Count - 1) | Where-Object { $lines[$_] -eq '  dependencies: postgres_lib,' })
+    if ($dependencyIndices.Count -ne 1) {
+        Fail 'Upstream meson.build dependencies: postgres_lib, line has changed (expected exactly one match); refusing to patch it.'
+    }
+    $patched = @()
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $patched += $lines[$i]
+        if ($i -eq $dependencyIndices[0]) {
+            $patched += "  vs_module_defs: 'pgextwin.exports.def',"
+        }
+    }
+    Set-Content -LiteralPath $mesonPath -Value $patched -Encoding utf8
+}
+
+function Get-DllExports {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $DllPath
+    )
+    $output = & dumpbin.exe /EXPORTS $DllPath 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "dumpbin /EXPORTS failed for '$DllPath': $($output -join [Environment]::NewLine)"
+    }
+    $exports = @()
+    foreach ($line in ($output -split "`n")) {
+        $match = [regex]::Match($line, '^\s*\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+(\S+)\s*$')
+        if ($match.Success) {
+            $exports += $match.Groups[1].Value
+        }
+    }
+    return @($exports | Sort-Object -Unique)
+}
+
+function Confirm-DllExports {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $DllPath
+    )
+    $expected = @('Pg_magic_func', '_PG_init') + $script:AuditedFunctions
+    foreach ($function in $script:AuditedFunctions) {
+        $expected += "pg_finfo_$function"
+    }
+    $expected = @($expected | Sort-Object -Unique)
+    $actual = Get-DllExports -DllPath $DllPath
+    $missing = @($expected | Where-Object { $actual -notcontains $_ })
+    if ($missing.Count -gt 0) {
+        Fail "The built DLL is missing expected exports: $($missing -join ', ')."
+    }
+    $extra = @($actual | Where-Object { $expected -notcontains $_ })
+    if ($extra.Count -gt 0) {
+        Fail "The built DLL has unexpected exports: $($extra -join ', ')."
+    }
+    $dependents = & dumpbin.exe /DEPENDENTS $DllPath 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "dumpbin /DEPENDENTS failed for '$DllPath': $($dependents -join [Environment]::NewLine)"
+    }
+    $dependentsText = ($dependents | Out-String)
+    if ($dependentsText -notmatch 'postgres\.exe' -and $dependentsText -notmatch 'postgres\.dll') {
+        Fail 'The built DLL does not depend on postgres.exe or postgres.dll.'
+    }
+}
+
+$extensionRoot = $PSScriptRoot
+
+$declaration = Get-ExtensionDeclaration -ExtensionRoot $extensionRoot
+Confirm-PinnedExtensionIdentity -Declaration $declaration
+
+if ($PostgreSqlMajor -lt 15 -or $PostgreSqlMajor -gt 19) {
+    Fail "PostgreSQL major $PostgreSqlMajor is not supported by pg_ivm (supported majors: 15-19)."
+}
+
+$pgConfigPath = Join-Path -Path $PgRoot -ChildPath 'bin\pg_config.exe'
+if (-not (Test-Executable -Path $pgConfigPath)) {
+    Fail "pg_config.exe was not found at '$pgConfigPath'."
+}
+
+$pgMajor = Get-PgMajorFromConfig -PgConfigPath $pgConfigPath
+if ($pgMajor -ne $PostgreSqlMajor) {
+    Fail "pg_config.exe reports PostgreSQL $pgMajor, but PostgreSQL $PostgreSqlMajor was requested."
+}
+
+$upstreamHead = Get-UpstreamHeadCommit -UpstreamDir $UpstreamDir
+if ($upstreamHead -ne $script:PinnedUpstreamCommit) {
+    Fail "Upstream source HEAD '$upstreamHead' does not match the pinned commit '$script:PinnedUpstreamCommit'."
+}
+
+$controlPath = Join-Path -Path $UpstreamDir -ChildPath 'pg_ivm.control'
+if (-not (Test-Path -LiteralPath $controlPath -PathType Leaf)) {
+    Fail "Upstream control file was not found at '$controlPath'."
+}
+$control = Get-Content -LiteralPath $controlPath -Raw -Encoding utf8
+if ($control -notmatch "(?m)^\s*default_version\s*=\s*'1\.17'\s*$") {
+    Fail "Upstream control file does not report default_version = '1.17'."
+}
+
+$sqlFiles = @(Get-ChildItem -Path $UpstreamDir -Filter 'pg_ivm--*.sql' -File)
+if ($sqlFiles.Count -ne 19) {
+    Fail "Expected 19 SQL files in the upstream checkout, but found $($sqlFiles.Count)."
+}
+foreach ($installSql in @('pg_ivm--1.0.sql', 'pg_ivm--1.10.sql')) {
+    $installSqlPath = Join-Path -Path $UpstreamDir -ChildPath $installSql
+    if (-not (Test-Path -LiteralPath $installSqlPath -PathType Leaf)) {
+        Fail "Upstream install SQL was not found at '$installSqlPath'."
+    }
+}
+
+$discoveredFunctions = Get-SqlCallableFunctions -SourceRoot $UpstreamDir
+Confirm-ExportAudit -DiscoveredFunctions $discoveredFunctions
+Test-ModuleMagicAndInit -SourceRoot $UpstreamDir
+Confirm-SqlEntryPoints -SqlPaths $sqlFiles.FullName
+
+. (Join-Path -Path $PSScriptRoot -ChildPath '..\..\scripts\msvc-direct-build.ps1')
+Initialize-MsvcEnvironment -RequiredTools @('cl.exe', 'link.exe', 'dumpbin.exe')
+
+# Meson and Ninja are not Visual Studio tools, so install the pinned
+# versions from PyPI with the Python available on the runner instead of
+# asking the MSVC helper to look for them.
+$python = (Get-Command python.exe -ErrorAction Stop).Source
+& $python -m pip install --disable-pip-version-check --quiet 'meson==1.8.3' 'ninja==1.11.1.4'
+if ($LASTEXITCODE -ne 0) { Fail 'Pinned Meson/Ninja installation failed.' }
+
+Get-PythonModuleVersion -PythonPath $python -Package 'meson' -ExpectedVersion $script:MesonVersion -Label 'Meson'
+Get-PythonModuleVersion -PythonPath $python -Package 'ninja' -ExpectedVersion $script:NinjaVersion -Label 'Ninja'
+
+$env:PATH = (Join-Path -Path $PgRoot -ChildPath 'bin') + [IO.Path]::PathSeparator + $env:PATH
+
+$temporaryRoot = New-Item -ItemType Directory -Path (Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ('pg-ivm-' + [Guid]::NewGuid().ToString('N')))
+$sourceCopy = Join-Path -Path $temporaryRoot.FullName -ChildPath 'src'
+$buildDir = Join-Path -Path $temporaryRoot.FullName -ChildPath 'build'
+try {
+    New-Item -ItemType Directory -Force -Path $sourceCopy | Out-Null
+    Get-ChildItem -LiteralPath $UpstreamDir | Where-Object { $_.Name -ne '.git' } | Copy-Item -Destination $sourceCopy -Recurse -Force
+
+    New-ExportDefinition -DefinitionPath (Join-Path -Path $sourceCopy -ChildPath 'pgextwin.exports.def')
+    Add-MesonModuleDefs -SourceCopy $sourceCopy
+
+    New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
+    $setupArgs = @('setup', $buildDir, $sourceCopy, '--buildtype=release', '--backend', 'ninja', '--wipe')
+    if ($PostgreSqlMajor -eq 19) {
+        $setupArgs += '-Dc_std=c11'
+    }
+    & $python -m mesonbuild.mesonmain @setupArgs
+    if ($LASTEXITCODE -ne 0) {
+        Fail "meson setup failed with exit code $LASTEXITCODE."
+    }
+
+    & $python -m mesonbuild.mesonmain compile -C $buildDir
+    if ($LASTEXITCODE -ne 0) {
+        Fail "ninja failed with exit code $LASTEXITCODE."
+    }
+
+    $dllPath = Join-Path -Path $buildDir -ChildPath 'pg_ivm.dll'
+    if (-not (Test-Path -LiteralPath $dllPath -PathType Leaf)) {
+        Fail "Build output was not found at '$dllPath'."
+    }
+    $dllFiles = @(Get-ChildItem -LiteralPath $buildDir -Filter 'pg_ivm.dll' -File)
+    if ($dllFiles.Count -ne 1 -or $dllFiles[0].Name -cne 'pg_ivm.dll') {
+        Fail 'The build output module is not exactly pg_ivm.dll.'
+    }
+    Confirm-DllExports -DllPath $dllPath
+
+    New-Item -ItemType Directory -Force -Path $BuildOutputDir | Out-Null
+    Copy-Item -LiteralPath $dllPath -Destination (Join-Path -Path $BuildOutputDir -ChildPath 'pg_ivm.dll') -Force
+}
+finally {
+    if ($null -ne $temporaryRoot -and (Test-Path -LiteralPath $temporaryRoot.FullName)) {
+        Remove-Item -LiteralPath $temporaryRoot.FullName -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Write-Host "Built pg_ivm 1.17 for PostgreSQL $PostgreSqlMajor."
