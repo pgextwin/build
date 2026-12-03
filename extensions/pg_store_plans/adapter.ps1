@@ -1,6 +1,4 @@
 #Requires -Version 5.1
-Set-StrictMode -Version Latest
-$ErrorActionPreference = 'Stop'
 
 <#
 .SYNOPSIS
@@ -57,6 +55,9 @@ param(
     [Parameter(Mandatory = $true)]
     [int]$PostgreSqlMajor
 )
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot '..\..\scripts\msvc-direct-build.ps1')
 [void](Initialize-MsvcEnvironment -RequiredTools @('cl.exe', 'link.exe', 'dumpbin.exe'))
