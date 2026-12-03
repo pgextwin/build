@@ -143,7 +143,10 @@ $GramCount = ([regex]::Matches($JsonText, '(?m)^#include "parser/gram\.h"\r?$'))
 if ($GramCount -ne 1) {
     throw "Expected exactly 1 '#include `"parser/gram.h`"' in pgsp_json.c, found $GramCount"
 }
-$JsonText = $JsonText -replace '(?m)^#include "parser/gram\.h"$', '#include "pgextwin-token-compat.h"'
+$JsonText = $JsonText -replace '(?m)^#include "parser/gram\.h"\r?$', '#include "pgextwin-token-compat.h"'
+if (([regex]::Matches($JsonText, '(?m)^#include "parser/gram\.h"\r?$')).Count -ne 0) {
+    throw "Failed to replace '#include `"parser/gram.h`"' in pgsp_json.c"
+}
 Set-Content -LiteralPath $JsonSource -Value $JsonText -Encoding utf8NoBOM
 
 $CompatSource = Join-Path $ExtensionRoot 'packaging\pg14-15-token-compat.h'
@@ -234,7 +237,7 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $DllPath)) {
 
 # --- Verify all 30 expected exports with dumpbin ---
 $DumpbinText = $output -join [Environment]::NewLine
-$DumpbinText = $DumpbinOutput -join "`n"
+$DumpbinText = $output -join "`n"
 $MissingExports = @()
 foreach ($ExpectedExport in $ExpectedExports) {
     if ($DumpbinText -notmatch [regex]::Escape($ExpectedExport)) {
