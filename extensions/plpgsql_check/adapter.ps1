@@ -306,15 +306,19 @@ function Add-MesonModuleDefs {
     if (($lines -join "`n") -match 'vs_module_defs') {
         Fail 'Upstream meson.build already contains vs_module_defs; refusing to patch it.'
     }
-    $indices = @(0..($lines.Count - 1) | Where-Object { $lines[$_] -match '^\s*module_lib\s*=\s*shared_module\s*\(\s*$' })
-    if ($indices.Count -ne 1) {
+    $moduleLibIndices = @(0..($lines.Count - 1) | Where-Object { $lines[$_] -match '^\s*module_lib\s*=\s*shared_module\s*\(\s*$' })
+    if ($moduleLibIndices.Count -ne 1) {
         Fail 'Upstream meson.build module_lib = shared_module(...) block has changed (expected exactly one match); refusing to patch it.'
+    }
+    $dependencyIndices = @(0..($lines.Count - 1) | Where-Object { $lines[$_] -eq '  dependencies: postgres_lib,' })
+    if ($dependencyIndices.Count -ne 1) {
+        Fail 'Upstream meson.build dependencies: postgres_lib, line has changed (expected exactly one match); refusing to patch it.'
     }
     $patched = @()
     for ($i = 0; $i -lt $lines.Count; $i++) {
         $patched += $lines[$i]
-        if ($i -eq $indices[0]) {
-            $patched += "    vs_module_defs: 'pgextwin.exports.def',"
+        if ($i -eq $dependencyIndices[0]) {
+            $patched += "  vs_module_defs: 'pgextwin.exports.def',"
         }
     }
     Set-Content -LiteralPath $mesonPath -Value $patched -Encoding utf8
