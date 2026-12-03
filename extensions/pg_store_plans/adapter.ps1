@@ -184,51 +184,56 @@ if ($ExpectedExports.Count -ne 30) {
 }
 Set-Content -LiteralPath $DefPath -Value $DefLines -Encoding ascii
 
-# --- Compile the four upstream translation units ---
+# --- Compile, link and dumpbin via a temporary .cmd script (fleet pattern) ---
+# Direct PowerShell splatting of cl.exe / link.exe mangles the embedded quotes
+# in /I"..." arguments under Windows PowerShell 5.1 native-arg quoting, which
+# broke include lookup (fatal error C1083 postgres.h, CI Run 47052580556).
+# The .cmd pattern used by pg_variables and pg_failover_slots passes the
+# quoted command lines to cmd.exe instead.
+$commands = [System.Collections.Generic.List[string]]::new()
+$commands.Add('@echo off')
+$commands.Add('cd /d "' + $UpstreamDir + '"')
 $SourceFiles = @('pg_store_plans.c', 'pgsp_json.c', 'pgsp_json_text.c', 'pgsp_explain.c')
 $ObjectFiles = @()
 foreach ($SourceFile in $SourceFiles) {
     $SourcePath = Join-Path $UpstreamDir $SourceFile
     $ObjectPath = Join-Path $BuildOutputDir ([IO.Path]::ChangeExtension($SourceFile, '.obj'))
     $ObjectFiles += $ObjectPath
-    $clArgs = @(
-        '/nologo', '/O2', '/MD',
-        '/DWIN32', '/DWIN32_NO_STATUS', '/D__WINDOWS__',
-        '/D_CRT_SECURE_NO_WARNINGS', '/D_CRT_NONSTDC_NO_WARNINGS',
-        "/I`"$PgRoot\include\server\port\win32_msvc`"",
-        "/I`"$PgRoot\include\server\port\win32`"",
-        "/I`"$PgRoot\include\server`"",
-        "/I`"$PgRoot\include`"",
-        "/I`"$UpstreamDir`"",
-        '/c', $SourcePath,
-        "/Fo`"$ObjectPath`""
-    )
-    & cl.exe @clArgs
-    if ($LASTEXITCODE -ne 0) {
-        throw "cl.exe failed for $SourceFile with exit code $LASTEXITCODE"
-    }
+    $commands.Add(('cl /nologo /O2 /MD /DWIN32 /DWIN32_NO_STATUS /D__WINDOWS__ /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS /I"{0}" /I"{1}" /I"{2}" /I"{3}" /I"{4}" /c "{5}" /Fo"{6}"' -f
+        (Join-Path $PgRoot 'include\server\port\win32_msvc'),
+        (Join-Path $PgRoot 'include\server\port\win32'),
+        (Join-Path $PgRoot 'include\server'),
+        (Join-Path $PgRoot 'include'),
+        $UpstreamDir,
+        $SourcePath,
+        $ObjectPath))
+    $commands.Add('if errorlevel 1 exit /b %errorlevel%')
 }
-
-# --- Link the DLL ---
 $PostgresLib = Join-Path $PgRoot 'lib\postgres.lib'
-$linkArgs = @(
-    '/nologo', '/DLL', '/MACHINE:X64',
-    "/OUT:`"$DllPath`"",
-    "/DEF:`"$DefPath`""
-) + $ObjectFiles + @($PostgresLib)
-& link.exe @linkArgs
-if ($LASTEXITCODE -ne 0) {
-    throw "link.exe failed with exit code $LASTEXITCODE"
-}
-if (-not (Test-Path -LiteralPath $DllPath)) {
-    throw "DLL was not produced: $DllPath"
+$commands.Add(('link /nologo /DLL /MACHINE:X64 /OUT:"{0}" /DEF:"{1}" "{2}" "{3}" "{4}" "{5}" "{6}"' -f
+    $DllPath,
+    $DefPath,
+    $ObjectFiles[0],
+    $ObjectFiles[1],
+    $ObjectFiles[2],
+    $ObjectFiles[3],
+    $PostgresLib))
+$commands.Add('if errorlevel 1 exit /b %errorlevel%')
+$commands.Add('dumpbin /nologo /exports "' + $DllPath + '"')
+$commands.Add('if errorlevel 1 exit /b %errorlevel%')
+
+$tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
+$cmdFile = Join-Path $tempRoot "pg_store_plans-pg$PostgreSqlMajor-msvc-build.cmd"
+[IO.File]::WriteAllLines($cmdFile, [string[]]$commands.ToArray(), [Text.Encoding]::ASCII)
+
+$output = @(& cmd.exe /d /c $cmdFile)
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $DllPath)) {
+    $output | ForEach-Object { Write-Host $_ }
+    throw "pg_store_plans MSVC compile/link/dumpbin failed for PostgreSQL $PostgreSqlMajor with exit code $LASTEXITCODE."
 }
 
 # --- Verify all 30 expected exports with dumpbin ---
-$DumpbinOutput = & dumpbin.exe /nologo /exports $DllPath
-if ($LASTEXITCODE -ne 0) {
-    throw "dumpbin.exe failed with exit code $LASTEXITCODE"
-}
+$DumpbinText = $output -join [Environment]::NewLine
 $DumpbinText = $DumpbinOutput -join "`n"
 $MissingExports = @()
 foreach ($ExpectedExport in $ExpectedExports) {
