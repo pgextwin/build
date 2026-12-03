@@ -13,16 +13,13 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateNotNullOrEmpty()]
-    [string] $PgRoot,
+    [string]$PgRoot,
 
     [Parameter(Mandatory = $true)]
-    [ValidateRange(15, 19)]
-    [int] $PostgreSqlMajor,
+    [int]$PgPort,
 
     [Parameter(Mandatory = $true)]
-    [ValidateNotNullOrEmpty()]
-    [string] $PackageRoot
+    [int]$PostgreSqlMajor
 )
 
 $ErrorActionPreference = 'Stop'
@@ -65,11 +62,6 @@ $logPath = Join-Path -Path $tempRoot -ChildPath 'server.log'
 $serverStarted = $false
 $jobName = 'pg-cron-smoke-probe'
 
-$listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
-$listener.Start()
-$port = $listener.LocalEndpoint.Port
-$listener.Stop()
-
 try {
     New-Item -ItemType Directory -Force -Path $socketDirectory | Out-Null
 
@@ -79,7 +71,7 @@ try {
         Fail "initdb failed with exit code $LASTEXITCODE."
     }
 
-    $serverOptions = '-p ' + $port + ' -c shared_preload_libraries=pg_cron -c cron.database_name=postgres -c cron.use_background_workers=on -c max_worker_processes=20 -c listen_addresses=127.0.0.1 -k ' + $socketDirectory
+    $serverOptions = '-p ' + $PgPort + ' -c shared_preload_libraries=pg_cron -c cron.database_name=postgres -c cron.use_background_workers=on -c max_worker_processes=20 -c listen_addresses=127.0.0.1 -k ' + $socketDirectory
     $startArguments = @('start', '-D', $dataDirectory, '-l', $logPath, '-o', $serverOptions, '-w')
     & $pgCtlPath @startArguments
     if ($LASTEXITCODE -ne 0) {
@@ -88,7 +80,7 @@ try {
     }
     $serverStarted = $true
 
-    $psqlBaseArguments = @('-h', '127.0.0.1', '-p', $port.ToString(), '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-X', '-q', '-t', '-A')
+    $psqlBaseArguments = @('-h', '127.0.0.1', '-p', $PgPort, '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-X', '-q', '-t', '-A')
 
     $createExtension = "CREATE EXTENSION pg_cron;"
     $createExtensionOutput = & $psqlPath @psqlBaseArguments -c $createExtension 2>&1
