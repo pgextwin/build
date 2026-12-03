@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_variables",
+  "upstream": {
+    "repository": "postgrespro/pg_variables",
+    "ref": "v1.2.1",
+    "version": "1.2.1",
+    "commit": "1d1bfe26a5e2eec6dda761565e1307d679b1072b"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_variables.dll",
+        "destination": "lib/pg_variables.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_variables.control",
+        "destination": "share/extension/pg_variables.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_variables--1.2.sql",
+        "destination": "share/extension/pg_variables--1.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pg_variables unofficial Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: Windows x64"
+    ],
+    "packageInfoFinalNewline": false,
+    "sqlVersion": "1.2"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v?(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
