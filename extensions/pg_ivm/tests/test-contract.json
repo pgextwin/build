@@ -1,32 +1,29 @@
 {
-  "$schema": "https://pgextwin.github.io/build/schema/test-contract-v2.schema.json",
   "contractVersion": 2,
-  "extension": {
-    "name": "pg_ivm",
-    "version": "1.17",
-    "minPostgresMajor": 15,
-    "maxPostgresMajor": 19
-  },
+  "extension": "pg_ivm",
   "smokeTest": {
-    "script": "tests/smoke-test.ps1",
-    "runsOn": ["windows-latest"]
+    "script": "tests/smoke-test.ps1"
   },
   "runtimeRequirements": {
-    "preloadLibraries": "none",
-    "requiresSuperuser": true
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
   },
   "testSetup": {
-    "database": "pg_ivm_smoke",
-    "requiresExtensionLoad": true,
-    "setupTimeoutSeconds": 120
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
   },
   "coverage": {
-    "extensionVersionCheck": true,
-    "extensionLoad": true,
-    "functionalScenarios": [
-      "create-immv-incremental-view",
-      "check-extension-version"
-    ]
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
   },
   "functionalScenarios": [
     {
