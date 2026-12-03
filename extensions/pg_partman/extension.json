@@ -38,13 +38,16 @@
       },
       {
         "source": "buildOutput",
-        "path": "pg_partman--5.5.1.sql",
+        "path": "pg_partman--*.sql",
         "destination": "share/extension/{fileName}",
         "targets": [
           "install",
           "zip"
         ],
-        "expectedCount": 1
+        "expectedCount": 1,
+        "requiredMatches": [
+          "pg_partman--{version}.sql"
+        ]
       },
       {
         "source": "upstream",
