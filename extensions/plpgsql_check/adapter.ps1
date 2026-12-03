@@ -253,13 +253,16 @@ function Confirm-SqlEntryPoints {
     }
 }
 
+# The Ninja binary reports its own version (1.11.1.git.kitware.jobserver-1),
+# not the pip package version, so verify the installed package metadata
+# instead of the binary --version output.
 function Get-PythonModuleVersion {
     param(
         [Parameter(Mandatory = $true)]
         [string] $PythonPath,
 
         [Parameter(Mandatory = $true)]
-        [string] $Module,
+        [string] $Package,
 
         [Parameter(Mandatory = $true)]
         [string] $ExpectedVersion,
@@ -267,9 +270,9 @@ function Get-PythonModuleVersion {
         [Parameter(Mandatory = $true)]
         [string] $Label
     )
-    $output = & $PythonPath -m $Module --version 2>&1
+    $output = & $PythonPath -c "import importlib.metadata,sys; print(importlib.metadata.version(sys.argv[1]))" $Package 2>&1
     if ($LASTEXITCODE -ne 0) {
-        Fail "$Label --version failed: $($output -join [Environment]::NewLine)"
+        Fail "$Label version check failed: $($output -join [Environment]::NewLine)"
     }
     $version = ($output | Out-String).Trim()
     if ($version -ne $ExpectedVersion) {
@@ -418,8 +421,8 @@ $python = (Get-Command python.exe -ErrorAction Stop).Source
 & $python -m pip install --disable-pip-version-check --quiet 'meson==1.8.3' 'ninja==1.11.1.4'
 if ($LASTEXITCODE -ne 0) { Fail 'Pinned Meson/Ninja installation failed.' }
 
-Get-PythonModuleVersion -PythonPath $python -Module 'mesonbuild.mesonmain' -ExpectedVersion $script:MesonVersion -Label 'Meson'
-Get-PythonModuleVersion -PythonPath $python -Module 'ninja' -ExpectedVersion $script:NinjaVersion -Label 'Ninja'
+Get-PythonModuleVersion -PythonPath $python -Package 'meson' -ExpectedVersion $script:MesonVersion -Label 'Meson'
+Get-PythonModuleVersion -PythonPath $python -Package 'ninja' -ExpectedVersion $script:NinjaVersion -Label 'Ninja'
 
 $env:PATH = (Join-Path -Path $PgRoot -ChildPath 'bin') + [IO.Path]::PathSeparator + $env:PATH
 
