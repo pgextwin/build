@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "plpgsql_check",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "check-valid-function",
+      "description": "Create plpgsql_check, define a small valid PL/pgSQL function, call plpgsql_check_function for it and verify no error-level diagnostics are reported",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "check-extension-version",
+      "description": "Verify CREATE EXTENSION plpgsql_check reports SQL version 2.11",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
