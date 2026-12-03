@@ -25,27 +25,20 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateNotNullOrEmpty()]
-    [string] $PgRoot,
+    [string]$PgRoot,
 
     [Parameter(Mandatory = $true)]
-    [ValidateRange(15, 19)]
-    [int] $PostgreSqlMajor,
+    [string]$UpstreamDir,
 
     [Parameter(Mandatory = $true)]
-    [ValidateNotNullOrEmpty()]
-    [string] $UpstreamRoot,
+    [string]$BuildOutputDir,
 
     [Parameter(Mandatory = $true)]
-    [ValidateNotNullOrEmpty()]
-    [string] $BuildOutputRoot,
-
-    [Parameter(Mandatory = $false)]
-    [string] $ExtensionRoot
+    [int]$PostgreSqlMajor
 )
 
-$ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
 
 $script:PinnedName = 'pg_cron'
 $script:PinnedUpstreamRepository = 'citusdata/pg_cron'
@@ -111,9 +104,9 @@ function Confirm-PinnedExtensionIdentity {
 function Get-UpstreamHeadCommit {
     param(
         [Parameter(Mandatory = $true)]
-        [string] $UpstreamRoot
+        [string] $UpstreamDir
     )
-    $output = & git.exe -C $UpstreamRoot rev-parse HEAD 2>&1
+    $output = & git.exe -C $UpstreamDir rev-parse HEAD 2>&1
     if ($LASTEXITCODE -ne 0) {
         Fail "Failed to read the upstream source HEAD: $($output -join [Environment]::NewLine)"
     }
@@ -182,7 +175,7 @@ function Test-PgInitDefined {
 function New-Pg15CompatibilityMakefile {
     param(
         [Parameter(Mandatory = $true)]
-        [string] $UpstreamRoot,
+        [string] $UpstreamDir,
 
         [Parameter(Mandatory = $true)]
         [string] $DefinitionPath,
@@ -190,7 +183,7 @@ function New-Pg15CompatibilityMakefile {
         [Parameter(Mandatory = $true)]
         [string] $TemporaryDirectory
     )
-    $makefilePath = Join-Path -Path $UpstreamRoot -ChildPath 'Makefile.win'
+    $makefilePath = Join-Path -Path $UpstreamDir -ChildPath 'Makefile.win'
     $makefileText = Get-Content -LiteralPath $makefilePath -Raw -Encoding utf8
     # Guard the known upstream link line; fail if upstream changed it.
     $linkPattern = '(?m)^[ \t]*\$\(CC\)[ \t]+\$\(CFLAGS\)[ \t]+\$\(OBJS\)[ \t]+\$\(LIBS\)[ \t]+/link[ \t]+/DLL[ \t]+/OUT:\$\(SHLIB\)[ \t]*\r?$'
@@ -205,12 +198,7 @@ function New-Pg15CompatibilityMakefile {
     return $compatibilityMakefilePath
 }
 
-if ([string]::IsNullOrWhiteSpace($ExtensionRoot)) {
-    $extensionRoot = $PSScriptRoot
-} else {
-    $extensionRoot = (Resolve-Path -LiteralPath $ExtensionRoot).Path
-}
-$repoRoot = Split-Path -Parent (Split-Path -Parent $extensionRoot)
+$extensionRoot = $PSScriptRoot
 
 $declaration = Get-ExtensionDeclaration -ExtensionRoot $extensionRoot
 Confirm-PinnedExtensionIdentity -Declaration $declaration
@@ -229,12 +217,12 @@ if ($pgMajor -ne $PostgreSqlMajor) {
     Fail "pg_config.exe reports PostgreSQL $pgMajor, but PostgreSQL $PostgreSqlMajor was requested."
 }
 
-$upstreamHead = Get-UpstreamHeadCommit -UpstreamRoot $UpstreamRoot
+$upstreamHead = Get-UpstreamHeadCommit -UpstreamDir $UpstreamDir
 if ($upstreamHead -ne $script:PinnedUpstreamCommit) {
     Fail "Upstream source HEAD '$upstreamHead' does not match the pinned commit '$script:PinnedUpstreamCommit'."
 }
 
-. (Join-Path -Path $repoRoot -ChildPath 'scripts\msvc-direct-build.ps1')
+. (Join-Path -Path $PSScriptRoot -ChildPath '..\..\scripts\msvc-direct-build.ps1')
 Initialize-MsvcEnvironment -RequiredTools @('cl.exe', 'nmake.exe')
 
 $env:PGROOT = $PgRoot
@@ -244,7 +232,7 @@ if ($PostgreSqlMajor -eq 19) {
     $env:CL = '/O2'
 }
 
-$makefilePath = Join-Path -Path $UpstreamRoot -ChildPath 'Makefile.win'
+$makefilePath = Join-Path -Path $UpstreamDir -ChildPath 'Makefile.win'
 if (-not (Test-Path -LiteralPath $makefilePath -PathType Leaf)) {
     Fail "Upstream Makefile.win was not found at '$makefilePath'."
 }
@@ -253,8 +241,8 @@ $temporaryRoot = $null
 $selectedMakefile = $makefilePath
 try {
     if ($PostgreSqlMajor -eq 15) {
-        $functions = Get-SqlCallableFunctions -SourceRoot $UpstreamRoot
-        if (-not (Test-PgInitDefined -SourceRoot $UpstreamRoot)) {
+        $functions = Get-SqlCallableFunctions -SourceRoot $UpstreamDir
+        if (-not (Test-PgInitDefined -SourceRoot $UpstreamDir)) {
             Fail '_PG_init was not found in the upstream sources.'
         }
         $temporaryRoot = New-Item -ItemType Directory -Path (Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ('pg_cron-pg15-' + [Guid]::NewGuid().ToString('N')))
@@ -262,10 +250,10 @@ try {
         $exports = @('_PG_init') + $functions | Sort-Object -Unique
         $definitionLines = @('EXPORTS') + $exports
         Set-Content -LiteralPath $definitionPath -Value $definitionLines -Encoding ascii
-        $selectedMakefile = New-Pg15CompatibilityMakefile -UpstreamRoot $UpstreamRoot -DefinitionPath $definitionPath -TemporaryDirectory $temporaryRoot.FullName
+        $selectedMakefile = New-Pg15CompatibilityMakefile -UpstreamDir $UpstreamDir -DefinitionPath $definitionPath -TemporaryDirectory $temporaryRoot.FullName
     }
 
-    Push-Location -LiteralPath $UpstreamRoot
+    Push-Location -LiteralPath $UpstreamDir
     try {
         & nmake.exe /F $selectedMakefile all
         if ($LASTEXITCODE -ne 0) {
@@ -282,8 +270,8 @@ finally {
     }
 }
 
-$dllPath = Join-Path -Path $UpstreamRoot -ChildPath 'pg_cron.dll'
-$sqlPath = Join-Path -Path $UpstreamRoot -ChildPath 'pg_cron--1.0.sql'
+$dllPath = Join-Path -Path $UpstreamDir -ChildPath 'pg_cron.dll'
+$sqlPath = Join-Path -Path $UpstreamDir -ChildPath 'pg_cron--1.0.sql'
 if (-not (Test-Path -LiteralPath $dllPath -PathType Leaf)) {
     Fail "Build output was not found at '$dllPath'."
 }
@@ -291,8 +279,8 @@ if (-not (Test-Path -LiteralPath $sqlPath -PathType Leaf)) {
     Fail "Generated SQL was not found at '$sqlPath'."
 }
 
-New-Item -ItemType Directory -Force -Path $BuildOutputRoot | Out-Null
-Copy-Item -LiteralPath $dllPath -Destination (Join-Path -Path $BuildOutputRoot -ChildPath 'pg_cron.dll') -Force
-Copy-Item -LiteralPath $sqlPath -Destination (Join-Path -Path $BuildOutputRoot -ChildPath 'pg_cron--1.0.sql') -Force
+New-Item -ItemType Directory -Force -Path $BuildOutputDir | Out-Null
+Copy-Item -LiteralPath $dllPath -Destination (Join-Path -Path $BuildOutputDir -ChildPath 'pg_cron.dll') -Force
+Copy-Item -LiteralPath $sqlPath -Destination (Join-Path -Path $BuildOutputDir -ChildPath 'pg_cron--1.0.sql') -Force
 
 Write-Host "Built pg_cron 1.6.8 for PostgreSQL $PostgreSqlMajor."
