@@ -5,48 +5,54 @@
     "script": "tests/smoke-test.ps1"
   },
   "runtimeRequirements": {
-    "extensionCreation": {
-      "required": true
-    },
-    "preload": {
-      "shared": true
-    },
+    "extensionCreation": "required",
+    "preload": "shared",
     "backgroundWorker": true,
     "clientExecutable": {
-      "required": false
-    },
-    "packagePaths": []
-  },
-  "testSetup": {
-    "preload": {
-      "shared": true
-    },
-    "backgroundWorker": true,
-    "settings": {
-      "cron.database_name": "postgres",
-      "cron.use_background_workers": "on",
-      "max_worker_processes": "20"
+      "required": false,
+      "packagePaths": []
     }
   },
-  "executionPolicy": {
-    "timeoutSeconds": 180,
-    "minimumVersion": "1.6",
-    "installExtension": true,
-    "extensionName": "pg_cron",
-    "extensionVersion": "1.6",
-    "extensionSqlInstallPath": [
-      "1.0",
-      "1.1",
-      "1.2",
-      "1.3",
-      "1.4",
-      "1.4-1",
-      "1.5",
-      "1.6"
-    ],
-    "testOrder": [
-      "create-extension",
-      "execute-sql"
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": true,
+    "settings": [
+      {
+        "name": "cron.database_name",
+        "value": "postgres"
+      },
+      {
+        "name": "cron.use_background_workers",
+        "value": "on"
+      },
+      {
+        "name": "max_worker_processes",
+        "value": "20"
+      }
     ]
-  }
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "covered",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-version-1-6",
+      "description": "Creates extension pg_cron with shared preload and verifies pg_extension.extversion is 1.6.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "one-second-job-inserts-row",
+      "description": "Schedules a one-second job with cron.schedule that inserts a row into a probe table, then polls until the row appears, verifying the background worker runs scheduled jobs in the cron.database_name database.",
+      "evidence": [
+        "sql-result",
+        "background-worker-side-effect"
+      ]
+    }
+  ]
 }
