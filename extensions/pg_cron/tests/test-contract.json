@@ -1,0 +1,52 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_cron",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": {
+      "required": true
+    },
+    "preload": {
+      "shared": true
+    },
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": false
+    },
+    "packagePaths": []
+  },
+  "testSetup": {
+    "preload": {
+      "shared": true
+    },
+    "backgroundWorker": true,
+    "settings": {
+      "cron.database_name": "postgres",
+      "cron.use_background_workers": "on",
+      "max_worker_processes": "20"
+    }
+  },
+  "executionPolicy": {
+    "timeoutSeconds": 180,
+    "minimumVersion": "1.6",
+    "installExtension": true,
+    "extensionName": "pg_cron",
+    "extensionVersion": "1.6",
+    "extensionSqlInstallPath": [
+      "1.0",
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.4-1",
+      "1.5",
+      "1.6"
+    ],
+    "testOrder": [
+      "create-extension",
+      "execute-sql"
+    ]
+  }
+}
