@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 1382869,
+        "catalogCommit": "dc609e7f872ce6c9f98d4260ee9e971ebb33473e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pg_partman-v5.5.1-pg15-windows-x64.zip",
+        "sha256": "e0fbbf8216e1be0e29bd56bac5567be879bbbcd79bf1af4929315ec6ea5baf2b",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_partman",
+      "fileName": "pg_partman-v5.5.1-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "e0fbbf8216e1be0e29bd56bac5567be879bbbcd79bf1af4929315ec6ea5baf2b",
+          "size": 1382869,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "e0fbbf8216e1be0e29bd56bac5567be879bbbcd79bf1af4929315ec6ea5baf2b",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "e0fbbf8216e1be0e29bd56bac5567be879bbbcd79bf1af4929315ec6ea5baf2b",
+          "size": 1382869,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "e0fbbf8216e1be0e29bd56bac5567be879bbbcd79bf1af4929315ec6ea5baf2b",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "e0fbbf8216e1be0e29bd56bac5567be879bbbcd79bf1af4929315ec6ea5baf2b",
+          "size": 1382869,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 824985050,
+        "assetName": "pg_partman-v5.5.1-pg15-windows-x64.zip",
+        "assetSha256": "e0fbbf8216e1be0e29bd56bac5567be879bbbcd79bf1af4929315ec6ea5baf2b",
+        "assetSize": 1382869,
+        "publishedAt": "2026-12-03T01:39:54Z",
+        "releaseId": 467134545,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_partman/v5.5.1-windows.1",
+        "tag": "pg_partman/v5.5.1-windows.1"
+      },
+      "sha256": "e0fbbf8216e1be0e29bd56bac5567be879bbbcd79bf1af4929315ec6ea5baf2b",
+      "size": 1382869
+    },
+    {
+      "cliReceipt": {
+        "bytes": 1382867,
+        "catalogCommit": "dc609e7f872ce6c9f98d4260ee9e971ebb33473e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pg_partman-v5.5.1-pg16-windows-x64.zip",
+        "sha256": "a3e090f89628696880670ae0e7887f3613a7065616407f2cd8ed836c97ea28d5",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_partman",
+      "fileName": "pg_partman-v5.5.1-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a3e090f89628696880670ae0e7887f3613a7065616407f2cd8ed836c97ea28d5",
+          "size": 1382867,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a3e090f89628696880670ae0e7887f3613a7065616407f2cd8ed836c97ea28d5",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a3e090f89628696880670ae0e7887f3613a7065616407f2cd8ed836c97ea28d5",
+          "size": 1382867,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a3e090f89628696880670ae0e7887f3613a7065616407f2cd8ed836c97ea28d5",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "a3e090f89628696880670ae0e7887f3613a7065616407f2cd8ed836c97ea28d5",
+          "size": 1382867,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 824985078,
+        "assetName": "pg_partman-v5.5.1-pg16-windows-x64.zip",
+        "assetSha256": "a3e090f89628696880670ae0e7887f3613a7065616407f2cd8ed836c97ea28d5",
+        "assetSize": 1382867,
+        "publishedAt": "2026-12-03T01:39:54Z",
+        "releaseId": 467134545,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_partman/v5.5.1-windows.1",
+        "tag": "pg_partman/v5.5.1-windows.1"
+      },
+      "sha256": "a3e090f89628696880670ae0e7887f3613a7065616407f2cd8ed836c97ea28d5",
+      "size": 1382867
+    },
+    {
+      "cliReceipt": {
+        "bytes": 1382862,
+        "catalogCommit": "dc609e7f872ce6c9f98d4260ee9e971ebb33473e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_partman-v5.5.1-pg17-windows-x64.zip",
+        "sha256": "c14becdac532ccea40c237944fc849f541c3f90bb5650fd433096746e126c2a7",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_partman",
+      "fileName": "pg_partman-v5.5.1-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "c14becdac532ccea40c237944fc849f541c3f90bb5650fd433096746e126c2a7",
+          "size": 1382862,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "c14becdac532ccea40c237944fc849f541c3f90bb5650fd433096746e126c2a7",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "c14becdac532ccea40c237944fc849f541c3f90bb5650fd433096746e126c2a7",
+          "size": 1382862,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "c14becdac532ccea40c237944fc849f541c3f90bb5650fd433096746e126c2a7",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "c14becdac532ccea40c237944fc849f541c3f90bb5650fd433096746e126c2a7",
+          "size": 1382862,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 824985103,
+        "assetName": "pg_partman-v5.5.1-pg17-windows-x64.zip",
+        "assetSha256": "c14becdac532ccea40c237944fc849f541c3f90bb5650fd433096746e126c2a7",
+        "assetSize": 1382862,
+        "publishedAt": "2026-12-03T01:39:54Z",
+        "releaseId": 467134545,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_partman/v5.5.1-windows.1",
+        "tag": "pg_partman/v5.5.1-windows.1"
+      },
+      "sha256": "c14becdac532ccea40c237944fc849f541c3f90bb5650fd433096746e126c2a7",
+      "size": 1382862
+    },
+    {
+      "cliReceipt": {
+        "bytes": 1382928,
+        "catalogCommit": "dc609e7f872ce6c9f98d4260ee9e971ebb33473e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_partman-v5.5.1-pg18-windows-x64.zip",
+        "sha256": "6a827d38ffde650cb072ebcc7b680dcb893e6a82f0d991d1478515806e6f271f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_partman",
+      "fileName": "pg_partman-v5.5.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "6a827d38ffde650cb072ebcc7b680dcb893e6a82f0d991d1478515806e6f271f",
+          "size": 1382928,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "6a827d38ffde650cb072ebcc7b680dcb893e6a82f0d991d1478515806e6f271f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "6a827d38ffde650cb072ebcc7b680dcb893e6a82f0d991d1478515806e6f271f",
+          "size": 1382928,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "6a827d38ffde650cb072ebcc7b680dcb893e6a82f0d991d1478515806e6f271f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "6a827d38ffde650cb072ebcc7b680dcb893e6a82f0d991d1478515806e6f271f",
+          "size": 1382928,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 824985141,
+        "assetName": "pg_partman-v5.5.1-pg18-windows-x64.zip",
+        "assetSha256": "6a827d38ffde650cb072ebcc7b680dcb893e6a82f0d991d1478515806e6f271f",
+        "assetSize": 1382928,
+        "publishedAt": "2026-12-03T01:39:54Z",
+        "releaseId": 467134545,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_partman/v5.5.1-windows.1",
+        "tag": "pg_partman/v5.5.1-windows.1"
+      },
+      "sha256": "6a827d38ffde650cb072ebcc7b680dcb893e6a82f0d991d1478515806e6f271f",
+      "size": 1382928
+    },
+    {
+      "cliReceipt": {
+        "bytes": 1382944,
+        "catalogCommit": "dc609e7f872ce6c9f98d4260ee9e971ebb33473e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pg_partman-v5.5.1-pg19-windows-x64.zip",
+        "sha256": "656fdcf0b7ae0cff325453ca51e2cf6a1f966a86af5a868a88ceb4124b12e1cd",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_partman",
+      "fileName": "pg_partman-v5.5.1-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "656fdcf0b7ae0cff325453ca51e2cf6a1f966a86af5a868a88ceb4124b12e1cd",
+          "size": 1382944,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "656fdcf0b7ae0cff325453ca51e2cf6a1f966a86af5a868a88ceb4124b12e1cd",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "656fdcf0b7ae0cff325453ca51e2cf6a1f966a86af5a868a88ceb4124b12e1cd",
+          "size": 1382944,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_partman",
+          "fileName": "pg_partman-v5.5.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "656fdcf0b7ae0cff325453ca51e2cf6a1f966a86af5a868a88ceb4124b12e1cd",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "656fdcf0b7ae0cff325453ca51e2cf6a1f966a86af5a868a88ceb4124b12e1cd",
+          "size": 1382944,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 824985172,
+        "assetName": "pg_partman-v5.5.1-pg19-windows-x64.zip",
+        "assetSha256": "656fdcf0b7ae0cff325453ca51e2cf6a1f966a86af5a868a88ceb4124b12e1cd",
+        "assetSize": 1382944,
+        "publishedAt": "2026-12-03T01:39:54Z",
+        "releaseId": 467134545,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_partman/v5.5.1-windows.1",
+        "tag": "pg_partman/v5.5.1-windows.1"
+      },
+      "sha256": "656fdcf0b7ae0cff325453ca51e2cf6a1f966a86af5a868a88ceb4124b12e1cd",
+      "size": 1382944
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pg_partman",
+  "od01Tag": "pg_partman/v5.5.1-windows.1",
+  "protectedMainSha": "0a0bf4ab2655297b07636339662c432ba0dc7a91",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 47011802206,
+  "stageStatus": "COMPLETE_T0_T3"
+}
