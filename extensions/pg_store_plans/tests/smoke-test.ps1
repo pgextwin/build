@@ -17,6 +17,10 @@
 .PARAMETER PgRoot
     PostgreSQL installation root (contains bin\initdb.exe, bin\pg_ctl.exe, bin\psql.exe).
 
+.PARAMETER PgPort
+    TCP port for the temporary PostgreSQL instance, assigned by the
+    central CI caller.
+
 .PARAMETER WorkRoot
     Optional working directory for the temporary cluster. Defaults to a
     temp directory named pg_store_plans-smoke-<major>.
@@ -27,6 +31,9 @@ param(
 
     [Parameter(Mandatory = $true)]
     [string]$PgRoot,
+
+    [Parameter(Mandatory = $true)]
+    [int]$PgPort,
 
     [Parameter(Mandatory = $false)]
     [string]$WorkRoot = ''
@@ -54,8 +61,14 @@ foreach ($Tool in @($InitDb, $PgCtl, $Psql)) {
     }
 }
 
-$PgPort = 5433 + $PostgreSqlMajor
-if ($PgPort -ge 49152 -and $PgPort -le 65535) { $PgPort = 15432 }
+# $PgPort is assigned by the central CI caller. It may fall inside the
+# default Windows dynamic TCP port range (49152-65535) and be excluded on
+# hosted CI images; select a deterministic port outside that range for
+# this isolated smoke cluster only.
+if ($PgPort -ge 49152 -and $PgPort -le 65535) {
+    Write-Host "Using smoke-test-only port 15432 instead of dynamic-range port $PgPort."
+    $PgPort = 15432
+}
 
 if ([string]::IsNullOrWhiteSpace($WorkRoot)) {
     $WorkDir = Join-Path ([IO.Path]::GetTempPath()) "pg_store_plans-smoke-$PostgreSqlMajor"
