@@ -57,21 +57,18 @@ foreach ($toolPath in @($initdbPath, $pgCtlPath, $psqlPath)) {
 
 $tempRoot = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ('pg-cron-smoke-' + [Guid]::NewGuid().ToString('N'))
 $dataDirectory = Join-Path -Path $tempRoot -ChildPath 'data'
-$socketDirectory = Join-Path -Path $tempRoot -ChildPath 'sockets'
 $logPath = Join-Path -Path $tempRoot -ChildPath 'server.log'
 $serverStarted = $false
 $jobName = 'pg-cron-smoke-probe'
 
 try {
-    New-Item -ItemType Directory -Force -Path $socketDirectory | Out-Null
-
     $initdbArguments = @('-D', $dataDirectory, '--no-instructions', '--auth=trust')
     & $initdbPath @initdbArguments
     if ($LASTEXITCODE -ne 0) {
         Fail "initdb failed with exit code $LASTEXITCODE."
     }
 
-    $serverOptions = '-p ' + $PgPort + ' -c shared_preload_libraries=pg_cron -c cron.database_name=postgres -c cron.use_background_workers=on -c max_worker_processes=20 -c listen_addresses=127.0.0.1 -k ' + $socketDirectory
+    $serverOptions = '-p ' + $PgPort + ' -c shared_preload_libraries=pg_cron -c cron.database_name=postgres -c cron.use_background_workers=on -c max_worker_processes=20 -c listen_addresses=127.0.0.1'
     $startArguments = @('start', '-D', $dataDirectory, '-l', $logPath, '-o', $serverOptions, '-w')
     & $pgCtlPath @startArguments
     if ($LASTEXITCODE -ne 0) {
