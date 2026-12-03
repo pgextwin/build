@@ -140,7 +140,7 @@ $JsonSource = Join-Path $UpstreamDir 'pgsp_json.c'
 $JsonText = Get-Content -LiteralPath $JsonSource -Raw
 $GramCount = ([regex]::Matches($JsonText, '(?m)^#include "parser/gram\.h"\r?$')).Count
 if ($GramCount -ne 1) {
-    throw "Expected exactly 1 '#include \"parser/gram.h\"' in pgsp_json.c, found $GramCount"
+    throw "Expected exactly 1 '#include `"parser/gram.h`"' in pgsp_json.c, found $GramCount"
 }
 $JsonText = $JsonText -replace '(?m)^#include "parser/gram\.h"$', '#include "pgextwin-token-compat.h"'
 Set-Content -LiteralPath $JsonSource -Value $JsonText -Encoding utf8NoBOM
