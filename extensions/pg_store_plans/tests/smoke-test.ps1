@@ -1,6 +1,4 @@
 #Requires -Version 5.1
-Set-StrictMode -Version Latest
-$ErrorActionPreference = 'Stop'
 
 <#
 .SYNOPSIS
@@ -33,6 +31,9 @@ param(
     [Parameter(Mandatory = $false)]
     [string]$WorkRoot = ''
 )
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
 
 if ($PostgreSqlMajor -notin @(15, 16, 17, 18)) {
     throw "Unsupported PostgreSQL major: $PostgreSqlMajor (supported: 15, 16, 17, 18)"
