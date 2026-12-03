@@ -20,7 +20,6 @@
       { "source": "upstream", "path": "README.md", "destination": "UPSTREAM-README.md", "targets": ["zip"] }
     ],
     "sqlVersion": "2.11",
-    "sqlInstallPath": ["2.11"],
     "packageInfo": [
       "plpgsql_check Windows package",
       "============================",
@@ -52,3 +51,4 @@
     "smokeTest": "tests/smoke-test.ps1"
   }
 }
+
