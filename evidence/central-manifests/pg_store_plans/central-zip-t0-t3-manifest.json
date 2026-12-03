@@ -1,0 +1,276 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 39150,
+        "catalogCommit": "b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pg_store_plans-1.10-pg15-windows-x64.zip",
+        "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pg_store_plans",
+      "fileName": "pg_store_plans-1.10-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+          "size": 39150,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+          "size": 39150,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg15-windows-x64.spdx.json",
+          "pgMajor": 15,
+          "previousSha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "e52d7a46407de6856acd5fb584b2dcb9a313e6cae65607d30012527790972894",
+          "size": 3698,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 826729998,
+        "assetName": "pg_store_plans-1.10-pg15-windows-x64.zip",
+        "assetSha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+        "assetSize": 39150,
+        "publishedAt": "2026-12-03T10:41:30Z",
+        "releaseId": 467591991,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
+        "tag": "pg_store_plans/v1.10-windows.1"
+      },
+      "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+    "size": 39150
+    },
+    {
+      "cliReceipt": {
+        "bytes": 39387,
+        "catalogCommit": "b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pg_store_plans-1.10-pg16-windows-x64.zip",
+        "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pg_store_plans",
+      "fileName": "pg_store_plans-1.10-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+          "size": 39387,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+          "size": 39387,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg16-windows-x64.spdx.json",
+          "pgMajor": 16,
+          "previousSha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "9172c05d0446e22cc1d00ae1ea2fc8056753051de5141d7f6b50881b8de51dd0",
+          "size": 3698,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 826730038,
+        "assetName": "pg_store_plans-1.10-pg16-windows-x64.zip",
+        "assetSha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+        "assetSize": 39387,
+        "publishedAt": "2026-12-03T10:41:30Z",
+        "releaseId": 467591991,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
+        "tag": "pg_store_plans/v1.10-windows.1"
+      },
+      "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+    "size": 39387
+    },
+    {
+      "cliReceipt": {
+        "bytes": 39400,
+        "catalogCommit": "b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_store_plans-1.10-pg17-windows-x64.zip",
+        "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pg_store_plans",
+      "fileName": "pg_store_plans-1.10-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+          "size": 39400,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+          "size": 39400,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg17-windows-x64.spdx.json",
+          "pgMajor": 17,
+          "previousSha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "b4c88810f682952b2fd4c8123af903259712be18e77cc061d19620e37fb81c8e",
+          "size": 3698,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 826730071,
+        "assetName": "pg_store_plans-1.10-pg17-windows-x64.zip",
+        "assetSha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+        "assetSize": 39400,
+        "publishedAt": "2026-12-03T10:41:30Z",
+        "releaseId": 467591991,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
+        "tag": "pg_store_plans/v1.10-windows.1"
+      },
+      "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+    "size": 39400
+    },
+    {
+      "cliReceipt": {
+        "bytes": 39342,
+        "catalogCommit": "b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_store_plans-1.10-pg18-windows-x64.zip",
+        "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pg_store_plans",
+      "fileName": "pg_store_plans-1.10-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+          "size": 39342,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+          "size": 39342,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_store_plans",
+          "fileName": "pg_store_plans-1.10-pg18-windows-x64.spdx.json",
+          "pgMajor": 18,
+          "previousSha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "05a0af5a5bdd072cf708fd1ecc6c45ffcae630cb312be9b510a347db1736fcff",
+          "size": 3698,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 826730093,
+        "assetName": "pg_store_plans-1.10-pg18-windows-x64.zip",
+        "assetSha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+        "assetSize": 39342,
+        "publishedAt": "2026-12-03T10:41:30Z",
+        "releaseId": 467591991,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
+        "tag": "pg_store_plans/v1.10-windows.1"
+      },
+      "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+    "size": 39342
+    }
+  ],
+  "expectedTargetCount": 4,
+  "extension": "pg_store_plans",
+  "od01Tag": "pg_store_plans/v1.10-windows.1",
+  "protectedMainSha": "e8c7c4e826624fded625a74279a1fc1fdf4a2b02",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 47084743957,
+  "stageStatus": "COMPLETE_T0_T3"
+}

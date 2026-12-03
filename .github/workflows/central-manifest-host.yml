@@ -144,6 +144,22 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Upload pg_variables central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_variables
+          path: evidence/central-manifests/pg_variables/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pg_store_plans central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_store_plans
+          path: evidence/central-manifests/pg_store_plans/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Upload combined all-central T0-T3 manifest array artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
