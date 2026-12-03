@@ -1,0 +1,272 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 31210,
+        "catalogCommit": "b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pg_variables-v1.2.1-pg15-windows-x64.zip",
+        "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pg_variables",
+      "fileName": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+          "size": 31210,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+          "size": 31210,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg15-windows-x64.spdx.json",
+          "pgMajor": 15,
+          "previousSha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d7eec410dd3287b36fbd8142bcee69892785efbce4da087e65c878e4eda84b36",
+          "size": 3135,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 826445871,
+        "assetName": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+        "assetSha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+        "assetSize": 31210,
+        "publishedAt": "2026-12-03T09:19:38Z",
+        "releaseId": 467497721,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
+        "tag": "pg_variables/v1.2.1-windows.1"
+      },
+      "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff"
+    },
+    {
+      "cliReceipt": {
+        "bytes": 31366,
+        "catalogCommit": "b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pg_variables-v1.2.1-pg16-windows-x64.zip",
+        "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pg_variables",
+      "fileName": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+          "size": 31366,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+          "size": 31366,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg16-windows-x64.spdx.json",
+          "pgMajor": 16,
+          "previousSha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "0a62cde00062c802f18160976c347cfc110a4b5af4e9cfeed1626f715c2bf95f",
+          "size": 3135,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 826445906,
+        "assetName": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+        "assetSha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+        "assetSize": 31366,
+        "publishedAt": "2026-12-03T09:19:38Z",
+        "releaseId": 467497721,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
+        "tag": "pg_variables/v1.2.1-windows.1"
+      },
+      "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241"
+    },
+    {
+      "cliReceipt": {
+        "bytes": 31367,
+        "catalogCommit": "b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_variables-v1.2.1-pg17-windows-x64.zip",
+        "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pg_variables",
+      "fileName": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+          "size": 31367,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+          "size": 31367,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg17-windows-x64.spdx.json",
+          "pgMajor": 17,
+          "previousSha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "141902fe6f87f9d17edabb06408537326eb33ec1741ff417e1eeec3b3ae9bab2",
+          "size": 3135,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 826445928,
+        "assetName": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+        "assetSha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+        "assetSize": 31367,
+        "publishedAt": "2026-12-03T09:19:38Z",
+        "releaseId": 467497721,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
+        "tag": "pg_variables/v1.2.1-windows.1"
+      },
+      "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738"
+    },
+    {
+      "cliReceipt": {
+        "bytes": 31394,
+        "catalogCommit": "b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_variables-v1.2.1-pg18-windows-x64.zip",
+        "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pg_variables",
+      "fileName": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+          "size": 31394,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+          "size": 31394,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_variables",
+          "fileName": "pg_variables-v1.2.1-pg18-windows-x64.spdx.json",
+          "pgMajor": 18,
+          "previousSha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "05564b7bd7b18e649833bb9a950bc6af00bdab20ddf4b71661df96b899904a99",
+          "size": 3135,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 826445961,
+        "assetName": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+        "assetSha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+        "assetSize": 31394,
+        "publishedAt": "2026-12-03T09:19:38Z",
+        "releaseId": 467497721,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
+        "tag": "pg_variables/v1.2.1-windows.1"
+      },
+      "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f"
+    }
+  ],
+  "expectedTargetCount": 4,
+  "extension": "pg_variables",
+  "od01Tag": "pg_variables/v1.2.1-windows.1",
+  "protectedMainSha": "a8ba48cf1958f14a2ee34126013e0aea48f71454",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 47072077280,
+  "stageStatus": "COMPLETE_T0_T3"
+}
