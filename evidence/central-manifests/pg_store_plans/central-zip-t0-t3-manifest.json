@@ -63,7 +63,8 @@
         "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
         "tag": "pg_store_plans/v1.10-windows.1"
       },
-      "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21"
+      "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+    "size": 39150
     },
     {
       "cliReceipt": {
@@ -128,7 +129,8 @@
         "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
         "tag": "pg_store_plans/v1.10-windows.1"
       },
-      "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a"
+      "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+    "size": 39387
     },
     {
       "cliReceipt": {
@@ -193,7 +195,8 @@
         "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
         "tag": "pg_store_plans/v1.10-windows.1"
       },
-      "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91"
+      "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+    "size": 39400
     },
     {
       "cliReceipt": {
@@ -258,7 +261,8 @@
         "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
         "tag": "pg_store_plans/v1.10-windows.1"
       },
-      "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3"
+      "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+    "size": 39342
     }
   ],
   "expectedTargetCount": 4,
