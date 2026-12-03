@@ -5,8 +5,10 @@
 
 .DESCRIPTION
     Builds upstream plpgsql_check v2.11.1 (commit 08fe12edb7a2ea4de15a43722729948414fce136)
-    with MSVC x64, Meson 1.8.3 and Ninja 1.11.1.4, following the upstream
-    Meson route (meson setup --buildtype release, then ninja).
+    with MSVC x64 and the pinned Meson 1.8.3 and Ninja 1.11.1.4 installed
+    from PyPI, following the upstream Meson route
+    (python -m mesonbuild.mesonmain setup --buildtype release --backend ninja,
+    then python -m mesonbuild.mesonmain compile).
 
     The export surface is a checked-in audit, not a scan of whatever the
     source happens to declare: the adapter reads the 23 SQL-callable C
@@ -251,21 +253,27 @@ function Confirm-SqlEntryPoints {
     }
 }
 
-function Get-ToolVersion {
+function Get-PythonModuleVersion {
     param(
         [Parameter(Mandatory = $true)]
-        [string] $ToolName,
+        [string] $PythonPath,
 
         [Parameter(Mandatory = $true)]
-        [string] $ExpectedVersion
+        [string] $Module,
+
+        [Parameter(Mandatory = $true)]
+        [string] $ExpectedVersion,
+
+        [Parameter(Mandatory = $true)]
+        [string] $Label
     )
-    $output = & $ToolName --version 2>&1
+    $output = & $PythonPath -m $Module --version 2>&1
     if ($LASTEXITCODE -ne 0) {
-        Fail "$ToolName --version failed: $($output -join [Environment]::NewLine)"
+        Fail "$Label --version failed: $($output -join [Environment]::NewLine)"
     }
     $version = ($output | Out-String).Trim()
     if ($version -ne $ExpectedVersion) {
-        Fail "$ToolName version '$version' does not match the pinned version '$ExpectedVersion'."
+        Fail "$Label version '$version' does not match the pinned version '$ExpectedVersion'."
     }
 }
 
@@ -401,10 +409,17 @@ Test-ModuleMagicAndInit -SourceRoot $UpstreamDir
 Confirm-SqlEntryPoints -SqlPath $sqlPath
 
 . (Join-Path -Path $PSScriptRoot -ChildPath '..\..\scripts\msvc-direct-build.ps1')
-Initialize-MsvcEnvironment -RequiredTools @('cl.exe', 'link.exe', 'dumpbin.exe', 'meson.exe', 'ninja.exe')
+Initialize-MsvcEnvironment -RequiredTools @('cl.exe', 'link.exe', 'dumpbin.exe')
 
-Get-ToolVersion -ToolName 'meson.exe' -ExpectedVersion $script:MesonVersion
-Get-ToolVersion -ToolName 'ninja.exe' -ExpectedVersion $script:NinjaVersion
+# Meson and Ninja are not Visual Studio tools, so install the pinned
+# versions from PyPI with the Python available on the runner instead of
+# asking the MSVC helper to look for them.
+$python = (Get-Command python.exe -ErrorAction Stop).Source
+& $python -m pip install --disable-pip-version-check --quiet 'meson==1.8.3' 'ninja==1.11.1.4'
+if ($LASTEXITCODE -ne 0) { Fail 'Pinned Meson/Ninja installation failed.' }
+
+Get-PythonModuleVersion -PythonPath $python -Module 'mesonbuild.mesonmain' -ExpectedVersion $script:MesonVersion -Label 'Meson'
+Get-PythonModuleVersion -PythonPath $python -Module 'ninja' -ExpectedVersion $script:NinjaVersion -Label 'Ninja'
 
 $env:PATH = (Join-Path -Path $PgRoot -ChildPath 'bin') + [IO.Path]::PathSeparator + $env:PATH
 
@@ -419,16 +434,16 @@ try {
     Add-MesonModuleDefs -SourceCopy $sourceCopy
 
     New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
-    $setupArgs = @('setup', $buildDir, $sourceCopy, '--buildtype=release', '--wipe')
+    $setupArgs = @('setup', $buildDir, $sourceCopy, '--buildtype=release', '--backend', 'ninja', '--wipe')
     if ($PostgreSqlMajor -eq 19) {
         $setupArgs += '-Dc_std=c11'
     }
-    & meson.exe @setupArgs
+    & $python -m mesonbuild.mesonmain @setupArgs
     if ($LASTEXITCODE -ne 0) {
         Fail "meson setup failed with exit code $LASTEXITCODE."
     }
 
-    & ninja.exe -C $buildDir
+    & $python -m mesonbuild.mesonmain compile -C $buildDir
     if ($LASTEXITCODE -ne 0) {
         Fail "ninja failed with exit code $LASTEXITCODE."
     }
