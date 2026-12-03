@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "name": "plpgsql_check",
+  "upstream": {
+    "repository": "okbob/plpgsql_check",
+    "ref": "v2.11.1",
+    "version": "2.11.1",
+    "commit": "08fe12edb7a2ea4de15a43722729948414fce136"
+  },
+  "postgresql": { "majors": [15, 16, 17, 18, 19] },
+  "windows": { "architecture": "x64" },
+  "build": { "distribution": "dll-sql" },
+  "adapter": { "path": "adapter.ps1" },
+  "packaging": {
+    "files": [
+      { "source": "buildOutput", "path": "plpgsql_check.dll", "destination": "lib/plpgsql_check.dll", "targets": ["install", "zip"] },
+      { "source": "upstream", "path": "plpgsql_check.control", "destination": "share/extension/plpgsql_check.control", "targets": ["install", "zip"] },
+      { "source": "upstream", "path": "plpgsql_check--2.11.sql", "destination": "share/extension/plpgsql_check--2.11.sql", "targets": ["install", "zip"] },
+      { "source": "license", "path": "licenses/LICENSE", "destination": "LICENSE", "targets": ["zip"] },
+      { "source": "upstream", "path": "README.md", "destination": "UPSTREAM-README.md", "targets": ["zip"] }
+    ],
+    "sqlVersion": "2.11",
+    "sqlInstallPath": ["2.11"],
+    "packageInfo": [
+      "plpgsql_check Windows package",
+      "============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "Upstream version:    {version}",
+      "SQL default_version: 2.11",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             BSD 3-Clause; see LICENSE"
+    ]
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [{ "repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE" }]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  }
+}
