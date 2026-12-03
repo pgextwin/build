@@ -1,0 +1,455 @@
+#Requires -Version 7.0
+<#
+.SYNOPSIS
+    Builds the plpgsql_check Windows package for one PostgreSQL major.
+
+.DESCRIPTION
+    Builds upstream plpgsql_check v2.11.1 (commit 08fe12edb7a2ea4de15a43722729948414fce136)
+    with MSVC x64, Meson 1.8.3 and Ninja 1.11.1.4, following the upstream
+    Meson route (meson setup --buildtype release, then ninja).
+
+    The export surface is a checked-in audit, not a scan of whatever the
+    source happens to declare: the adapter reads the 23 SQL-callable C
+    functions listed in this file, cross-checks each one against the
+    PG_FUNCTION_INFO_V1() declarations in src/*.c and against the install
+    SQL, and fails on any missing, duplicate, unapproved or newly
+    discovered declaration. It also verifies PG_MODULE_MAGIC in
+    src/plpgsql_check.c and the _PG_init definition there, generates
+    pgextwin.exports.def (LIBRARY plpgsql_check, Pg_magic_func, _PG_init
+    and the audited function / pg_finfo_<function> pairs), and inserts
+    vs_module_defs: 'pgextwin.exports.def' into the single expected
+    Meson module_lib = shared_module(...) block. The upstream source is
+    copied to a disposable directory first, so the checked-out source
+    is never patched in place; the copy's meson.build is the only file
+    changed, and the build directory is disposable as well.
+
+    For PostgreSQL 19 the build passes -Dc_std=c11, because PostgreSQL 19
+    headers use C11 constructs rejected by Meson's default mode.
+    The built plpgsql_check.dll is copied to the build output directory
+    for packaging. The control file and the install SQL are shipped from
+    the pinned upstream checkout by the packaging step, not by this
+    adapter; this adapter only verifies that they report SQL version 2.11.
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$PgRoot,
+
+    [Parameter(Mandatory = $true)]
+    [string]$UpstreamDir,
+
+    [Parameter(Mandatory = $true)]
+    [string]$BuildOutputDir,
+
+    [Parameter(Mandatory = $true)]
+    [int]$PostgreSqlMajor
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$script:PinnedName = 'plpgsql_check'
+$script:PinnedUpstreamRepository = 'okbob/plpgsql_check'
+$script:PinnedUpstreamRef = 'v2.11.1'
+$script:PinnedUpstreamVersion = '2.11.1'
+$script:PinnedUpstreamCommit = '08fe12edb7a2ea4de15a43722729948414fce136'
+$script:PinnedSqlVersion = '2.11'
+$script:MesonVersion = '1.8.3'
+$script:NinjaVersion = '1.11.1.4'
+
+# Export audit for the pinned commit above. Do not carry this list forward
+# to a different pin; regenerate and review it when the source changes.
+$script:AuditedFunctions = @(
+    'plpgsql_check_function',
+    'plpgsql_check_function_name',
+    'plpgsql_check_function_tb',
+    'plpgsql_check_function_tb_name',
+    'plpgsql_check_pragma',
+    'plpgsql_check_profiler_ctrl',
+    'plpgsql_check_tracer_ctrl',
+    'plpgsql_coverage_branches',
+    'plpgsql_coverage_branches_name',
+    'plpgsql_coverage_statements',
+    'plpgsql_coverage_statements_name',
+    'plpgsql_make_pragma',
+    'plpgsql_profiler_function_statements_tb',
+    'plpgsql_profiler_function_statements_tb_name',
+    'plpgsql_profiler_function_tb',
+    'plpgsql_profiler_function_tb_name',
+    'plpgsql_profiler_functions_all_tb',
+    'plpgsql_profiler_install_fake_queryid_hook',
+    'plpgsql_profiler_remove_fake_queryid_hook',
+    'plpgsql_profiler_reset',
+    'plpgsql_profiler_reset_all',
+    'plpgsql_show_dependency_tb',
+    'plpgsql_show_dependency_tb_name'
+)
+
+function Fail {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Message
+    )
+    throw $Message
+}
+
+function Test-Executable {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Path
+    )
+    return (Test-Path -LiteralPath $Path -PathType Leaf)
+}
+
+function Get-ExtensionDeclaration {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $ExtensionRoot
+    )
+    $declarationPath = Join-Path -Path $ExtensionRoot -ChildPath 'extension.json'
+    if (-not (Test-Path -LiteralPath $declarationPath -PathType Leaf)) {
+        Fail "Extension declaration was not found at '$declarationPath'."
+    }
+    $raw = Get-Content -LiteralPath $declarationPath -Raw -Encoding utf8
+    $declaration = $raw | ConvertFrom-Json
+    if ($null -eq $declaration) {
+        Fail "Extension declaration at '$declarationPath' could not be parsed."
+    }
+    return $declaration
+}
+
+function Confirm-PinnedExtensionIdentity {
+    param(
+        [Parameter(Mandatory = $true)]
+        [object] $Declaration
+    )
+    if ($Declaration.name -ne $script:PinnedName) {
+        Fail "Extension name '$($Declaration.name)' does not match the pinned name '$script:PinnedName'."
+    }
+    if ($Declaration.upstream.repository -ne $script:PinnedUpstreamRepository) {
+        Fail "Upstream repository '$($Declaration.upstream.repository)' does not match the pinned repository '$script:PinnedUpstreamRepository'."
+    }
+    if ($Declaration.upstream.ref -ne $script:PinnedUpstreamRef) {
+        Fail "Upstream ref '$($Declaration.upstream.ref)' does not match the pinned ref '$script:PinnedUpstreamRef'."
+    }
+    if ($Declaration.upstream.version -ne $script:PinnedUpstreamVersion) {
+        Fail "Upstream version '$($Declaration.upstream.version)' does not match the pinned version '$script:PinnedUpstreamVersion'."
+    }
+    if ($Declaration.upstream.commit -ne $script:PinnedUpstreamCommit) {
+        Fail "Upstream commit '$($Declaration.upstream.commit)' does not match the pinned commit '$script:PinnedUpstreamCommit'."
+    }
+    if ([string]$Declaration.packaging.sqlVersion -ne $script:PinnedSqlVersion) {
+        Fail "Packaging SQL version '$($Declaration.packaging.sqlVersion)' does not match the pinned SQL version '$script:PinnedSqlVersion'."
+    }
+}
+
+function Get-UpstreamHeadCommit {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $UpstreamDir
+    )
+    $output = & git.exe -C $UpstreamDir rev-parse HEAD 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Failed to read the upstream source HEAD: $($output -join [Environment]::NewLine)"
+    }
+    return ($output | Out-String).Trim()
+}
+
+function Get-PgMajorFromConfig {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $PgConfigPath
+    )
+    $output = & $PgConfigPath --version 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "pg_config.exe --version failed: $($output -join [Environment]::NewLine)"
+    }
+    $versionText = ($output | Out-String).Trim()
+    if ($versionText -notmatch 'PostgreSQL\s+(\d+)\.') {
+        Fail "Could not determine the PostgreSQL major from pg_config output: '$versionText'."
+    }
+    return [int] $Matches[1]
+}
+
+function Get-SqlCallableFunctions {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SourceRoot
+    )
+    $sourceDirectory = Join-Path -Path $SourceRoot -ChildPath 'src'
+    $sourceFiles = Get-ChildItem -LiteralPath $sourceDirectory -Filter '*.c' -File -ErrorAction Stop
+    if ($sourceFiles.Count -eq 0) {
+        Fail "No C sources were found in '$sourceDirectory'."
+    }
+    $functions = @()
+    foreach ($sourceFile in $sourceFiles) {
+        $content = Get-Content -LiteralPath $sourceFile.FullName -Raw -Encoding utf8
+        $matches = [regex]::Matches($content, 'PG_FUNCTION_INFO_V1\(\s*([A-Za-z0-9_]+)\s*\)')
+        foreach ($match in $matches) {
+            $functions += $match.Groups[1].Value
+        }
+    }
+    if ($functions.Count -eq 0) {
+        Fail 'No PG_FUNCTION_INFO_V1() declarations were found in the upstream sources.'
+    }
+    $unique = @($functions | Sort-Object -Unique)
+    if ($unique.Count -ne $functions.Count) {
+        Fail 'Duplicate PG_FUNCTION_INFO_V1() declarations were found in the upstream sources.'
+    }
+    return $unique
+}
+
+function Confirm-ExportAudit {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string[]] $DiscoveredFunctions
+    )
+    $missing = @($script:AuditedFunctions | Where-Object { $DiscoveredFunctions -notcontains $_ })
+    if ($missing.Count -gt 0) {
+        Fail "Audited functions are missing from the upstream sources: $($missing -join ', ')."
+    }
+    $unapproved = @($DiscoveredFunctions | Where-Object { $script:AuditedFunctions -notcontains $_ })
+    if ($unapproved.Count -gt 0) {
+        Fail "Unapproved PG_FUNCTION_INFO_V1() declarations were found in the upstream sources; the export audit must be regenerated and reviewed: $($unapproved -join ', ')."
+    }
+}
+
+function Test-ModuleMagicAndInit {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SourceRoot
+    )
+    $modulePath = Join-Path -Path $SourceRoot -ChildPath 'src\plpgsql_check.c'
+    if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) {
+        Fail "Module source was not found at '$modulePath'."
+    }
+    $content = Get-Content -LiteralPath $modulePath -Raw -Encoding utf8
+    if ($content -notmatch 'PG_MODULE_MAGIC') {
+        Fail 'PG_MODULE_MAGIC was not found in src/plpgsql_check.c.'
+    }
+    if ($content -notmatch '"plpgsql_check"') {
+        Fail 'The module name "plpgsql_check" was not found in the PG_MODULE_MAGIC block in src/plpgsql_check.c.'
+    }
+    if ($content -notmatch '"2\.11\.1"') {
+        Fail 'The module version "2.11.1" was not found in the PG_MODULE_MAGIC block in src/plpgsql_check.c.'
+    }
+    if ($content -notmatch 'void\s+_PG_init\s*\(') {
+        Fail '_PG_init was not found in src/plpgsql_check.c.'
+    }
+}
+
+function Confirm-SqlEntryPoints {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SqlPath
+    )
+    $sql = Get-Content -LiteralPath $SqlPath -Raw -Encoding utf8
+    foreach ($function in $script:AuditedFunctions) {
+        if ($sql -notmatch [regex]::Escape("'$function'")) {
+            Fail "Audited function '$function' is not referenced as a C entry point in the install SQL at '$SqlPath'."
+        }
+    }
+}
+
+function Get-ToolVersion {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $ToolName,
+
+        [Parameter(Mandatory = $true)]
+        [string] $ExpectedVersion
+    )
+    $output = & $ToolName --version 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "$ToolName --version failed: $($output -join [Environment]::NewLine)"
+    }
+    $version = ($output | Out-String).Trim()
+    if ($version -ne $ExpectedVersion) {
+        Fail "$ToolName version '$version' does not match the pinned version '$ExpectedVersion'."
+    }
+}
+
+function New-ExportDefinition {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $DefinitionPath
+    )
+    $exports = @('Pg_magic_func', '_PG_init') + $script:AuditedFunctions
+    foreach ($function in $script:AuditedFunctions) {
+        $exports += "pg_finfo_$function"
+    }
+    $definitionLines = @('LIBRARY plpgsql_check', 'EXPORTS') + $exports
+    Set-Content -LiteralPath $DefinitionPath -Value $definitionLines -Encoding ascii
+}
+
+function Add-MesonModuleDefs {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SourceCopy
+    )
+    $mesonPath = Join-Path -Path $SourceCopy -ChildPath 'meson.build'
+    if (-not (Test-Path -LiteralPath $mesonPath -PathType Leaf)) {
+        Fail "Upstream meson.build was not found at '$mesonPath'."
+    }
+    $lines = Get-Content -LiteralPath $mesonPath -Encoding utf8
+    if (($lines -join "`n") -match 'vs_module_defs') {
+        Fail 'Upstream meson.build already contains vs_module_defs; refusing to patch it.'
+    }
+    $indices = @(0..($lines.Count - 1) | Where-Object { $lines[$_] -match '^\s*module_lib\s*=\s*shared_module\s*\(\s*$' })
+    if ($indices.Count -ne 1) {
+        Fail 'Upstream meson.build module_lib = shared_module(...) block has changed (expected exactly one match); refusing to patch it.'
+    }
+    $patched = @()
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $patched += $lines[$i]
+        if ($i -eq $indices[0]) {
+            $patched += "    vs_module_defs: 'pgextwin.exports.def',"
+        }
+    }
+    Set-Content -LiteralPath $mesonPath -Value $patched -Encoding utf8
+}
+
+function Get-DllExports {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $DllPath
+    )
+    $output = & dumpbin.exe /EXPORTS $DllPath 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "dumpbin /EXPORTS failed for '$DllPath': $($output -join [Environment]::NewLine)"
+    }
+    $exports = @()
+    foreach ($line in ($output -split "`n")) {
+        $match = [regex]::Match($line, '^\s*\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+(\S+)\s*$')
+        if ($match.Success) {
+            $exports += $match.Groups[1].Value
+        }
+    }
+    return @($exports | Sort-Object -Unique)
+}
+
+function Confirm-DllExports {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $DllPath
+    )
+    $expected = @('Pg_magic_func', '_PG_init') + $script:AuditedFunctions
+    foreach ($function in $script:AuditedFunctions) {
+        $expected += "pg_finfo_$function"
+    }
+    $expected = @($expected | Sort-Object -Unique)
+    $actual = Get-DllExports -DllPath $DllPath
+    $missing = @($expected | Where-Object { $actual -notcontains $_ })
+    if ($missing.Count -gt 0) {
+        Fail "The built DLL is missing expected exports: $($missing -join ', ')."
+    }
+    $extra = @($actual | Where-Object { $expected -notcontains $_ })
+    if ($extra.Count -gt 0) {
+        Fail "The built DLL has unexpected exports: $($extra -join ', ')."
+    }
+    $dependents = & dumpbin.exe /DEPENDENTS $DllPath 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "dumpbin /DEPENDENTS failed for '$DllPath': $($dependents -join [Environment]::NewLine)"
+    }
+    $dependentsText = ($dependents | Out-String)
+    if ($dependentsText -notmatch 'postgres\.exe' -and $dependentsText -notmatch 'postgres\.dll') {
+        Fail 'The built DLL does not depend on postgres.exe or postgres.dll.'
+    }
+}
+
+$extensionRoot = $PSScriptRoot
+
+$declaration = Get-ExtensionDeclaration -ExtensionRoot $extensionRoot
+Confirm-PinnedExtensionIdentity -Declaration $declaration
+
+if ($PostgreSqlMajor -lt 15 -or $PostgreSqlMajor -gt 19) {
+    Fail "PostgreSQL major $PostgreSqlMajor is not supported by plpgsql_check (supported majors: 15-19)."
+}
+
+$pgConfigPath = Join-Path -Path $PgRoot -ChildPath 'bin\pg_config.exe'
+if (-not (Test-Executable -Path $pgConfigPath)) {
+    Fail "pg_config.exe was not found at '$pgConfigPath'."
+}
+
+$pgMajor = Get-PgMajorFromConfig -PgConfigPath $pgConfigPath
+if ($pgMajor -ne $PostgreSqlMajor) {
+    Fail "pg_config.exe reports PostgreSQL $pgMajor, but PostgreSQL $PostgreSqlMajor was requested."
+}
+
+$upstreamHead = Get-UpstreamHeadCommit -UpstreamDir $UpstreamDir
+if ($upstreamHead -ne $script:PinnedUpstreamCommit) {
+    Fail "Upstream source HEAD '$upstreamHead' does not match the pinned commit '$script:PinnedUpstreamCommit'."
+}
+
+$controlPath = Join-Path -Path $UpstreamDir -ChildPath 'plpgsql_check.control'
+if (-not (Test-Path -LiteralPath $controlPath -PathType Leaf)) {
+    Fail "Upstream control file was not found at '$controlPath'."
+}
+$control = Get-Content -LiteralPath $controlPath -Raw -Encoding utf8
+if ($control -notmatch "(?m)^\s*default_version\s*=\s*'2\.11'\s*$") {
+    Fail "Upstream control file does not report default_version = '2.11'."
+}
+
+$sqlPath = Join-Path -Path $UpstreamDir -ChildPath 'plpgsql_check--2.11.sql'
+if (-not (Test-Path -LiteralPath $sqlPath -PathType Leaf)) {
+    Fail "Upstream install SQL was not found at '$sqlPath'."
+}
+
+$discoveredFunctions = Get-SqlCallableFunctions -SourceRoot $UpstreamDir
+Confirm-ExportAudit -DiscoveredFunctions $discoveredFunctions
+Test-ModuleMagicAndInit -SourceRoot $UpstreamDir
+Confirm-SqlEntryPoints -SqlPath $sqlPath
+
+. (Join-Path -Path $PSScriptRoot -ChildPath '..\..\scripts\msvc-direct-build.ps1')
+Initialize-MsvcEnvironment -RequiredTools @('cl.exe', 'link.exe', 'dumpbin.exe', 'meson.exe', 'ninja.exe')
+
+Get-ToolVersion -ToolName 'meson.exe' -ExpectedVersion $script:MesonVersion
+Get-ToolVersion -ToolName 'ninja.exe' -ExpectedVersion $script:NinjaVersion
+
+$env:PATH = (Join-Path -Path $PgRoot -ChildPath 'bin') + [IO.Path]::PathSeparator + $env:PATH
+
+$temporaryRoot = New-Item -ItemType Directory -Path (Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ('plpgsql-check-' + [Guid]::NewGuid().ToString('N')))
+$sourceCopy = Join-Path -Path $temporaryRoot.FullName -ChildPath 'src'
+$buildDir = Join-Path -Path $temporaryRoot.FullName -ChildPath 'build'
+try {
+    New-Item -ItemType Directory -Force -Path $sourceCopy | Out-Null
+    Get-ChildItem -LiteralPath $UpstreamDir | Where-Object { $_.Name -ne '.git' } | Copy-Item -Destination $sourceCopy -Recurse -Force
+
+    New-ExportDefinition -DefinitionPath (Join-Path -Path $sourceCopy -ChildPath 'pgextwin.exports.def')
+    Add-MesonModuleDefs -SourceCopy $sourceCopy
+
+    New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
+    $setupArgs = @('setup', $buildDir, $sourceCopy, '--buildtype=release', '--wipe')
+    if ($PostgreSqlMajor -eq 19) {
+        $setupArgs += '-Dc_std=c11'
+    }
+    & meson.exe @setupArgs
+    if ($LASTEXITCODE -ne 0) {
+        Fail "meson setup failed with exit code $LASTEXITCODE."
+    }
+
+    & ninja.exe -C $buildDir
+    if ($LASTEXITCODE -ne 0) {
+        Fail "ninja failed with exit code $LASTEXITCODE."
+    }
+
+    $dllPath = Join-Path -Path $buildDir -ChildPath 'plpgsql_check.dll'
+    if (-not (Test-Path -LiteralPath $dllPath -PathType Leaf)) {
+        Fail "Build output was not found at '$dllPath'."
+    }
+    $dllFiles = @(Get-ChildItem -LiteralPath $buildDir -Filter 'plpgsql_check.dll' -File)
+    if ($dllFiles.Count -ne 1 -or $dllFiles[0].Name -cne 'plpgsql_check.dll') {
+        Fail 'The build output module is not exactly plpgsql_check.dll.'
+    }
+    Confirm-DllExports -DllPath $dllPath
+
+    New-Item -ItemType Directory -Force -Path $BuildOutputDir | Out-Null
+    Copy-Item -LiteralPath $dllPath -Destination (Join-Path -Path $BuildOutputDir -ChildPath 'plpgsql_check.dll') -Force
+}
+finally {
+    if ($null -ne $temporaryRoot -and (Test-Path -LiteralPath $temporaryRoot.FullName)) {
+        Remove-Item -LiteralPath $temporaryRoot.FullName -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Write-Host "Built plpgsql_check 2.11.1 for PostgreSQL $PostgreSqlMajor."
