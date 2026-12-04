@@ -623,6 +623,172 @@ def writer_pull_request(repository, number, writer):
     return pr
 
 
+def central_writer_metadata(root=BUILD_ROOT):
+    """Read the centrally configured GitHub App identity; never infer it from a PR."""
+    config = read(Path(root) / "metadata/fleet-candidate-app.json")
+    if (config.get("schemaVersion") != 1 or not isinstance(config.get("slug"), str)
+            or not config["slug"] or type(config.get("appId")) is not int or config["appId"] <= 0
+            or type(config.get("botUserId")) is not int
+            or config["botUserId"] <= 0 or type(config.get("buildRepositoryId")) is not int
+            or config["buildRepositoryId"] <= 0):
+        raise WatchError("invalid central candidate App metadata")
+    return config
+
+
+def central_writer(root=BUILD_ROOT):
+    config = central_writer_metadata(root)
+    return config["slug"] + "[bot]", config["botUserId"]
+
+
+def _pull_request_listing(repository, fetch):
+    """Read every PR page, preserving failures and rejecting a changing/overlapping list."""
+    url = ("https://api.github.com/repos/" + repository
+           + "/pulls?state=all&sort=created&direction=asc&per_page=100&page=1")
+    result, page, numbers = [], 1, set()
+    while True:
+        page_url = url[:-1] + str(page)
+        prs = fetch(page_url)
+        if type(prs) is not list:
+            raise WatchError("candidate PR listing must be an array")
+        for pr in prs:
+            if not isinstance(pr, dict) or type(pr.get("number")) is not int or pr["number"] <= 0:
+                raise WatchError("candidate PR listing contains an invalid PR")
+            if pr["number"] in numbers:
+                raise WatchError("candidate PR listing repeats a PR number")
+            numbers.add(pr["number"])
+            result.append(pr)
+        if len(prs) < 100:
+            return result
+        page += 1
+
+
+def _listed_candidate(pr, repository, branch, marker, expected_writer, fetch):
+    """Cross-check one REST listing item against its individually fetched PR."""
+    head = pr.get("head")
+    base = pr.get("base")
+    head_repo = head.get("repo") if isinstance(head, dict) else None
+    base_repo = base.get("repo") if isinstance(base, dict) else None
+    # A same-name branch from a fork remains visible in the all-PR listing and is denied.
+    if not isinstance(head_repo, dict) or head_repo.get("full_name") != repository:
+        raise WatchError("candidate PR head repository differs from target repository")
+    if head.get("ref") != branch:
+        raise WatchError("candidate PR head branch mismatch")
+    build_repository_id = (central_writer_metadata()["buildRepositoryId"]
+                           if repository == candidate_branch.CENTRAL_REPOSITORY else None)
+    if (build_repository_id is not None
+            and (not isinstance(head_repo, dict) or head_repo.get("id") != build_repository_id
+                 or not isinstance(base_repo, dict) or base_repo.get("id") != build_repository_id)):
+        raise WatchError("candidate PR repository ID differs from central App metadata")
+    number = pr["number"]
+    detail = fetch("https://api.github.com/repos/" + repository + "/pulls/" + str(number))
+    if not isinstance(detail, dict) or type(detail.get("number")) is not int or detail.get("number") != number:
+        raise WatchError("candidate PR detail identity mismatch")
+    actor = detail.get("user")
+    if (not isinstance(actor, dict) or actor.get("type") != "Bot"
+            or actor.get("login") != expected_writer[0] or type(actor.get("id")) is not int
+            or actor.get("id") != expected_writer[1]):
+        raise WatchError("candidate PR does not belong to the configured writer")
+    detail_head = detail.get("head")
+    detail_base = detail.get("base")
+    detail_head_repo = detail_head.get("repo") if isinstance(detail_head, dict) else None
+    detail_base_repo = detail_base.get("repo") if isinstance(detail_base, dict) else None
+    if (not isinstance(head, dict) or not isinstance(base, dict)
+            or not isinstance(detail_head, dict) or not isinstance(detail_base, dict)
+            or not isinstance(detail_head_repo, dict) or not isinstance(detail_base_repo, dict)
+            or head.get("sha") != detail_head.get("sha")
+            or head.get("ref") != detail_head.get("ref")
+            or base.get("ref") != detail_base.get("ref")
+            or base.get("sha") != detail_base.get("sha")
+            or base_repo.get("full_name") != repository
+            or detail.get("head", {}).get("repo", {}).get("full_name") != repository
+            or detail_base_repo.get("full_name") != repository
+            or detail.get("head", {}).get("ref") != branch
+            or detail.get("base", {}).get("ref") != "main"
+            or not isinstance(detail.get("base", {}).get("sha"), str)
+            or not HEX_SHA.fullmatch(detail["base"]["sha"])
+            or not isinstance(detail.get("head", {}).get("sha"), str)
+            or not HEX_SHA.fullmatch(detail["head"]["sha"])):
+        raise WatchError("candidate PR head or base differs between GitHub APIs")
+    if detail.get("html_url") != f"https://github.com/{repository}/pull/{number}":
+        raise WatchError("candidate PR URL is invalid")
+    if build_repository_id is not None and (
+            detail_head_repo.get("id") != build_repository_id
+            or detail_base_repo.get("id") != build_repository_id):
+        raise WatchError("candidate PR detail repository ID differs from central App metadata")
+    if (not isinstance(detail.get("body"), str) or marker not in detail["body"]
+            or detail["body"].count("<!-- " + MARKER_PREFIX + ":") != 1
+            or pr.get("body") != detail.get("body")):
+        raise WatchError("candidate PR marker differs between GitHub APIs")
+    state = detail.get("state")
+    merged = detail.get("merged")
+    if state not in ("open", "closed") or type(merged) is not bool or merged and state != "closed":
+        raise WatchError("candidate PR state and merged flag are inconsistent")
+    if pr.get("state") != state:
+        raise WatchError("candidate PR state differs between GitHub APIs")
+    return {"number": number, "state": "OPEN" if state == "open" else ("MERGED" if merged else "CLOSED"),
+            "url": detail.get("html_url"), "headRefOid": detail["head"]["sha"],
+            "body": detail["body"], "branch": branch}
+
+
+def _resolve_candidate(root_decision, target_repository, *, fetch, expected_writer):
+    """Resolve initial candidate history to its open/new successor or a merged no-op."""
+    if root_decision.get("status") != "candidate":
+        return root_decision, None, None
+    extension = root_decision.get("extension")
+    candidate_id = root_decision.get("candidateId")
+    try:
+        candidate_branch.validate_extension_name(extension)
+        parsed_root = candidate_branch.parse_branch(root_decision.get("branch"), expected_extension=extension)
+    except (TypeError, ValueError) as exc:
+        raise WatchError("invalid root candidate decision") from exc
+    if not isinstance(candidate_id, str) or not re.fullmatch(r"[0-9a-f]{20}", candidate_id):
+        raise WatchError("invalid root candidate ID")
+    if parsed_root.candidate_id != candidate_id:
+        raise WatchError("root candidate ID differs from its branch")
+    prs = _pull_request_listing(target_repository, fetch)
+    seen_ids, predecessor = set(), None
+    while True:
+        if candidate_id in seen_ids:
+            raise WatchError("candidate regeneration repeats a candidate ID")
+        if len(seen_ids) >= 8:
+            raise WatchError("candidate regeneration chain exceeds depth limit")
+        seen_ids.add(candidate_id)
+        central_target = target_repository == candidate_branch.CENTRAL_REPOSITORY
+        styles = ("central", "legacy") if central_target else ("legacy", "central")
+        branches = [candidate_branch.format_branch(extension, candidate_id, style) for style in styles]
+        matches = []
+        for branch in branches:
+            marker = "<!-- " + MARKER_PREFIX + ":" + candidate_id + " -->"
+            for listed in prs:
+                listed_head = listed.get("head")
+                if isinstance(listed_head, dict) and listed_head.get("ref") == branch:
+                    matches.append(_listed_candidate(listed, target_repository, branch, marker,
+                                                     expected_writer, fetch))
+        if len(matches) > 1:
+            raise WatchError("duplicate candidate PRs exist across candidate branch formats")
+        if not matches:
+            branch = branches[0]
+            return ({**root_decision, "candidateId": candidate_id, "branch": branch,
+                     "status": "candidate"}, None, predecessor)
+        pr = matches[0]
+        listed = next(x for x in prs if x.get("number") == pr["number"])
+        if pr["state"] == "OPEN":
+            return ({**root_decision, "candidateId": candidate_id, "branch": branches[0],
+                     "status": "candidate"}, pr, predecessor)
+        if pr["state"] == "MERGED":
+            decision = {k: v for k, v in root_decision.items() if k not in ("candidateId", "branch")}
+            decision.update(status="no-op", updates=[])
+            return decision, pr, predecessor
+        predecessor = (candidate_id, pr["number"])
+        candidate_id = regenerated_candidate_id(*predecessor)
+
+
+def resolve_candidate(root_decision, target_repository, *, fetch, expected_writer):
+    """Resolve candidate history while keeping the published Decision shape unchanged."""
+    return _resolve_candidate(root_decision, target_repository, fetch=fetch,
+                              expected_writer=expected_writer)[0]
+
+
 def candidate_pull_requests(repository, branch, marker, writer):
     writer = DEFAULT_LOCAL_WRITER if writer is None else writer
     if (not isinstance(writer, (tuple, list)) or len(writer) != 2
@@ -701,7 +867,8 @@ def verify_created_regeneration(repository, url, writer, branch, ref, body):
 
 def propose_candidate(record, manifest_path, repository, watch_path, policy_path=None, *,
                       writer=None, fetch=api, origin_body=None, on_created=None,
-                      authority_policy=None, now=None, auth_binding=None):
+                      authority_policy=None, now=None, auth_binding=None, root_decision=None,
+                      authorized_resolution=None):
     """Apply a proposal after the local or central caller authenticates its context."""
     if repository == candidate_branch.CENTRAL_REPOSITORY:
         checked_now = datetime.now(timezone.utc) if now is None else now
@@ -746,6 +913,13 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
             except local_auth_central.TicketRejected as exc:
                 raise WatchError(exc.code) from exc
 
+        def is_legacy_reuse(candidate_branch_name):
+            try:
+                return candidate_branch.parse_branch(
+                    candidate_branch_name, expected_extension=extension, allow_legacy=True).style == "legacy"
+            except ValueError:
+                return False
+
         def check_diff(base, head, branch, candidate_id, *, allow_legacy_reuse=False):
             try:
                 changes = local_auth_central.changes_from_name_status(
@@ -757,8 +931,12 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
             enforce_scope(branch, candidate_id, changes, allow_legacy_reuse=allow_legacy_reuse)
 
         enforce_scope(record.get("branch"), record.get("candidateId"),
-                      [{"filename": manifest_path, "status": "modified"}])
-        parsed = candidate_branch.parse_branch(record["branch"], allow_legacy=False)
+                      [{"filename": manifest_path, "status": "modified"}],
+                      allow_legacy_reuse=is_legacy_reuse(record.get("branch")))
+        try:
+            parsed = candidate_branch.parse_branch(record["branch"], allow_legacy=False)
+        except ValueError as exc:
+            raise WatchError("BRANCH_CANDIDATE_ID_MISMATCH") from exc
         if parsed.candidate_id != record.get("candidateId"):
             raise WatchError("BRANCH_CANDIDATE_ID_MISMATCH")
         if record.get("firstRelease") is True:
@@ -784,6 +962,24 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
         if peel_tag(record["repository"], update["ref"], fetch) != update["commit"]:
             raise WatchError("upstream tag moved after plan")
 
+    # Rebuild from the initial deterministic ID immediately before writes, then
+    # compare it with the independently authorized Planner/Issuer decision.
+    if style == "central":
+        root_record = record if root_decision is None else root_decision
+        if root_record.get("status") != "candidate":
+            raise WatchError("candidate root plan changed before proposal")
+        resolved, resolved_pr, _ = _resolve_candidate(root_record, repository, fetch=fetch,
+                                                       expected_writer=central_writer())
+        if ({k: v for k, v in resolved.items() if k != "detectedAt"} !=
+                {k: v for k, v in record.items() if k != "detectedAt"}):
+            raise WatchError("candidate resolution changed after authorization")
+        if authorized_resolution is not None:
+            current_pr = (None if resolved_pr is None or resolved_pr.get("state") != "OPEN" else
+                          {key: resolved_pr[key] for key in ("number", "headRefOid", "branch")})
+            if current_pr != authorized_resolution.get("terminal_pr"):
+                raise WatchError("candidate PR history changed after authorization")
+        record = resolved
+
     def lookup(candidate_id, marker):
         branch = candidate_branch.format_branch(extension, candidate_id, style)
         prs = candidate_pull_requests(repository, branch, marker, writer)
@@ -796,6 +992,13 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
                 return legacy_branch, legacy_prs
         return branch, prs
 
+    def central_unclaimed(candidate_id):
+        rechecked, existing, _ = _resolve_candidate(
+            root_record, repository, fetch=fetch, expected_writer=central_writer())
+        if (rechecked.get("status") != "candidate" or rechecked.get("candidateId") != candidate_id
+                or existing is not None):
+            raise WatchError("candidate PR appeared or lineage changed before PR creation")
+
     candidate_id = parsed.candidate_id
     predecessor = None
     seen_ids = set()
@@ -806,7 +1009,24 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
             raise WatchError("candidate regeneration chain exceeds depth limit")
         seen_ids.add(candidate_id)
         marker = "<!-- " + MARKER_PREFIX + ":" + candidate_id + " -->"
-        branch, prs = lookup(candidate_id, marker)
+        if style == "central":
+            # The REST resolver has already validated the entire history and
+            # all candidate PR details. Keep the effective branch selection.
+            resolved_record, resolved_pr, predecessor = _resolve_candidate(
+                root_record, repository, fetch=fetch, expected_writer=central_writer())
+            if resolved_record.get("status") != "candidate":
+                raise WatchError("candidate merged while preparing its branch")
+            if authorized_resolution is not None:
+                current_pr = (None if resolved_pr is None or resolved_pr.get("state") != "OPEN" else
+                              {key: resolved_pr[key] for key in ("number", "headRefOid", "branch")})
+                if current_pr != authorized_resolution.get("terminal_pr"):
+                    raise WatchError("candidate PR history changed after authorization")
+            candidate_id = resolved_record["candidateId"]
+            branch = resolved_pr["branch"] if resolved_pr is not None else resolved_record["branch"]
+            marker = "<!-- " + MARKER_PREFIX + ":" + candidate_id + " -->"
+            prs = [resolved_pr] if resolved_pr is not None else []
+        else:
+            branch, prs = lookup(candidate_id, marker)
         if not prs or prs[0]["state"] == "OPEN":
             break
         if prs[0]["state"] == "MERGED":
@@ -850,7 +1070,9 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
     elif prs:
         raise WatchError("open candidate PR has no existing remote branch")
     else:
-        if lookup(candidate_id, marker)[1]:
+        if style == "central":
+            central_unclaimed(candidate_id)
+        elif lookup(candidate_id, marker)[1]:
             raise WatchError("candidate PR appeared before creating its branch")
         execute("git", "checkout", "-b", branch)
         Path(proposal_file).write_text(json.dumps(proposal, indent=2) + "\n", encoding="utf-8")
@@ -869,7 +1091,8 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
                 ("FIRST RELEASE: source pins unchanged; sole diff is a new immutable intent file."
                  if record.get("firstRelease") is True else "Stable upstream version change."),
                 "This PR was created by Step 19 and is draft until reviewed.",
-                "The candidate CI is explicitly dispatched because GITHUB_TOKEN PR CI may await approval.",
+                ("The candidate CI is triggered by the pull_request workflow." if style == "central" else
+                 "The candidate CI is explicitly dispatched because GITHUB_TOKEN PR CI may await approval."),
                 "No Release, Catalog or Website mutation occurs.", "",
                 "| PG series | Previous | Candidate | Pinned upstream commit | Release notes |",
                 "| --- | --- | --- | --- | --- |"]
@@ -890,7 +1113,9 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
         body_path = Path(os.environ.get("RUNNER_TEMP", ".")) / "pgextwin-candidate-pr.md"
         body_text = "\n".join(body) + "\n"
         body_path.write_text(body_text, encoding="utf-8")
-        if lookup(candidate_id, marker)[1]:
+        if style == "central":
+            central_unclaimed(candidate_id)
+        elif lookup(candidate_id, marker)[1]:
             raise WatchError("candidate PR appeared while preparing its branch")
         url = execute("gh", "pr", "create", "--repo", repository, "--head", branch, "--base", "main",
                       "--title", "chore: candidate " + record["extension"] + " " +
@@ -901,6 +1126,9 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
             # Preserve the local writer path when it has no origin callbacks.
             verify_created_regeneration(repository, url, writer, branch, ref, body_text)
     print("Candidate PR: " + url)
+    if style == "central":
+        print("Central candidate CI is triggered by the pull_request workflow")
+        return
     runs = json.loads(execute("gh", "run", "list", "--repo", repository, "--workflow", "windows.yml",
                               "--branch", branch, "--event", "workflow_dispatch", "--limit", "100",
                               "--json", "databaseId,event,status,conclusion,url,headSha"))

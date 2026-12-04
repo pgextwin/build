@@ -710,6 +710,10 @@ class CentralCandidateBindingTests(unittest.TestCase):
         self.calls.append(url)
         repo = self.repository
         api = authority.API
+        if "/pulls?state=all&sort=created&direction=asc&per_page=100&page=1" in url:
+            # Candidate history resolution is part of prepare; keep it offline
+            # by serving an empty listing through the injected fetch boundary.
+            return []
         if url in (f"{api}{authority.BUILD}/branches/main", f"{api}{repo}/branches/main"):
             return {"name": "main", "protected": True, "commit": {"sha": self.sha}}
         if url == api + repo:

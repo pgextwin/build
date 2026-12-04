@@ -67,6 +67,8 @@ def fixture(updated=True, *, build_sha=BUILD_SHA):
 
 
 def fetch(url):
+    if "/pulls?state=all&sort=created&direction=asc&per_page=100&page=" in url:
+        return []
     if url.endswith("/releases?per_page=100"):
         return [{"tag_name": "v1.18", "draft": False, "prerelease": False}]
     if url.endswith("/git/ref/tags/v1.18"):
@@ -135,6 +137,12 @@ class FleetCandidate(TestCase):
     def test_tc16_unsigned_successor_stops_before_writes_and_authorization_evidence(self):
         with patch.object(direct, "execution_mode", return_value="ENFORCE"), \
                 patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY):
+            self.exercise_plan_to_proposal(direct.receipt.BUILD, closed_predecessor=True,
+                                           unauthorized_successor=True)
+
+    def test_tc16_closed_predecessor_issues_and_writes_the_same_successor(self):
+        with patch.object(direct, "execution_mode", return_value="ENFORCE"), \
+                patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY):
             self.exercise_plan_to_proposal(direct.receipt.BUILD, closed_predecessor=True)
 
     def central_report(self, manifest, build_sha=BUILD_SHA):
@@ -175,29 +183,49 @@ class FleetCandidate(TestCase):
             self.assertNotIn(direct.receipt.HOST + REPO + "/branches/main",
                              [args[0] for args, _ in api.call_args_list])
 
-    def exercise_plan_to_proposal(self, target_repository, *, closed_predecessor=False):
+    def exercise_plan_to_proposal(self, target_repository, *, closed_predecessor=False,
+                                  unauthorized_successor=False):
         report, context = self.central_report(MANIFEST) if target_repository else fixture()
         repo_name = target_repository or REPO
         base_sha = BUILD_SHA if target_repository else TARGET_SHA
         manifest_path = "extensions/pldebugger/extension.json" if target_repository else direct.MANIFEST
         proposal_paths = {"target_repository": target_repository, "manifest_path": manifest_path}
         commands = []
-        repo_id = 1406488805
+        repo_id = direct.candidate.central_writer_metadata()["buildRepositoryId"] if target_repository else 1406488805
         branch_head = "f" * 40
         blob = "a" * 40
         body = ""
+        history_reads = []
 
         def closed_pr_marker():
-            return f"<!-- pgextwin-candidate:v1:{plan['candidateId']} -->"
+            return f"<!-- pgextwin-candidate:v1:{root_decision['candidateId']} -->"
 
         def fetch_with_pr(url):
+            if "/pulls?state=all&sort=created&direction=asc&per_page=100&page=" in url:
+                history_reads.append(url)
             if url == direct.receipt.HOST + repo_name:
                 return {"full_name": repo_name, "id": repo_id}
+            if "/pulls?state=all&sort=created&direction=asc&per_page=100&page=" in url:
+                if not closed_predecessor:
+                    return []
+                return [{"number": 123, "state": "closed", "body": closed_pr_marker(),
+                         "head": {"ref": root_decision["branch"], "sha": branch_head,
+                                  "repo": {"full_name": repo_name, "id": repo_id}},
+                         "base": {"ref": "main", "sha": base_sha,
+                                  "repo": {"full_name": repo_name, "id": repo_id}}}]
             if url.endswith("/pulls/123"):
                 repo = {"full_name": repo_name, "id": repo_id}
                 return {"number": 123, "state": "closed" if closed_predecessor else "open", "merged": False,
+                        "html_url": f"https://github.com/{repo_name}/pull/123",
                         "user": {"login": WRITER[0], "id": WRITER[1], "type": "Bot"},
                         "body": closed_pr_marker() if closed_predecessor else body,
+                        "head": {"ref": root_decision["branch"], "sha": branch_head, "repo": repo},
+                        "base": {"ref": "main", "sha": base_sha, "repo": repo}}
+            if closed_predecessor and url.endswith("/pulls/124"):
+                repo = {"full_name": repo_name, "id": repo_id}
+                return {"number": 124, "state": "open", "merged": False,
+                        "html_url": f"https://github.com/{repo_name}/pull/124", "draft": True,
+                        "user": {"login": WRITER[0], "id": WRITER[1], "type": "Bot"}, "body": body,
                         "head": {"ref": plan["branch"], "sha": branch_head, "repo": repo},
                         "base": {"ref": "main", "sha": base_sha, "repo": repo}}
             return fetch(url)
@@ -224,7 +252,7 @@ class FleetCandidate(TestCase):
                 return "[]"
             if args[:3] == ("gh", "pr", "create"):
                 body = Path(args[args.index("--body-file") + 1]).read_text("utf-8")
-                return "https://github.com/" + repo_name + "/pull/123"
+                return "https://github.com/" + repo_name + ("/pull/124" if closed_predecessor else "/pull/123")
             return ""
 
         has_manifest = direct.has_central_manifest
@@ -240,13 +268,20 @@ class FleetCandidate(TestCase):
                 manifest = Path(manifest_path)
                 manifest.parent.mkdir(parents=True)
                 manifest.write_text(json.dumps(MANIFEST), encoding="utf-8")
-                plan = direct.checked_plan(report, context, REPO, fetch=fetch, **proposal_paths)
+                root_decision = direct.candidate.plan(
+                    MANIFEST, None, direct.candidate.publication_policy.load_candidate_policy(ROOT),
+                    fetch=fetch, branch_style="central" if target_repository else "legacy")
+                history_fetch = fetch_with_pr
+                plan = direct.checked_plan(report, context, REPO, fetch=history_fetch, **proposal_paths)
                 legacy = direct.candidate.plan(
                     MANIFEST, None, direct.candidate.publication_policy.load_candidate_policy(ROOT), fetch=fetch)
                 prefix = "auto-candidate/pldebugger/" if target_repository else "auto-candidate/"
-                self.assertEqual(plan["branch"], prefix + legacy["candidateId"])
-                self.assertEqual(plan["candidateId"], legacy["candidateId"])
-                prepared = self.assert_issuer_plan_matches(plan, repo_name, base_sha)
+                expected_id = (direct.candidate.regenerated_candidate_id(legacy["candidateId"], 123)
+                               if closed_predecessor else legacy["candidateId"])
+                self.assertEqual(plan["branch"], prefix + expected_id)
+                self.assertEqual(plan["candidateId"], expected_id)
+                prepared = self.assert_issuer_plan_matches(plan, repo_name, base_sha,
+                                                           history_fetch=history_fetch)
                 self.assertEqual(plan["updates"][0]["commit"], UPDATE_SHA)
                 self.assertEqual(plan["releasePolicy"], "manual-only")
                 altered = deepcopy(plan)
@@ -274,6 +309,9 @@ class FleetCandidate(TestCase):
                                               "issuerRunId": 120, "issuerRunAttempt": 1,
                                               "claimCommitSha": "e" * 40, "ticketSha256": "f" * 64},
                         }
+                        if unauthorized_successor:
+                            central_binding["inputs_obj"]["centralScope"] = direct.local_auth_central.central_scope(
+                                plan["extension"], root_decision["branch"])
                         central_evidence = {
                             "schemaVersion": 1, "status": "AUTHORIZED_CENTRAL_CANDIDATE",
                             "publication": False, "authorized": True,
@@ -285,7 +323,7 @@ class FleetCandidate(TestCase):
                         authorize = stack.enter_context(patch.object(
                             direct.local_auth, "authorize",
                             return_value={"centralEvidence": central_evidence, "centralBinding": central_binding}))
-                    if closed_predecessor:
+                    if unauthorized_successor:
                         original_manifest = manifest.read_bytes()
                         with self.assertRaisesRegex(direct.candidate.WatchError,
                                                     "^RUN_CLAIM_CHANGE_BINDING_MISMATCH$"):
@@ -294,8 +332,7 @@ class FleetCandidate(TestCase):
                         authorize.assert_called_once()
                         successor = direct.candidate.regenerated_candidate_id(plan["candidateId"], 123)
                         successor_branch = f"auto-candidate/pldebugger/{successor}"
-                        self.assertTrue(any(call[:3] == ("gh", "pr", "list") and successor_branch in call
-                                            for call in commands))
+                        self.assertTrue(any("/pulls?state=all&" in url for url in history_reads))
                         blocked_git = {"ls-remote", "checkout", "add", "commit", "push"}
                         self.assertFalse(any((call[0] == "git" and call[1] in blocked_git)
                                              or call[:3] in {("gh", "pr", "create"), ("gh", "workflow", "run")}
@@ -325,10 +362,13 @@ class FleetCandidate(TestCase):
                         self.assertIs(written_evidence["publication"], False)
                 expected = direct.origin.parse_marker(body)
                 self.assertEqual(body.count(f"<!-- pgextwin-candidate:v1:{plan['candidateId']} -->"), 1)
-                self.assertEqual(json.loads(origin.read_bytes()), {"origin": expected, "pullRequest": 123})
-                self.assertEqual(expected["decision"], plan)
+                self.assertEqual(json.loads(origin.read_bytes()),
+                                 {"origin": expected, "pullRequest": 124 if closed_predecessor else 123})
+                self.assertEqual({k: v for k, v in expected["decision"].items() if k != "detectedAt"},
+                                 {k: v for k, v in plan.items() if k != "detectedAt"})
                 self.assertEqual((expected["repository"], expected["baseSha"]), (repo_name, base_sha))
-                pr = fetch_with_pr(direct.receipt.HOST + repo_name + "/pulls/123")
+                pr_number = 124 if closed_predecessor else 123
+                pr = fetch_with_pr(direct.receipt.HOST + repo_name + f"/pulls/{pr_number}")
                 if target_repository:
                     for branch_name in (legacy["branch"], "auto-candidate/pgaudit/" + plan["candidateId"]):
                         invalid = deepcopy(expected)
@@ -339,17 +379,19 @@ class FleetCandidate(TestCase):
                 self.assertEqual(expected["manifestBlob"], blob)
                 self.assertEqual(expected["decisionArtifactId"], 45)
                 self.assertEqual(output.read_text(), "origin_artifact=" +
-                                 direct.origin.artifact_name(repo_name, expected, 123) + "\n")
+                                 direct.origin.artifact_name(repo_name, expected,
+                                                             124 if closed_predecessor else 123) + "\n")
                 self.assertEqual(json.loads(manifest.read_text())["upstream"]["commit"], UPDATE_SHA)
             finally:
                 os.chdir(previous)
         self.assertIn(("git", "push", "--set-upstream", "origin", plan["branch"]), commands)
         self.assertTrue(any(call[:3] == ("gh", "pr", "create") and "--draft" in call for call in commands))
-        self.assertIn(("gh", "workflow", "run", "windows.yml", "--repo", repo_name, "--ref", plan["branch"]), commands)
+        self.assertEqual(("gh", "workflow", "run", "windows.yml", "--repo", repo_name,
+                          "--ref", plan["branch"]) in commands, target_repository is None)
         if target_repository:
             self.assertIn(("git", "diff", "--name-status", "-z", "-M", "-C", "HEAD~1", "HEAD"), commands)
 
-    def assert_issuer_plan_matches(self, record, repository, base_sha):
+    def assert_issuer_plan_matches(self, record, repository, base_sha, *, history_fetch=fetch):
         auth = direct.local_auth
         registry = deepcopy(REGISTRY)
 
@@ -374,7 +416,7 @@ class FleetCandidate(TestCase):
                 return {"id": 100, "head_sha": BUILD_SHA, "head_branch": "main", "event": "schedule",
                         "path": auth.WATCH_WORKFLOW, "run_attempt": 1, "status": "in_progress",
                         "repository": identity, "head_repository": identity}
-            return fetch(url)
+            return history_fetch(url)
 
         scope = {"extension": record["extension"]} if repository == auth.BUILD else {}
         with patch.object(auth, "load_authority", return_value=(BUILD_SHA, AUTHORITY_POLICY)), \
@@ -628,7 +670,7 @@ class FleetCandidate(TestCase):
             # 1) Binding mismatch (missing centralBinding) fails closed with exit code 2, no PR, no evidence file.
             prepared = (AUTHORITY_POLICY, frozenset(), {},
                         json.dumps({"plan": {k: v for k, v in record.items() if k != "detectedAt"}}).encode("utf-8"))
-            with patch.dict(os.environ, {"GITHUB_RUN_ID": "100", "GITHUB_STEP_SUMMARY": str(summary_path)}),                     patch.object(sys, "argv", cli_args),                     patch.object(direct, "same_run", return_value=context),                     patch.object(direct, "app_writer", return_value=WRITER),                     patch.object(direct, "execution_mode", return_value="ENFORCE"),                     patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY),                     patch.object(direct, "checked_plan", return_value=record),                     patch.object(direct.local_auth, "prepare", return_value=prepared),                     patch.object(direct.issuance, "receive", return_value=({}, b"{}", {})),                     patch.object(direct.local_auth, "authorize",
+            with patch.dict(os.environ, {"GITHUB_RUN_ID": "100", "GITHUB_STEP_SUMMARY": str(summary_path)}),                     patch.object(sys, "argv", cli_args),                     patch.object(direct, "same_run", return_value=context),                     patch.object(direct, "app_writer", return_value=WRITER),                     patch.object(direct, "execution_mode", return_value="ENFORCE"),                     patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY),                     patch.object(direct, "checked_plan", return_value=(record, record, None)),                     patch.object(direct.local_auth, "prepare", return_value=prepared),                     patch.object(direct.issuance, "receive", return_value=({}, b"{}", {})),                     patch.object(direct.local_auth, "authorize",
                                  return_value={"centralEvidence": central_evidence}),                     patch.object(direct.candidate, "propose_candidate") as propose_call:
                 self.assertEqual(direct.main(), 2)
                 propose_call.assert_not_called()
@@ -636,7 +678,7 @@ class FleetCandidate(TestCase):
                 self.assertFalse(origin_path.exists())
 
             # 2) Valid central binding succeeds and writes canonical JSON centralEvidence.
-            with patch.dict(os.environ, {"GITHUB_RUN_ID": "100", "GITHUB_STEP_SUMMARY": str(summary_path)}),                     patch.object(sys, "argv", cli_args),                     patch.object(direct, "same_run", return_value=context),                     patch.object(direct, "app_writer", return_value=WRITER),                     patch.object(direct, "execution_mode", return_value="ENFORCE"),                     patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY),                     patch.object(direct, "checked_plan", return_value=record),                     patch.object(direct, "read_api", return_value={"full_name": direct.receipt.BUILD, "id": 1406488805}),                     patch.object(direct.local_auth, "prepare", return_value=prepared),                     patch.object(direct.issuance, "receive", return_value=({}, b"{}", {})),                     patch.object(direct.local_auth, "authorize",
+            with patch.dict(os.environ, {"GITHUB_RUN_ID": "100", "GITHUB_STEP_SUMMARY": str(summary_path)}),                     patch.object(sys, "argv", cli_args),                     patch.object(direct, "same_run", return_value=context),                     patch.object(direct, "app_writer", return_value=WRITER),                     patch.object(direct, "execution_mode", return_value="ENFORCE"),                     patch.object(direct.local_auth_central, "load_policy", return_value=AUTHORITY_POLICY),                     patch.object(direct, "checked_plan", return_value=(record, record, None)),                     patch.object(direct, "read_api", return_value={"full_name": direct.receipt.BUILD, "id": 1406488805}),                     patch.object(direct.local_auth, "prepare", return_value=prepared),                     patch.object(direct.issuance, "receive", return_value=({}, b"{}", {})),                     patch.object(direct.local_auth, "authorize",
                                  return_value={"centralEvidence": central_evidence, "centralBinding": {"ticket": {}}}),                     patch.object(direct.candidate, "propose_candidate") as propose_call:
                 self.assertEqual(direct.main(), 0)
                 propose_call.assert_called_once()

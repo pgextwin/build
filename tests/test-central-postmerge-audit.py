@@ -976,6 +976,11 @@ class TestCentralPostmergeAudit(unittest.TestCase):
 
     # TC-21 (NP8-25): Origin author, marker, schedule run, artifact mismatches
     def test_tc21_np8_25_origin_denied(self):
+        # Normal evidence from one successful schedule Run binds Decision,
+        # Origin, writer job, and preserved artifacts into a single audit.
+        successful = audit.verify_central_candidate_postmerge(**_build_fixture())
+        self.assertEqual(successful["mainMergeSha"], AFTER_SHA)
+
         # Human author spoofing candidate PR
         fx = _build_fixture()
         fx["pr"]["user"] = {"login": "ShutenOishi", "type": "User", "id": 12345}
