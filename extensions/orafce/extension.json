@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "name": "orafce",
+  "upstream": {
+    "repository": "orafce/orafce",
+    "ref": "VERSION_4_17_3",
+    "version": "4.17.3",
+    "commit": "c03eefe5fcfe59c4a5b564676be3ffb33e191e5d"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "orafce.dll",
+        "destination": "lib/orafce.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "orafce.control",
+        "destination": "share/extension/orafce.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "orafce--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 42
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.asciidoc",
+        "destination": "UPSTREAM-README.asciidoc",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "4.17",
+    "packageInfo": [
+      "orafce Windows package",
+      "======================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "Upstream version:    {version}",
+      "SQL default_version: 4.17",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             Zero-Clause BSD; see LICENSE"
+    ]
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^VERSION_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  }
+}
