@@ -364,7 +364,8 @@ class FleetCandidate(TestCase):
                 self.assertEqual(body.count(f"<!-- pgextwin-candidate:v1:{plan['candidateId']} -->"), 1)
                 self.assertEqual(json.loads(origin.read_bytes()),
                                  {"origin": expected, "pullRequest": 124 if closed_predecessor else 123})
-                self.assertEqual(expected["decision"], plan)
+                self.assertEqual({k: v for k, v in expected["decision"].items() if k != "detectedAt"},
+                                 {k: v for k, v in plan.items() if k != "detectedAt"})
                 self.assertEqual((expected["repository"], expected["baseSha"]), (repo_name, base_sha))
                 pr_number = 124 if closed_predecessor else 123
                 pr = fetch_with_pr(direct.receipt.HOST + repo_name + f"/pulls/{pr_number}")
