@@ -145,7 +145,8 @@ def select(report, context):
 
 
 def checked_plan(report, context, repository, fetch=candidate.api, *,
-                 target_repository=None, manifest_path=MANIFEST, watch_path=WATCH):
+                 target_repository=None, manifest_path=MANIFEST, watch_path=WATCH,
+                 include_root=False):
     row, mode = target(report, context, repository, target_repository=target_repository)
     receipt.need(mode == "candidate", "proposals require a detected update in this run")
     effective_repo = target_repository or repository
@@ -173,7 +174,14 @@ def checked_plan(report, context, repository, fetch=candidate.api, *,
                      not item["pinOnly"] and not item["initialOnly"]
                      for item in record["updates"]),
                  "upstream update changed since the central scan")
-    return record
+    root_record = record
+    record, terminal_pr, _ = candidate._resolve_candidate(
+        record, effective_repo, fetch=fetch,
+        expected_writer=candidate.central_writer() if effective_repo == receipt.BUILD else
+        (origin.APP["slug"] + "[bot]", origin.APP["botUserId"]))
+    snapshot = (None if terminal_pr is None or terminal_pr.get("state") != "OPEN" else
+                {key: terminal_pr[key] for key in ("number", "headRefOid", "branch")})
+    return (record, root_record, snapshot) if include_root else record
 
 
 def propose(report, context, repository, record, writer, fetch=candidate.api, *,
@@ -198,9 +206,11 @@ def propose(report, context, repository, record, writer, fetch=candidate.api, *,
         local_auth_central.enforce_central_candidate(
             policy=effective_policy, now=checked_now, repository=effective_repo, extension=extension,
             registered_extensions=registered, branch=record.get("branch"),
-            expected_candidate_id=record.get("candidateId"), changes=planned_changes)
-    fresh = checked_plan(report, context, repository, fetch=fetch, target_repository=target_repository,
-                         manifest_path=manifest_path, watch_path=watch_path)
+            expected_candidate_id=record.get("candidateId"), changes=planned_changes,
+            allow_legacy_reuse=(record.get("branch") == "auto-candidate/" + str(record.get("candidateId"))))
+    fresh, root_decision, resolution_snapshot = checked_plan(
+        report, context, repository, fetch=fetch, target_repository=target_repository,
+        manifest_path=manifest_path, watch_path=watch_path, include_root=True)
     receipt.need({k: v for k, v in fresh.items() if k != "detectedAt"} ==
                  {k: v for k, v in record.items() if k != "detectedAt"},
                  "candidate plan changed before proposal")
@@ -285,7 +295,10 @@ def propose(report, context, repository, record, writer, fetch=candidate.api, *,
         emit("GITHUB_OUTPUT", "origin_artifact=" + origin.artifact_name(effective_repo, origin_record, pr["number"]))
 
     candidate.propose_candidate(record, manifest_path, effective_repo, watch_path, writer=writer, fetch=fetch,
-                                origin_body=origin_body, on_created=on_created, **writer_kwargs)
+                                origin_body=origin_body, on_created=on_created,
+                                root_decision=root_decision,
+                                authorized_resolution={"terminal_pr": resolution_snapshot},
+                                **writer_kwargs)
     if central and auth_evidence_path is not None:
         Path(auth_evidence_path).write_bytes(
             local_auth.verifier.canonical_json(auth_evidence["centralEvidence"]))

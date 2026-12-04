@@ -26,7 +26,7 @@ EXT={"schemaVersion":1,"name":"plpgsql_check","upstream":{"repository":"test/ext
 WATCH={"schemaVersion":1,"source":"github","repository":"test/ext","strategy":"github-releases","prereleases":False,"stableTagPattern":r"^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$"}
 POLICY={"schemaVersion":1,"enabled":True,"releasePolicy":"manual-only","workflow":"windows.yml"}
 
-APP_WRITER = ("pgextwin-fleet-candidate[bot]", 999001)
+APP_WRITER = c.central_writer()
 LOCAL_REPO = "pgextwin/plpgsql_check"
 CENTRAL_REPO = "pgextwin/build"
 CENTRAL_MANIFEST = Path("extensions/plpgsql_check/extension.json")
@@ -81,11 +81,14 @@ def list_pr(repo, branch, number=114, state="OPEN"):
 
 def rest_pr(repo, listed, writer):
     return {"number": listed["number"], "body": listed["body"],
+            "html_url": f"https://github.com/{repo}/pull/{listed['number']}",
             "state": "open" if listed["state"] == "OPEN" else "closed",
             "merged": listed["state"] == "MERGED", "draft": True,
             "user": {"type": "Bot", "login": writer[0], "id": writer[1]},
-            "head": {"ref": listed["headRefName"], "sha": listed["headRefOid"], "repo": {"full_name": repo}},
-            "base": {"ref": "main", "sha": "a" * 40, "repo": {"full_name": repo}}}
+            "head": {"ref": listed["headRefName"], "sha": listed["headRefOid"],
+                     "repo": {"full_name": repo, "id": 1405931353 if repo == CENTRAL_REPO else 101}},
+            "base": {"ref": "main", "sha": "a" * 40,
+                     "repo": {"full_name": repo, "id": 1405931353 if repo == CENTRAL_REPO else 101}}}
 
 
 def assert_no_writes_or_dispatch(calls):
@@ -211,6 +214,24 @@ def exercise_upstream_and_pr_lookup_outages():
                         return REGISTRY_RESPONSE
                     if outage == "tag" and "/git/ref/tags/" in url:
                         raise WatchError(outages["tag"])
+                    if style == "central" and "/pulls?state=all&sort=created&direction=asc&per_page=100&page=1" in url:
+                        if not api_available and lookup_phase == phase and outage == "list":
+                            raise WatchError(outages["list"])
+                        if not api_available and lookup_phase == phase and outage == "rest":
+                            listed = list_pr(repo, branch)
+                            return [{"number": listed["number"], "state": "open", "body": listed["body"],
+                                     "head": {"ref": branch, "sha": PR_HEAD,
+                                              "repo": {"full_name": repo, "id": 1405931353}},
+                                     "base": {"ref": "main", "sha": parent,
+                                              "repo": {"full_name": repo, "id": 1405931353}}}]
+                        return []
+                    if style == "central" and url.endswith("/pulls/114"):
+                        if not api_available and lookup_phase == phase and outage == "rest":
+                            raise WatchError(outages["rest"])
+                        listed = list_pr(repo, branch)
+                        detail = rest_pr(repo, listed, writer)
+                        detail["head"]["sha"] = PR_HEAD
+                        return detail
                     return fixture(url)
 
                 def execute(*args):
@@ -272,7 +293,10 @@ def exercise_upstream_and_pr_lookup_outages():
                     assert lookup_phase == phase, (repo, phase, outage, calls)
                     if phase != "post-push":
                         if phase == "initial":
-                            assert len(calls) == {"tag": 0, "list": 1, "rest": 2}[outage], (repo, outage, calls)
+                            if style == "central":
+                                assert calls == [], (repo, outage, calls)
+                            else:
+                                assert len(calls) == {"tag": 0, "list": 1, "rest": 2}[outage], (repo, outage, calls)
                         assert_no_writes_or_dispatch(calls)
                         assert manifest.read_bytes() == original
                         continue
@@ -291,9 +315,129 @@ def exercise_upstream_and_pr_lookup_outages():
                         f"refs/heads/{branch}:refs/remotes/origin/{branch}"]
                     assert not any(args[:2] == ("git", "push") for args in calls), calls
                     assert sum(args[:3] == ("gh", "pr", "create") for args in calls) == 1
-                    assert sum(args[:3] == ("gh", "workflow", "run") for args in calls) == 1
+                    assert sum(args[:3] == ("gh", "workflow", "run") for args in calls) == (
+                        0 if style == "central" else 1)
 
 
+def exercise_common_candidate_resolver():
+    """TC-17: complete REST pagination, strict detail binding, and predecessor outcomes."""
+    root = c.plan(EXT, WATCH, POLICY, fixture, branch_style="central")
+    writer = c.central_writer()
+    api = "https://api.github.com/repos/" + CENTRAL_REPO
+    list_prefix = api + "/pulls?state=all&sort=created&direction=asc&per_page=100&page="
+
+    def pr(number, candidate_id, *, style="central", state="open", merged=False, owner=CENTRAL_REPO,
+           sha=PR_HEAD):
+        branch = c.candidate_branch.format_branch(EXT["name"], candidate_id, style)
+        body = "<!-- " + c.MARKER_PREFIX + ":" + candidate_id + " -->"
+        repo = {"full_name": owner, "id": 1405931353 if owner == CENTRAL_REPO else 101}
+        return ({"number": number, "state": state, "body": body,
+                 "head": {"ref": branch, "sha": sha, "repo": repo},
+                 "base": {"ref": "main", "sha": "a" * 40,
+                          "repo": {"full_name": CENTRAL_REPO,
+                                   "id": 1405931353 if owner == CENTRAL_REPO else 101}}},
+                {"number": number, "state": state, "merged": merged, "body": body,
+                 "html_url": f"https://github.com/{CENTRAL_REPO}/pull/{number}",
+                 "user": {"type": "Bot", "login": writer[0], "id": writer[1]},
+                 "head": {"ref": branch, "sha": sha, "repo": repo},
+                 "base": {"ref": "main", "sha": "a" * 40,
+                          "repo": {"full_name": CENTRAL_REPO,
+                                   "id": 1405931353 if owner == CENTRAL_REPO else 101}}})
+
+    def run(pages, details):
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            if url.startswith(list_prefix):
+                page = int(url.rsplit("=", 1)[1])
+                value = pages.get(page, [])
+                if isinstance(value, BaseException):
+                    raise value
+                return value
+            number = int(url.rsplit("/", 1)[1])
+            value = details[number]
+            if isinstance(value, BaseException):
+                raise value
+            return value
+        return c.resolve_candidate(root, CENTRAL_REPO, fetch=fetch, expected_writer=writer), calls
+
+    # A candidate on page two is found; page one is still fetched exactly once.
+    listed, detail = pr(124, root["candidateId"])
+    page1 = [{"number": n, "state": "closed", "body": "unrelated",
+              "head": {"ref": "unrelated-" + str(n), "sha": PR_HEAD,
+                       "repo": {"full_name": CENTRAL_REPO}},
+              "base": {"ref": "main", "repo": {"full_name": CENTRAL_REPO}}}
+             for n in range(1, 101)]
+    resolved, calls = run({1: page1, 2: [listed]}, {124: detail})
+    assert resolved["candidateId"] == root["candidateId"] and resolved["branch"] == root["branch"]
+    assert calls[:2] == [list_prefix + "1", list_prefix + "2"]
+
+    # A full last page requires fetching the following empty page.
+    resolved, calls = run({1: page1}, {})
+    assert resolved["status"] == "candidate" and calls == [list_prefix + "1", list_prefix + "2"]
+
+    # Closed predecessor deterministically resolves to a new successor; merged is a schema-preserving no-op.
+    prev, prev_detail = pr(123, root["candidateId"], state="closed")
+    successor_id = c.regenerated_candidate_id(root["candidateId"], 123)
+    succ, succ_detail = pr(124, successor_id, state="open")
+    resolved, _ = run({1: [prev, succ]}, {123: prev_detail, 124: succ_detail})
+    assert resolved["candidateId"] == successor_id and resolved["branch"].endswith(successor_id)
+    merged, merged_detail = pr(125, root["candidateId"], state="closed", merged=True)
+    resolved, _ = run({1: [merged]}, {125: merged_detail})
+    assert resolved["status"] == "no-op" and "candidateId" not in resolved and resolved["updates"] == []
+
+    def denied(pages, details):
+        try:
+            run(pages, details)
+        except WatchError:
+            return
+        raise AssertionError("candidate resolver should fail closed")
+
+    denied({1: WatchError("HTTP 403")}, {})
+    denied({1: {"invalid": "json shape"}}, {})
+    duplicate = dict(page1[0], number=1)
+    denied({1: page1, 2: [duplicate]}, {})
+    legacy, legacy_detail = pr(126, root["candidateId"], style="legacy")
+    denied({1: [listed, legacy]}, {124: detail, 126: legacy_detail})
+    fork, fork_detail = pr(127, root["candidateId"], owner="other-owner/fork")
+    denied({1: [fork]}, {127: fork_detail})
+    bad_detail = dict(detail, head=dict(detail["head"], sha="0" * 40))
+    denied({1: [listed]}, {124: bad_detail})
+    denied({1: page1, 2: WatchError("HTTP 503")}, {124: detail})
+
+    with patch.object(c, "regenerated_candidate_id", return_value=root["candidateId"]):
+        denied({1: [prev]}, {123: prev_detail})
+    chain, chain_details, current_id = [], {}, root["candidateId"]
+    for number in range(130, 138):
+        item, item_detail = pr(number, current_id, state="closed")
+        chain.append(item)
+        chain_details[number] = item_detail
+        current_id = c.regenerated_candidate_id(current_id, number)
+    denied({1: chain}, chain_details)
+
+    # A post-authorization state change is observed on a fresh history read.
+    live_state = {"pr": prev, "detail": prev_detail}
+    def changing_fetch(url):
+        if url.startswith(list_prefix):
+            return [live_state["pr"]]
+        return live_state["detail"]
+    before = c.resolve_candidate(root, CENTRAL_REPO, fetch=changing_fetch, expected_writer=writer)
+    successor_id = c.regenerated_candidate_id(root["candidateId"], 123)
+    successor_item, successor_object = pr(124, successor_id, state="open")
+    live_state.update(pr=[prev, successor_item], detail={123: prev_detail, 124: successor_object})
+    def successor_fetch(url):
+        if url.startswith(list_prefix):
+            return live_state["pr"]
+        return live_state["detail"][int(url.rsplit("/", 1)[1])]
+    appeared_decision, appeared_pr, _ = c._resolve_candidate(
+        root, CENTRAL_REPO, fetch=successor_fetch, expected_writer=writer)
+    assert appeared_decision["candidateId"] == successor_id and appeared_pr["number"] == 124
+    merged_item, merged_object = pr(123, root["candidateId"], state="closed", merged=True)
+    live_state.update(pr=[merged_item], detail={123: merged_object})
+    after = c.resolve_candidate(root, CENTRAL_REPO, fetch=successor_fetch, expected_writer=writer)
+    assert before["candidateId"] == c.regenerated_candidate_id(root["candidateId"], 123)
+    assert after["status"] == "no-op"
+    print("TC-17 common resolver pagination, lineage, and fail-closed cases: PASS")
 def exercise_writer_identity_normalization():
     """TC-10 authenticates the GraphQL App author via the independent REST bot user."""
     record = c.plan(EXT, WATCH, POLICY, fixture, branch_style="central")
@@ -330,6 +474,11 @@ def exercise_writer_identity_normalization():
             listed = list_pr(CENTRAL_REPO, branch, state=state)
             listed["author"] = {"login": "app/pgextwin-fleet-candidate"}
             rest = rest_pr(CENTRAL_REPO, listed, APP_WRITER)
+            listed_rest = {"number": 114, "state": rest["state"], "body": listed["body"],
+                           "head": {"ref": branch, "sha": PR_HEAD,
+                                    "repo": {"full_name": CENTRAL_REPO, "id": 1405931353}},
+                           "base": {"ref": "main", "sha": rest["base"]["sha"],
+                                    "repo": {"full_name": CENTRAL_REPO, "id": 1405931353}}}
             if mutate:
                 mutate(rest)
             calls = []
@@ -364,7 +513,9 @@ def exercise_writer_identity_normalization():
                  patch.object(c, "repair_exact_bot_candidate_base_sync") as repair:
                 def task():
                     return c.propose_candidate(record, str(manifest), CENTRAL_REPO, str(watch),
-                                               writer=APP_WRITER, fetch=lambda url: REGISTRY_RESPONSE,
+                                               writer=APP_WRITER, fetch=lambda url: (
+                                                   [listed_rest] if "/pulls?state=all&" in url else
+                                                   rest if url.endswith("/pulls/114") else REGISTRY_RESPONSE),
                                                now=CENTRAL_TIME, auth_binding=central_auth_binding(record))
 
                 if name in INVALID_FETCHED_HEADS:
@@ -373,14 +524,13 @@ def exercise_writer_identity_normalization():
                     expect_fail(task)
                 else:
                     assert task() is None
-            assert calls[1] == ("gh", "api", f"repos/{CENTRAL_REPO}/pulls/114"), name
             if name in INVALID_FETCHED_HEADS:
-                assert_fetch_sha_rejected(calls, repair, branch, manifest, original)
+                assert_no_writes_or_dispatch(calls)
             elif mutate:
                 assert_no_writes_or_dispatch(calls)
                 assert manifest.read_bytes() == original, name
             else:
-                assert sum(args[:3] == ("gh", "workflow", "run") for args in calls) == 1, name
+                assert sum(args[:3] == ("gh", "workflow", "run") for args in calls) == 0, name
 
 
 def exercise_new_candidate_positive():
@@ -449,7 +599,11 @@ def exercise_central_proposal_guards():
             raise AssertionError(args)
 
         def task(candidate_record):
-            return c.propose_candidate(candidate_record, str(manifest), CENTRAL_REPO, str(watch), fetch=fixture,
+            def fetch(url):
+                if "/pulls?state=all&" in url:
+                    return []
+                return fixture(url)
+            return c.propose_candidate(candidate_record, str(manifest), CENTRAL_REPO, str(watch), fetch=fetch,
                                        now=CENTRAL_TIME, auth_binding=central_auth_binding(record))
 
         with patch.object(c, "execute", execute), \
@@ -470,6 +624,7 @@ def exercise_central_proposal_guards():
 def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
     """Drive a closed base, an open successor, and a second closed predecessor."""
     record = c.plan(EXT, WATCH, POLICY, fixture, branch_style=style)
+    initial_record = copy.deepcopy(record)
     original = copy.deepcopy(record)
     repository = CENTRAL_REPO if style == "central" else LOCAL_REPO
     writer = APP_WRITER
@@ -494,6 +649,8 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
         return origin_module.marker(origin_record)
     origin.side_effect = build_origin
     calls = []
+
+    rest_reads = []
     current_branch = None
     race_at = None
     rest_outage = False
@@ -572,15 +729,41 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
                 return ""
             raise AssertionError("unexpected command " + repr(args))
 
-        def task():
+        def task(candidate_record=record, root_decision=initial_record):
             nonlocal current_branch
             calls.clear()
+            rest_reads.clear()
             current_branch = None
             manifest.write_bytes(original_manifest)
             binding = {"auth_binding": central_auth_binding(record)} if style == "central" else {}
-            c.propose_candidate(record, str(manifest), repository, str(watch), str(policy),
-                                writer=writer, fetch=lambda url: REGISTRY_RESPONSE,
-                                origin_body=origin, on_created=created, now=CENTRAL_TIME, **binding)
+            def history_fetch(url):
+                if "/pulls?state=all&" in url:
+                    rest_reads.append(url)
+                    return [{"number": pr["number"], "state": "closed" if pr["state"] != "OPEN" else "open",
+                             "body": pr["body"],
+                             "head": {"ref": branch, "sha": head,
+                                      "repo": {"full_name": repository,
+                                               "id": 1405931353 if repository == CENTRAL_REPO else 101}},
+                             "base": {"ref": "main", "sha": parent,
+                                      "repo": {"full_name": repository,
+                                               "id": 1405931353 if repository == CENTRAL_REPO else 101}}
+                            } for branch, pr in prs.items()]
+                if "/pulls/" in url:
+                    rest_reads.append(url)
+                    number = int(url.rsplit("/", 1)[1])
+                    if rest_outage and number == 999:
+                        raise WatchError("competing PR REST API outage")
+                    pr = next(pr for pr in prs.values() if pr["number"] == number)
+                    detail = rest_pr(repository, pr, writer)
+                    detail["head"]["sha"] = head
+                    detail["base"]["sha"] = parent
+                    detail["user"] = rest_users.get(number, actor)
+                    return detail
+                return REGISTRY_RESPONSE
+            c.propose_candidate(candidate_record, str(manifest), repository, str(watch), str(policy),
+                                writer=writer, fetch=history_fetch,
+                                origin_body=origin, on_created=created, now=CENTRAL_TIME,
+                                root_decision=root_decision, **binding)
 
         def assert_new_proposal(predecessor, branch):
             parsed = parse_branch(branch, expected_extension=EXT["name"])
@@ -591,7 +774,8 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
             assert [args[-1] for args in calls if args[:2] == ("git", "ls-remote")] == ["refs/heads/" + branch]
             assert [args[-1] for args in calls if args[:2] == ("git", "push")] == [branch]
             assert sum(args[:3] == ("gh", "pr", "create") for args in calls) == 1
-            assert [args[-1] for args in calls if args[:3] == ("gh", "workflow", "run")] == [branch]
+            assert [args[-1] for args in calls if args[:3] == ("gh", "workflow", "run")] == (
+                [] if style == "central" else [branch])
             assert any(args[:2] == ("git", "commit") and candidate_marker(branch) in args[-1] for args in calls)
             assert prs[branch]["body"].startswith(candidate_marker(branch) + "\n")
             attested = origin_module.parse_marker(prs[branch]["body"])
@@ -608,14 +792,14 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
             assert record == original
 
         def assert_scanned(*candidate_branches):
-            expected = []
-            for candidate_branch in candidate_branches:
-                candidate_id = parse_branch(candidate_branch).candidate_id
-                expected.append(format_branch(EXT["name"], candidate_id, style))
-                if style == "central":
-                    expected.append(format_branch(EXT["name"], candidate_id, "legacy"))
-            assert [args[args.index("--head") + 1] for args in calls
-                    if args[:3] == ("gh", "pr", "list")] == expected
+            if style == "central":
+                assert len([url for url in rest_reads if "/pulls?state=all&" in url]) >= 1
+                assert all(url.endswith("page=1") for url in rest_reads if "/pulls?state=all&" in url)
+            else:
+                expected = [format_branch(EXT["name"], parse_branch(b).candidate_id, style)
+                            for b in candidate_branches]
+                assert [args[args.index("--head") + 1] for args in calls
+                        if args[:3] == ("gh", "pr", "list")] == expected
 
         with patch.dict(os.environ, {"RUNNER_TEMP": temp}), \
              patch.object(c, "execute", execute), patch.object(c, "peel_tag", return_value=SHA):
@@ -628,7 +812,6 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
                 task()
                 assert_scanned(base_branch)
                 assert_no_writes_or_dispatch(calls)
-                assert any(args[:3] == ("gh", "run", "list") and base_branch in args for args in calls)
                 assert alternate not in branches
 
                 branches.clear()
@@ -636,10 +819,8 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
                 assert_no_writes_or_dispatch(calls)
 
                 prs[base_branch]["state"] = "MERGED"
-                task()
-                assert_scanned(base_branch)
+                expect_fail(task, "candidate resolution changed after authorization")
                 assert_no_writes_or_dispatch(calls)
-                assert all(args[0] == "gh" for args in calls) and len(calls) == 3
 
                 prs[alternate] = listed_pr(alternate, 999, "OPEN")
                 expect_fail(task)
@@ -650,10 +831,9 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
                 prs[base_branch]["state"] = "CLOSED"
                 successor_id = c.regenerated_candidate_id(record["candidateId"], prs[base_branch]["number"])
                 successor = format_branch(EXT["name"], successor_id, "central")
-                expect_fail(task, "RUN_CLAIM_CHANGE_BINDING_MISMATCH")
-                assert_scanned(base_branch, successor)
+                successor_decision = {**record, "candidateId": successor_id, "branch": successor}
+                expect_fail(lambda: task(successor_decision, record), "RUN_CLAIM_CHANGE_BINDING_MISMATCH")
                 assert_no_writes_or_dispatch(calls)
-                assert all(args[0] == "gh" for args in calls), calls
                 assert manifest.read_bytes() == original_manifest
                 assert branches == set() and dispatched == set()
                 origin.assert_not_called()
@@ -704,14 +884,14 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
                 prs.clear()
                 branches.clear()
                 race_at = "pre-write"
-                expect_fail(task, "candidate PR appeared before creating its branch")
+                expect_fail(task, "candidate PR appeared or lineage changed before PR creation")
                 assert_scanned(record["branch"], record["branch"])
                 assert_no_writes_or_dispatch(calls)
                 assert manifest.read_bytes() == original_manifest
 
                 # After a push, a competing legacy PR or an outage verifying it blocks creation and dispatch.
                 race_at = "post-push"
-                for rest_outage, message in ((False, "candidate PR appeared while preparing its branch"),
+                for rest_outage, message in ((False, "candidate PR appeared or lineage changed before PR creation"),
                                              (True, "competing PR REST API outage")):
                     prs.clear()
                     branches.clear()
@@ -792,6 +972,19 @@ def exercise_central_enforcement_diff(*, reuse):
     ]
     calls = []
 
+    def resolver_fetch(url):
+        if "/pulls?state=all&" in url:
+            if not reuse:
+                return []
+            return [{"number": 114, "state": "open", "body": listed["body"],
+                     "head": {"ref": legacy_branch, "sha": PR_HEAD,
+                              "repo": {"full_name": CENTRAL_REPO, "id": 1405931353}},
+                     "base": {"ref": "main", "sha": "a" * 40,
+                              "repo": {"full_name": CENTRAL_REPO, "id": 1405931353}}}]
+        if url.endswith("/pulls/114"):
+            return rest_pr(CENTRAL_REPO, listed, APP_WRITER)
+        return REGISTRY_RESPONSE
+
     def execute(*args):
         calls.append(args)
         if args == diff:
@@ -823,7 +1016,7 @@ def exercise_central_enforcement_diff(*, reuse):
             CENTRAL_MANIFEST.write_bytes(original)
             expect_fail(lambda: c.propose_candidate(
                 record, own, CENTRAL_REPO, "watch.json", writer=APP_WRITER,
-                fetch=lambda url: REGISTRY_RESPONSE, now=CENTRAL_TIME,
+                fetch=resolver_fetch, now=CENTRAL_TIME,
                 auth_binding=central_auth_binding(record)), code)
             assert calls.count(diff) == 1 and calls[-1] == diff
             if reuse:
@@ -920,6 +1113,7 @@ def main():
     pinned_pg=c.apply(per,baseline_pg)
     assert all(v["commit"]==SHA for v in pinned_pg["upstream"]["perPostgresql"].values())
     exercise_proposer_safety()
+    exercise_common_candidate_resolver()
     exercise_upstream_and_pr_lookup_outages()
     exercise_writer_identity_normalization()
     exercise_new_candidate_positive()

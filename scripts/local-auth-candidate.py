@@ -235,13 +235,17 @@ def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now
     candidate_policy = _require_fleet_candidate_allowed(registry, extension_obj, watch)
     plan = candidate.plan(extension_obj, watch, candidate_policy, fetch=fetch,
                           lifecycle=candidate.read(ROOT / LIFECYCLE), branch_style=branch_style)
+    plan = candidate.resolve_candidate(
+        plan, repository, fetch=fetch, expected_writer=candidate.central_writer())
     need(plan["status"] == "candidate" and plan["updates"] and all(
         not update["pinOnly"] and not update["initialOnly"] for update in plan["updates"]),
         "STABLE_UPDATE_REQUIRED")
     if is_central:
         local_auth_central.enforce_central_candidate(
             policy=policy, repository=repository, extension=extension, registered_extensions=registered,
-            branch=plan["branch"], expected_candidate_id=plan["candidateId"], changes=planned_changes, now=now)
+            branch=plan["branch"], expected_candidate_id=plan["candidateId"], changes=planned_changes, now=now,
+            allow_legacy_reuse=candidate_branch.parse_branch(
+                plan["branch"], expected_extension=extension).style == "legacy")
     updated = candidate.apply(extension_obj, plan, pin_remaining=True, fetch=fetch)
     sources = versioned_sources(updated, repository, target_sha, fetch, now,
                                 extension_name=extension if is_central else None)
