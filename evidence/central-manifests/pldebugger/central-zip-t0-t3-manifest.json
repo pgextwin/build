@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 42223,
+        "catalogCommit": "d6450a760d7a0aae7e11bef47da40f292ece891b",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pldebugger-v1.11-pg15-windows-x64.zip",
+        "sha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pldebugger",
+      "fileName": "pldebugger-v1.11-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+          "size": 42223,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+          "size": 42223,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+          "size": 42223,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 833541552,
+        "assetName": "pldebugger-v1.11-pg15-windows-x64.zip",
+        "assetSha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+        "assetSize": 42223,
+        "publishedAt": "2026-12-04T19:00:52Z",
+        "releaseId": 469589422,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1",
+        "tag": "pldebugger/v1.11-windows.1"
+      },
+      "sha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+      "size": 42223
+    },
+    {
+      "cliReceipt": {
+        "bytes": 42232,
+        "catalogCommit": "d6450a760d7a0aae7e11bef47da40f292ece891b",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pldebugger-v1.11-pg16-windows-x64.zip",
+        "sha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pldebugger",
+      "fileName": "pldebugger-v1.11-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+          "size": 42232,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+          "size": 42232,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+          "size": 42232,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 833541594,
+        "assetName": "pldebugger-v1.11-pg16-windows-x64.zip",
+        "assetSha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+        "assetSize": 42232,
+        "publishedAt": "2026-12-04T19:00:52Z",
+        "releaseId": 469589422,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1",
+        "tag": "pldebugger/v1.11-windows.1"
+      },
+      "sha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+      "size": 42232
+    },
+    {
+      "cliReceipt": {
+        "bytes": 42250,
+        "catalogCommit": "d6450a760d7a0aae7e11bef47da40f292ece891b",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pldebugger-v1.11-pg17-windows-x64.zip",
+        "sha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pldebugger",
+      "fileName": "pldebugger-v1.11-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+          "size": 42250,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+          "size": 42250,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+          "size": 42250,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 833541611,
+        "assetName": "pldebugger-v1.11-pg17-windows-x64.zip",
+        "assetSha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+        "assetSize": 42250,
+        "publishedAt": "2026-12-04T19:00:52Z",
+        "releaseId": 469589422,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1",
+        "tag": "pldebugger/v1.11-windows.1"
+      },
+      "sha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+      "size": 42250
+    },
+    {
+      "cliReceipt": {
+        "bytes": 42329,
+        "catalogCommit": "d6450a760d7a0aae7e11bef47da40f292ece891b",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pldebugger-v1.11-pg18-windows-x64.zip",
+        "sha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pldebugger",
+      "fileName": "pldebugger-v1.11-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+          "size": 42329,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+          "size": 42329,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+          "size": 42329,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 833541637,
+        "assetName": "pldebugger-v1.11-pg18-windows-x64.zip",
+        "assetSha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+        "assetSize": 42329,
+        "publishedAt": "2026-12-04T19:00:52Z",
+        "releaseId": 469589422,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1",
+        "tag": "pldebugger/v1.11-windows.1"
+      },
+      "sha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+      "size": 42329
+    },
+    {
+      "cliReceipt": {
+        "bytes": 42316,
+        "catalogCommit": "d6450a760d7a0aae7e11bef47da40f292ece891b",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pldebugger-v1.11-pg19-windows-x64.zip",
+        "sha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pldebugger",
+      "fileName": "pldebugger-v1.11-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+          "size": 42316,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+          "size": 42316,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pldebugger",
+          "fileName": "pldebugger-v1.11-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+          "size": 42316,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 833541653,
+        "assetName": "pldebugger-v1.11-pg19-windows-x64.zip",
+        "assetSha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+        "assetSize": 42316,
+        "publishedAt": "2026-12-04T19:00:52Z",
+        "releaseId": 469589422,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1",
+        "tag": "pldebugger/v1.11-windows.1"
+      },
+      "sha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+      "size": 42316
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pldebugger",
+  "od01Tag": "pldebugger/v1.11-windows.1",
+  "protectedMainSha": "52e028e2a7334912d88b1466a7e705b989d89f13",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 47398758315,
+  "stageStatus": "COMPLETE_T0_T3"
+}
