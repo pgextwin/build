@@ -3,7 +3,7 @@
   "verificationId": "ADD-C2-01",
   "title": "ps1/Python central receipt binding parity (orafce + 22-extension cohort)",
   "extension": "orafce",
-  "measuredAt": "2026-12-04T17:32:00+09:00",
+  "measuredAt": "2026-12-04T17:52:48+09:00",
   "inputs": {
     "buildMain": "5c21e7b334cf002e1d0a14d2389d568f9cc7063d",
     "catalogCommitFeed": "c7db274cbd50521af2eecba651ba6cfff0499dac",
@@ -69,35 +69,35 @@
     "verifierCatalogPr": 604
   },
   "implementations": {
-    "ps1": "NOT EXECUTED IN THIS ENVIRONMENT (pwsh unavailable in Gemini Task Linux VM). Muse will execute catalog scripts/check-cli-signed-feed-receipt.ps1 locally against DOWNLOAD-INFO.json and the 22-extension combined manifest to verify and update this evidence before merge.",
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, harness ~/workspace/f3a-19/formal-add-c2-01/run_parity.py; -CentralManifestPath = combined 22-extension manifest).",
     "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed live in this environment against catalog main c7db274cbd50521af2eecba651ba6cfff0499dac (post-PR #604 unified commit-binding semantics), orafce single manifest, and real V-09 Run 47294319794 DOWNLOAD-INFO.json on 2026-12-04."
   },
   "cases": [
     {
       "id": "normal",
       "mutation": "none (real DOWNLOAD-INFO.json + completed 22-extension manifest)",
-      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (carried expectation from executed pg_cron PR #847 / pg_ivm PR #848: PASS)",
+      "ps1": "PASS",
       "python": "PASS"
     },
     {
       "id": "sha-mismatch",
       "mutation": "orafce pg17 receipt row sha256 set to 64 zeros",
-      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (carried expectation from executed pg_cron PR #847 / pg_ivm PR #848: FAIL on sha256/bytes mismatch)",
+      "ps1": "FAIL: Central ledger and receipt asset differ for orafce|17",
       "python": "FAIL: [C2_RECEIPT_BINDING_MISMATCH] DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('orafce', '17', 'orafce-VERSION_4_17_3-pg17-windows-x64.zip')"
     },
     {
       "id": "count-shortage",
       "mutation": "orafce pg19 receipt row removed, zipCount set to 126",
-      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (carried expectation from executed pg_cron PR #847 / pg_ivm PR #848: FAIL on cohort/count mismatch)",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
       "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt rows for 'orafce' (4) != manifest entries (5)"
     },
     {
       "id": "commit-mismatch",
       "mutation": "orafce pg15 receipt row catalogCommit set to 40 zeros",
-      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (carried expectation from executed pg_cron PR #847 / pg_ivm PR #848 + catalog PR #604: FAIL on catalogCommit mismatch)",
+      "ps1": "FAIL: Receipt row catalogCommit mismatch for orafce|15",
       "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '0000000000000000000000000000000000000000' != 'c7db274cbd50521af2eecba651ba6cfff0499dac'"
     }
   ],
-  "parity": "Python 4/4 executed (1 PASS + 3 FAIL); ps1 pending local execution by Muse (expected 4/4 parity carried from executed pg_cron PR #847 / pg_ivm PR #848, not yet executed here)",
-  "conclusion": "PENDING_MUSE_PS1_EXECUTION (Python 4/4 verified; provisional ADD-C2-01 PASS expectation carried from executed pg_cron PR #847 and pg_ivm PR #848 pending Muse local ps1 harness run)"
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
 }
