@@ -57,8 +57,8 @@
     }
   },
   "implementations": {
-    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (executed in-browser as a faithful translation of the script; pwsh 7.4.6 not available in this environment, -Source b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json)",
-    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (executed in-browser as a faithful translation of the function; CPython not available in this environment, catalog main 8fb238d, catalog_commit b57cd594, 18 extensions: pg_permissions/pg_bigm/pgaudit/pg_track_settings/pgtap/pg_profile/hypopg/pg_wait_sampling/pg_failover_slots/wal2json/set_user/pg_show_plans/pg_qualstats/odbc_fdw/pg_squeeze/pg_partman/pg_variables/pg_store_plans, release_obj = live GitHub Releases 462783188/462931051/463173209/464274665/464430880/464639831/464755956/464892159/465113348/465550694/465564019/465606451/465588818/466454948/466983347/467134545/467497721/467591991)"
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, fleet re-execution harness ~/workspace/addc201-fleet-recheck/recheck.py, catalog verifier post-PR #604; -Source b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e, -CentralManifestPath = combined 18-extension manifest at build main 3a26608d8fc9a43f591e5ecbbf4c7ffba3f94268). Real execution confirmed the recorded conclusions 4/4 (1 PASS + 3 FAIL); supersedes the earlier in-browser translation description.",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed locally by Muse (2026-12-04, fleet re-execution harness ~/workspace/addc201-fleet-recheck/recheck.py, catalog verifier post-PR #604) against the pg_variables single manifest at build main 3a26608d8fc9a43f591e5ecbbf4c7ffba3f94268, ledger at catalog commit b57cd594539c1bfaf3a2cb0c8d27f186fec7b11e, and real V-09 Run 47101235272 DOWNLOAD-INFO.json. Real execution confirmed the recorded conclusions 4/4 (1 PASS + 3 FAIL); supersedes the earlier in-browser translation description."
   },
   "cases": [
     {
