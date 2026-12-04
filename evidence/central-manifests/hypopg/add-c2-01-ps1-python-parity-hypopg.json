@@ -3,7 +3,7 @@
   "verificationId": "ADD-C2-01",
   "title": "ps1/Python central receipt binding parity (hypopg + 8-extension cohort)",
   "extension": "hypopg",
-  "measuredAt": "2026-12-02T00:19:45+09:00",
+  "measuredAt": "2026-12-04T12:54:47+09:00",
   "inputs": {
     "catalogCommitFeed": "04a85da7bf3680c42b1adefce5760616b717dd95",
     "catalogMain": "04a85da7bf3680c42b1adefce5760616b717dd95",
@@ -47,35 +47,35 @@
     }
   },
   "implementations": {
-    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (run locally, pwsh 7.4.6, -Source 04a85da7bf3680c42b1adefce5760616b717dd95, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json)",
-    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (catalog main 04a85da7, 8 extensions pg_permissions/pg_bigm/pgaudit/pg_track_settings/pgtap/pg_profile/hypopg/pg_wait_sampling, release_obj = live GitHub Releases 462783188/462931051/463173209/464274665/464430880/464639831/464755956/464892159)"
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, fleet re-execution harness ~/workspace/addc201-fleet-recheck/recheck.py, catalog verifier post-PR #604; -Source 04a85da7bf3680c42b1adefce5760616b717dd95 — the feed commit the V-09 receipt was built against — -CentralManifestPath = combined 8-extension manifest at build main 5bd401411d5bb79697dc4ea9341098f80e41586e). Real results: normal PASS; sha-mismatch / count-shortage / zipcount-mismatch FAIL.",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed locally by Muse (2026-12-04, same fleet re-execution harness; catalog_commit = the single manifest's own cliReceipt.catalogCommit 19b5f2a5fc823f989a221f06efe5527bf266d15b, ledger at that commit). Real result: normal FAIL ([C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '04a85da7bf3680c42b1adefce5760616b717dd95' != '19b5f2a5fc823f989a221f06efe5527bf266d15b'). The previously recorded python PASS was a hand translation and could not have come from a real verifier run: no single catalog_commit satisfies both verifiers on these historical artifacts (see conclusion)."
   },
   "cases": [
     {
       "id": "normal",
       "mutation": "none (real DOWNLOAD-INFO.json + completed 8-extension manifest)",
       "ps1": "PASS",
-      "python": "PASS"
+      "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '04a85da7bf3680c42b1adefce5760616b717dd95' != '19b5f2a5fc823f989a221f06efe5527bf266d15b'"
     },
     {
       "id": "sha-mismatch",
-      "mutation": "hypopg pg17 receipt row sha256 first hex char flipped",
-      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for hypopg|17",
-      "python": "FAIL: hypopg: C2_RECEIPT_BINDING_MISMATCH (DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('hypopg', '17', 'hypopg-1.4.5-pg17-windows-x64.zip'))"
+      "mutation": "hypopg pg17 receipt row sha256 set to 64 zeros",
+      "ps1": "FAIL: Central ledger and receipt asset differ for hypopg|17",
+      "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '04a85da7bf3680c42b1adefce5760616b717dd95' != '19b5f2a5fc823f989a221f06efe5527bf266d15b' (commit check fires before the sha comparison)"
     },
     {
       "id": "count-shortage",
       "mutation": "hypopg pg19 receipt row removed, zipCount set to 126",
       "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
-      "python": "FAIL: hypopg: C2_RECEIPT_COUNT_MISMATCH (Receipt rows for 'hypopg' (4) != manifest entries (5))"
+      "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt rows for 'hypopg' (4) != manifest entries (5)"
     },
     {
       "id": "zipcount-mismatch",
       "mutation": "receipt zipCount set to 999, packages unchanged (127)",
       "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
-      "python": "FAIL: pg_permissions: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_bigm: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgaudit: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_track_settings: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgtap: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_profile: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); hypopg: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_wait_sampling: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length)"
+      "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt zipCount (999) does not match packages length"
     }
   ],
-  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
-  "conclusion": "ADD-C2-01 PASS"
+  "parity": "3/4 conclusions match (normal case diverges: ps1 PASS / python FAIL — historical cross-artifact binding gap, see conclusion)",
+  "conclusion": "ADD-C2-01 NOT CLEANLY PASSABLE ON THE HISTORICAL ARTIFACTS — closed record-only by owner decision A (2026-12-04; no Phase B redo). Cause: Phase A ran between two catalog merges — the single manifest binds cliReceipt.catalogCommit 19b5f2a5fc823f989a221f06efe5527bf266d15b (hypopg's own D1 merge, catalog PR #586) while the V-09 receipt rows bind catalogCommit 04a85da7bf3680c42b1adefce5760616b717dd95 (the later pg_wait_sampling D1 merge, catalog PR #587) — so the ps1 (feed commit) passes the normal case while the python verifier (manifest commit) fails it with C2_CATALOG_COMMIT_MISMATCH. The gap is historical, not live: the current combined manifest binds hypopg to 6fec8e93 (pg_ivm D1 merge)."
 }

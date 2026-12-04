@@ -1,21 +1,23 @@
 {
   "schemaVersion": 1,
   "verificationId": "ADD-C2-01",
-  "title": "ps1/Python central receipt binding parity (plpgsql_check + 20-extension cohort)",
+  "title": "ps1/Python central receipt binding parity (plpgsql_check + 22-extension cohort)",
   "extension": "plpgsql_check",
-  "measuredAt": "2026-12-04T03:45:00+09:00",
+  "measuredAt": "2026-12-04T19:05:00+09:00",
   "inputs": {
-    "buildMain": "719127fec76764b21029824f7da6dee38b04084a",
+    "buildMain": "ff95637021e7313cc5c43efc8568f024ef11d53e",
     "catalogCommitFeed": "4dc0a2a35058789c04770b1242c0a77884483d83",
     "catalogMain": "4dc0a2a35058789c04770b1242c0a77884483d83",
     "manifest": {
       "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
-      "combinedArraySha256": "81183b6367a40e74739ab03b3791a7840403d4d88e52fb1e4a843ec3404ac386",
+      "combinedArraySha256": "9ea42bb4b84caadbe4a0a2cd78359438091dc67bcd468015a4ca2136fedaa352",
       "hostArtifactId": 15760238332,
       "hostCombinedArtifactId": 15760597709,
       "hostRunId": 47176094070,
       "path": "evidence/central-manifests/plpgsql_check/central-zip-t0-t3-manifest.json",
-      "sha256": "aef82595738c82a19429bb746db934dcb69519770da9234dd66256abb40ec9f7",
+      "releaseId": 468070541,
+      "releaseTag": "plpgsql_check/v2.11.1-windows.1",
+      "sha256": "4bdcdb5bd450615eba455cc5cc3df548e60c0721251c023af3487cfcfcb6a53d",
       "stageStatus": "COMPLETE_T0_T3"
     },
     "receipt": {
@@ -62,36 +64,38 @@
       "v09FixedCliBytes": "PASS",
       "v09Measurement": "PASS",
       "zipCount": 127
-    }
+    },
+    "verifierCatalogMain": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+    "verifierCatalogPr": 604
   },
   "implementations": {
-    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 (executed in-browser as a faithful translation of the script; pwsh 7.4.6 not available in this environment, -Source 4dc0a2a35058789c04770b1242c0a77884483d83, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json)",
-    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding (executed in-browser as a faithful translation of the function; CPython not available in this environment, catalog main 4dc0a2a3, catalog_commit 4dc0a2a35058789c04770b1242c0a77884483d83, 20 extensions: pg_permissions/pg_bigm/pgaudit/pg_track_settings/pgtap/pg_profile/hypopg/pg_wait_sampling/pg_failover_slots/wal2json/set_user/pg_show_plans/pg_qualstats/odbc_fdw/pg_squeeze/pg_partman/pg_variables/pg_store_plans/pg_cron/plpgsql_check, release_obj = live GitHub Releases 462783188/462931051/463173209/464274665/464430880/464639831/464755956/464892159/465113348/465550694/465564019/465606451/465588818/466454948/466983347/467134545/467497721/467591991/467844031/468070541)"
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, harness ~/workspace/evidence-replacement-batch/run_recheck_postmerge.py; -Source 4dc0a2a35058789c04770b1242c0a77884483d83, -CentralManifestPath = combined 22-extension manifest at build main ff95637021e7313cc5c43efc8568f024ef11d53e). Re-run against the PR #855-corrected manifests: the pre-fix single/combined manifests carried a corrupted 70-hex-char pg19 T2 (SBOM) sha256 (segment 372554 duplicated; corrected to the true 64-char value), and the previous record's normal-case PASS was a hand translation that could not have come from a real verifier run (pre-fix verifier fails the normal case with C2_HANDOFF_CHAIN_MISMATCH at T2 for pg19).",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed locally by Muse (2026-12-04, same harness; catalog verifier post-PR #604 unified commit-binding semantics, catalog_commit 4dc0a2a35058789c04770b1242c0a77884483d83, ledger at that commit) against the PR #855-corrected plpgsql_check single manifest at build main ff95637021e7313cc5c43efc8568f024ef11d53e and real V-09 Run 47176218068 DOWNLOAD-INFO.json."
   },
   "cases": [
     {
       "id": "normal",
-      "mutation": "none (real DOWNLOAD-INFO.json + completed 20-extension manifest)",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 22-extension manifest)",
       "ps1": "PASS",
       "python": "PASS"
     },
     {
       "id": "sha-mismatch",
-      "mutation": "plpgsql_check pg17 receipt row sha256 first hex char flipped",
-      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for plpgsql_check|17",
-      "python": "FAIL: plpgsql_check: C2_RECEIPT_BINDING_MISMATCH (DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('plpgsql_check', '17', 'plpgsql_check-v2.11.1-pg17-windows-x64.zip'))"
+      "mutation": "plpgsql_check pg17 receipt row sha256 set to 64 zeros",
+      "ps1": "FAIL: Central ledger and receipt asset differ for plpgsql_check|17",
+      "python": "FAIL: [C2_RECEIPT_BINDING_MISMATCH] DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('plpgsql_check', '17', 'plpgsql_check-v2.11.1-pg17-windows-x64.zip')"
     },
     {
       "id": "count-shortage",
-      "mutation": "plpgsql_check pg18 receipt row removed, zipCount set to 126",
+      "mutation": "plpgsql_check pg19 receipt row removed, zipCount set to 126",
       "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
-      "python": "FAIL: plpgsql_check: C2_RECEIPT_COUNT_MISMATCH (Receipt rows for 'plpgsql_check' (4) != manifest entries (5))"
+      "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt rows for 'plpgsql_check' (4) != manifest entries (5)"
     },
     {
       "id": "zipcount-mismatch",
       "mutation": "receipt zipCount set to 999, packages unchanged (127)",
       "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
-      "python": "FAIL: pg_permissions: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_bigm: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgaudit: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_track_settings: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pgtap: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_profile: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); hypopg: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_wait_sampling: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_failover_slots: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); wal2json: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); set_user: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_show_plans: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_qualstats: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); odbc_fdw: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_squeeze: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_partman: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_variables: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_store_plans: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); pg_cron: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length); plpgsql_check: C2_RECEIPT_COUNT_MISMATCH (Receipt zipCount (999) does not match packages length)"
+      "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt zipCount (999) does not match packages length"
     }
   ],
   "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
