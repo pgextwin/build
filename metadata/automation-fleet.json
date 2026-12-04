@@ -199,7 +199,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pldebugger 1.10 own-build registration for PG15 through PG18 with the Artistic-2.0 license and upstream copyright notice."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_wait_sampling",
