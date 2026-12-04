@@ -4,7 +4,7 @@
     Builds the plpgsql_check Windows package for one PostgreSQL major.
 
 .DESCRIPTION
-    Builds upstream plpgsql_check v2.11.1 (commit 08fe12edb7a2ea4de15a43722729948414fce136)
+    Builds upstream plpgsql_check v2.11.3 (commit e4ac8784f36d9a5730dc014d75e222130c3e2441)
     with MSVC x64 and the pinned Meson 1.8.3 and Ninja 1.11.1.4 installed
     from PyPI, following the upstream Meson route
     (python -m mesonbuild.mesonmain setup --buildtype release --backend ninja,
@@ -52,9 +52,9 @@ $ErrorActionPreference = 'Stop'
 
 $script:PinnedName = 'plpgsql_check'
 $script:PinnedUpstreamRepository = 'okbob/plpgsql_check'
-$script:PinnedUpstreamRef = 'v2.11.1'
-$script:PinnedUpstreamVersion = '2.11.1'
-$script:PinnedUpstreamCommit = '08fe12edb7a2ea4de15a43722729948414fce136'
+$script:PinnedUpstreamRef = 'v2.11.3'
+$script:PinnedUpstreamVersion = '2.11.3'
+$script:PinnedUpstreamCommit = 'e4ac8784f36d9a5730dc014d75e222130c3e2441'
 $script:PinnedSqlVersion = '2.11'
 $script:MesonVersion = '1.8.3'
 $script:NinjaVersion = '1.11.1.4'
@@ -232,8 +232,8 @@ function Test-ModuleMagicAndInit {
     if ($content -notmatch '"plpgsql_check"') {
         Fail 'The module name "plpgsql_check" was not found in the PG_MODULE_MAGIC block in src/plpgsql_check.c.'
     }
-    if ($content -notmatch '"2\.11\.1"') {
-        Fail 'The module version "2.11.1" was not found in the PG_MODULE_MAGIC block in src/plpgsql_check.c.'
+    if ($content -notmatch '"2\.11\.3"') {
+        Fail 'The module version "2.11.3" was not found in the PG_MODULE_MAGIC block in src/plpgsql_check.c.'
     }
     if ($content -notmatch 'void\s+_PG_init\s*\(') {
         Fail '_PG_init was not found in src/plpgsql_check.c.'
@@ -474,4 +474,4 @@ finally {
     }
 }
 
-Write-Host "Built plpgsql_check 2.11.1 for PostgreSQL $PostgreSqlMajor."
+Write-Host "Built plpgsql_check 2.11.3 for PostgreSQL $PostgreSqlMajor."
