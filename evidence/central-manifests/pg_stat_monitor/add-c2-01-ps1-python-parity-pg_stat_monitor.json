@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (pg_stat_monitor + 23-extension cohort)",
+  "extension": "pg_stat_monitor",
+  "measuredAt": "2026-12-04T23:52:00+09:00",
+  "inputs": {
+    "buildMain": "ceb92b4757c0d278c292762ef89110fa0a81548d",
+    "catalogCommitFeed": "0a2769ff6cd15d40995ff751ad23c6832094b2fa",
+    "catalogMain": "0a2769ff6cd15d40995ff751ad23c6832094b2fa",
+    "manifest": {
+      "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+      "combinedArraySha256": "769c2a83c705ffd383030273da43c767d2a673b0b2ef6d7ca5dd8890aa0a1422",
+      "hostArtifactId": 15852877006,
+      "hostCombinedArtifactId": 15853167123,
+      "hostRunId": 47356012684,
+      "path": "evidence/central-manifests/pg_stat_monitor/central-zip-t0-t3-manifest.json",
+      "releaseId": 469163573,
+      "releaseTag": "pg_stat_monitor/v2.4.1-windows.1",
+      "sha256": "3fa34c17848b4c15be3b3f1a03d790b87480639070f6bd6043a40155af6564ab",
+      "stageStatus": "COMPLETE_T0_T3"
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "artifactId": 15852227974,
+      "hypopgRows": 5,
+      "odbcFdwRows": 5,
+      "orafceRows": 5,
+      "packages": 127,
+      "pgBigmRows": 5,
+      "pgCronRows": 5,
+      "pgFailoverSlotsRows": 4,
+      "pgHintPlanRows": 5,
+      "pgIvmRows": 5,
+      "pgPartmanRows": 5,
+      "pgPermissionsRows": 5,
+      "pgProfileRows": 5,
+      "pgQualstatsRows": 5,
+      "pgRepackRows": 5,
+      "pgShowPlansRows": 5,
+      "pgSqueezeRows": 5,
+      "pgStatMonitorRows": 5,
+      "pgStorePlansRows": 4,
+      "pgTrackSettingsRows": 5,
+      "pgVariablesRows": 4,
+      "pgWaitSamplingRows": 5,
+      "pgauditRows": 5,
+      "pgtapRows": 5,
+      "pldebuggerRows": 5,
+      "plpgsqlCheckRows": 5,
+      "setUserRows": 5,
+      "sourceRunId": 47357214644,
+      "wal2jsonRows": 5,
+      "zipCount": 127
+    },
+    "v09Run": {
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "0a2769ff6cd15d40995ff751ad23c6832094b2fa",
+      "conclusion": "success",
+      "extensionCount": 26,
+      "receiptArtifactId": 15852227974,
+      "runId": 47357214644,
+      "summaryArtifactId": 15853301167,
+      "v09FixedCliBytes": "PASS",
+      "v09Measurement": "PASS",
+      "zipCount": 127
+    },
+    "verifierCatalogMain": "0a2769ff6cd15d40995ff751ad23c6832094b2fa",
+    "verifierCatalogPr": 604
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, harness ~/workspace/f3a-20/formal-add-c2-01/run_parity.py; -CentralManifestPath = combined 23-extension manifest).",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed live in this environment against catalog main 0a2769ff6cd15d40995ff751ad23c6832094b2fa (post-PR #604 unified commit-binding semantics), pg_stat_monitor single manifest, and real V-09 Run 47357214644 DOWNLOAD-INFO.json on 2026-12-04."
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 23-extension manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "pg_stat_monitor pg17 receipt row sha256 set to 64 zeros",
+      "ps1": "FAIL: Central ledger and receipt asset differ for pg_stat_monitor|17",
+      "python": "FAIL: [C2_RECEIPT_BINDING_MISMATCH] DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('pg_stat_monitor', '17', 'pg_stat_monitor-2.4.1-pg17-windows-x64.zip')"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "pg_stat_monitor pg19 receipt row removed, zipCount set to 126",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt rows for 'pg_stat_monitor' (4) != manifest entries (5)"
+    },
+    {
+      "id": "commit-mismatch",
+      "mutation": "pg_stat_monitor pg15 receipt row catalogCommit set to 40 zeros",
+      "ps1": "FAIL: Receipt row catalogCommit mismatch for pg_stat_monitor|15",
+      "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '0000000000000000000000000000000000000000' != '0a2769ff6cd15d40995ff751ad23c6832094b2fa'"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}
