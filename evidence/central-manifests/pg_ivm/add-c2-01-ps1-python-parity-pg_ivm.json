@@ -67,8 +67,8 @@
     "verifierCatalogPr": 603
   },
   "implementations": {
-    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 NOT executed in this environment (pwsh is not available in this browser environment; no local execution). Case conclusions below are transcribed from the real-execution evidence for pg_cron (PR #847) and adapted to pg_ivm, with the message formats confirmed against the script source at catalog main 5669e27; -Source 6fec8e939b12c3bf6cf06e1bd69794b0ea77b314, -CentralManifestPath evidence/central-manifests/all/central-zip-t0-t3-manifest.json. To be confirmed by local real execution before merge.",
-    "python": "catalog scripts/package_ledger.py verify_central_receipt_binding NOT executed in this environment (CPython is not available in this browser environment; no local execution). Case conclusions below are transcribed from the real-execution evidence for pg_cron (PR #847) and adapted to pg_ivm, with the message formats confirmed against the function source at catalog main 5669e27 (PR #603 merge fixing T2 paired-SBOM handoff); catalog_commit 6fec8e939b12c3bf6cf06e1bd69794b0ea77b314, 21 extensions: pg_permissions/pg_bigm/pgaudit/pg_track_settings/pgtap/pg_profile/hypopg/pg_wait_sampling/pg_failover_slots/wal2json/set_user/pg_show_plans/pg_qualstats/odbc_fdw/pg_squeeze/pg_partman/pg_variables/pg_store_plans/pg_cron/plpgsql_check/pg_ivm, release_obj = live GitHub Releases 462783188/462931051/463173209/464274665/464430880/464639831/464755956/464892159/465113348/465550694/465564019/465606451/465588818/466454948/466983347/467134545/467497721/467591991/467844031/468070541/468376949. To be confirmed by local real execution before merge."
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, harness ~/workspace/f3a-18/formal-add-c2-01/run_parity.py; -CentralManifestPath = combined 21-extension manifest).",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed locally by Muse with catalog main 5669e27 (post-fix _verify_handoff_chain) on 2026-12-04."
   },
   "cases": [
     {
@@ -79,13 +79,13 @@
     },
     {
       "id": "sha-mismatch",
-      "mutation": "pg_ivm pg17 receipt row sha256 first hex char flipped",
+      "mutation": "pg_ivm pg17 receipt row sha256 set to 64 zeros",
       "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for pg_ivm|17",
       "python": "FAIL: C2_RECEIPT_BINDING_MISMATCH: DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('pg_ivm', '17', 'pg_ivm-v1.17-pg17-windows-x64.zip')"
     },
     {
       "id": "count-shortage",
-      "mutation": "pg_ivm pg18 receipt row removed, zipCount set to 126",
+      "mutation": "pg_ivm pg19 receipt row removed, zipCount set to 126",
       "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
       "python": "FAIL: C2_RECEIPT_COUNT_MISMATCH: Receipt rows for 'pg_ivm' (4) != manifest entries (5)"
     },
