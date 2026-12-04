@@ -436,6 +436,9 @@ function Get-SqlCallableFunctions {
     $functions = @()
     foreach ($sourceFile in $sourceFiles) {
         $content = Get-Content -LiteralPath $sourceFile.FullName -Raw -Encoding utf8
+        if ($null -eq $content) {
+            $content = ''
+        }
         $matches = [regex]::Matches($content, 'PG_FUNCTION_INFO_V1\(\s*([A-Za-z0-9_]+)\s*\)')
         foreach ($match in $matches) {
             $functions += $match.Groups[1].Value
@@ -506,7 +509,13 @@ function Confirm-SqlEntryPoints {
     )
     $sqlReferenced = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
     foreach ($sqlPath in $SqlPaths) {
+        # Upstream ships empty (0-byte) upgrade scripts (orafce--3.12--3.13.sql
+        # and orafce--4.4--4.5.sql); Get-Content -Raw returns $null for 0-byte
+        # files, so coerce $null to '' before invoking [regex]::Matches().
         $sql = Get-Content -LiteralPath $sqlPath -Raw -Encoding utf8
+        if ($null -eq $sql) {
+            $sql = ''
+        }
         # Two-argument form: AS 'MODULE_PATHNAME', 'c_symbol'
         $explicitMatches = [regex]::Matches(
             $sql,
