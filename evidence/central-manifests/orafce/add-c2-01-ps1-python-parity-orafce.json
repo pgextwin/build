@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (orafce + 22-extension cohort)",
+  "extension": "orafce",
+  "measuredAt": "2026-12-04T17:52:48+09:00",
+  "inputs": {
+    "buildMain": "5c21e7b334cf002e1d0a14d2389d568f9cc7063d",
+    "catalogCommitFeed": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+    "catalogMain": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+    "manifest": {
+      "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+      "combinedArraySha256": "ce7ad78d5eb46d1409e3d4781a48b4185d4f2df0989e5c46faa7053125c2edd4",
+      "hostArtifactId": 15821775013,
+      "hostCombinedArtifactId": 15821740056,
+      "hostRunId": 47293181081,
+      "path": "evidence/central-manifests/orafce/central-zip-t0-t3-manifest.json",
+      "releaseId": 468777881,
+      "releaseTag": "orafce/v4.17.3-windows.1",
+      "sha256": "707685adfb726f72ebf987f37493d8af1af7101ec36cd5eb8f4216e0a6fb6a40",
+      "stageStatus": "COMPLETE_T0_T3"
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "artifactId": 15821501693,
+      "hypopgRows": 5,
+      "odbcFdwRows": 5,
+      "orafceRows": 5,
+      "packages": 127,
+      "pgBigmRows": 5,
+      "pgCronRows": 5,
+      "pgFailoverSlotsRows": 4,
+      "pgHintPlanRows": 5,
+      "pgIvmRows": 5,
+      "pgPartmanRows": 5,
+      "pgPermissionsRows": 5,
+      "pgProfileRows": 5,
+      "pgQualstatsRows": 5,
+      "pgRepackRows": 5,
+      "pgShowPlansRows": 5,
+      "pgSqueezeRows": 5,
+      "pgStatMonitorRows": 5,
+      "pgStorePlansRows": 4,
+      "pgTrackSettingsRows": 5,
+      "pgVariablesRows": 4,
+      "pgWaitSamplingRows": 5,
+      "pgauditRows": 5,
+      "pgtapRows": 5,
+      "pldebuggerRows": 5,
+      "plpgsqlCheckRows": 5,
+      "setUserRows": 5,
+      "sourceRunId": 47294319794,
+      "wal2jsonRows": 5,
+      "zipCount": 127
+    },
+    "v09Run": {
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+      "conclusion": "success",
+      "extensionCount": 26,
+      "receiptArtifactId": 15821501693,
+      "runId": 47294319794,
+      "summaryArtifactId": 15821197077,
+      "v09FixedCliBytes": "PASS",
+      "v09Measurement": "PASS",
+      "zipCount": 127
+    },
+    "verifierCatalogMain": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+    "verifierCatalogPr": 604
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, harness ~/workspace/f3a-19/formal-add-c2-01/run_parity.py; -CentralManifestPath = combined 22-extension manifest).",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed live in this environment against catalog main c7db274cbd50521af2eecba651ba6cfff0499dac (post-PR #604 unified commit-binding semantics), orafce single manifest, and real V-09 Run 47294319794 DOWNLOAD-INFO.json on 2026-12-04."
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 22-extension manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "orafce pg17 receipt row sha256 set to 64 zeros",
+      "ps1": "FAIL: Central ledger and receipt asset differ for orafce|17",
+      "python": "FAIL: [C2_RECEIPT_BINDING_MISMATCH] DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('orafce', '17', 'orafce-VERSION_4_17_3-pg17-windows-x64.zip')"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "orafce pg19 receipt row removed, zipCount set to 126",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt rows for 'orafce' (4) != manifest entries (5)"
+    },
+    {
+      "id": "commit-mismatch",
+      "mutation": "orafce pg15 receipt row catalogCommit set to 40 zeros",
+      "ps1": "FAIL: Receipt row catalogCommit mismatch for orafce|15",
+      "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '0000000000000000000000000000000000000000' != 'c7db274cbd50521af2eecba651ba6cfff0499dac'"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}
