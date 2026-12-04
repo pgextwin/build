@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_stat_monitor",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-covered",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "preload-records-time-bucket",
+      "description": "Confirm preloaded monitor records an identifiable query in query-time buckets with non-zero call counters",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "stat-monitor-version",
+      "description": "Verify pg_extension.extversion = '2.4', pg_stat_monitor_version(), and shutdown cleanup",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
