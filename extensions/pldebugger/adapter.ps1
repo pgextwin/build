@@ -268,11 +268,11 @@ function Confirm-SqlEntryPoints {
             $sql = ''
         }
         if ($sql -match 'MODULE_PATHNAME') {
-            Fail "Unexpected MODULE_PATHNAME reference found in '$sqlPath'; pldebugger SQL must reference '\$libdir/plugin_debugger'."
+            Fail "Unexpected MODULE_PATHNAME reference found in '$sqlPath'; pldebugger SQL must reference '`$libdir/plugin_debugger'."
         }
         $implicitMatches = [regex]::Matches(
             $sql,
-            "CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:[A-Za-z_][A-Za-z0-9_]*\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*?\bAS\s+'\$libdir/plugin_debugger'",
+            'CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:[A-Za-z_][A-Za-z0-9_]*\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*?\bAS\s+''\$libdir/plugin_debugger''',
             [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::Singleline
         )
         foreach ($m in $implicitMatches) {
@@ -281,7 +281,7 @@ function Confirm-SqlEntryPoints {
     }
 
     if ($sqlReferenced.Count -eq 0) {
-        Fail "No '\$libdir/plugin_debugger' C entry points were discovered in the shipped SQL scripts."
+        Fail "No '`$libdir/plugin_debugger' C entry points were discovered in the shipped SQL scripts."
     }
 
     $missingInAudit = @($sqlReferenced | Where-Object { $script:AuditedFunctions -notcontains $_ } | Sort-Object)
