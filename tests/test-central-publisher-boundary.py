@@ -745,9 +745,9 @@ class Boundary(unittest.TestCase):
         self.assertEqual(f.token_log, [])
         self.assertEqual(f.writes, [])
         self.assertFalse(f.args.recovery_file.exists())
-        # Armed extensions (pg_permissions, pg_bigm, pgaudit, pg_track_settings, pgtap, pg_profile, hypopg, pg_wait_sampling, pg_failover_slots, wal2json, set_user, pg_qualstats, pg_show_plans, odbc_fdw, pg_squeeze, pg_partman, pg_variables, pg_store_plans, pg_cron, plpgsql_check, pg_ivm, orafce) pass check_policy via checked-in
+        # Armed extensions (pg_permissions, pg_bigm, pgaudit, pg_track_settings, pgtap, pg_profile, hypopg, pg_wait_sampling, pg_failover_slots, wal2json, set_user, pg_qualstats, pg_show_plans, odbc_fdw, pg_squeeze, pg_partman, pg_variables, pg_store_plans, pg_cron, plpgsql_check, pg_ivm, orafce, pg_stat_monitor) pass check_policy via checked-in
         # 26-extension fleet + P5-protected metadata/central-publisher.json.
-        for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce"):
+        for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor"):
             with self.subTest(case="armed-pilot", extension=ext):
                 armed = c.check_policy(ROOT / c.k3.FLEET_PATH, ext,
                                        ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
@@ -765,7 +765,7 @@ class Boundary(unittest.TestCase):
                              "reason": "Central Publisher enabled", "extra": 1}),
         ):
             bad_path = write(f.directory / f"central-policy-{label}.json", bad_policy)
-            for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce"):
+            for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor"):
                 with self.subTest(case="NP-31-central-policy", label=label, extension=ext):
                     self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, ext, bad_path)
 
