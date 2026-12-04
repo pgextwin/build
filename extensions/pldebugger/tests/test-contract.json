@@ -1,0 +1,49 @@
+{
+  "contractVersion": 2,
+  "extension": "pldebugger",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "plugin_debugger"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-covered",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "preload-and-create-extension",
+      "description": "Preload plugin_debugger via shared_preload_libraries, run CREATE EXTENSION pldbgapi, and verify pg_extension.extversion = '1.2'",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "query-debugger-proxy",
+      "description": "Verify pldbg_get_proxy_info() returns the current PostgreSQL server_version_num, backend PID, and a positive proxy API version, then drop the extension and shut down cleanly",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

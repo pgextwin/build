@@ -23,21 +23,21 @@ direct = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(direct)
 fleet_watch = direct.load_script("fleet-upstream-watch")
 
-REPO = "pgextwin/pldebugger"
+REPO = "pgextwin/pg_repack"
 BUILD_SHA = "a" * 40
 TARGET_SHA = "b" * 40
 UPDATE_SHA = "c" * 40
-UPSTREAM = "EnterpriseDB/pldebugger"
+UPSTREAM = "reorg/pg_repack"
 WRITER = (direct.origin.BOT, direct.origin.APP["botUserId"])
 CREATE_GITHUB_APP_TOKEN_USES = "actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc"
 REGISTRY = json.loads((ROOT / "metadata/automation-fleet.json").read_text(encoding="utf-8"))
 AUTHORITY_POLICY = dict(direct.local_auth_central.load_policy(ROOT), delegationEndsAt="2099-01-01T00:00:00Z")
-MANIFEST = {"name": "pldebugger", "postgresql": {"majors": [17, 18]},
-            "upstream": {"repository": UPSTREAM, "ref": "v1.17", "version": "1.17", "commit": "e" * 40},
-            "watch": {"source": "github", "strategy": "github-releases", "prereleases": False,
-                      "stableTagPattern": r"^v(?P<version>\d+\.\d+)$"}}
-UPDATE = {"current": {"ref": "v1.17", "version": "1.17"},
-          "candidate": {"ref": "v1.18", "version": "1.18"}}
+MANIFEST = {"name": "pg_repack", "postgresql": {"majors": [17, 18]},
+            "upstream": {"repository": UPSTREAM, "ref": "ver_1.5.3", "version": "1.5.3", "commit": "e" * 40},
+            "watch": {"source": "github", "strategy": "github-tags", "prereleases": False,
+                      "stableTagPattern": r"^ver_(?P<version>\d+\.\d+\.\d+)$"}}
+UPDATE = {"current": {"ref": "ver_1.5.3", "version": "1.5.3"},
+          "candidate": {"ref": "ver_1.5.4", "version": "1.5.4"}}
 
 
 def branch(sha):
@@ -69,9 +69,9 @@ def fixture(updated=True, *, build_sha=BUILD_SHA):
 def fetch(url):
     if "/pulls?state=all&sort=created&direction=asc&per_page=100&page=" in url:
         return []
-    if url.endswith("/releases?per_page=100"):
-        return [{"tag_name": "v1.18", "draft": False, "prerelease": False}]
-    if url.endswith("/git/ref/tags/v1.18"):
+    if url.endswith("/tags?per_page=100"):
+        return [{"name": "ver_1.5.4", "commit": {"sha": UPDATE_SHA}}]
+    if url.endswith("/git/ref/tags/ver_1.5.4"):
         return {"object": {"type": "commit", "sha": UPDATE_SHA}}
     if url.endswith("/contents/metadata/automation-fleet.json?ref=main"):
         return {"encoding": "base64",
@@ -146,7 +146,7 @@ class FleetCandidate(TestCase):
             self.exercise_plan_to_proposal(direct.receipt.BUILD, closed_predecessor=True)
 
     def central_report(self, manifest, build_sha=BUILD_SHA):
-        manifest_path = "extensions/pldebugger/extension.json"
+        manifest_path = "extensions/pg_repack/extension.json"
         build_url = fleet_watch.BASE + fleet_watch.BUILD
         registry = dict(REGISTRY, entries=[row for row in REGISTRY["entries"] if row["repository"] == REPO])
 
@@ -174,11 +174,11 @@ class FleetCandidate(TestCase):
         report, context = self.central_report(manifest, build_sha="d" * 40)
         has_manifest = direct.has_central_manifest
         with patch.object(direct, "execution_mode", return_value="ENFORCE"), \
-                patch.object(direct, "has_central_manifest", side_effect=lambda name: name == "pldebugger" or has_manifest(name)), \
+                patch.object(direct, "has_central_manifest", side_effect=lambda name: name == "pg_repack" or has_manifest(name)), \
                 patch.object(direct.receipt, "api", wraps=direct.receipt.api) as api:
             matrix, summary = direct.select(report, context)
             self.assertEqual(matrix, [])
-            self.assertTrue(any("`pgextwin/build` (pldebugger)" in line for line in summary))
+            self.assertTrue(any("`pgextwin/build` (pg_repack)" in line for line in summary))
             self.assertEqual(report["updatesDetected"], 0)
             self.assertNotIn(direct.receipt.HOST + REPO + "/branches/main",
                              [args[0] for args, _ in api.call_args_list])
@@ -188,7 +188,7 @@ class FleetCandidate(TestCase):
         report, context = self.central_report(MANIFEST) if target_repository else fixture()
         repo_name = target_repository or REPO
         base_sha = BUILD_SHA if target_repository else TARGET_SHA
-        manifest_path = "extensions/pldebugger/extension.json" if target_repository else direct.MANIFEST
+        manifest_path = "extensions/pg_repack/extension.json" if target_repository else direct.MANIFEST
         proposal_paths = {"target_repository": target_repository, "manifest_path": manifest_path}
         commands = []
         repo_id = direct.candidate.central_writer_metadata()["buildRepositoryId"] if target_repository else 1406488805
@@ -257,9 +257,9 @@ class FleetCandidate(TestCase):
 
         has_manifest = direct.has_central_manifest
         with patch.object(direct, "has_central_manifest", side_effect=(
-                lambda name: (target_repository is not None and name == "pldebugger") or has_manifest(name))):
+                lambda name: (target_repository is not None and name == "pg_repack") or has_manifest(name))):
             matrix, _ = direct.select(report, context)
-        self.assertEqual(matrix, [{"repository": repo_name, "sha": base_sha, "extension": "pldebugger"}])
+        self.assertEqual(matrix, [{"repository": repo_name, "sha": base_sha, "extension": "pg_repack"}])
         previous = Path.cwd()
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {"RUNNER_TEMP": tmp}), \
                 patch.object(direct.candidate, "execute", execute):
@@ -275,7 +275,7 @@ class FleetCandidate(TestCase):
                 plan = direct.checked_plan(report, context, REPO, fetch=history_fetch, **proposal_paths)
                 legacy = direct.candidate.plan(
                     MANIFEST, None, direct.candidate.publication_policy.load_candidate_policy(ROOT), fetch=fetch)
-                prefix = "auto-candidate/pldebugger/" if target_repository else "auto-candidate/"
+                prefix = "auto-candidate/pg_repack/" if target_repository else "auto-candidate/"
                 expected_id = (direct.candidate.regenerated_candidate_id(legacy["candidateId"], 123)
                                if closed_predecessor else legacy["candidateId"])
                 self.assertEqual(plan["branch"], prefix + expected_id)
@@ -315,7 +315,7 @@ class FleetCandidate(TestCase):
                         central_evidence = {
                             "schemaVersion": 1, "status": "AUTHORIZED_CENTRAL_CANDIDATE",
                             "publication": False, "authorized": True,
-                            "target": {"extension": "pldebugger", "paths": [manifest_path], "branch": plan["branch"]},
+                            "target": {"extension": "pg_repack", "paths": [manifest_path], "branch": plan["branch"]},
                         }
                         prepare = stack.enter_context(patch.object(direct.local_auth, "prepare", return_value=prepared))
                         receive = stack.enter_context(patch.object(direct.issuance, "receive",
@@ -331,7 +331,7 @@ class FleetCandidate(TestCase):
                                            origin_path=origin, decision_id=45, **proposal_paths)
                         authorize.assert_called_once()
                         successor = direct.candidate.regenerated_candidate_id(plan["candidateId"], 123)
-                        successor_branch = f"auto-candidate/pldebugger/{successor}"
+                        successor_branch = f"auto-candidate/pg_repack/{successor}"
                         self.assertTrue(any("/pulls?state=all&" in url for url in history_reads))
                         blocked_git = {"ls-remote", "checkout", "add", "commit", "push"}
                         self.assertFalse(any((call[0] == "git" and call[1] in blocked_git)
@@ -349,10 +349,10 @@ class FleetCandidate(TestCase):
                         self.assertEqual(prepare.call_count, 2)
                         for call in prepare.call_args_list:
                             self.assertEqual(call.args, (repo_name, base_sha, 100))
-                            self.assertEqual(call.kwargs, {"fetch": fetch_with_pr, "extension": "pldebugger",
+                            self.assertEqual(call.kwargs, {"fetch": fetch_with_pr, "extension": "pg_repack",
                                                            "registered_extensions": registered, "changes": changes})
                         receive.assert_called_once_with(repo_name, base_sha, 100, direct.local_auth.verifier,
-                                                        extension="pldebugger")
+                                                        extension="pg_repack")
                         self.assertEqual(authorize.call_args.args, (ticket, inputs, issuance, prepared))
                         self.assertEqual(authorize.call_args.kwargs["changes"], changes)
                         self.assertEqual(evidence_path.read_bytes(),
@@ -396,7 +396,7 @@ class FleetCandidate(TestCase):
         registry = deepcopy(REGISTRY)
 
         def issuer_file(fetch_api, repo, path, sha):
-            extension_path = "extensions/pldebugger/extension.json" if repository == auth.BUILD else auth.EXTENSION
+            extension_path = "extensions/pg_repack/extension.json" if repository == auth.BUILD else auth.EXTENSION
             payloads = {auth.MANIFEST: registry, extension_path: MANIFEST}
             if path == auth.LEGACY_WATCH:
                 # A real legacy watch alongside the embedded one must agree with it.
@@ -435,7 +435,7 @@ class FleetCandidate(TestCase):
         return prepared
 
     def assert_central_preflight_denied(self, code, *, mode="ENFORCE", policy=AUTHORITY_POLICY, invalid_fleet=False,
-                                        manifest_path="extensions/pldebugger/extension.json", branch_extension="pldebugger"):
+                                        manifest_path="extensions/pg_repack/extension.json", branch_extension="pg_repack"):
         report, context = fixture()
         if invalid_fleet:
             context = (*context[:3], {})
@@ -566,7 +566,7 @@ class FleetCandidate(TestCase):
         # Non-central repositories must never mint a build token.
         for repo_input, ext_input, expected_mint in (
             ("pgextwin/build", "pg_permissions", "build"),
-            ("pgextwin/pldebugger", "pldebugger", "pldebugger"),
+            ("pgextwin/pg_repack", "pg_repack", "pg_repack"),
             ("pgextwin/pgaudit", "pgaudit", "pgaudit"),
         ):
             minted = "build" if repo_input == "pgextwin/build" else ext_input
@@ -608,7 +608,7 @@ class FleetCandidate(TestCase):
 
     def test_select_routes_central_housed_extension_to_build_and_keeps_legacy(self):
         self.assertTrue((ROOT / "extensions/pg_permissions/extension.json").is_file())
-        self.assertFalse((ROOT / "extensions/pldebugger/extension.json").exists())
+        self.assertFalse((ROOT / "extensions/pg_repack/extension.json").exists())
         report, context = fixture(updated=True)
         perm_row = next(row for row in report["extensions"] if row["repository"] == "pgextwin/pg_permissions")
         perm_row.update(status="update-available", updates=[deepcopy(UPDATE)])
@@ -617,13 +617,13 @@ class FleetCandidate(TestCase):
             matrix, _ = direct.select(report, context)
         self.assertEqual(matrix, [
             {"repository": direct.receipt.BUILD, "sha": BUILD_SHA, "extension": "pg_permissions"},
-            {"repository": REPO, "sha": TARGET_SHA, "extension": "pldebugger"},
+            {"repository": REPO, "sha": TARGET_SHA, "extension": "pg_repack"},
         ])
         self.assertEqual(direct.route_for(direct.receipt.BUILD, "pg_permissions"),
                          ("pgextwin/pg_permissions", direct.receipt.BUILD, "extensions/pg_permissions/extension.json"))
-        self.assertEqual(direct.route_for(REPO, "pldebugger"), (REPO, None, direct.MANIFEST))
+        self.assertEqual(direct.route_for(REPO, "pg_repack"), (REPO, None, direct.MANIFEST))
         for bad_repo, bad_ext in (
-            (direct.receipt.BUILD, "pldebugger"),
+            (direct.receipt.BUILD, "pg_repack"),
             (direct.receipt.BUILD, None),
             (direct.receipt.BUILD, "../build"),
             (REPO, "pg_permissions"),

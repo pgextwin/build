@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "name": "pldebugger",
+  "upstream": {
+    "repository": "EnterpriseDB/pldebugger",
+    "ref": "v1.11",
+    "version": "1.11",
+    "commit": "03e01d79e2e96972f543a3209f75ee5aca66957e"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "plugin_debugger.dll",
+        "destination": "lib/plugin_debugger.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pldbgapi.control",
+        "destination": "share/extension/pldbgapi.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pldbgapi--1.1.sql",
+        "destination": "share/extension/pldbgapi--1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pldbgapi--1.0--1.1.sql",
+        "destination": "share/extension/pldbgapi--1.0--1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pldbgapi--1.1--1.2.sql",
+        "destination": "share/extension/pldbgapi--1.1--1.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pldbgapi--unpackaged--1.1.sql",
+        "destination": "share/extension/pldbgapi--unpackaged--1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/UPSTREAM-LICENSE-NOTICE",
+        "destination": "UPSTREAM-LICENSE-NOTICE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "licenseDocument",
+        "path": "README-pldebugger.md",
+        "destination": "README-pldebugger.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlExtensionName": "pldbgapi",
+    "sqlVersion": "1.2",
+    "sqlInstallPath": [
+      "1.1",
+      "1.2"
+    ],
+    "packageInfo": [
+      "pldebugger Windows package",
+      "==========================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "Upstream version:    {version}",
+      "SQL default_version: 1.2",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             Artistic-2.0; see LICENSE, UPSTREAM-LICENSE-NOTICE, and README-pldebugger.md",
+      "",
+      "Obtain the exact upstream source:",
+      "  git clone https://github.com/{upstreamRepository}.git",
+      "  git -C pldebugger checkout --detach {upstreamCommit}",
+      "",
+      "Requires shared_preload_libraries=plugin_debugger.",
+      "After restarting PostgreSQL, run CREATE EXTENSION pldbgapi in the target database."
+    ]
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/UPSTREAM-LICENSE-NOTICE",
+        "upstreamPath": "README-pldebugger.md",
+        "upstreamStartMarker": "## Licence"
+      },
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "origin": "packaging",
+        "sha256": "bae466ac8d7100c304fe76632ccc627203a3897d3f7166f3cce00fb9df8c2074"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+)$"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  }
+}
