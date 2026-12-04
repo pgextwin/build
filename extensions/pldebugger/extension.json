@@ -100,7 +100,7 @@
       {
         "source": "licenseDocument",
         "path": "README-pldebugger.md",
-        "destination": "README-pldebugger.md",
+        "destination": "UPSTREAM-README.md",
         "targets": [
           "zip"
         ]
@@ -125,7 +125,7 @@
       "PostgreSQL tested:   {pgTested}",
       "Architecture:        Windows x64",
       "Compiler:            MSVC x64",
-      "License:             Artistic-2.0; see LICENSE, UPSTREAM-LICENSE-NOTICE, and README-pldebugger.md",
+      "License:             Artistic-2.0; see LICENSE, UPSTREAM-LICENSE-NOTICE, and UPSTREAM-README.md",
       "",
       "Obtain the exact upstream source:",
       "  git clone https://github.com/{upstreamRepository}.git",

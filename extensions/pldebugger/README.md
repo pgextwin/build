@@ -20,7 +20,7 @@
 - ライセンスおよび上流文書（アーカイブへ同梱）
   - `licenses/LICENSE`（アーカイブでは `LICENSE`）
   - `licenses/UPSTREAM-LICENSE-NOTICE`（アーカイブでは `UPSTREAM-LICENSE-NOTICE`）
-  - 上流 `README-pldebugger.md`（アーカイブでは `README-pldebugger.md`）
+  - 上流 `README-pldebugger.md`（アーカイブでは `UPSTREAM-README.md`）
 
 ## ビルド
 
