@@ -528,7 +528,7 @@ function Confirm-SqlEntryPoints {
         # Single-argument form: CREATE [OR REPLACE] FUNCTION [schema.]name(...) ... AS 'MODULE_PATHNAME'
         $implicitMatches = [regex]::Matches(
             $sql,
-            "CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:[A-Za-z_][A-Za-z0-9_]*\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*?AS\s+'MODULE_PATHNAME'(?!\s*,)",
+            "CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:[A-Za-z_][A-Za-z0-9_]*\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*?\bAS\s+'MODULE_PATHNAME'(?!\s*,)",
             [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::Singleline
         )
         foreach ($m in $implicitMatches) {
