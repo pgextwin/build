@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "verificationId": "ADD-C2-01",
+  "title": "ps1/Python central receipt binding parity (pg_ivm + 21-extension cohort)",
+  "extension": "pg_ivm",
+  "measuredAt": "2026-12-04T09:02:00+09:00",
+  "inputs": {
+    "buildMain": "b7f644334785f7217d339c8bfd428c579c5b246e",
+    "catalogCommitFeed": "6fec8e939b12c3bf6cf06e1bd69794b0ea77b314",
+    "catalogMain": "6fec8e939b12c3bf6cf06e1bd69794b0ea77b314",
+    "manifest": {
+      "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+      "combinedArraySha256": "6aa9180d90fb74858f36e8278c60084491fbb8fa7b55dfd59cf0e0797364015b",
+      "hostArtifactId": 15786446000,
+      "hostCombinedArtifactId": 15786386221,
+      "hostRunId": 47229859801,
+      "path": "evidence/central-manifests/pg_ivm/central-zip-t0-t3-manifest.json",
+      "sha256": "6f2cad42ace60093661e1a53547f492082ae108eac4e7541cb5334799b1500a4",
+      "stageStatus": "COMPLETE_T0_T3"
+    },
+    "receipt": {
+      "artifact": "v09-fixed-cli-download-info",
+      "artifactId": 15785392622,
+      "hypopgRows": 5,
+      "odbcFdwRows": 5,
+      "orafceRows": 5,
+      "packages": 127,
+      "pgBigmRows": 5,
+      "pgCronRows": 5,
+      "pgFailoverSlotsRows": 4,
+      "pgHintPlanRows": 5,
+      "pgIvmRows": 5,
+      "pgPartmanRows": 5,
+      "pgPermissionsRows": 5,
+      "pgProfileRows": 5,
+      "pgQualstatsRows": 5,
+      "pgRepackRows": 5,
+      "pgShowPlansRows": 5,
+      "pgSqueezeRows": 5,
+      "pgStatMonitorRows": 5,
+      "pgStorePlansRows": 4,
+      "pgTrackSettingsRows": 5,
+      "pgVariablesRows": 4,
+      "pgWaitSamplingRows": 5,
+      "pgauditRows": 5,
+      "pgtapRows": 5,
+      "pldebuggerRows": 5,
+      "plpgsqlCheckRows": 5,
+      "setUserRows": 5,
+      "sourceRunId": 47230186296,
+      "wal2jsonRows": 5,
+      "zipCount": 127
+    },
+    "v09Run": {
+      "catalogAuth": "SIGSTORE_VERIFIED_FEED",
+      "catalogCommit": "6fec8e939b12c3bf6cf06e1bd69794b0ea77b314",
+      "conclusion": "success",
+      "extensionCount": 26,
+      "receiptArtifactId": 15785392622,
+      "runId": 47230186296,
+      "summaryArtifactId": 15785492484,
+      "v09FixedCliBytes": "PASS",
+      "v09Measurement": "PASS",
+      "zipCount": 127
+    },
+    "verifierCatalogMain": "5669e271c5257edf8018bebbe5d499e54d712af2",
+    "verifierCatalogPr": 603
+  },
+  "implementations": {
+    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, harness ~/workspace/f3a-18/formal-add-c2-01/run_parity.py; -CentralManifestPath = combined 21-extension manifest).",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed locally by Muse with catalog main 5669e27 (post-fix _verify_handoff_chain) on 2026-12-04."
+  },
+  "cases": [
+    {
+      "id": "normal",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 21-extension manifest)",
+      "ps1": "PASS",
+      "python": "PASS"
+    },
+    {
+      "id": "sha-mismatch",
+      "mutation": "pg_ivm pg17 receipt row sha256 set to 64 zeros",
+      "ps1": "FAIL: Central manifest and receipt sha256/bytes differ for pg_ivm|17",
+      "python": "FAIL: C2_RECEIPT_BINDING_MISMATCH: DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('pg_ivm', '17', 'pg_ivm-v1.17-pg17-windows-x64.zip')"
+    },
+    {
+      "id": "count-shortage",
+      "mutation": "pg_ivm pg19 receipt row removed, zipCount set to 126",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: C2_RECEIPT_COUNT_MISMATCH: Receipt rows for 'pg_ivm' (4) != manifest entries (5)"
+    },
+    {
+      "id": "zipcount-mismatch",
+      "mutation": "receipt zipCount set to 999, packages unchanged (127)",
+      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "python": "FAIL: C2_RECEIPT_COUNT_MISMATCH: Receipt zipCount (999) does not match packages length"
+    }
+  ],
+  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
+  "conclusion": "ADD-C2-01 PASS"
+}
