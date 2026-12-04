@@ -732,8 +732,8 @@ class Boundary(unittest.TestCase):
         f = self.fixture()
         f.prepare()
         f.args.fleet_config = ROOT / c.k3.FLEET_PATH
-        # Unarmed extension (pg_stat_monitor) fails closed on checked-in fleet + central policy.
-        self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, "pg_stat_monitor",
+        # Unarmed extension (pldebugger) fails closed on checked-in fleet + central policy.
+        self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, "pldebugger",
                     ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
         # Disabling central-publisher.json fails publish closed before any mint or write (NP-31).
         disabled_path = write(f.directory / "central-policy-disabled-publish.json", {

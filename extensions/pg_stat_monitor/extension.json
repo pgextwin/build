@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_stat_monitor",
+  "upstream": {
+    "repository": "percona/pg_stat_monitor",
+    "ref": "2.4.1",
+    "version": "2.4.1",
+    "commit": "33eeadf2a4b7bfe9797fbd867d506a4c0cb176db"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_stat_monitor.dll",
+        "destination": "lib/pg_stat_monitor.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_stat_monitor.control",
+        "destination": "share/extension/pg_stat_monitor.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_stat_monitor--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 6
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "2.4",
+    "sqlInstallPath": [
+      "2.0",
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4"
+    ],
+    "packageInfo": [
+      "pg_stat_monitor Windows package",
+      "===============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "Upstream version:    {version}",
+      "SQL default_version: 2.4",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL-style permissive; see LICENSE",
+      "Requires shared_preload_libraries=pg_stat_monitor."
+    ]
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  }
+}
