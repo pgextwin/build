@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 176953,
+        "catalogCommit": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/orafce-VERSION_4_17_3-pg15-windows-x64.zip",
+        "sha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "orafce",
+      "fileName": "orafce-VERSION_4_17_3-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
+          "size": 176953,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
+          "size": 176953,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
+          "size": 176953,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 830842804,
+        "assetName": "orafce-VERSION_4_17_3-pg15-windows-x64.zip",
+        "assetSha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
+        "assetSize": 176953,
+        "publishedAt": "2026-12-04T06:35:50Z",
+        "releaseId": 468777881,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1",
+        "tag": "orafce/v4.17.3-windows.1"
+      },
+      "sha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
+      "size": 176953
+    },
+    {
+      "cliReceipt": {
+        "bytes": 175893,
+        "catalogCommit": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/orafce-VERSION_4_17_3-pg16-windows-x64.zip",
+        "sha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "orafce",
+      "fileName": "orafce-VERSION_4_17_3-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
+          "size": 175893,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
+          "size": 175893,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
+          "size": 175893,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 830842837,
+        "assetName": "orafce-VERSION_4_17_3-pg16-windows-x64.zip",
+        "assetSha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
+        "assetSize": 175893,
+        "publishedAt": "2026-12-04T06:35:50Z",
+        "releaseId": 468777881,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1",
+        "tag": "orafce/v4.17.3-windows.1"
+      },
+      "sha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
+      "size": 175893
+    },
+    {
+      "cliReceipt": {
+        "bytes": 175884,
+        "catalogCommit": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/orafce-VERSION_4_17_3-pg17-windows-x64.zip",
+        "sha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "orafce",
+      "fileName": "orafce-VERSION_4_17_3-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
+          "size": 175884,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
+          "size": 175884,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
+          "size": 175884,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 830842871,
+        "assetName": "orafce-VERSION_4_17_3-pg17-windows-x64.zip",
+        "assetSha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
+        "assetSize": 175884,
+        "publishedAt": "2026-12-04T06:35:50Z",
+        "releaseId": 468777881,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1",
+        "tag": "orafce/v4.17.3-windows.1"
+      },
+      "sha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
+      "size": 175884
+    },
+    {
+      "cliReceipt": {
+        "bytes": 176064,
+        "catalogCommit": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/orafce-VERSION_4_17_3-pg18-windows-x64.zip",
+        "sha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "orafce",
+      "fileName": "orafce-VERSION_4_17_3-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
+          "size": 176064,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
+          "size": 176064,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
+          "size": 176064,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 830842905,
+        "assetName": "orafce-VERSION_4_17_3-pg18-windows-x64.zip",
+        "assetSha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
+        "assetSize": 176064,
+        "publishedAt": "2026-12-04T06:35:50Z",
+        "releaseId": 468777881,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1",
+        "tag": "orafce/v4.17.3-windows.1"
+      },
+      "sha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
+      "size": 176064
+    },
+    {
+      "cliReceipt": {
+        "bytes": 177377,
+        "catalogCommit": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/orafce-VERSION_4_17_3-pg19-windows-x64.zip",
+        "sha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "orafce",
+      "fileName": "orafce-VERSION_4_17_3-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
+          "size": 177377,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
+          "size": 177377,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "orafce",
+          "fileName": "orafce-VERSION_4_17_3-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
+          "size": 177377,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 830842933,
+        "assetName": "orafce-VERSION_4_17_3-pg19-windows-x64.zip",
+        "assetSha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
+        "assetSize": 177377,
+        "publishedAt": "2026-12-04T06:35:50Z",
+        "releaseId": 468777881,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1",
+        "tag": "orafce/v4.17.3-windows.1"
+      },
+      "sha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
+      "size": 177377
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "orafce",
+  "od01Tag": "orafce/v4.17.3-windows.1",
+  "protectedMainSha": "71f7c21baf8230834eca36f004a679f5f66cdc96",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 47276020754,
+  "stageStatus": "COMPLETE_T0_T3"
+}
