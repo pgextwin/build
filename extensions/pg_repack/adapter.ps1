@@ -408,6 +408,14 @@ try {
 
         Invoke-NativeTool -Executable $python -Arguments @(
             "-m", "mesonbuild.mesonmain", "setup", $pgSupportBuildDir, $pgSourceDir,
+            # PostgreSQL's meson.build defaults prefix to '/usr/local/pgsql'.
+            # Meson validates it with os.path.isabs, which on Windows returns
+            # False for a drive-less path under Python 3.13 (the legacy True
+            # was a bug fixed in 3.13). The signer runs Python 3.13, so the
+            # default prefix fails there while CI's preinstalled 3.12 accepts
+            # it. Pass an explicit absolute Windows prefix instead; nothing
+            # is ever installed, only libpgport/libpgcommon are compiled.
+            "--prefix=$pgSupportBuildDir\prefix",
             "--buildtype=release",
             "-Dssl=none", "-Dnls=disabled", "-Dicu=disabled", "-Dldap=disabled",
             "-Dgssapi=disabled", "-Dlibxml=disabled", "-Dlibxslt=disabled",
