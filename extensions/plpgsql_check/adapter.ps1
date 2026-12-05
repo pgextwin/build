@@ -14,11 +14,13 @@
     source happens to declare: the adapter reads the 23 SQL-callable C
     functions listed in this file, cross-checks each one against the
     PG_FUNCTION_INFO_V1() declarations in src/*.c and against the install
-    SQL, and fails on any missing, duplicate, unapproved or newly
-    discovered declaration. It also verifies PG_MODULE_MAGIC in
+    SQL, and audits the hook callbacks registered by _PG_init. It fails on
+    any missing, duplicate, unapproved or newly discovered declaration.
+    It also verifies PG_MODULE_MAGIC in
     src/plpgsql_check.c and the _PG_init definition there, generates
     pgextwin.exports.def (LIBRARY plpgsql_check, Pg_magic_func, _PG_init
-    and the audited function / pg_finfo_<function> pairs), and inserts
+    and the audited SQL-function / hook-callback / pg_finfo_<function>
+    exports), and inserts
     vs_module_defs: 'pgextwin.exports.def' into the single expected
     Meson module_lib = shared_module(...) block. The upstream source is
     copied to a disposable directory first, so the checked-out source
@@ -88,6 +90,15 @@ $script:AuditedFunctions = @(
     'plpgsql_profiler_reset_all',
     'plpgsql_show_dependency_tb',
     'plpgsql_show_dependency_tb_name'
+)
+
+# Exported function-pointer callbacks registered by _PG_init for this exact
+# v2.11.3 pin. PostgreSQL 15+ requires both profiler shmem hooks to be
+# reachable outside the DLL. Keep this list in sync with the audited
+# assignments in src/plpgsql_check.c.
+$script:AuditedHookCallbacks = @(
+    'plpgsql_check_profiler_shmem_request',
+    'plpgsql_check_profiler_shmem_startup'
 )
 
 function Fail {
@@ -229,6 +240,29 @@ function Confirm-ExportAudit {
     }
 }
 
+function Confirm-HookCallbackExportAudit {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SourceRoot
+    )
+    $modulePath = Join-Path -Path $SourceRoot -ChildPath 'src\plpgsql_check.c'
+    $content = Get-Content -LiteralPath $modulePath -Raw -Encoding utf8
+    $registeredCallbacks = @(
+        [regex]::Matches($content, '(?m)^\s*[A-Za-z0-9_]+_hook\s*=\s*([A-Za-z0-9_]+)\s*;') |
+            ForEach-Object { $_.Groups[1].Value } |
+            Where-Object { $_ -notmatch '_hook$' } |
+            Sort-Object -Unique
+    )
+    $missing = @($script:AuditedHookCallbacks | Where-Object { $registeredCallbacks -notcontains $_ })
+    if ($missing.Count -gt 0) {
+        Fail "Audited _PG_init hook callbacks are not registered by the pinned source: $($missing -join ', ')."
+    }
+    $unapproved = @($registeredCallbacks | Where-Object { $script:AuditedHookCallbacks -notcontains $_ })
+    if ($unapproved.Count -gt 0) {
+        Fail "Unapproved _PG_init hook callbacks were found; the export audit must be regenerated and reviewed: $($unapproved -join ', ')."
+    }
+}
+
 function Test-ModuleMagicAndInit {
     param(
         [Parameter(Mandatory = $true)]
@@ -298,7 +332,7 @@ function New-ExportDefinition {
         [Parameter(Mandatory = $true)]
         [string] $DefinitionPath
     )
-    $exports = @('Pg_magic_func', '_PG_init') + $script:AuditedFunctions
+    $exports = @('Pg_magic_func', '_PG_init') + $script:AuditedFunctions + $script:AuditedHookCallbacks
     foreach ($function in $script:AuditedFunctions) {
         $exports += "pg_finfo_$function"
     }
@@ -361,7 +395,7 @@ function Confirm-DllExports {
         [Parameter(Mandatory = $true)]
         [string] $DllPath
     )
-    $expected = @('Pg_magic_func', '_PG_init') + $script:AuditedFunctions
+    $expected = @('Pg_magic_func', '_PG_init') + $script:AuditedFunctions + $script:AuditedHookCallbacks
     foreach ($function in $script:AuditedFunctions) {
         $expected += "pg_finfo_$function"
     }
@@ -425,6 +459,7 @@ if (-not (Test-Path -LiteralPath $sqlPath -PathType Leaf)) {
 
 $discoveredFunctions = Get-SqlCallableFunctions -SourceRoot $UpstreamDir
 Confirm-ExportAudit -DiscoveredFunctions $discoveredFunctions
+Confirm-HookCallbackExportAudit -SourceRoot $UpstreamDir
 Test-ModuleMagicAndInit -SourceRoot $UpstreamDir
 Confirm-SqlEntryPoints -SqlPath $sqlPath
 
