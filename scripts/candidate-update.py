@@ -673,7 +673,9 @@ def _listed_candidate(pr, repository, branch, marker, expected_writer, fetch):
         raise WatchError("candidate PR head repository differs from target repository")
     if head.get("ref") != branch:
         raise WatchError("candidate PR head branch mismatch")
-    build_repository_id = (central_writer_metadata()["buildRepositoryId"]
+    central_meta = central_writer_metadata()
+    expected_app_id = central_meta["appId"]
+    build_repository_id = (central_meta["buildRepositoryId"]
                            if repository == candidate_branch.CENTRAL_REPOSITORY else None)
     if (build_repository_id is not None
             and (not isinstance(head_repo, dict) or head_repo.get("id") != build_repository_id
@@ -688,11 +690,18 @@ def _listed_candidate(pr, repository, branch, marker, expected_writer, fetch):
             or actor.get("login") != expected_writer[0] or type(actor.get("id")) is not int
             or actor.get("id") != expected_writer[1]):
         raise WatchError("candidate PR does not belong to the configured writer")
+    for candidate_obj in (pr, detail):
+        via_app = candidate_obj.get("performed_via_github_app")
+        if via_app is not None and (
+                not isinstance(via_app, dict) or type(via_app.get("id")) is not int
+                or via_app.get("id") != expected_app_id):
+            raise WatchError("candidate PR GitHub App differs from central App metadata")
     detail_head = detail.get("head")
     detail_base = detail.get("base")
     detail_head_repo = detail_head.get("repo") if isinstance(detail_head, dict) else None
     detail_base_repo = detail_base.get("repo") if isinstance(detail_base, dict) else None
     if (not isinstance(head, dict) or not isinstance(base, dict)
+            or not isinstance(base_repo, dict)
             or not isinstance(detail_head, dict) or not isinstance(detail_base, dict)
             or not isinstance(detail_head_repo, dict) or not isinstance(detail_base_repo, dict)
             or head.get("sha") != detail_head.get("sha")
