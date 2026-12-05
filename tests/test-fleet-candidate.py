@@ -408,8 +408,16 @@ class FleetCandidate(TestCase):
         self.assertTrue(any(call[:3] == ("gh", "pr", "create") and "--draft" in call for call in commands))
         self.assertEqual(("gh", "workflow", "run", "windows.yml", "--repo", repo_name,
                           "--ref", plan["branch"]) in commands, target_repository is None)
+        windows_run_list_calls = [
+            call for call in commands
+            if call[:3] == ("gh", "run", "list") and "--workflow" in call
+            and call[call.index("--workflow") + 1] == "windows.yml"
+        ]
         if target_repository:
+            self.assertEqual(windows_run_list_calls, [])
             self.assertIn(("git", "diff", "--name-status", "-z", "-M", "-C", "HEAD~1", "HEAD"), commands)
+        else:
+            self.assertEqual(len(windows_run_list_calls), 1)
 
     def assert_issuer_plan_matches(self, record, repository, base_sha, *, history_fetch=fetch):
         auth = direct.local_auth
