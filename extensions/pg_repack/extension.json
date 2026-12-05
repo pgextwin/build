@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_repack",
+  "upstream": {
+    "repository": "reorg/pg_repack",
+    "ref": "ceda969343edc6884cb7e12af157b1e72eace3d5",
+    "version": "1.5.3",
+    "commit": "ceda969343edc6884cb7e12af157b1e72eace3d5"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_repack.exe",
+        "destination": "bin/pg_repack.exe",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_repack.dll",
+        "destination": "lib/pg_repack.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_repack.control",
+        "destination": "share/extension/pg_repack.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_repack--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 1
+      },
+      {
+        "source": "license",
+        "path": "licenses/COPYRIGHT",
+        "destination": "COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.rst",
+        "destination": "UPSTREAM-README.rst",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "POSTGRESQL-COPYRIGHT",
+        "destination": "POSTGRESQL-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.5.3",
+    "packageInfo": [
+      "pg_repack Windows binary package",
+      "================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_repack version:   {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            MSVC",
+      "Licenses:",
+      "  pg_repack:         BSD-style; see COPYRIGHT",
+      "  PostgreSQL code:   PostgreSQL License; see POSTGRESQL-COPYRIGHT",
+      "",
+      "This package contains both the PostgreSQL extension DLL and pg_repack.exe.",
+      "The client executable statically includes PostgreSQL frontend support code",
+      "built from the same PostgreSQL minor version used for validation."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/COPYRIGHT",
+        "upstreamPath": "COPYRIGHT"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-tags",
+    "prereleases": false,
+    "stableTagPattern": "^ver_(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
