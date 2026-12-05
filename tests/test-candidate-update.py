@@ -2,7 +2,7 @@ from __future__ import annotations
 import base64
 from contextlib import chdir
 import copy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -26,7 +26,10 @@ EXT={"schemaVersion":1,"name":"plpgsql_check","upstream":{"repository":"test/ext
 WATCH={"schemaVersion":1,"source":"github","repository":"test/ext","strategy":"github-releases","prereleases":False,"stableTagPattern":r"^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$"}
 POLICY={"schemaVersion":1,"enabled":True,"releasePolicy":"manual-only","workflow":"windows.yml"}
 
-APP_WRITER = c.central_writer()
+APP_META = c.central_writer_metadata(ROOT)
+APP_ID = APP_META["appId"]
+BUILD_REPO_ID = APP_META["buildRepositoryId"]
+APP_WRITER = c.central_writer(ROOT)
 LOCAL_REPO = "pgextwin/plpgsql_check"
 CENTRAL_REPO = "pgextwin/build"
 CENTRAL_MANIFEST = Path("extensions/plpgsql_check/extension.json")
@@ -86,9 +89,9 @@ def rest_pr(repo, listed, writer):
             "merged": listed["state"] == "MERGED", "draft": True,
             "user": {"type": "Bot", "login": writer[0], "id": writer[1]},
             "head": {"ref": listed["headRefName"], "sha": listed["headRefOid"],
-                     "repo": {"full_name": repo, "id": 1405931353 if repo == CENTRAL_REPO else 101}},
+                     "repo": {"full_name": repo, "id": BUILD_REPO_ID if repo == CENTRAL_REPO else 101}},
             "base": {"ref": "main", "sha": "a" * 40,
-                     "repo": {"full_name": repo, "id": 1405931353 if repo == CENTRAL_REPO else 101}}}
+                     "repo": {"full_name": repo, "id": BUILD_REPO_ID if repo == CENTRAL_REPO else 101}}}
 
 
 def assert_no_writes_or_dispatch(calls):
@@ -221,9 +224,9 @@ def exercise_upstream_and_pr_lookup_outages():
                             listed = list_pr(repo, branch)
                             return [{"number": listed["number"], "state": "open", "body": listed["body"],
                                      "head": {"ref": branch, "sha": PR_HEAD,
-                                              "repo": {"full_name": repo, "id": 1405931353}},
+                                              "repo": {"full_name": repo, "id": BUILD_REPO_ID}},
                                      "base": {"ref": "main", "sha": parent,
-                                              "repo": {"full_name": repo, "id": 1405931353}}}]
+                                              "repo": {"full_name": repo, "id": BUILD_REPO_ID}}}]
                         return []
                     if style == "central" and url.endswith("/pulls/114"):
                         if not api_available and lookup_phase == phase and outage == "rest":
@@ -330,19 +333,19 @@ def exercise_common_candidate_resolver():
            sha=PR_HEAD):
         branch = c.candidate_branch.format_branch(EXT["name"], candidate_id, style)
         body = "<!-- " + c.MARKER_PREFIX + ":" + candidate_id + " -->"
-        repo = {"full_name": owner, "id": 1405931353 if owner == CENTRAL_REPO else 101}
+        repo = {"full_name": owner, "id": BUILD_REPO_ID if owner == CENTRAL_REPO else 101}
         return ({"number": number, "state": state, "body": body,
                  "head": {"ref": branch, "sha": sha, "repo": repo},
                  "base": {"ref": "main", "sha": "a" * 40,
                           "repo": {"full_name": CENTRAL_REPO,
-                                   "id": 1405931353 if owner == CENTRAL_REPO else 101}}},
+                                   "id": BUILD_REPO_ID if owner == CENTRAL_REPO else 101}}},
                 {"number": number, "state": state, "merged": merged, "body": body,
                  "html_url": f"https://github.com/{CENTRAL_REPO}/pull/{number}",
                  "user": {"type": "Bot", "login": writer[0], "id": writer[1]},
                  "head": {"ref": branch, "sha": sha, "repo": repo},
                  "base": {"ref": "main", "sha": "a" * 40,
                           "repo": {"full_name": CENTRAL_REPO,
-                                   "id": 1405931353 if owner == CENTRAL_REPO else 101}}})
+                                   "id": BUILD_REPO_ID if owner == CENTRAL_REPO else 101}}})
 
     def run(pages, details):
         calls = []
@@ -386,10 +389,12 @@ def exercise_common_candidate_resolver():
     resolved, _ = run({1: [merged]}, {125: merged_detail})
     assert resolved["status"] == "no-op" and "candidateId" not in resolved and resolved["updates"] == []
 
-    def denied(pages, details):
+    def denied(pages, details, expected_message=None):
         try:
             run(pages, details)
-        except WatchError:
+        except WatchError as exc:
+            if expected_message is not None:
+                assert str(exc) == expected_message, str(exc)
             return
         raise AssertionError("candidate resolver should fail closed")
 
@@ -437,6 +442,223 @@ def exercise_common_candidate_resolver():
     after = c.resolve_candidate(root, CENTRAL_REPO, fetch=successor_fetch, expected_writer=writer)
     assert before["candidateId"] == c.regenerated_candidate_id(root["candidateId"], 123)
     assert after["status"] == "no-op"
+
+    # Reject buildRepositoryId, base.sha, html_url, body, state/merged, and performed_via_github_app mismatches.
+    bad_list_head_id = copy.deepcopy(listed)
+    bad_list_head_id["head"]["repo"]["id"] = BUILD_REPO_ID + 1
+    denied({1: [bad_list_head_id]}, {124: detail},
+           "candidate PR repository ID differs from central App metadata")
+    bad_list_base_id = copy.deepcopy(listed)
+    bad_list_base_id["base"]["repo"]["id"] = BUILD_REPO_ID + 1
+    denied({1: [bad_list_base_id]}, {124: detail},
+           "candidate PR repository ID differs from central App metadata")
+    bad_detail_head_id = copy.deepcopy(detail)
+    bad_detail_head_id["head"]["repo"]["id"] = BUILD_REPO_ID + 1
+    denied({1: [listed]}, {124: bad_detail_head_id},
+           "candidate PR detail repository ID differs from central App metadata")
+    bad_detail_base_id = copy.deepcopy(detail)
+    bad_detail_base_id["base"]["repo"]["id"] = BUILD_REPO_ID + 1
+    denied({1: [listed]}, {124: bad_detail_base_id},
+           "candidate PR detail repository ID differs from central App metadata")
+
+    bad_base_sha = copy.deepcopy(detail)
+    bad_base_sha["base"]["sha"] = "0" * 40
+    denied({1: [listed]}, {124: bad_base_sha},
+           "candidate PR head or base differs between GitHub APIs")
+
+    bad_html_url = dict(detail, html_url="https://github.com/other/repo/pull/124")
+    denied({1: [listed]}, {124: bad_html_url}, "candidate PR URL is invalid")
+
+    bad_body = dict(detail, body=detail["body"] + "\nunexpected")
+    denied({1: [listed]}, {124: bad_body},
+           "candidate PR marker differs between GitHub APIs")
+
+    bad_open_merged = dict(detail, state="open", merged=True)
+    denied({1: [listed]}, {124: bad_open_merged},
+           "candidate PR state and merged flag are inconsistent")
+    bad_merged_type = dict(detail, state="closed", merged="true")
+    denied({1: [listed]}, {124: bad_merged_type},
+           "candidate PR state and merged flag are inconsistent")
+    bad_state_mismatch = dict(detail, state="closed", merged=False)
+    denied({1: [listed]}, {124: bad_state_mismatch},
+           "candidate PR state differs between GitHub APIs")
+
+    # performed_via_github_app appId binding (L-1): matching appId passes; wrong/non-dict/bool fails closed.
+    app_listed = dict(listed, performed_via_github_app={"id": APP_ID})
+    app_detail = dict(detail, performed_via_github_app={"id": APP_ID})
+    resolved_app, _ = run({1: [app_listed]}, {124: app_detail})
+    assert resolved_app["candidateId"] == root["candidateId"]
+    for bad_via in ({"id": APP_ID + 1}, {"id": True}, {"id": str(APP_ID)}, "invalid"):
+        denied({1: [dict(listed, performed_via_github_app=bad_via)]}, {124: detail},
+               "candidate PR GitHub App differs from central App metadata")
+        denied({1: [listed]}, {124: dict(detail, performed_via_github_app=bad_via)},
+               "candidate PR GitHub App differs from central App metadata")
+
+    # Legacy OPEN end-to-end resolution on both central (legacy branch format) and legacy repositories,
+    # plus legacy non-dict base_repo fail-closed check (L-1).
+    legacy_open_central, legacy_open_central_detail = pr(128, root["candidateId"], style="legacy", state="open")
+    def central_legacy_fetch(url):
+        if url.startswith(list_prefix):
+            return [legacy_open_central]
+        return legacy_open_central_detail
+    resolved_central_legacy, matched_central_legacy, _ = c._resolve_candidate(
+        root, CENTRAL_REPO, fetch=central_legacy_fetch, expected_writer=writer)
+    assert resolved_central_legacy["status"] == "candidate"
+    assert resolved_central_legacy["branch"] == root["branch"]
+    assert matched_central_legacy["state"] == "OPEN"
+    assert matched_central_legacy["branch"] == legacy_open_central["head"]["ref"]
+
+    legacy_root = c.plan(EXT, WATCH, POLICY, fixture, branch_style="legacy")
+    legacy_branch = legacy_root["branch"]
+    legacy_body = "<!-- " + c.MARKER_PREFIX + ":" + legacy_root["candidateId"] + " -->"
+    legacy_api = "https://api.github.com/repos/" + LOCAL_REPO
+    legacy_list_prefix = legacy_api + "/pulls?state=all&sort=created&direction=asc&per_page=100&page="
+    legacy_repo_obj = {"full_name": LOCAL_REPO, "id": 101}
+    legacy_listed = {
+        "number": 201, "state": "open", "body": legacy_body,
+        "head": {"ref": legacy_branch, "sha": PR_HEAD, "repo": legacy_repo_obj},
+        "base": {"ref": "main", "sha": "a" * 40, "repo": legacy_repo_obj},
+    }
+    legacy_detail = {
+        "number": 201, "state": "open", "merged": False, "body": legacy_body,
+        "html_url": f"https://github.com/{LOCAL_REPO}/pull/201",
+        "user": {"type": "Bot", "login": writer[0], "id": writer[1]},
+        "head": {"ref": legacy_branch, "sha": PR_HEAD, "repo": legacy_repo_obj},
+        "base": {"ref": "main", "sha": "a" * 40, "repo": legacy_repo_obj},
+    }
+    def legacy_repo_fetch(url):
+        if url.startswith(legacy_list_prefix):
+            return [legacy_listed]
+        if url == legacy_api + "/pulls/201":
+            return legacy_detail
+        raise AssertionError(url)
+    resolved_legacy, matched_legacy, _ = c._resolve_candidate(
+        legacy_root, LOCAL_REPO, fetch=legacy_repo_fetch, expected_writer=writer)
+    assert resolved_legacy["status"] == "candidate"
+    assert resolved_legacy["branch"] == legacy_branch
+    assert matched_legacy["state"] == "OPEN" and matched_legacy["number"] == 201
+
+    bad_legacy_base_repo = copy.deepcopy(legacy_listed)
+    bad_legacy_base_repo["base"]["repo"] = None
+    expect_fail(
+        lambda: c._resolve_candidate(
+            legacy_root, LOCAL_REPO,
+            fetch=lambda url: [bad_legacy_base_repo] if url.startswith(legacy_list_prefix) else legacy_detail,
+            expected_writer=writer),
+        "candidate PR head or base differs between GitHub APIs")
+
+    # MERGED candidate in Issuer (local-auth-candidate.py::prepare) fails closed with STABLE_UPDATE_REQUIRED.
+    auth_spec = importlib.util.spec_from_file_location("local_auth_candidate", ROOT / "scripts/local-auth-candidate.py")
+    auth_mod = importlib.util.module_from_spec(auth_spec)
+    auth_spec.loader.exec_module(auth_mod)
+    base_sha = "a" * 40
+    merged_pr_item, merged_pr_detail = pr(129, root["candidateId"], state="closed", merged=True)
+    fleet_meta = json.loads((ROOT / "metadata/automation-fleet.json").read_text(encoding="utf-8"))
+    registered_exts = frozenset(row["repository"].split("/")[1] for row in fleet_meta["entries"])
+    ext_with_watch = dict(EXT, watch={k: v for k, v in WATCH.items() if k not in ("schemaVersion", "repository")})
+    def issuer_file(_fetch, _repo, path_name, _sha):
+        payload = fleet_meta if path_name == auth_mod.MANIFEST else ext_with_watch
+        raw = json.dumps(payload).encode("utf-8")
+        return {"path": path_name, "encoding": "base64", "content": base64.b64encode(raw).decode(),
+                "sha": hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()}
+    def issuer_merged_fetch(url):
+        if url == auth_mod.API + CENTRAL_REPO:
+            return {"full_name": CENTRAL_REPO, "default_branch": "main", "id": BUILD_REPO_ID}
+        if url.endswith("/branches/main"):
+            return {"name": "main", "protected": True, "commit": {"sha": base_sha}}
+        if url == f"{auth_mod.API}{CENTRAL_REPO}/actions/runs/100":
+            ident = {"full_name": CENTRAL_REPO}
+            return {"id": 100, "head_sha": base_sha, "head_branch": "main", "event": "schedule",
+                    "path": auth_mod.WATCH_WORKFLOW, "run_attempt": 1, "status": "in_progress",
+                    "repository": ident, "head_repository": ident}
+        if url.startswith(list_prefix):
+            return [merged_pr_item]
+        if url == api + "/pulls/129":
+            return merged_pr_detail
+        return fixture(url)
+    with patch.object(auth_mod, "load_authority", return_value=(base_sha, CENTRAL_AUTHORITY)),          patch.object(auth_mod, "enforce_policy"),          patch.object(auth_mod, "file_at", issuer_file),          patch.object(auth_mod.candidate, "execute", return_value=base_sha):
+        try:
+            auth_mod.prepare(CENTRAL_REPO, base_sha, 100, fetch=issuer_merged_fetch,
+                             extension=EXT["name"], registered_extensions=registered_exts,
+                             now=CENTRAL_TIME)
+        except auth_mod.verifier.TicketRejected as exc:
+            assert exc.code == "STABLE_UPDATE_REQUIRED", exc.code
+        else:
+            raise AssertionError("expected STABLE_UPDATE_REQUIRED for merged candidate in Issuer")
+
+    # fleet-candidate.py plan CLI converts a MERGED candidate into a non-publishing no-op.
+    fc_spec = importlib.util.spec_from_file_location("fleet_candidate_cli", ROOT / "scripts/fleet-candidate.py")
+    fc_mod = importlib.util.module_from_spec(fc_spec)
+    fc_spec.loader.exec_module(fc_mod)
+    with tempfile.TemporaryDirectory() as cli_tmp, chdir(cli_tmp):
+        cli_root = Path(cli_tmp)
+        cli_manifest = cli_root / CENTRAL_MANIFEST
+        cli_manifest.parent.mkdir(parents=True)
+        cli_manifest.write_text(json.dumps(ext_with_watch), encoding="utf-8")
+        snapshot_path = cli_root / "snapshot.json"
+        record_path = cli_root / "decision.json"
+        output_path = cli_root / "github_output"
+        summary_path = cli_root / "github_summary"
+        rows = [{"repository": row["repository"], "mainSha": base_sha, "status": "up-to-date", "updates": []}
+                for row in fleet_meta["entries"]]
+        target_row = next(row for row in rows if row["repository"] == LOCAL_REPO)
+        target_row.update(
+            status="update-available",
+            updates=[{"current": {"ref": "v2.10.13", "version": "2.10.13"},
+                      "candidate": {"ref": "v2.10.14", "version": "2.10.14"}}],
+        )
+        cli_now = datetime.now(timezone.utc)
+        snapshot = {
+            "schemaVersion": 1, "scope": "STABLE_UPSTREAM_GET_ONLY", "publication": "DENY",
+            "candidatePrCreated": False, "fleetSize": len(rows), "indeterminate": 0,
+            "updatesDetected": 1, "extensions": rows,
+            "generatedAt": (cli_now - timedelta(minutes=2)).isoformat(),
+        }
+        snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+        run_ctx = (
+            {"id": 100, "status": "in_progress", "conclusion": None, "head_sha": base_sha,
+             "event": "schedule", "path": fc_mod.receipt.WATCH_PATH, "head_branch": "main",
+             "repository": {"full_name": CENTRAL_REPO}, "run_attempt": 1,
+             "created_at": (cli_now - timedelta(minutes=4)).isoformat()},
+            {"protected": True, "commit": {"sha": base_sha}},
+            {"name": "readonly-fleet", "conclusion": "success", "status": "completed",
+             "run_id": 100, "run_attempt": 1, "head_sha": base_sha,
+             "completed_at": (cli_now - timedelta(minutes=1)).isoformat()},
+            fleet_meta,
+        )
+        def cli_execute(*args):
+            if args == ("git", "rev-parse", "HEAD"):
+                return base_sha
+            if args[:3] == ("git", "remote", "get-url"):
+                return "https://github.com/" + CENTRAL_REPO
+            if args[:2] == ("git", "status"):
+                return ""
+            raise AssertionError(args)
+        def cli_read_api(url):
+            if url.startswith(list_prefix):
+                return [merged_pr_item]
+            if url == api + "/pulls/129":
+                return merged_pr_detail
+            return fixture(url)
+        cli_argv = [
+            "fleet-candidate.py", "plan",
+            "--snapshot", str(snapshot_path),
+            "--repository", CENTRAL_REPO,
+            "--extension", EXT["name"],
+            "--record", str(record_path),
+        ]
+        with patch.dict(os.environ, {
+                "GITHUB_OUTPUT": str(output_path),
+                "GITHUB_STEP_SUMMARY": str(summary_path),
+                "PGEXTWIN_SCAN_READ_TOKEN": "reader",
+             }),              patch.object(sys, "argv", cli_argv),              patch.object(fc_mod, "same_run", return_value=run_ctx),              patch.object(fc_mod, "execution_mode", return_value="ENFORCE"),              patch.object(fc_mod.receipt, "api", return_value={"protected": True, "commit": {"sha": base_sha}}),              patch.object(fc_mod, "read_api", side_effect=cli_read_api),              patch.object(fc_mod.candidate, "execute", side_effect=cli_execute):
+            assert fc_mod.main() == 0
+        written = json.loads(record_path.read_text(encoding="utf-8"))
+        assert written["status"] == "no-op" and "candidateId" not in written and "branch" not in written
+        assert written["updates"] == []
+        assert "candidate=false\n" in output_path.read_text(encoding="utf-8")
+        assert "candidate decision: no-op" in summary_path.read_text(encoding="utf-8")
+
     print("TC-17 common resolver pagination, lineage, and fail-closed cases: PASS")
 def exercise_writer_identity_normalization():
     """TC-10 authenticates the GraphQL App author via the independent REST bot user."""
@@ -476,9 +698,9 @@ def exercise_writer_identity_normalization():
             rest = rest_pr(CENTRAL_REPO, listed, APP_WRITER)
             listed_rest = {"number": 114, "state": rest["state"], "body": listed["body"],
                            "head": {"ref": branch, "sha": PR_HEAD,
-                                    "repo": {"full_name": CENTRAL_REPO, "id": 1405931353}},
+                                    "repo": {"full_name": CENTRAL_REPO, "id": BUILD_REPO_ID}},
                            "base": {"ref": "main", "sha": rest["base"]["sha"],
-                                    "repo": {"full_name": CENTRAL_REPO, "id": 1405931353}}}
+                                    "repo": {"full_name": CENTRAL_REPO, "id": BUILD_REPO_ID}}}
             if mutate:
                 mutate(rest)
             calls = []
@@ -518,8 +740,16 @@ def exercise_writer_identity_normalization():
                                                    rest if url.endswith("/pulls/114") else REGISTRY_RESPONSE),
                                                now=CENTRAL_TIME, auth_binding=central_auth_binding(record))
 
+                state_error_messages = {
+                    "rest-state": "candidate PR state differs between GitHub APIs",
+                    "open-is-merged": "candidate PR state and merged flag are inconsistent",
+                    "closed-is-merged": "candidate resolution changed after authorization",
+                    "merged-is-unmerged": "candidate resolution changed after authorization",
+                }
                 if name in INVALID_FETCHED_HEADS:
                     expect_fail(task, "fetched candidate branch head differs from candidate PR")
+                elif name in state_error_messages:
+                    expect_fail(task, state_error_messages[name])
                 elif mutate:
                     expect_fail(task)
                 else:
@@ -743,10 +973,10 @@ def exercise_candidate_regeneration(style="legacy", predecessor_style="legacy"):
                              "body": pr["body"],
                              "head": {"ref": branch, "sha": head,
                                       "repo": {"full_name": repository,
-                                               "id": 1405931353 if repository == CENTRAL_REPO else 101}},
+                                               "id": BUILD_REPO_ID if repository == CENTRAL_REPO else 101}},
                              "base": {"ref": "main", "sha": parent,
                                       "repo": {"full_name": repository,
-                                               "id": 1405931353 if repository == CENTRAL_REPO else 101}}
+                                               "id": BUILD_REPO_ID if repository == CENTRAL_REPO else 101}}
                             } for branch, pr in prs.items()]
                 if "/pulls/" in url:
                     rest_reads.append(url)
@@ -978,9 +1208,9 @@ def exercise_central_enforcement_diff(*, reuse):
                 return []
             return [{"number": 114, "state": "open", "body": listed["body"],
                      "head": {"ref": legacy_branch, "sha": PR_HEAD,
-                              "repo": {"full_name": CENTRAL_REPO, "id": 1405931353}},
+                              "repo": {"full_name": CENTRAL_REPO, "id": BUILD_REPO_ID}},
                      "base": {"ref": "main", "sha": "a" * 40,
-                              "repo": {"full_name": CENTRAL_REPO, "id": 1405931353}}}]
+                              "repo": {"full_name": CENTRAL_REPO, "id": BUILD_REPO_ID}}}]
         if url.endswith("/pulls/114"):
             return rest_pr(CENTRAL_REPO, listed, APP_WRITER)
         return REGISTRY_RESPONSE

@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_hint_plan",
+  "upstream": {
+    "repository": "ossc-db/pg_hint_plan",
+    "perPostgresql": {
+      "15": {
+        "ref": "REL15_1_5_4",
+        "version": "1.5.4",
+        "commit": "f31082502dee329228f227fd20fc492d259ff41e"
+      },
+      "16": {
+        "ref": "REL16_1_6_3",
+        "version": "1.6.3",
+        "commit": "6b3c57fe2ac12e5f6f1fb3cbb4873e28125248ae"
+      },
+      "17": {
+        "ref": "REL17_1_7_2",
+        "version": "1.7.2",
+        "commit": "05d080bf80d7b97bf5401a865d9fefd15b7b4c16"
+      },
+      "18": {
+        "ref": "REL18_1_8_1",
+        "version": "1.8.1",
+        "commit": "9a3f851e1993d6728a9707956dabfcf22cc35b38"
+      },
+      "19": {
+        "ref": "REL19_1_9_0",
+        "version": "1.9.0",
+        "commit": "4d3e9164dc2dc1b10dfe0c5e7a3cfe7983a8688d"
+      }
+    }
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_hint_plan.dll",
+        "destination": "lib/pg_hint_plan.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_hint_plan.control",
+        "destination": "share/extension/pg_hint_plan.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/COPYRIGHT",
+        "destination": "COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pg_hint_plan Windows binary package",
+      "===================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_hint_plan version: {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            MSVC",
+      "License files:       COPYRIGHT, COPYRIGHT.postgresql",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pg_hint_plan source."
+    ],
+    "perPostgresql": {
+      "15": {
+        "sqlVersion": "1.5.4",
+        "sqlInstallPath": [
+          "1.3.0",
+          "1.3.1",
+          "1.3.2",
+          "1.3.3",
+          "1.3.4",
+          "1.3.5",
+          "1.3.6",
+          "1.3.7",
+          "1.3.8",
+          "1.3.9",
+          "1.3.10",
+          "1.3.11",
+          "1.4",
+          "1.4.1",
+          "1.4.2",
+          "1.4.3",
+          "1.4.4",
+          "1.4.5",
+          "1.5",
+          "1.5.1",
+          "1.5.2",
+          "1.5.3",
+          "1.5.4"
+        ],
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pg_hint_plan--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 23
+          },
+          {
+            "source": "license",
+            "path": "licenses/pg15_16/COPYRIGHT.postgresql",
+            "destination": "COPYRIGHT.postgresql",
+            "targets": [
+              "zip"
+            ]
+          }
+        ]
+      },
+      "16": {
+        "sqlVersion": "1.6.3",
+        "sqlInstallPath": [
+          "1.3.0",
+          "1.3.1",
+          "1.3.2",
+          "1.3.3",
+          "1.3.4",
+          "1.3.5",
+          "1.3.6",
+          "1.3.7",
+          "1.3.8",
+          "1.3.9",
+          "1.3.10",
+          "1.3.11",
+          "1.4",
+          "1.4.1",
+          "1.4.2",
+          "1.4.3",
+          "1.4.4",
+          "1.4.5",
+          "1.5",
+          "1.5.1",
+          "1.5.2",
+          "1.5.3",
+          "1.5.4",
+          "1.6.0",
+          "1.6.1",
+          "1.6.2",
+          "1.6.3"
+        ],
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pg_hint_plan--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 27
+          },
+          {
+            "source": "license",
+            "path": "licenses/pg15_16/COPYRIGHT.postgresql",
+            "destination": "COPYRIGHT.postgresql",
+            "targets": [
+              "zip"
+            ]
+          }
+        ]
+      },
+      "17": {
+        "sqlVersion": "1.7.2",
+        "sqlInstallPath": [
+          "1.3.0",
+          "1.3.1",
+          "1.3.2",
+          "1.3.3",
+          "1.3.4",
+          "1.3.5",
+          "1.3.6",
+          "1.3.7",
+          "1.3.8",
+          "1.3.9",
+          "1.3.10",
+          "1.3.11",
+          "1.4",
+          "1.4.1",
+          "1.4.2",
+          "1.4.3",
+          "1.4.4",
+          "1.4.5",
+          "1.5",
+          "1.5.1",
+          "1.5.2",
+          "1.5.3",
+          "1.5.4",
+          "1.6.0",
+          "1.6.1",
+          "1.6.2",
+          "1.6.3",
+          "1.7.0",
+          "1.7.1",
+          "1.7.2"
+        ],
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pg_hint_plan--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 30
+          },
+          {
+            "source": "license",
+            "path": "licenses/pg17_18/COPYRIGHT.postgresql",
+            "destination": "COPYRIGHT.postgresql",
+            "targets": [
+              "zip"
+            ]
+          }
+        ]
+      },
+      "18": {
+        "sqlVersion": "1.8.1",
+        "sqlInstallPath": [
+          "1.3.0",
+          "1.3.1",
+          "1.3.2",
+          "1.3.3",
+          "1.3.4",
+          "1.3.5",
+          "1.3.6",
+          "1.3.7",
+          "1.3.8",
+          "1.3.9",
+          "1.3.10",
+          "1.3.11",
+          "1.4",
+          "1.4.1",
+          "1.4.2",
+          "1.4.3",
+          "1.4.4",
+          "1.4.5",
+          "1.5",
+          "1.5.1",
+          "1.5.2",
+          "1.5.3",
+          "1.5.4",
+          "1.6.0",
+          "1.6.1",
+          "1.6.2",
+          "1.6.3",
+          "1.7.0",
+          "1.7.1",
+          "1.7.2",
+          "1.8.0",
+          "1.8.1"
+        ],
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pg_hint_plan--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 32
+          },
+          {
+            "source": "license",
+            "path": "licenses/pg17_18/COPYRIGHT.postgresql",
+            "destination": "COPYRIGHT.postgresql",
+            "targets": [
+              "zip"
+            ]
+          }
+        ]
+      },
+      "19": {
+        "sqlVersion": "1.9.0",
+        "sqlInstallPath": [
+          "1.3.0",
+          "1.3.1",
+          "1.3.2",
+          "1.3.3",
+          "1.3.4",
+          "1.3.5",
+          "1.3.6",
+          "1.3.7",
+          "1.3.8",
+          "1.3.9",
+          "1.3.10",
+          "1.3.11",
+          "1.4",
+          "1.4.1",
+          "1.4.2",
+          "1.4.3",
+          "1.4.4",
+          "1.4.5",
+          "1.5",
+          "1.5.1",
+          "1.5.2",
+          "1.5.3",
+          "1.5.4",
+          "1.6.0",
+          "1.6.1",
+          "1.6.2",
+          "1.6.3",
+          "1.7.0",
+          "1.7.1",
+          "1.7.2",
+          "1.8.0",
+          "1.8.1",
+          "1.9.0"
+        ],
+        "files": [
+          {
+            "source": "upstream",
+            "path": "pg_hint_plan--*.sql",
+            "destination": "share/extension/{fileName}",
+            "targets": [
+              "install",
+              "zip"
+            ],
+            "expectedCount": 33
+          },
+          {
+            "source": "license",
+            "path": "licenses/pg19/COPYRIGHT.postgresql",
+            "destination": "COPYRIGHT.postgresql",
+            "targets": [
+              "zip"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "perPostgresql": {
+      "15": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/pg15_16/COPYRIGHT.postgresql",
+          "upstreamPath": "COPYRIGHT.postgresql"
+        }
+      ],
+      "16": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/pg15_16/COPYRIGHT.postgresql",
+          "upstreamPath": "COPYRIGHT.postgresql"
+        }
+      ],
+      "17": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/pg17_18/COPYRIGHT.postgresql",
+          "upstreamPath": "COPYRIGHT.postgresql"
+        }
+      ],
+      "18": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/pg17_18/COPYRIGHT.postgresql",
+          "upstreamPath": "COPYRIGHT.postgresql"
+        }
+      ],
+      "19": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/pg19/COPYRIGHT.postgresql",
+          "upstreamPath": "COPYRIGHT.postgresql"
+        }
+      ]
+    }
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases-per-postgresql",
+    "prereleases": false,
+    "perPostgresql": {
+      "15": {
+        "tagPattern": "^REL15_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+      },
+      "16": {
+        "tagPattern": "^REL16_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+      },
+      "17": {
+        "tagPattern": "^REL17_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+      },
+      "18": {
+        "tagPattern": "^REL18_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+      },
+      "19": {
+        "tagPattern": "^REL19_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+      }
+    }
+  }
+}

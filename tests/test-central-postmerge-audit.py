@@ -976,10 +976,344 @@ class TestCentralPostmergeAudit(unittest.TestCase):
 
     # TC-21 (NP8-25): Origin author, marker, schedule run, artifact mismatches
     def test_tc21_np8_25_origin_denied(self):
-        # Normal evidence from one successful schedule Run binds Decision,
-        # Origin, writer job, and preserved artifacts into a single audit.
-        successful = audit.verify_central_candidate_postmerge(**_build_fixture())
-        self.assertEqual(successful["mainMergeSha"], AFTER_SHA)
+        # Genuine fresh schedule Run independent fixture (distinct run, PR, SHAs, extension,
+        # regeneration metadata, and "Preserve central authorization evidence" step binding).
+        def _fresh_schedule_run_fixture():
+            ext = "pg_bigm"
+            fresh_before = "8" * 40
+            fresh_head = "9" * 40
+            fresh_after = "a" * 40
+            fresh_run_id = 5500001001
+            fresh_audit_run_id = 5500002001
+            predecessor_pr = 905
+            fresh_pr = 910
+            predecessor_cid = "11223344556677889900"
+            fresh_cid = "aabbccddeeff00112233"
+            fresh_decision_art_id = 6600001001
+            fresh_origin_art_id = 6600001002
+            fresh_auth_art_id = 6600001003
+            manifest = _single_upstream_manifest(ext)
+            manifest["upstream"] = {
+                "repository": "pgbigm/pg_bigm",
+                "ref": "v1.2-20240606",
+                "version": "1.2.20240606",
+                "commit": "c" * 40,
+            }
+            manifest["packaging"]["files"][0]["path"] = "pg_bigm.dll"
+            manifest["packaging"]["files"][0]["destination"] = "lib/pg_bigm.dll"
+            manifest["packaging"]["packageInfo"] = ["pg_bigm 1.2.20240606"]
+            manifest_path = f"extensions/{ext}/extension.json"
+            manifest_source = _contents_payload(manifest_path, manifest)
+            blob_sha = manifest_source["sha"]
+            branch_name = f"auto-candidate/{ext}/{fresh_cid}"
+            origin_record = {
+                "schemaVersion": 1,
+                "repository": "pgextwin/build",
+                "repositoryId": APP_CFG["buildRepositoryId"],
+                "appId": APP_CFG["appId"],
+                "botUserId": APP_CFG["botUserId"],
+                "baseSha": fresh_before,
+                "headSha": fresh_head,
+                "manifestBlob": blob_sha,
+                "runId": fresh_run_id,
+                "runAttempt": 1,
+                "runSha": fresh_before,
+                "decisionArtifactId": fresh_decision_art_id,
+                "regeneration": {
+                    "predecessorCandidateId": predecessor_cid,
+                    "predecessorPrNumber": predecessor_pr,
+                },
+                "decision": {
+                    "schemaVersion": 1,
+                    "status": "candidate",
+                    "releasePolicy": "automatic-signed-schedule",
+                    "extension": ext,
+                    "repository": manifest["upstream"]["repository"],
+                    "candidateId": fresh_cid,
+                    "branch": branch_name,
+                    "firstRelease": False,
+                },
+            }
+            pr_body = (
+                f"Automated central candidate update for {ext}.\n"
+                f"<!-- pgextwin-candidate:v1:{fresh_cid} -->\n"
+                f"Regenerated from closed PR [#{predecessor_pr}](https://github.com/pgextwin/build/pull/{predecessor_pr}) "
+                f"(candidate `{predecessor_cid}`).\n"
+                f"{fleet_origin.marker(origin_record)}\n"
+            )
+            origin_artifact_name = (
+                "candidate-origin-build-"
+                + hashlib.sha256(fleet_origin.proof_bytes(origin_record, fresh_pr)).hexdigest()
+            )
+            file_entry = {"filename": manifest_path, "status": "modified", "sha": blob_sha}
+            wf_ref = {
+                "id": fresh_run_id,
+                "repository_id": APP_CFG["buildRepositoryId"],
+                "head_repository_id": APP_CFG["buildRepositoryId"],
+                "head_branch": "main",
+                "head_sha": fresh_before,
+            }
+            fx_fresh = {
+                "repository": "pgextwin/build",
+                "event_name": "push",
+                "ref": "refs/heads/main",
+                "github_sha": fresh_after,
+                "audit_run_id": fresh_audit_run_id,
+                "run_attempt": 1,
+                "event": {
+                    "ref": "refs/heads/main",
+                    "before": fresh_before,
+                    "after": fresh_after,
+                    "created": False,
+                    "deleted": False,
+                    "repository": {"id": APP_CFG["buildRepositoryId"], "full_name": "pgextwin/build"},
+                    "sender": {"login": "ShutenOishi"},
+                    "commits": [{"id": fresh_after}],
+                },
+                "branch": {
+                    "name": "main",
+                    "protected": True,
+                    "commit": {"sha": fresh_after},
+                    "protection": {
+                        "required_status_checks": {
+                            "checks": [{"context": "resolver", "app_id": 15368}],
+                        }
+                    },
+                },
+                "commit": {
+                    "sha": fresh_after,
+                    "parents": [{"sha": fresh_before}, {"sha": fresh_head}],
+                    "files": [deepcopy(file_entry)],
+                },
+                "linked_pulls": [{"number": fresh_pr}],
+                "pr": {
+                    "number": fresh_pr,
+                    "state": "closed",
+                    "merged": True,
+                    "draft": False,
+                    "merge_commit_sha": fresh_after,
+                    "merged_by": {"login": "ShutenOishi"},
+                    "user": {
+                        "login": APP_CFG["slug"] + "[bot]",
+                        "type": "Bot",
+                        "id": APP_CFG["botUserId"],
+                    },
+                    "performed_via_github_app": {"id": APP_CFG["appId"]},
+                    "base": {
+                        "ref": "main",
+                        "sha": fresh_before,
+                        "repo": {"id": APP_CFG["buildRepositoryId"], "full_name": "pgextwin/build"},
+                    },
+                    "head": {
+                        "ref": branch_name,
+                        "sha": fresh_head,
+                        "repo": {"id": APP_CFG["buildRepositoryId"], "full_name": "pgextwin/build"},
+                    },
+                    "body": pr_body,
+                },
+                "pr_files": [deepcopy(file_entry)],
+                "head_commit": {
+                    "sha": fresh_head,
+                    "parents": [{"sha": fresh_before}],
+                    "files": [deepcopy(file_entry)],
+                },
+                "manifest_source": manifest_source,
+                "fleet_metadata": deepcopy(FLEET_META),
+                "postgresql_metadata": deepcopy(PG_META),
+                "admission_metadata": deepcopy(ADMISSION_META),
+                "head_check_runs": {
+                    "total_count": 2,
+                    "check_runs": [
+                        {
+                            "id": 15110000001,
+                            "name": "resolver",
+                            "status": "completed",
+                            "conclusion": "success",
+                            "app": {"id": 15368},
+                            "check_suite": {"id": 13490000001},
+                        },
+                        {
+                            "id": 15110000002,
+                            "name": f"Selective extension CI ({ext})",
+                            "status": "completed",
+                            "conclusion": "success",
+                            "app": {"id": 15368},
+                            "check_suite": {"id": 13490000001},
+                        },
+                    ],
+                },
+                "head_workflow_runs": {
+                    "total_count": 1,
+                    "workflow_runs": [
+                        {
+                            "id": 55199999000,
+                            "path": ".github/workflows/validate.yml",
+                            "event": "pull_request",
+                            "head_sha": fresh_head,
+                            "status": "completed",
+                            "conclusion": "success",
+                            "check_suite_id": 13490000001,
+                        }
+                    ],
+                },
+                "origin_run": {
+                    "id": fresh_run_id,
+                    "event": "schedule",
+                    "path": ".github/workflows/fleet-upstream-watch.yml",
+                    "head_branch": "main",
+                    "head_sha": fresh_before,
+                    "run_attempt": 1,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "repository": {"id": APP_CFG["buildRepositoryId"], "full_name": "pgextwin/build"},
+                    "head_repository": {"id": APP_CFG["buildRepositoryId"], "full_name": "pgextwin/build"},
+                },
+                "origin_jobs": {
+                    "total_count": 2,
+                    "jobs": [
+                        {
+                            "name": "readonly-fleet",
+                            "run_id": fresh_run_id,
+                            "run_attempt": 1,
+                            "head_sha": fresh_before,
+                            "status": "completed",
+                            "conclusion": "success",
+                            "steps": [],
+                        },
+                        {
+                            "name": f"fleet-candidate / Bind fleet candidate {ext}",
+                            "run_id": fresh_run_id,
+                            "run_attempt": 1,
+                            "head_sha": fresh_before,
+                            "status": "completed",
+                            "conclusion": "success",
+                            "steps": [
+                                {
+                                    "name": "Preserve exact App candidate origin",
+                                    "status": "completed",
+                                    "conclusion": "success",
+                                },
+                                {
+                                    "name": "Preserve central authorization evidence",
+                                    "status": "completed",
+                                    "conclusion": "success",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "origin_artifacts": {
+                    "total_count": 3,
+                    "artifacts": [
+                        {
+                            "id": fresh_decision_art_id,
+                            "name": f"candidate-decision-{ext}",
+                            "expired": False,
+                            "digest": "sha256:" + "d" * 64,
+                            "size_in_bytes": 512,
+                            "workflow_run": deepcopy(wf_ref),
+                        },
+                        {
+                            "id": fresh_origin_art_id,
+                            "name": origin_artifact_name,
+                            "expired": False,
+                            "digest": "sha256:" + "e" * 64,
+                            "size_in_bytes": 512,
+                            "workflow_run": deepcopy(wf_ref),
+                        },
+                        {
+                            "id": fresh_auth_art_id,
+                            "name": f"central-auth-evidence-{ext}",
+                            "expired": False,
+                            "digest": "sha256:" + "f" * 64,
+                            "size_in_bytes": 512,
+                            "workflow_run": deepcopy(wf_ref),
+                        },
+                    ],
+                },
+                "origin_app": {
+                    "id": APP_CFG["appId"],
+                    "slug": APP_CFG["slug"],
+                    "owner": {"login": "pgextwin"},
+                },
+                "origin_run_compare": None,
+                "local_auth_policy": deepcopy(LOCAL_AUTH_META),
+                "expected_extension": ext,
+                "expected_candidate_branch": branch_name,
+                "expected_candidate_pr": str(fresh_pr),
+                "expected_merge_sha": fresh_after,
+                "reusable_workflow_sha": fresh_after,
+                "today": date(2026, 11, 29),
+            }
+            return fx_fresh, origin_record, predecessor_pr, predecessor_cid
+
+        fresh_fx, fresh_origin_record, pred_pr, pred_cid = _fresh_schedule_run_fixture()
+        # Verify "Preserve central authorization evidence" step binding matches the live workflow contract.
+        writer_wf = yaml.load(
+            (ROOT / ".github/workflows/local-authorized-candidate.yml").read_text(encoding="utf-8"),
+            Loader=yaml.BaseLoader,
+        )
+        wf_step_names = {s.get("name") for s in writer_wf["jobs"]["execute"]["steps"]}
+        self.assertIn("Preserve central authorization evidence", wf_step_names)
+        writer_job = fresh_fx["origin_jobs"]["jobs"][1]
+        auth_steps = [s for s in writer_job["steps"] if s["name"] == "Preserve central authorization evidence"]
+        self.assertEqual(len(auth_steps), 1)
+        self.assertEqual((auth_steps[0]["status"], auth_steps[0]["conclusion"]), ("completed", "success"))
+        auth_arts = [a for a in fresh_fx["origin_artifacts"]["artifacts"]
+                     if a["name"] == "central-auth-evidence-pg_bigm"]
+        self.assertEqual(len(auth_arts), 1)
+        self.assertEqual(auth_arts[0]["workflow_run"]["id"], fresh_fx["origin_run"]["id"])
+        self.assertEqual(auth_arts[0]["workflow_run"]["head_sha"], fresh_fx["origin_run"]["head_sha"])
+
+        successful = audit.verify_central_candidate_postmerge(**fresh_fx)
+        self.assertEqual(successful["mainMergeSha"], fresh_fx["github_sha"])
+        self.assertEqual(successful["candidatePr"], fresh_fx["pr"]["number"])
+        self.assertEqual(successful["candidateId"], fresh_origin_record["decision"]["candidateId"])
+        self.assertEqual(successful["candidateOrigin"]["runId"], fresh_fx["origin_run"]["id"])
+        self.assertEqual(successful["candidateOrigin"]["runSha"], fresh_fx["origin_run"]["head_sha"])
+        self.assertEqual(successful["candidateOrigin"]["decisionArtifactId"], fresh_origin_record["decisionArtifactId"])
+        self.assertEqual(successful["candidateOrigin"]["originArtifactId"], fresh_fx["origin_artifacts"]["artifacts"][1]["id"])
+
+        # Mixing predecessor PR number into origin artifact proof for successor PR is rejected.
+        fx_mixed_pr, origin_rec, pred_pr_num, _ = _fresh_schedule_run_fixture()
+        fx_mixed_pr["origin_artifacts"]["artifacts"][1]["name"] = (
+            "candidate-origin-build-"
+            + hashlib.sha256(fleet_origin.proof_bytes(origin_rec, pred_pr_num)).hexdigest()
+        )
+        self.assertAuditError(audit.CPMA_ORIGIN_DENIED, audit.verify_central_candidate_postmerge, **fx_mixed_pr)
+
+        # Mixing predecessor candidateId in origin marker while merged PR is on successor branch is rejected.
+        fx_mixed_cid, origin_rec, _, pred_cid_val = _fresh_schedule_run_fixture()
+        bad_origin = deepcopy(origin_rec)
+        bad_origin["decision"]["candidateId"] = pred_cid_val
+        fx_mixed_cid["pr"]["body"] = (
+            f"<!-- pgextwin-candidate:v1:{origin_rec['decision']['candidateId']} -->\n"
+            f"{fleet_origin.marker(bad_origin)}\n"
+        )
+        self.assertAuditError(audit.CPMA_ORIGIN_DENIED, audit.verify_central_candidate_postmerge, **fx_mixed_cid)
+
+        # Mixing a different schedule Run ID across origin_run, writer job, or preserved artifacts is rejected.
+        other_run_id = fresh_fx["origin_run"]["id"] + 1
+        fx_other_run, _, _, _ = _fresh_schedule_run_fixture()
+        fx_other_run["origin_run"]["id"] = other_run_id
+        self.assertAuditError(audit.CPMA_ORIGIN_DENIED, audit.verify_central_candidate_postmerge, **fx_other_run)
+
+        fx_other_job, _, _, _ = _fresh_schedule_run_fixture()
+        fx_other_job["origin_jobs"]["jobs"][1]["run_id"] = other_run_id
+        self.assertAuditError(audit.CPMA_ORIGIN_DENIED, audit.verify_central_candidate_postmerge, **fx_other_job)
+
+        for art_index in (0, 1):
+            fx_other_art, _, _, _ = _fresh_schedule_run_fixture()
+            fx_other_art["origin_artifacts"]["artifacts"][art_index]["workflow_run"]["id"] = other_run_id
+            self.assertAuditError(audit.CPMA_ORIGIN_DENIED, audit.verify_central_candidate_postmerge, **fx_other_art)
+
+        # Missing origin upload step on the writer job is rejected.
+        fx_missing_upload, _, _, _ = _fresh_schedule_run_fixture()
+        fx_missing_upload["origin_jobs"]["jobs"][1]["steps"] = [
+            s for s in fx_missing_upload["origin_jobs"]["jobs"][1]["steps"]
+            if s["name"] != "Preserve exact App candidate origin"
+        ]
+        self.assertAuditError(audit.CPMA_ORIGIN_DENIED, audit.verify_central_candidate_postmerge, **fx_missing_upload)
 
         # Human author spoofing candidate PR
         fx = _build_fixture()

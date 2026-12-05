@@ -4,7 +4,7 @@
     Builds the plpgsql_check Windows package for one PostgreSQL major.
 
 .DESCRIPTION
-    Builds upstream plpgsql_check v2.11.1 (commit 08fe12edb7a2ea4de15a43722729948414fce136)
+    Builds the declared upstream plpgsql_check version from an explicitly audited pin
     with MSVC x64 and the pinned Meson 1.8.3 and Ninja 1.11.1.4 installed
     from PyPI, following the upstream Meson route
     (python -m mesonbuild.mesonmain setup --buildtype release --backend ninja,
@@ -59,8 +59,11 @@ $script:PinnedSqlVersion = '2.11'
 $script:MesonVersion = '1.8.3'
 $script:NinjaVersion = '1.11.1.4'
 
-# Export audit for the pinned commit above. Do not carry this list forward
-# to a different pin; regenerate and review it when the source changes.
+# Export audit for the two exact approved pins: v2.11.1 / 08fe12edb7a2ea4de15a43722729948414fce136
+# and v2.11.3 / e4ac8784f36d9a5730dc014d75e222130c3e2441.
+# Regenerated for v2.11.3 from all 20 src/*.c files and the install SQL:
+# 23 declarations, 23 unique, all 23 referenced in SQL, identical audited set.
+# Do not carry this list forward to another pin without regenerating and reviewing it.
 $script:AuditedFunctions = @(
     'plpgsql_check_function',
     'plpgsql_check_function_name',
@@ -130,6 +133,16 @@ function Confirm-PinnedExtensionIdentity {
     }
     if ($Declaration.upstream.repository -ne $script:PinnedUpstreamRepository) {
         Fail "Upstream repository '$($Declaration.upstream.repository)' does not match the pinned repository '$script:PinnedUpstreamRepository'."
+    }
+    # Select the next audited pin only as an exact ref/version/commit tuple.
+    # Keep the current main pin usable until the genuine manifest-only candidate
+    # is regenerated on a protected main containing this housing change.
+    if ($Declaration.upstream.ref -ceq 'v2.11.3' -and
+        $Declaration.upstream.version -ceq '2.11.3' -and
+        $Declaration.upstream.commit -ceq 'e4ac8784f36d9a5730dc014d75e222130c3e2441') {
+        $script:PinnedUpstreamRef = 'v2.11.3'
+        $script:PinnedUpstreamVersion = '2.11.3'
+        $script:PinnedUpstreamCommit = 'e4ac8784f36d9a5730dc014d75e222130c3e2441'
     }
     if ($Declaration.upstream.ref -ne $script:PinnedUpstreamRef) {
         Fail "Upstream ref '$($Declaration.upstream.ref)' does not match the pinned ref '$script:PinnedUpstreamRef'."
@@ -232,8 +245,8 @@ function Test-ModuleMagicAndInit {
     if ($content -notmatch '"plpgsql_check"') {
         Fail 'The module name "plpgsql_check" was not found in the PG_MODULE_MAGIC block in src/plpgsql_check.c.'
     }
-    if ($content -notmatch '"2\.11\.1"') {
-        Fail 'The module version "2.11.1" was not found in the PG_MODULE_MAGIC block in src/plpgsql_check.c.'
+    if ($content -notmatch ('"' + [regex]::Escape($script:PinnedUpstreamVersion) + '"')) {
+        Fail "The module version '$script:PinnedUpstreamVersion' was not found in the PG_MODULE_MAGIC block in src/plpgsql_check.c."
     }
     if ($content -notmatch 'void\s+_PG_init\s*\(') {
         Fail '_PG_init was not found in src/plpgsql_check.c.'
@@ -474,4 +487,4 @@ finally {
     }
 }
 
-Write-Host "Built plpgsql_check 2.11.1 for PostgreSQL $PostgreSqlMajor."
+Write-Host "Built plpgsql_check $($script:PinnedUpstreamVersion) for PostgreSQL $PostgreSqlMajor."
