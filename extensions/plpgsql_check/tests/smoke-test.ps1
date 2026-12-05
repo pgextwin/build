@@ -46,7 +46,7 @@ $psqlArgs = @(
     '-v', 'ON_ERROR_STOP=1',
     '-c', 'SET statement_timeout = 30000'
 )
-$serverOptions = "-p $PgPort -c listen_addresses=127.0.0.1"
+$serverOptions = "-p $PgPort -c listen_addresses=127.0.0.1 -c shared_preload_libraries=plpgsql_check"
 
 $startAttempted = $false
 $passed = $false
@@ -86,6 +86,23 @@ BEGIN
         WHERE level = 'error'
     ) THEN
         RAISE EXCEPTION 'plpgsql_check reported error-level diagnostics for a valid function';
+    END IF;
+END
+`$`$;
+
+SELECT plpgsql_check_smoke_fn();
+
+DO `$`$
+DECLARE
+    raised_errors_type text;
+BEGIN
+    SELECT pg_typeof(raised_errors)::text
+    INTO raised_errors_type
+    FROM plpgsql_profiler_function_tb('plpgsql_check_smoke_fn()'::regprocedure)
+    LIMIT 1;
+
+    IF raised_errors_type IS DISTINCT FROM 'bigint[]' THEN
+        RAISE EXCEPTION 'Expected profiler raised_errors type bigint[], got %', raised_errors_type;
     END IF;
 END
 `$`$;

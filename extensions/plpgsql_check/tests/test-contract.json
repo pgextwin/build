@@ -6,7 +6,7 @@
   },
   "runtimeRequirements": {
     "extensionCreation": "required",
-    "preload": "none",
+    "preload": "shared",
     "backgroundWorker": false,
     "clientExecutable": {
       "required": false,
@@ -14,7 +14,7 @@
     }
   },
   "testSetup": {
-    "preload": "none",
+    "preload": "shared",
     "backgroundWorker": false,
     "settings": []
   },
@@ -29,6 +29,13 @@
     {
       "id": "check-valid-function",
       "description": "Create plpgsql_check, define a small valid PL/pgSQL function, call plpgsql_check_function for it and verify no error-level diagnostics are reported",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "check-profiler-raised-errors-type",
+      "description": "Run plpgsql_profiler_function_tb for a called PL/pgSQL function and verify raised_errors has type bigint[]",
       "evidence": [
         "sql-result"
       ]
