@@ -78,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.authenticate_and_prepare.outputs.matrix) }}
-    uses: pgextwin/build/.github/workflows/central-extension-attested.yml@d74a2ef2ba326673aa4c967cf847d5e6203283f6
+    uses: pgextwin/build/.github/workflows/central-extension-attested.yml@e152bbd9c1af18e2040a89c018363a4a583743c8
     with:
       extension_name: ${{ matrix.extension }}
       postgresql_major: ${{ matrix.major }}
