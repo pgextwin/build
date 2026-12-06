@@ -54,6 +54,11 @@ jobs:
       - name: Verify local authorization live issuer bindings (OFFLINE NO AUTHORITY)
         run: python tests/test-local-auth-live.py
 
+      - name: Verify local authorization issuer dispatch poll retry and sanitized errors (OFFLINE)
+        run: python tests/test-local-auth-issuance.py
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+
       - name: Verify central local-auth enforcement and P1-P7/rename/delete negatives (F21-11 / CB-70)
         run: python -m unittest -v tests/test-local-auth-central.py
         env:
