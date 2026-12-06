@@ -53,7 +53,7 @@
           "install",
           "zip"
         ],
-        "expectedCount": 13,
+        "expectedCount": 15,
         "requiredMatches": [
           "hypopg--{version}.sql"
         ]
