@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = ROOT / "extensions/plpgsql_check/adapter.ps1"
+SMOKE = ROOT / "extensions/plpgsql_check/tests/smoke-test.ps1"
 
 
 class PlpgsqlCheckAdapterExportAuditTests(unittest.TestCase):
@@ -46,6 +47,25 @@ class PlpgsqlCheckAdapterExportAuditTests(unittest.TestCase):
             self.source,
         )
         self.assertEqual(self.source.count("$script:AuditedFunctions + $script:AuditedHookCallbacks"), 2)
+
+    def test_profiler_startup_rehydrates_local_size_before_shared_array_attach(self):
+        self.assertIn("function Repair-ProfilerShmemStartupState", self.source)
+        self.assertIn(
+            "estimated_stmt_stats_count = profiler_ss->stmt_stats_count;",
+            self.source,
+        )
+        self.assertIn(
+            "starttime_max_stat_size = profiler_ss->starttime_max_stat_size;",
+            self.source,
+        )
+        self.assertIn("Repair-ProfilerShmemStartupState -SourceCopy $sourceCopy", self.source)
+        self.assertIn("Profiler shared-memory startup block changed", self.source)
+
+    def test_functional_smoke_preloads_extension_and_runs_profiler(self):
+        smoke = SMOKE.read_text(encoding="utf-8")
+        self.assertIn("shared_preload_libraries=plpgsql_check", smoke)
+        self.assertIn("plpgsql_profiler_function_tb", smoke)
+        self.assertIn("raised_errors_type", smoke)
 
 
 if __name__ == "__main__":
