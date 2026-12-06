@@ -24,8 +24,8 @@
     vs_module_defs: 'pgextwin.exports.def' into the single expected
     Meson module_lib = shared_module(...) block. The upstream source is
     copied to a disposable directory first, so the checked-out source
-    is never patched in place; the copy's meson.build is the only file
-    changed, and the build directory is disposable as well.
+    is never patched in place; only the copy's meson.build and profiler
+    startup initialization are changed, and the build directory is disposable.
 
     For PostgreSQL 19 the build passes -Dc_std=c11, because PostgreSQL 19
     headers use C11 constructs rejected by Meson's default mode.
@@ -263,6 +263,36 @@ function Confirm-HookCallbackExportAudit {
     }
 }
 
+function Repair-ProfilerShmemStartupState {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $SourceCopy
+    )
+
+    # A process attaching to preloaded shared memory may not have run the
+    # postmaster's shmem_request_hook. Restore its local sizing from state
+    # initialized by the postmaster before attaching to the statement array.
+    $profilerPath = Join-Path -Path $SourceCopy -ChildPath 'src\profiler.c'
+    if (-not (Test-Path -LiteralPath $profilerPath -PathType Leaf)) {
+        Fail "Profiler source was not found at '$profilerPath'."
+    }
+    $content = Get-Content -LiteralPath $profilerPath -Raw -Encoding utf8
+    $pattern = '(?m)^(\t)\}\r?\n\r?\n(\t)SharedStmtStatsArray = ShmemInitStruct\("plpgsql_check profiler shared statements stats",'
+    $matches = [regex]::Matches($content, $pattern)
+    if ($matches.Count -ne 1) {
+        Fail 'Profiler shared-memory startup block changed; refusing to apply the audited per-process size fix.'
+    }
+    $newline = if ($content.Contains("`r`n")) { "`r`n" } else { "`n" }
+    $replacement = '$1}' + $newline + $newline +
+        '$1/* Restore per-process sizing from the shared state allocated by the postmaster. */' + $newline +
+        '$1estimated_stmt_stats_count = profiler_ss->stmt_stats_count;' + $newline +
+        '$1starttime_max_stat_size = profiler_ss->starttime_max_stat_size;' + $newline + $newline +
+        '$2SharedStmtStatsArray = ShmemInitStruct("plpgsql_check profiler shared statements stats",'
+    $content = [regex]::Replace($content, $pattern, $replacement, 1)
+    Set-Content -LiteralPath $profilerPath -Value $content -Encoding utf8
+    Write-Host 'Applied profiler shared-memory startup size rehydration from ProfilerSharedState.'
+}
+
 function Test-ModuleMagicAndInit {
     param(
         [Parameter(Mandatory = $true)]
@@ -485,6 +515,7 @@ try {
     New-Item -ItemType Directory -Force -Path $sourceCopy | Out-Null
     Get-ChildItem -LiteralPath $UpstreamDir | Where-Object { $_.Name -ne '.git' } | Copy-Item -Destination $sourceCopy -Recurse -Force
 
+    Repair-ProfilerShmemStartupState -SourceCopy $sourceCopy
     New-ExportDefinition -DefinitionPath (Join-Path -Path $sourceCopy -ChildPath 'pgextwin.exports.def')
     Add-MesonModuleDefs -SourceCopy $sourceCopy
 
@@ -512,6 +543,7 @@ try {
         Fail 'The build output module is not exactly plpgsql_check.dll.'
     }
     Confirm-DllExports -DllPath $dllPath
+    Write-Host 'Verified DLL exports: plpgsql_check_profiler_shmem_request, plpgsql_check_profiler_shmem_startup.'
 
     New-Item -ItemType Directory -Force -Path $BuildOutputDir | Out-Null
     Copy-Item -LiteralPath $dllPath -Destination (Join-Path -Path $BuildOutputDir -ChildPath 'plpgsql_check.dll') -Force
