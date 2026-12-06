@@ -11,9 +11,9 @@ In `scripts/central-publisher-contract.py`, `admit()` runs `check_main()`, `chec
 - **Ticket type**: Production `LOCAL_AUTH_REQUEST_V1` ticket signed with `local-auth-prod-1` (Ed25519 key matching `metadata/local-candidate-authority.json` epoch 2) and durably claimed at `refs/claims/<requestId>` (`claim.json`).
 - **Artifact**: `local-auth-production-ticket` uploaded by the issuer run, containing exactly three files: `ticket.json`, `inputs.json`, and `claim-result.json`.
 - **Binding to M1 signing run (`central-signed-main.yml`)**:
-  - `verify_central_k3_admission()` does **not** bind the ticket's `consumerRunId` (Path A) or `initialAnchor.commentId` (Path B) directly to the M1 `signing_run_id`.
+  - `verify_central_k3_admission()` does **not** bind the ticket's `consumerRunId` (Path A), `initialAnchor.commentId` (Path B), or `mergedAnchor.commentId` (Path A v2 `merged-candidate`) directly to the M1 `signing_run_id`.
   - Instead, K3 binds the ticket and M1 signing run through:
-    1. **Extension identity**: `ticket["repository"] == "pgextwin/build"`, extension name (`inputs["plan"]["extension"]` in Path A, `inputs["extension"]` in Path B), and `inputs["centralScope"]` (`central_scope()` in Path A, `central_initial_scope()` in Path B).
+    1. **Extension identity**: `ticket["repository"] == "pgextwin/build"`, extension name (`inputs["plan"]["extension"]` in Path A, `inputs["extension"]` in Path B and Path A v2), and `inputs["centralScope"]` (`central_scope()` in Path A, `central_initial_scope()` in Path B, `central_merged_candidate_scope()` in Path A v2).
     2. **Maintained PG series & upstream pins**: `inputs["sources"]` must match every maintained major (`15..19`) and exact `(ref, version, commit)` declared in `extensions/<ext>/extension.json` at `central_main_sha` (which in turn must match `PACKAGE-INFO.json` inside every signed ZIP).
     3. **Protected `main` SHA & base SHA**: `request["sha"]` must equal live protected `pgextwin/build` `refs/heads/main`. `ticket_base_sha` (`ticket["targetMainSha"]`) may equal `central_main_sha` or an earlier protected `main` SHA whose `extensions/<ext>/extension.json` blob SHA equals `ticket["manifestBlob"]`.
     4. **Authentic signing event**: `live_run["event"]` must be in `CENTRAL_AUTHENTIC_EVENTS` (`"schedule"` or `"issue_comment"`).
@@ -24,10 +24,19 @@ In `scripts/central-publisher-contract.py`, `admit()` runs `check_main()`, `chec
    - Every `publish-central` phase (`central_publisher_intake_request`, `isolated_central_formal_publisher` `prepare` and `publish`) must complete **within the 10-minute effective ticket TTL**. Expired tickets always fail with `K3_TICKET_EXPIRED_OR_INVALID_WINDOW`.
 2. **Protected `main` HEAD alignment (`check_main` / `verify_main`)**:
    - Merging an arming PR advances `pgextwin/build` `main`. Any M1 signing run produced on an older SHA will fail with `CPUB_PROTECTED_SHA_MISMATCH`. A fresh M1 signing run on the post-merge `main` HEAD is required.
-3. **Two production issuance paths (`scripts/local-auth-candidate.py`)**:
+3. **Three production issuance paths (`scripts/local-auth-candidate.py`)**:
    - **Path A (`issuance_mode: fleet-candidate`, default — unchanged)**:
-     - Used for standard upstream stable update candidates.
+     - Used by the scheduled fleet writer (`fleet-upstream-watch.yml` -> `fleet-candidate.yml`) to open draft candidate PRs.
      - Accepts an **`in_progress`** `schedule` run (attempt `1`) or a successfully completed run from the last 30 minutes of `.github/workflows/fleet-upstream-watch.yml` on `pgextwin/build` `main` (`consumer_run_id`), and requires a **new upstream stable update** relative to `target_main_sha`'s `extensions/<ext>/extension.json` (`STABLE_UPDATE_REQUIRED`).
+   - **Path A v2 (`issuance_mode: merged-candidate`)**:
+     - Post-signing issuance contract for second and subsequent central releases whose exact upstream update was proposed by the pinned fleet candidate App (`pgextwin-fleet-candidate[bot]`) and merged onto protected `pgextwin/build:main` by owner `ShutenOishi`.
+     - Moves candidate PR review, merge, and M1 signing (`central-signed-main.yml`) **before** minting the 10-minute ticket, keeping the 10-minute `sign_ticket.py` TTL and 15-minute LA1 verifier upper bound unchanged.
+     - Enforces the conjunction of:
+       1. **Owner Issue #311 command anchor**: An unedited (`created_at == updated_at`) comment on open non-PR `pgextwin/build` Issue #311 by owner `ShutenOishi` (`id == 27071164`, `type == "User"`), posted within the 15-minute freshness window (`-60s <= age <= 900s`), with exact single-line body `/pgextwin authorize-merged-candidate ext=<ext> pr=<PR> sha=<target_main_sha>`.
+       2. **Tag-stem non-existence guard**: `git/matching-refs/tags/<ext>/<tag_stem>- == []` on `pgextwin/build` for the target version declared at `target_main_sha`.
+       3. **Bot-origin & merge-lineage verification (`fleet_candidate_origin.verify_central_merged_candidate`)**: Merged PR authored by `pgextwin-fleet-candidate[bot]` (`id == 360130318`, `appId == 5883832`) and merged by `ShutenOishi`, exact central branch and unique `<!-- pgextwin-candidate:v1:<candidateId> -->` marker, canonical `<!-- pgextwin-fleet-origin:v1:... -->` marker verified against the original `fleet-upstream-watch.yml` attempt-1 `schedule` Run / `readonly-fleet` + writer jobs / `Preserve exact App candidate origin` step / unexpired `candidate-decision-<ext>` and exact SHA-256-named `candidate-origin-build-<sha256>` artifacts / monotonic timestamps, recomputed `candidateId` (including full regeneration chain if regenerated from a closed unmerged App PR), original bot commit (`originHeadSha`) strictly a manifest-only child of `originBaseSha` matching `manifestBlob` and decision pins, any follow-up PR commits authored strictly by `ShutenOishi` without touching P5 paths, other extensions, or altering `manifestBlob`, GitHub merge commit preserving `prHeadSha` and `manifestBlob`, and `mergeCommitSha` equal to or an ancestor of `target_main_sha` with identical `manifestBlob`.
+       4. **Pre-signing create-only issuer anchor claim**: Before signing with `LOCAL_AUTH_SIGNING_KEY`, `pgextwin/local-auth-issuer` atomically creates `refs/merged-candidate-anchors/<owner_comment_id>` (`anchor.json`) via `scripts/claim_merged_candidate_anchor.py`. Replay fails closed with `ANCHOR_CONFLICT` (exit 3) before signing.
+       5. **Full source/license & K3 re-verification**: `versioned_sources()` per-major license byte checks at `target_main_sha`, Ed25519 production signing, create-only `refs/claims/<requestId>`, and independent K3 re-verification of the issuer anchor ref/file, live Issue #311 comment, and live PR/origin/merge lineage at intake, prepare, and publish.
    - **Path B (`issuance_mode: initial-central`)**:
      - Dedicated, explicit issuance contract for initial central publication of already-latest extensions on `pgextwin/build` (applies generally to `pg_permissions`, `pg_bigm`, `pgaudit`, and all F3a migrations).
      - Replaces `STABLE_UPDATE_REQUIRED` + `consumer_run_id` with a two-layer freshness and anti-replay anchor:
@@ -74,6 +83,28 @@ PR-B9 (`#722`) established that `metadata/automation-fleet.json` is strictly a 2
    - `extension`: `<extension>`
    - `use_test_fixture`: `false`
 
+### Path A v2: Merged bot candidate (`issuance_mode: merged-candidate`)
+1. **Complete PR review, merge, and M1 signing FIRST** on the post-merge protected `pgextwin/build:main` SHA (`<H1>`). Wait for `central-signed-main.yml` (`attempt=1`, `head_sha=<H1>`, `conclusion=success`) and record `<SIGNING_RUN_ID>`.
+2. **Post the owner anchor comment on `pgextwin/build` Issue #311** (must not be edited; 15-minute freshness window and single-use):
+   ```text
+   /pgextwin authorize-merged-candidate ext=<extension> pr=<CANDIDATE_PR_NUMBER> sha=<H1>
+   ```
+   Record the numeric comment ID (`<OWNER_COMMENT_ID>`).
+3. **Immediately dispatch `pgextwin/local-auth-issuer/.github/workflows/issue-ticket.yml` (`workflowId: 421122469`) on `main`** (must be dispatched by `ShutenOishi`):
+   ```bash
+   gh workflow run issue-ticket.yml -R pgextwin/local-auth-issuer --ref main \
+     -f operation=candidate \
+     -f issuance_mode=merged-candidate \
+     -f repository=pgextwin/build \
+     -f target_main_sha=<H1> \
+     -f extension=<extension> \
+     -f owner_comment_id=<OWNER_COMMENT_ID> \
+     -f candidate_pr_number=<CANDIDATE_PR_NUMBER> \
+     -f use_test_fixture=false
+   ```
+   *(Leave `consumer_run_id`, `inputs_json`, and `repository_id` empty; the workflow fails closed if any of them are set.)*
+   Confirm both `local-auth-production-ticket` and `local-auth-merged-candidate-anchor` artifacts succeed.
+
 ### Path B: Initial central publication (`issuance_mode: initial-central`)
 1. **Post the owner anchor comment on `pgextwin/build` Issue #311** (must not be edited; 15-minute owner-comment freshness window via `INITIAL_ANCHOR_MAX_AGE` and single-use):
    ```text
@@ -93,7 +124,7 @@ PR-B9 (`#722`) established that `metadata/automation-fleet.json` is strictly a 2
    ```
    *(Leave `consumer_run_id`, `inputs_json`, and `repository_id` empty; the workflow fails closed if any of them are set.)*
 
-### Assemble the 8-field `CENTRAL_PUBLISHER_K3_ISSUANCE_POLICY` JSON (common to Path A and Path B)
+### Assemble the 8-field `CENTRAL_PUBLISHER_K3_ISSUANCE_POLICY` JSON (common to Path A, Path A v2, and Path B)
 From the completed issuer run (`<ISSUER_RUN_ID>`):
 ```bash
 ISSUER_RUN_ID=<run_id>
@@ -125,7 +156,7 @@ Configure both items on `pgextwin/build` (at repository level, because `central_
 
 | Name | Kind | Purpose | How to generate / obtain |
 | --- | --- | --- | --- |
-| `CENTRAL_PUBLISHER_ISSUER_READ_TOKEN` | Repository Secret | Read-only token for `pgextwin/local-auth-issuer` (private repo) used by `issuer_evidence()`, `verify_claim()`, and `verify_initial_anchor_claim()` | Create a fine-grained PAT (or read-only GitHub App token) scoped **exclusively** to `pgextwin/local-auth-issuer` with `Actions: Read-only` (runs, workflows, artifacts) and `Contents: Read-only` (git refs, `claim.json`, and `anchor.json`). No write permissions. |
+| `CENTRAL_PUBLISHER_ISSUER_READ_TOKEN` | Repository Secret | Read-only token for `pgextwin/local-auth-issuer` (private repo) used by `issuer_evidence()`, `verify_claim()`, `verify_initial_anchor_claim()`, and `verify_merged_candidate_anchor_claim()` | Create a fine-grained PAT (or read-only GitHub App token) scoped **exclusively** to `pgextwin/local-auth-issuer` with `Actions: Read-only` (runs, workflows, artifacts) and `Contents: Read-only` (git refs, `claim.json`, and `anchor.json`). No write permissions. |
 | `CENTRAL_PUBLISHER_K3_ISSUANCE_POLICY` | Repository Variable | Trusted 8-field JSON pinning the exact issuer run, main SHA, claim commit, request ID, and ticket SHA-256 | Generated per publication attempt from the fresh `issue-ticket.yml` run per Section 3 above. Must be refreshed whenever a new ticket is issued (within the ticket TTL). |
 
 *(Existing `publisher` environment variables/secrets `PGEXTWIN_PUBLISHER_APP_ID`, `PGEXTWIN_PUBLISHER_INSTALLATION_ID`, and `PGEXTWIN_PUBLISHER_APP_PRIVATE_KEY` remain unchanged.)*

@@ -447,6 +447,114 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
         self.assertNotIn("build", result)
         self.assertEqual(central.registered_extensions({central.CENTRAL_REPOSITORY}), frozenset())
 
+    def test_path_a_v2_merged_candidate_scope_anchor_descriptor_and_binding(self):
+        target_sha = "a" * 40
+        manifest_blob = "b" * 40
+        comment_id = 424243
+        pr_number = 868
+        candidate_id = "5bb851e355f875a7168a"
+        branch = f"auto-candidate/{EXTENSION}/{candidate_id}"
+        command = central.merged_candidate_command(EXTENSION, pr_number, target_sha)
+        self.assertEqual(
+            command,
+            f"/pgextwin authorize-merged-candidate ext={EXTENSION} pr={pr_number} sha={target_sha}",
+        )
+        anchor = {
+            "kind": central.INITIAL_ANCHOR_KIND,
+            "issueNumber": central.INITIAL_ANCHOR_ISSUE,
+            "commentId": comment_id,
+            "actorLogin": central.INITIAL_ANCHOR_OWNER,
+            "actorId": central.INITIAL_ANCHOR_OWNER_ID,
+            "createdAt": "2026-12-06T00:00:00Z",
+            "command": command,
+        }
+        descriptor = {
+            "pullRequestNumber": pr_number,
+            "candidateId": candidate_id,
+            "branch": branch,
+            "originRunId": 47443787594,
+            "originRunAttempt": 1,
+            "originRunSha": "1" * 40,
+            "decisionArtifactId": 15897783484,
+            "originArtifactId": 15899087209,
+            "originArtifactName": "candidate-origin-build-" + "e" * 64,
+            "originArtifactDigest": "sha256:" + "d" * 64,
+            "originBaseSha": "1" * 40,
+            "originHeadSha": "2" * 40,
+            "prHeadSha": "3" * 40,
+            "manifestBlob": manifest_blob,
+            "mergeCommitSha": "4" * 40,
+            "mergedAt": "2026-12-06T00:06:48Z",
+        }
+        scope = central.central_merged_candidate_scope(EXTENSION)
+        self.assertEqual(scope["issuanceMode"], central.MERGED_CANDIDATE_ISSUANCE_MODE)
+        self.assertIs(scope["publication"], False)
+        inputs = {
+            "operation": "candidate",
+            "issuanceMode": central.MERGED_CANDIDATE_ISSUANCE_MODE,
+            "repository": central.CENTRAL_REPOSITORY,
+            "extension": EXTENSION,
+            "targetMainSha": target_sha,
+            "mergedAnchor": anchor,
+            "mergedCandidate": descriptor,
+            "sources": [],
+            "centralScope": scope,
+        }
+        request_id = "f" * 32
+        ticket = {
+            "operation": "candidate",
+            "repository": central.CENTRAL_REPOSITORY,
+            "requestId": request_id,
+            "targetMainSha": target_sha,
+            "centralMainSha": target_sha,
+            "manifestBlob": manifest_blob,
+            "policyEpoch": POLICY["policyEpoch"],
+            "issuerKeyId": POLICY["issuerKeyId"],
+            "inputsSha256": hashlib.sha256(central.canonical_json(inputs)).hexdigest(),
+        }
+        live = {
+            "authorized": False,
+            "publication": False,
+            "requestId": request_id,
+            "issuerRepository": "pgextwin/local-auth-issuer",
+            "issuerRunId": 121,
+            "issuerRunAttempt": 1,
+            "claimCommitSha": "c" * 40,
+            "ticketSha256": "d" * 64,
+        }
+        binding = {
+            "ticket": ticket, "inputs_obj": inputs, "live_evidence": live,
+            "owner_comment_id": comment_id, "candidate_pr_number": pr_number,
+        }
+        evidence = central.enforce_central_merged_candidate(
+            policy=POLICY, repository=central.CENTRAL_REPOSITORY, extension=EXTENSION,
+            registered_extensions={EXTENSION, "plpgsql_check", "hypopg"},
+            target_sha=target_sha, now=NOW, auth_binding=binding, require_binding=True)
+        self.assertEqual(evidence["status"], "AUTHORIZED_CENTRAL_MERGED_CANDIDATE")
+        self.assertEqual(evidence["issuanceMode"], central.MERGED_CANDIDATE_ISSUANCE_MODE)
+        self.assertIs(evidence["authorized"], True)
+        self.assertIs(evidence["publication"], False)
+        self.assertEqual(evidence["mergedAnchor"]["commentId"], comment_id)
+        self.assertEqual(evidence["mergedAnchor"]["candidatePrNumber"], pr_number)
+
+        for bad_binding in (
+            binding | {"owner_comment_id": comment_id + 1},
+            binding | {"candidate_pr_number": pr_number + 1},
+            binding | {"inputs_obj": dict(inputs, issuanceMode="initial-central")},
+            binding | {"inputs_obj": dict(inputs, mergedAnchor=dict(anchor, actorId=1))},
+            binding | {"inputs_obj": dict(inputs, mergedCandidate=dict(descriptor, manifestBlob="0" * 40))},
+            binding | {"inputs_obj": dict(inputs, mergedCandidate=dict(descriptor, originRunAttempt=2))},
+            binding | {"inputs_obj": dict(inputs, centralScope=dict(scope, publication=True))},
+            binding | {"ticket": dict(ticket, inputsSha256="0" * 64)},
+            binding | {"live_evidence": dict(live, authorized=True)},
+        ):
+            with self.subTest(bad_binding=bad_binding), self.assertRaises(central.TicketRejected) as caught:
+                central.enforce_central_merged_candidate(
+                    policy=POLICY, repository=central.CENTRAL_REPOSITORY, extension=EXTENSION,
+                    registered_extensions={EXTENSION}, target_sha=target_sha, now=NOW,
+                    auth_binding=bad_binding, require_binding=True)
+            self.assertEqual(caught.exception.code, central.BINDING_MISMATCH)
+
 
 if __name__ == "__main__":
     unittest.main()

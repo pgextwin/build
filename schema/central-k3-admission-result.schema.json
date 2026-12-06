@@ -319,6 +319,59 @@
               "$ref": "#/$defs/digest"
             }
           }
+        },
+        "issuerMergedCandidateAnchorRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "ref",
+            "commitSha"
+          ],
+          "properties": {
+            "repository": {
+              "const": "pgextwin/local-auth-issuer"
+            },
+            "ref": {
+              "type": "string",
+              "pattern": "^refs/merged-candidate-anchors/[1-9][0-9]*$"
+            },
+            "commitSha": {
+              "$ref": "#/$defs/sha"
+            }
+          }
+        },
+        "issuerMergedCandidateAnchorFile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "ref",
+            "commitSha",
+            "path",
+            "blobSha",
+            "contentSha256"
+          ],
+          "properties": {
+            "repository": {
+              "const": "pgextwin/local-auth-issuer"
+            },
+            "ref": {
+              "$ref": "#/$defs/sha"
+            },
+            "commitSha": {
+              "$ref": "#/$defs/sha"
+            },
+            "path": {
+              "const": "anchor.json"
+            },
+            "blobSha": {
+              "$ref": "#/$defs/sha"
+            },
+            "contentSha256": {
+              "$ref": "#/$defs/digest"
+            }
+          }
         }
       },
       "dependentRequired": {
@@ -333,6 +386,12 @@
         ],
         "issuerInitialAnchorFile": [
           "issuerInitialAnchorRef"
+        ],
+        "issuerMergedCandidateAnchorRef": [
+          "issuerMergedCandidateAnchorFile"
+        ],
+        "issuerMergedCandidateAnchorFile": [
+          "issuerMergedCandidateAnchorRef"
         ]
       }
     },
@@ -653,6 +712,215 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "extension",
+            "operation",
+            "publication",
+            "issuanceMode",
+            "mergedAnchor",
+            "mergedCandidate",
+            "requestId",
+            "ticketSha256",
+            "inputsSha256",
+            "upstreamSourcesSha256",
+            "delegationWindow",
+            "ticketWindow",
+            "claimRecordedAt",
+            "admittedMajors",
+            "verifiedMajors"
+          ],
+          "properties": {
+            "extension": {
+              "$ref": "#/$defs/extension"
+            },
+            "operation": {
+              "const": "candidate"
+            },
+            "publication": {
+              "const": false
+            },
+            "requestId": {
+              "$ref": "#/$defs/requestId"
+            },
+            "ticketSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "inputsSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "upstreamSourcesSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "delegationWindow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startsAt",
+                "endsAt"
+              ],
+              "properties": {
+                "startsAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "endsAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                }
+              }
+            },
+            "ticketWindow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "issuedAt",
+                "notBefore",
+                "expiresAt"
+              ],
+              "properties": {
+                "issuedAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "notBefore": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "expiresAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                }
+              }
+            },
+            "claimRecordedAt": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "admittedMajors": {
+              "$ref": "#/$defs/majors"
+            },
+            "verifiedMajors": {
+              "$ref": "#/$defs/majors"
+            },
+            "issuanceMode": {
+              "const": "merged-candidate"
+            },
+            "mergedAnchor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "issueNumber",
+                "commentId",
+                "actorLogin",
+                "actorId",
+                "createdAt",
+                "command",
+                "anchorCommitSha"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "owner_issue_comment"
+                },
+                "issueNumber": {
+                  "const": 311
+                },
+                "commentId": {
+                  "$ref": "#/$defs/positiveInteger"
+                },
+                "actorLogin": {
+                  "const": "ShutenOishi"
+                },
+                "actorId": {
+                  "const": 27071164
+                },
+                "createdAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "command": {
+                  "type": "string",
+                  "pattern": "^/pgextwin authorize-merged-candidate ext=[a-z][a-z0-9_]{0,63} pr=[1-9][0-9]* sha=[0-9a-f]{40}$"
+                },
+                "anchorCommitSha": {
+                  "$ref": "#/$defs/sha"
+                }
+              }
+            },
+            "mergedCandidate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pullRequestNumber",
+                "candidateId",
+                "branch",
+                "originRunId",
+                "originRunAttempt",
+                "originRunSha",
+                "decisionArtifactId",
+                "originArtifactId",
+                "originArtifactName",
+                "originArtifactDigest",
+                "originBaseSha",
+                "originHeadSha",
+                "prHeadSha",
+                "manifestBlob",
+                "mergeCommitSha",
+                "mergedAt"
+              ],
+              "properties": {
+                "pullRequestNumber": {
+                  "$ref": "#/$defs/positiveInteger"
+                },
+                "candidateId": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{20}$"
+                },
+                "branch": {
+                  "type": "string",
+                  "pattern": "^auto-candidate/[a-z][a-z0-9_]{0,63}/[0-9a-f]{20}$"
+                },
+                "originRunId": {
+                  "$ref": "#/$defs/positiveInteger"
+                },
+                "originRunAttempt": {
+                  "const": 1
+                },
+                "originRunSha": {
+                  "$ref": "#/$defs/sha"
+                },
+                "decisionArtifactId": {
+                  "$ref": "#/$defs/positiveInteger"
+                },
+                "originArtifactId": {
+                  "$ref": "#/$defs/positiveInteger"
+                },
+                "originArtifactName": {
+                  "type": "string",
+                  "pattern": "^candidate-origin-build-[0-9a-f]{64}$"
+                },
+                "originArtifactDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "originBaseSha": {
+                  "$ref": "#/$defs/sha"
+                },
+                "originHeadSha": {
+                  "$ref": "#/$defs/sha"
+                },
+                "prHeadSha": {
+                  "$ref": "#/$defs/sha"
+                },
+                "manifestBlob": {
+                  "$ref": "#/$defs/sha"
+                },
+                "mergeCommitSha": {
+                  "$ref": "#/$defs/sha"
+                },
+                "mergedAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -714,54 +982,108 @@
       }
     }
   },
-  "if": {
-    "required": [
-      "admission"
-    ],
-    "properties": {
-      "admission": {
-        "type": "object",
+  "allOf": [
+    {
+      "if": {
         "required": [
-          "issuanceMode"
+          "admission"
         ],
         "properties": {
-          "issuanceMode": {
-            "const": "initial-central"
+          "admission": {
+            "type": "object",
+            "required": [
+              "issuanceMode"
+            ],
+            "properties": {
+              "issuanceMode": {
+                "const": "initial-central"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "canonicalReferences": {
+            "required": [
+              "issuerInitialAnchorRef",
+              "issuerInitialAnchorFile"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "canonicalReferences": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "issuerInitialAnchorRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "issuerInitialAnchorFile"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "admission"
+        ],
+        "properties": {
+          "admission": {
+            "type": "object",
+            "required": [
+              "issuanceMode"
+            ],
+            "properties": {
+              "issuanceMode": {
+                "const": "merged-candidate"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "canonicalReferences": {
+            "required": [
+              "issuerMergedCandidateAnchorRef",
+              "issuerMergedCandidateAnchorFile"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "canonicalReferences": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "issuerMergedCandidateAnchorRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "issuerMergedCandidateAnchorFile"
+                  ]
+                }
+              ]
+            }
           }
         }
       }
     }
-  },
-  "then": {
-    "properties": {
-      "canonicalReferences": {
-        "required": [
-          "issuerInitialAnchorRef",
-          "issuerInitialAnchorFile"
-        ]
-      }
-    }
-  },
-  "else": {
-    "properties": {
-      "canonicalReferences": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "issuerInitialAnchorRef"
-              ]
-            },
-            {
-              "required": [
-                "issuerInitialAnchorFile"
-              ]
-            }
-          ]
-        }
-      }
-    }
-  },
+  ],
   "$defs": {
     "sha": {
       "type": "string",

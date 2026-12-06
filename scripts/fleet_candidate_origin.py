@@ -411,3 +411,393 @@ def summary(evidence):
         "repository": BUILD, "runId": record["runId"], "runAttempt": record["runAttempt"],
         "decisionArtifactId": record["decisionArtifactId"], "originArtifactId": evidence["artifactId"],
     }}
+
+
+def _root_candidate_id(decision):
+    updates = decision.get("updates")
+    repo = decision.get("repository")
+    require(isinstance(repo, str) and bool(repo) and type(updates) is list and bool(updates),
+            "candidate decision updates are missing")
+    tuples = []
+    for item in updates:
+        require(type(item) is dict and sha(item.get("commit"))
+                and isinstance(item.get("ref"), str) and bool(item["ref"])
+                and isinstance(item.get("version"), str) and bool(item["version"])
+                and isinstance(item.get("oldRef"), str) and bool(item["oldRef"])
+                and isinstance(item.get("oldVersion"), str) and bool(item["oldVersion"])
+                and item.get("initialOnly") is False and item.get("pinOnly") is False,
+                "candidate decision does not represent a stable update")
+        major = item.get("major")
+        require(major is None or type(major) is int, "candidate decision major is invalid")
+        tuples.append((major, item["ref"], item["commit"]))
+    stable = json.dumps(sorted(tuples, key=lambda x: str(x[0])), separators=(",", ":"))
+    return hashlib.sha256((repo + "\n" + stable).encode()).hexdigest()[:20]
+
+
+def _regenerated_candidate_id(predecessor_id, predecessor_number):
+    material = f"pgextwin-candidate-regeneration:v1\n{predecessor_id}\n{predecessor_number}"
+    return hashlib.sha256(material.encode()).hexdigest()[:20]
+
+
+def _verify_central_regeneration_chain(api, record, extension, root_id):
+    """Verify the full regeneration chain from root_id up to record['decision']['candidateId']."""
+    visited = {record["decision"]["candidateId"]}
+
+    def walk(current, depth):
+        current_decision = current.get("decision")
+        require(type(current_decision) is dict, "candidate regeneration decision is missing")
+        current_id = current_decision.get("candidateId")
+        if "regeneration" not in current:
+            require(current_id == root_id,
+                    "candidate origin root candidateId does not match update tuple")
+            return
+        link = current.get("regeneration")
+        require(depth <= 8, "candidate regeneration chain exceeds depth limit")
+        require(type(link) is dict and set(link) == {
+            "predecessorCandidateId", "predecessorPrNumber"},
+            "malformed candidate regeneration pointer")
+        predecessor_id = link.get("predecessorCandidateId")
+        number = link.get("predecessorPrNumber")
+        require(type(predecessor_id) is str and re.fullmatch(r"[0-9a-f]{20}", predecessor_id)
+                and positive(number), "malformed candidate regeneration pointer")
+        require(current_id == _regenerated_candidate_id(predecessor_id, number),
+                "regenerated candidateId does not match predecessor hash")
+        require(predecessor_id not in visited, "candidate regeneration chain contains a cycle")
+        visited.add(predecessor_id)
+        pr = api(f"repos/{BUILD}/pulls/{number}")
+        require(type(pr) is dict and pr.get("number") == number
+                and app_identity(pr.get("user") or {}) and pr.get("state") == "closed"
+                and pr.get("merged") is False,
+                "regeneration predecessor is not a closed, unmerged App PR")
+        head, base = pr.get("head") or {}, pr.get("base") or {}
+        try:
+            predecessor = candidate_branch.parse_branch(
+                head.get("ref"), expected_extension=extension,
+                allow_legacy=False, allow_central=True)
+        except ValueError as exc:
+            raise Denied("regeneration predecessor branch differs") from exc
+        require(predecessor.candidate_id == predecessor_id and base.get("ref") == "main"
+                and (base.get("repo") or {}).get("id") == APP["buildRepositoryId"]
+                and (head.get("repo") or {}).get("id") == APP["buildRepositoryId"],
+                "regeneration predecessor branch, base or repository differs")
+        body = pr.get("body")
+        markers = re.findall(r"<!-- pgextwin-candidate:v1:([0-9a-f]{20}) -->", body or "")
+        require(type(body) is str and body.count("<!-- pgextwin-candidate:v1:") == 1
+                and markers == [predecessor_id],
+                "regeneration predecessor candidate marker is missing, duplicate or mismatched")
+        previous = parse_marker(body)
+        require(previous.get("repository") == BUILD
+                and previous.get("repositoryId") == APP["buildRepositoryId"]
+                and previous.get("appId") == APP["appId"]
+                and previous.get("botUserId") == APP["botUserId"],
+                "regeneration predecessor origin identity differs")
+        old_decision = previous.get("decision")
+        require(type(old_decision) is dict
+                and old_decision.get("candidateId") == predecessor_id
+                and old_decision.get("branch") == predecessor.branch
+                and {k: v for k, v in old_decision.items()
+                     if k not in ("candidateId", "branch", "detectedAt")} ==
+                {k: v for k, v in current_decision.items()
+                     if k not in ("candidateId", "branch", "detectedAt")},
+                "regeneration predecessor decision differs from successor")
+        walk(previous, depth + 1)
+
+    walk(record, 1)
+
+
+def _is_owner_account(account, owner_login, owner_id):
+    return (type(account) is dict
+            and account.get("login") == owner_login
+            and type(account.get("id")) is int and account["id"] == owner_id
+            and account.get("type") == "User")
+
+
+def _verify_manifest_matches_decision(manifest, decision, extension):
+    upstream = manifest.get("upstream") or {}
+    updates = decision.get("updates")
+    require(manifest.get("name") == extension == decision.get("extension")
+            and upstream.get("repository") == decision.get("repository")
+            and type(updates) is list and bool(updates),
+            "candidate decision source differs from manifest")
+    per_major = upstream.get("perPostgresql")
+    require(type(per_major) is dict or (per_major is None and len(updates) == 1),
+            "original decision and candidate source shape differ")
+    seen = set()
+    for update in updates:
+        major = update.get("major")
+        require((per_major is None and major is None)
+                or (per_major is not None and type(major) is int),
+                "decision uses a different PostgreSQL source layout")
+        pins = upstream if per_major is None else per_major.get(str(major))
+        require(major not in seen and type(pins) is dict
+                and update.get("initialOnly") is False and update.get("pinOnly") is False
+                and sha(update.get("commit"))
+                and all(update.get(field) == pins.get(field) and update.get(field)
+                        for field in ("ref", "version", "commit")),
+                "planned upstream pins differ from candidate manifest")
+        seen.add(major)
+
+
+def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sha,
+                                    expected_manifest_blob, registered_extensions):
+    """Verify a merged central bot candidate PR, its origin schedule Run, and H1 lineage."""
+    local_auth_central = load("local_auth_central")
+    require(local_auth_central.valid_extension_name(extension), "invalid central extension name")
+    require(positive(pr_number), "invalid candidate PR number")
+    require(sha(target_main_sha) and sha(expected_manifest_blob), "invalid SHA binding")
+    require(isinstance(registered_extensions, (set, frozenset)) and extension in registered_extensions,
+            "extension is not registered in the central fleet")
+
+    owner_login = local_auth_central.INITIAL_ANCHOR_OWNER
+    owner_id = local_auth_central.INITIAL_ANCHOR_OWNER_ID
+    repo_id = APP["buildRepositoryId"]
+    manifest_path = f"extensions/{extension}/extension.json"
+    build = f"repos/{BUILD}/"
+
+    # 1. Fetch and validate the merged candidate PR.
+    pr = api(f"{build}pulls/{pr_number}")
+    require(type(pr) is dict and pr.get("number") == pr_number, "candidate PR identity mismatch")
+    require(pr.get("state") == "closed" and pr.get("merged") is True
+            and isinstance(pr.get("merged_at"), str),
+            "candidate PR must be closed and merged")
+    scheduled.timestamp(pr["merged_at"])
+    require(_is_owner_account(pr.get("merged_by"), owner_login, owner_id),
+            "candidate PR must be merged by the configured owner")
+    require(app_identity(pr.get("user") or {}),
+            "candidate PR author does not match the pinned App bot user")
+    via_app = pr.get("performed_via_github_app")
+    require(via_app is None or (type(via_app) is dict and via_app.get("id") == APP["appId"]),
+            "PR GitHub App differs from the pinned App")
+
+    head = pr.get("head") or {}
+    base = pr.get("base") or {}
+    branch = head.get("ref", "")
+    pr_head_sha = head.get("sha")
+    merge_commit_sha = pr.get("merge_commit_sha")
+    require(base.get("ref") == "main" and sha(pr_head_sha) and sha(merge_commit_sha)
+            and all((info.get("repo") or {}).get("id") == repo_id
+                    and (info.get("repo") or {}).get("full_name") == BUILD
+                    for info in (head, base)),
+            "candidate PR repository, base, head or merge commit is invalid")
+
+    try:
+        parsed_branch = candidate_branch.parse_branch(
+            branch, expected_extension=extension, allow_legacy=False, allow_central=True)
+    except ValueError as exc:
+        raise Denied("candidate PR branch does not match central extension naming") from exc
+
+    body = pr.get("body")
+    markers = re.findall(r"<!-- pgextwin-candidate:v1:([0-9a-f]{20}) -->", body or "")
+    require(type(body) is str and body.count("<!-- pgextwin-candidate:v1:") == 1
+            and markers == [parsed_branch.candidate_id],
+            "candidate PR marker is missing, duplicate or mismatched")
+
+    # 2. Decode and validate the canonical bot-origin record and regeneration chain.
+    record = parse_marker(body)
+    decision = record.get("decision")
+    require(type(decision) is dict, "candidate origin decision is missing")
+    origin_base_sha = record.get("baseSha")
+    origin_head_sha = record.get("headSha")
+    origin_manifest_blob = record.get("manifestBlob")
+    run_id = record.get("runId")
+    run_sha = record.get("runSha")
+    decision_artifact_id = record.get("decisionArtifactId")
+    require(record.get("schemaVersion") == 1
+            and record.get("repository") == BUILD
+            and record.get("repositoryId") == repo_id
+            and record.get("appId") == APP["appId"]
+            and record.get("botUserId") == APP["botUserId"]
+            and sha(origin_base_sha) and sha(origin_head_sha) and sha(origin_manifest_blob)
+            and origin_manifest_blob == expected_manifest_blob
+            and positive(run_id) and positive(decision_artifact_id)
+            and sha(run_sha) and type(record.get("runAttempt")) is int
+            and record["runAttempt"] == 1,
+            "candidate origin record does not bind central repository, commits or manifest blob")
+    require(decision.get("schemaVersion") == 1
+            and decision.get("status") == "candidate"
+            and decision.get("releasePolicy") == "manual-only"
+            and decision.get("extension") == extension
+            and decision.get("candidateId") == parsed_branch.candidate_id
+            and decision.get("branch") == parsed_branch.branch
+            and decision.get("firstRelease") is not True,
+            "candidate origin decision does not match extension, candidateId or branch")
+
+    root_id = _root_candidate_id(decision)
+    _verify_central_regeneration_chain(api, record, extension, root_id)
+
+    # 3. Verify original protected Build schedule Run, jobs, upload step, artifacts & timestamps.
+    run_path = f"{build}actions/runs/{run_id}"
+    run = api(run_path)
+    require(type(run) is dict and run.get("id") == run_id and run.get("event") == "schedule"
+            and run.get("path") == WATCH and run.get("head_branch") == "main"
+            and run.get("head_sha") == run_sha and run.get("run_attempt") == 1
+            and run.get("status") == "completed" and run.get("conclusion") == "success"
+            and all((run.get(key) or {}).get("id") == repo_id
+                    and (run.get(key) or {}).get("full_name") == BUILD
+                    for key in ("repository", "head_repository")),
+            "original fleet-upstream-watch schedule run is invalid or did not succeed")
+    if run_sha != target_main_sha:
+        compare_run = api(f"{build}compare/{run_sha}...{target_main_sha}")
+        require(type(compare_run) is dict and compare_run.get("status") == "ahead"
+                and (compare_run.get("merge_base_commit") or {}).get("sha") == run_sha,
+                "original Build Run SHA is outside target protected main history")
+
+    jobs = inventory(api(f"{run_path}/attempts/1/jobs?per_page=100"), "jobs")
+    scan = unique(jobs, "readonly-fleet")
+    writer_suffix = f"Bind fleet candidate {extension}"
+    writers = [job for job in jobs
+               if job.get("name") == writer_suffix
+               or (job.get("name") or "").endswith(" / " + writer_suffix)]
+    require(len(writers) == 1, "central candidate writer job missing or ambiguous")
+    writer = writers[0]
+    for job in (scan, writer):
+        require(job.get("run_id") == run_id and job.get("run_attempt") == 1
+                and job.get("head_sha") == run_sha and job.get("status") == "completed"
+                and job.get("conclusion") == "success",
+                "central scan or writer job did not succeed")
+    upload = unique(writer.get("steps") or [], UPLOAD_STEP)
+    require(upload.get("status") == "completed" and upload.get("conclusion") == "success",
+            "central writer did not upload origin evidence")
+
+    artifacts = inventory(api(f"{run_path}/artifacts?per_page=100"), "artifacts")
+    decision_art = unique(artifacts, f"candidate-decision-{extension}")
+    expected_origin_name = artifact_name(BUILD, record, pr_number)
+    origin_matches = [art for art in artifacts if art.get("name") == expected_origin_name]
+    require(decision_art.get("id") == decision_artifact_id and len(origin_matches) == 1,
+            "candidate-decision or candidate-origin-build artifact missing, ambiguous or mismatched")
+    origin_art = origin_matches[0]
+    for art in (decision_art, origin_art):
+        wf = art.get("workflow_run") or {}
+        require(positive(art.get("id")) and art.get("expired") is False
+                and isinstance(art.get("digest"), str)
+                and re.fullmatch(r"sha256:[0-9a-f]{64}", art["digest"]) is not None
+                and type(art.get("size_in_bytes")) is int
+                and 0 < art["size_in_bytes"] <= 262144
+                and wf.get("id") == run_id and wf.get("repository_id") == repo_id
+                and wf.get("head_repository_id") == repo_id
+                and wf.get("head_branch") == "main" and wf.get("head_sha") == run_sha,
+                "central origin or decision artifact is expired or unbound to original Run")
+
+    when = scheduled.timestamp
+    created = when(pr.get("created_at"))
+    started = when(run.get("created_at"))
+    require(started <= when(scan.get("completed_at")) <= when(decision_art.get("created_at"))
+            <= when(writer.get("started_at")) <= created <= when(upload.get("started_at"))
+            <= when(origin_art.get("created_at")) <= when(upload.get("completed_at"))
+            <= when(writer.get("completed_at")) and created - started < timedelta(hours=3),
+            "stale or unrelated central decision, proposal or writer timestamps")
+
+    # 4. Verify the original bot commit is a strict manifest-only child of origin_base_sha.
+    origin_commit = api(f"{build}commits/{origin_head_sha}")
+    require(type(origin_commit) is dict and origin_commit.get("sha") == origin_head_sha,
+            "original candidate commit missing or mismatched")
+    origin_parents = [p.get("sha") for p in origin_commit.get("parents", []) if type(p) is dict]
+    origin_files = origin_commit.get("files")
+    require(origin_parents == [origin_base_sha]
+            and type(origin_files) is list and len(origin_files) == 1
+            and type(origin_files[0]) is dict
+            and origin_files[0].get("filename") == manifest_path
+            and origin_files[0].get("status") == "modified"
+            and "previous_filename" not in origin_files[0]
+            and origin_files[0].get("sha") == origin_manifest_blob,
+            "original candidate commit is not a manifest-only child of baseSha")
+    try:
+        local_auth_central.evaluate_central_changes(
+            [{"filename": manifest_path, "status": "modified"}],
+            extension=extension, registered_extensions=registered_extensions,
+            scope_mode="candidate_manifest")
+    except local_auth_central.TicketRejected as exc:
+        raise Denied("original candidate commit failed central scope check") from exc
+
+    origin_manifest_src = api(f"{build}contents/{manifest_path}?ref={origin_head_sha}")
+    require(type(origin_manifest_src) is dict
+            and origin_manifest_src.get("sha") == origin_manifest_blob,
+            "original candidate manifest blob differs")
+    origin_manifest = contents.decode_json_file(origin_manifest_src, manifest_path)
+    _verify_manifest_matches_decision(origin_manifest, decision, extension)
+
+    # 5. Verify PR head commits (allowing owner-authored follow-up fixes while keeping exact manifestBlob).
+    if pr_head_sha != origin_head_sha:
+        compare_head = api(f"{build}compare/{origin_head_sha}...{pr_head_sha}")
+        require(type(compare_head) is dict and compare_head.get("status") == "ahead"
+                and (compare_head.get("merge_base_commit") or {}).get("sha") == origin_head_sha,
+                "PR head does not descend from the original bot candidate commit")
+        pr_commits = api(f"{build}pulls/{pr_number}/commits?per_page=100")
+        require(type(pr_commits) is list and 1 < len(pr_commits) < 100
+                and all(type(c) is dict for c in pr_commits)
+                and pr_commits[0].get("sha") == origin_head_sha
+                and pr_commits[-1].get("sha") == pr_head_sha,
+                "PR commit chain is truncated or does not start at the original bot commit")
+        for follow_up in pr_commits[1:]:
+            require(_is_owner_account(follow_up.get("author"), owner_login, owner_id),
+                    "follow-up PR commit must be authored by the configured owner")
+        pr_head_manifest_src = api(f"{build}contents/{manifest_path}?ref={pr_head_sha}")
+        require(type(pr_head_manifest_src) is dict
+                and pr_head_manifest_src.get("sha") == origin_manifest_blob,
+                "PR head altered the original candidate manifest blob")
+
+    # 6. Verify PR changed files preserve exact manifestBlob and touch no P5 or foreign extension paths.
+    pr_files = api(f"{build}pulls/{pr_number}/files?per_page=100")
+    require(type(pr_files) is list and 0 < len(pr_files) < 100
+            and all(type(entry) is dict for entry in pr_files),
+            "PR file list is empty, malformed or truncated")
+    manifest_entries = [entry for entry in pr_files if entry.get("filename") == manifest_path]
+    require(len(manifest_entries) == 1
+            and manifest_entries[0].get("status") == "modified"
+            and "previous_filename" not in manifest_entries[0]
+            and manifest_entries[0].get("sha") == origin_manifest_blob,
+            "PR files do not contain the exact bot manifest modification")
+    if pr_head_sha == origin_head_sha:
+        require(len(pr_files) == 1, "unmodified bot PR must touch only the extension manifest")
+    else:
+        for entry in pr_files:
+            status = entry.get("status")
+            require(isinstance(status, str) and status in local_auth_central.CHANGE_STATUSES
+                    and status != "changed", "PR contains disallowed file status or typechange")
+            check_paths = [entry.get("filename")]
+            if "previous_filename" in entry and entry["previous_filename"] is not None:
+                check_paths.append(entry["previous_filename"])
+            for path in check_paths:
+                try:
+                    kind, ext_name = local_auth_central.classify_central_path(path)
+                except local_auth_central.TicketRejected as exc:
+                    raise Denied("PR contains invalid path") from exc
+                require(kind != "P5", "PR follow-up commits may not modify P5-protected paths")
+                require(kind != "P1" or ext_name == extension,
+                        "PR follow-up commits may not modify another extension")
+
+    # 7. Verify GitHub merge commit preserved pr_head_sha, manifestBlob, and is an ancestor of H1.
+    merge_commit = api(f"{build}commits/{merge_commit_sha}")
+    require(type(merge_commit) is dict and merge_commit.get("sha") == merge_commit_sha,
+            "merge commit missing or mismatched")
+    merge_parents = [p.get("sha") for p in merge_commit.get("parents", []) if type(p) is dict]
+    require(len(merge_parents) == 2 and merge_parents[1] == pr_head_sha,
+            "candidate PR must land via a merge commit whose second parent is PR head")
+    merge_manifest_src = api(f"{build}contents/{manifest_path}?ref={merge_commit_sha}")
+    require(type(merge_manifest_src) is dict
+            and merge_manifest_src.get("sha") == origin_manifest_blob,
+            "merge commit manifest blob differs from bot origin")
+    if merge_commit_sha != target_main_sha:
+        compare_merge = api(f"{build}compare/{merge_commit_sha}...{target_main_sha}")
+        require(type(compare_merge) is dict and compare_merge.get("status") == "ahead"
+                and (compare_merge.get("merge_base_commit") or {}).get("sha") == merge_commit_sha,
+                "candidate PR merge commit is not an ancestor of target main SHA")
+
+    return {
+        "pullRequestNumber": pr_number,
+        "candidateId": parsed_branch.candidate_id,
+        "branch": parsed_branch.branch,
+        "originRunId": run_id,
+        "originRunAttempt": 1,
+        "originRunSha": run_sha,
+        "decisionArtifactId": decision_artifact_id,
+        "originArtifactId": origin_art["id"],
+        "originArtifactName": expected_origin_name,
+        "originArtifactDigest": origin_art["digest"],
+        "originBaseSha": origin_base_sha,
+        "originHeadSha": origin_head_sha,
+        "prHeadSha": pr_head_sha,
+        "manifestBlob": origin_manifest_blob,
+        "mergeCommitSha": merge_commit_sha,
+        "mergedAt": pr["merged_at"],
+    }
