@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Derive and authorize a local-auth candidate from protected GitHub state."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import importlib.util
 import json
@@ -209,10 +209,20 @@ def prepare(repository, target_sha, consumer_run_id, *, fetch=candidate.api, now
     verifier._positive_integer(repo["id"], "TARGET_REPOSITORY_MISMATCH")
     verifier._positive_integer(consumer_run_id, "INVALID_CONSUMER_RUN")
     run = fetch(f"{API}{BUILD}/actions/runs/{consumer_run_id}")
+    consumer_run_is_live = run.get("status") == "in_progress"
+    if run.get("status") == "completed" and run.get("conclusion") == "success":
+        updated_at = run.get("updated_at")
+        try:
+            completed_at = datetime.fromisoformat(updated_at.replace("Z", "+00:00"))
+        except (AttributeError, TypeError, ValueError):
+            completed_at = None
+        if completed_at is not None and completed_at.tzinfo is not None:
+            age = now - completed_at
+            consumer_run_is_live = timedelta(minutes=-5) <= age <= timedelta(minutes=30)
     need(run.get("id") == consumer_run_id and run.get("head_sha") == central
          and run.get("head_branch") == "main" and run.get("event") == "schedule"
          and run.get("path") == WATCH_WORKFLOW and run.get("run_attempt") == 1
-         and run.get("status") == "in_progress"
+         and consumer_run_is_live
          and run.get("repository", {}).get("full_name") == BUILD
          and run.get("head_repository", {}).get("full_name") == BUILD, "INVALID_CONSUMER_RUN")
 

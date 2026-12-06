@@ -61,6 +61,7 @@ def fixture(updated=True, *, build_sha=BUILD_SHA, registry=REGISTRY):
     run = {"id": 100, "status": "in_progress", "conclusion": None, "head_sha": build_sha,
            "event": "schedule", "path": direct.receipt.WATCH_PATH, "head_branch": "main",
            "repository": {"full_name": direct.receipt.BUILD}, "run_attempt": 1,
+           "updated_at": (now - timedelta(minutes=1)).isoformat(),
            "created_at": (now - timedelta(minutes=4)).isoformat()}
     scan = {"name": "readonly-fleet", "conclusion": "success", "status": "completed",
             "run_id": 100, "run_attempt": 1, "head_sha": build_sha,
@@ -419,9 +420,46 @@ class FleetCandidate(TestCase):
         else:
             self.assertEqual(len(windows_run_list_calls), 1)
 
-    def assert_issuer_plan_matches(self, record, repository, base_sha, *, history_fetch=fetch):
+    def issuer_plan(self):
+        return direct.candidate.plan(
+            MANIFEST, None, direct.candidate.publication_policy.load_candidate_policy(ROOT), fetch=fetch)
+
+    def test_completed_success_consumer_run_within_30_minutes_is_accepted(self):
+        now = datetime.now(timezone.utc)
+        prepared = self.assert_issuer_plan_matches(
+            self.issuer_plan(), REPO, TARGET_SHA, prepare_now=now,
+            consumer_run={"status": "completed", "conclusion": "success",
+                          "updated_at": (now - timedelta(minutes=10)).isoformat()})
+        self.assertTrue(prepared)
+
+    def test_completed_success_consumer_run_older_than_30_minutes_is_rejected(self):
+        now = datetime.now(timezone.utc)
+        with self.assertRaisesRegex(direct.local_auth.verifier.TicketRejected, "INVALID_CONSUMER_RUN"):
+            self.assert_issuer_plan_matches(
+                self.issuer_plan(), REPO, TARGET_SHA, prepare_now=now,
+                consumer_run={"status": "completed", "conclusion": "success",
+                              "updated_at": (now - timedelta(minutes=31)).isoformat()})
+
+    def test_completed_failure_consumer_run_is_rejected(self):
+        now = datetime.now(timezone.utc)
+        with self.assertRaisesRegex(direct.local_auth.verifier.TicketRejected, "INVALID_CONSUMER_RUN"):
+            self.assert_issuer_plan_matches(
+                self.issuer_plan(), REPO, TARGET_SHA, prepare_now=now,
+                consumer_run={"status": "completed", "conclusion": "failure",
+                              "updated_at": (now - timedelta(minutes=1)).isoformat()})
+
+    def assert_issuer_plan_matches(self, record, repository, base_sha, *, history_fetch=fetch,
+                                   consumer_run=None, prepare_now=None):
         auth = direct.local_auth
         registry = deepcopy(REGISTRY)
+        now = prepare_now or datetime.now(timezone.utc)
+        issuer_run = {"id": 100, "head_sha": BUILD_SHA, "head_branch": "main", "event": "schedule",
+                      "path": auth.WATCH_WORKFLOW, "run_attempt": 1, "status": "in_progress",
+                      "conclusion": None, "updated_at": (now - timedelta(minutes=1)).isoformat(),
+                      "repository": {"full_name": auth.BUILD},
+                      "head_repository": {"full_name": auth.BUILD}}
+        if consumer_run is not None:
+            issuer_run.update(consumer_run)
 
         def issuer_file(fetch_api, repo, path, sha):
             extension_path = f"extensions/{EXTENSION}/extension.json" if repository == auth.BUILD else auth.EXTENSION
@@ -440,10 +478,7 @@ class FleetCandidate(TestCase):
                 sha = BUILD_SHA if url == auth.API + auth.BUILD + "/branches/main" else base_sha
                 return dict(branch(sha), name="main")
             if url == f"{auth.API}{auth.BUILD}/actions/runs/100":
-                identity = {"full_name": auth.BUILD}
-                return {"id": 100, "head_sha": BUILD_SHA, "head_branch": "main", "event": "schedule",
-                        "path": auth.WATCH_WORKFLOW, "run_attempt": 1, "status": "in_progress",
-                        "repository": identity, "head_repository": identity}
+                return issuer_run
             return history_fetch(url)
 
         scope = {"extension": record["extension"]} if repository == auth.BUILD else {}
@@ -453,10 +488,11 @@ class FleetCandidate(TestCase):
              patch.object(auth.candidate, "execute", return_value=BUILD_SHA):
             if repository == auth.BUILD:
                 with self.assertRaisesRegex(auth.verifier.TicketRejected, "EXTENSION_NOT_REGISTERED"):
-                    auth.prepare(repository, base_sha, 100, fetch=issuer_fetch, extension="unregistered_ext")
+                    auth.prepare(repository, base_sha, 100, fetch=issuer_fetch, now=now,
+                                 extension="unregistered_ext")
                 with self.assertRaisesRegex(auth.verifier.TicketRejected, "REPO_NOT_IN_FLEET"):
-                    auth.prepare("pgextwin/unregistered_ext", base_sha, 100, fetch=issuer_fetch)
-            prepared = auth.prepare(repository, base_sha, 100, fetch=issuer_fetch, **scope)
+                    auth.prepare("pgextwin/unregistered_ext", base_sha, 100, fetch=issuer_fetch, now=now)
+            prepared = auth.prepare(repository, base_sha, 100, fetch=issuer_fetch, now=now, **scope)
         canonical = auth.verifier.canonical_json
         self.assertEqual(canonical(json.loads(prepared[3])["plan"]),
                          canonical({k: v for k, v in record.items() if k != "detectedAt"}))

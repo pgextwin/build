@@ -27,7 +27,7 @@ In `scripts/central-publisher-contract.py`, `admit()` runs `check_main()`, `chec
 3. **Two production issuance paths (`scripts/local-auth-candidate.py`)**:
    - **Path A (`issuance_mode: fleet-candidate`, default — unchanged)**:
      - Used for standard upstream stable update candidates.
-     - Requires an **`in_progress`** `schedule` run (attempt `1`) of `.github/workflows/fleet-upstream-watch.yml` on `pgextwin/build` `main` (`consumer_run_id`) and a **new upstream stable update** relative to `target_main_sha`'s `extensions/<ext>/extension.json` (`STABLE_UPDATE_REQUIRED`).
+     - Accepts an **`in_progress`** `schedule` run (attempt `1`) or a successfully completed run from the last 30 minutes of `.github/workflows/fleet-upstream-watch.yml` on `pgextwin/build` `main` (`consumer_run_id`), and requires a **new upstream stable update** relative to `target_main_sha`'s `extensions/<ext>/extension.json` (`STABLE_UPDATE_REQUIRED`).
    - **Path B (`issuance_mode: initial-central`)**:
      - Dedicated, explicit issuance contract for initial central publication of already-latest extensions on `pgextwin/build` (applies generally to `pg_permissions`, `pg_bigm`, `pgaudit`, and all F3a migrations).
      - Replaces `STABLE_UPDATE_REQUIRED` + `consumer_run_id` with a two-layer freshness and anti-replay anchor:
@@ -70,7 +70,7 @@ PR-B9 (`#722`) established that `metadata/automation-fleet.json` is strictly a 2
    - `issuance_mode`: `fleet-candidate` (default)
    - `repository`: `pgextwin/build`
    - `target_main_sha`: `<40-hex protected main SHA of pgextwin/build>`
-   - `consumer_run_id`: `<in-progress fleet-upstream-watch.yml schedule Run ID>`
+   - `consumer_run_id`: `<in-progress or successfully completed within the last 30 minutes fleet-upstream-watch.yml schedule Run ID>`
    - `extension`: `<extension>`
    - `use_test_fixture`: `false`
 
