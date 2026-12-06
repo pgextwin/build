@@ -3,9 +3,9 @@
   "name": "plpgsql_check",
   "upstream": {
     "repository": "okbob/plpgsql_check",
-    "ref": "v2.11.3",
-    "version": "2.11.3",
-    "commit": "e4ac8784f36d9a5730dc014d75e222130c3e2441"
+    "ref": "v2.11.1",
+    "version": "2.11.1",
+    "commit": "08fe12edb7a2ea4de15a43722729948414fce136"
   },
   "postgresql": {
     "majors": [
