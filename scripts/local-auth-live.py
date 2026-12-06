@@ -63,6 +63,7 @@ def github_get(endpoint):
                       r"|git/ref/claims/[0-9a-f]{32}"
                       r"|contents/claim\.json\?ref=[0-9a-f]{40}"
                       r"|git/ref/initial-anchors/[1-9][0-9]*"
+                      r"|git/ref/merged-candidate-anchors/[1-9][0-9]*"
                       r"|contents/anchor\.json\?ref=[0-9a-f]{40})")
     _require(type(endpoint) is str and
              (endpoint in allowed or re.fullmatch(re.escape(prefix) + suffix_pattern, endpoint)),
