@@ -8,7 +8,7 @@ In `scripts/central-publisher-contract.py`, `admit()` runs `check_main()`, `chec
 
 ### Required ticket and issuance policy
 - **Issuer workflow**: `pgextwin/local-auth-issuer/.github/workflows/issue-ticket.yml` (`workflowId: 421122469`, `ref: main`, `use_test_fixture: false`).
-- **Ticket type**: Production `LOCAL_AUTH_REQUEST_V1` ticket signed with `local-auth-prod-1` (Ed25519 key matching `metadata/local-candidate-authority.json` epoch 2) and durably claimed at `refs/claims/<requestId>` (`claim.json`).
+- **Ticket type**: Production `LOCAL_AUTH_REQUEST_V1` ticket signed with `local-auth-prod-1` (Ed25519 key matching `metadata/local-candidate-authority.json` epoch 3) and durably claimed at `refs/claims/<requestId>` (`claim.json`).
 - **Artifact**: `local-auth-production-ticket` uploaded by the issuer run, containing exactly three files: `ticket.json`, `inputs.json`, and `claim-result.json`.
 - **Binding to M1 signing run (`central-signed-main.yml`)**:
   - `verify_central_k3_admission()` does **not** bind the ticket's `consumerRunId` (Path A), `initialAnchor.commentId` (Path B), or `mergedAnchor.commentId` (Path A v2 `merged-candidate`) directly to the M1 `signing_run_id`.
@@ -42,7 +42,7 @@ In `scripts/central-publisher-contract.py`, `admit()` runs `check_main()`, `chec
      - Replaces `STABLE_UPDATE_REQUIRED` + `consumer_run_id` with a two-layer freshness and anti-replay anchor:
        1. **Owner Issue #311 command anchor**: An unedited (`created_at == updated_at`) comment on open non-PR `pgextwin/build` Issue #311 by owner `ShutenOishi` (`id == 27071164`, `type == "User"`), posted within the 15-minute owner-comment freshness window (`INITIAL_ANCHOR_MAX_AGE`, `-60s <= age <= 900s`), with exact body `/pgextwin authorize-initial ext=<ext> sha=<target_main_sha>`, combined with an initial-publication guard requiring `git/matching-refs/tags/<ext>/ == []` on `pgextwin/build`.
        2. **Pre-signing create-only issuer anchor claim**: Before signing with `LOCAL_AUTH_SIGNING_KEY`, `pgextwin/local-auth-issuer` atomically creates `refs/initial-anchors/<owner_comment_id>` (`anchor.json`) via `scripts/claim_initial_anchor.py`. Replaying a comment ID fails closed with `ANCHOR_CONFLICT` (exit 3) before signing.
-     - Preserves every existing verification unchanged: LA1 Ed25519 signature, `refs/claims/<requestId>` (`claim.json`), epoch 2 / revocation checks, 10-minute effective ticket TTL (15-minute verifier upper bound), `resolve_target_set`, `versioned_sources` byte-for-byte license verification, and ZIP/attestation byte integrity. K3 independently verifies `refs/initial-anchors/<owner_comment_id>` and `anchor.json`.
+     - Preserves every existing verification unchanged: LA1 Ed25519 signature, `refs/claims/<requestId>` (`claim.json`), epoch 3 / revocation checks, 10-minute effective ticket TTL (15-minute verifier upper bound), `resolve_target_set`, `versioned_sources` byte-for-byte license verification, and ZIP/attestation byte integrity. K3 independently verifies `refs/initial-anchors/<owner_comment_id>` and `anchor.json`.
 
 ---
 
@@ -198,7 +198,7 @@ Because M1 signing (`central-signed-main.yml`) takes several minutes and does **
 1. **Concrete Pass Criteria**:
    - `issuance_mode == "initial-central"`, `operation == "candidate"`, `use_test_fixture == false`, `repository == "pgextwin/build"`, `extension` registered in `metadata/automation-fleet.json` and declared in `extensions/<ext>/extension.json` with `license.verifyAgainstUpstream == true`, and `consumer_run_id` / `inputs_json` / `repository_id` empty.
    - Protected `pgextwin/build` `main` SHA equals `target_main_sha` before and after `versioned_sources` (zero drift).
-   - `metadata/local-candidate-authority.json` at `central_main_sha` is `mode == "ENFORCE"`, `publication == false`, `policyEpoch == 2`, `issuerKeyId == "local-auth-prod-1"`, within `[delegationStartsAt, delegationEndsAt)`, with exact `rateLimits`.
+   - `metadata/local-candidate-authority.json` at `central_main_sha` is `mode == "ENFORCE"`, `publication == false`, `policyEpoch == 3`, `issuerKeyId == "local-auth-prod-1"`, within `[delegationStartsAt, delegationEndsAt)`, with exact `rateLimits`.
    - No existing central release tag for `<ext>` on `pgextwin/build` (`git/matching-refs/tags/<ext>/ == []`).
    - Owner Issue #311 comment is on open non-PR Issue #311, authored by `ShutenOishi` (`id == 27071164`, `type == "User"`), unedited (`created_at == updated_at`), fresh (`-60s <= now - created_at <= 900s`), with exact body `/pgextwin authorize-initial ext=<ext> sha=<target_main_sha>`.
    - All maintained PG majors (`15..19` or active lifecycle majors) and versioned upstream/packaging/build licenses verify byte-for-byte against `target_main_sha` and pinned upstream commits.

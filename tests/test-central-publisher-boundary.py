@@ -359,7 +359,7 @@ class Boundary(unittest.TestCase):
             ("closed", {"issue": f.event["issue"] | {"state": "closed"}}),
             ("webhook_contributor", {"comment": f.event["comment"] | {"author_association": "CONTRIBUTOR"}}),
             ("webhook_none", {"comment": f.event["comment"] | {"author_association": "NONE"}}),
-            ("edited", {"comment": f.event["comment"] | {"updated_at": "2026-11-30T00:00:01Z"}}),
+            ("edited", {"comment": f.event["comment"] | {"updated_at": "2026-12-06T15:40:01Z"}}),
         ):
             with self.subTest(case="NP-04", label=label):
                 write(Path(f.env["GITHUB_EVENT_PATH"]), f.event | change)
@@ -369,7 +369,7 @@ class Boundary(unittest.TestCase):
         original_live = deepcopy(f.k3.central[live_key])
         for label, change in (
             ("live_body", {"body": f.comment + " "}),
-            ("live_edited", {"updated_at": "2026-11-30T00:00:01Z"}),
+            ("live_edited", {"updated_at": "2026-12-06T15:40:01Z"}),
             ("live_user", {"user": {"login": "someone", "id": 1, "type": "User"}}),
         ):
             with self.subTest(case="NP-04", label=label):
@@ -876,7 +876,7 @@ class Boundary(unittest.TestCase):
             "commentId": comment_id,
             "actorLogin": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER,
             "actorId": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
-            "createdAt": "2026-11-28T15:25:00Z",
+            "createdAt": "2026-12-06T15:25:00Z",
             "command": c.k3.local_auth_central.initial_command(f.k3.extension, MAIN),
         }
         f.k3.inputs = {
@@ -900,7 +900,7 @@ class Boundary(unittest.TestCase):
             "issuerRepository": c.k3.live.ISSUER_REPOSITORY,
             "issuerRunId": str(f.k3.issuance["runId"]),
             "issuerRunAttempt": "1",
-            "recordedAt": "2026-11-28T15:29:55Z",
+            "recordedAt": "2026-12-06T15:29:55Z",
         }
         prefix = f"repos/{c.k3.live.ISSUER_REPOSITORY}"
         f.k3.issuer[f"{prefix}/git/ref/initial-anchors/{comment_id}"] = {
@@ -959,7 +959,7 @@ class Boundary(unittest.TestCase):
             "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": manifest_blob,
             "decision": {
                 "schemaVersion": 1, "extension": ext, "repository": upstream_repo,
-                "detectedAt": "2026-11-28T10:06:32Z", "releasePolicy": "manual-only",
+                "detectedAt": "2026-12-06T10:06:32Z", "releasePolicy": "manual-only",
                 "status": "candidate", "updates": updates,
                 "candidateId": cid, "branch": branch,
             },
@@ -977,7 +977,7 @@ class Boundary(unittest.TestCase):
             "commentId": comment_id,
             "actorLogin": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER,
             "actorId": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
-            "createdAt": "2026-11-28T15:25:00Z",
+            "createdAt": "2026-12-06T15:25:00Z",
             "command": command,
         }
         descriptor = {
@@ -988,7 +988,7 @@ class Boundary(unittest.TestCase):
             "originBaseSha": h0_sha, "originHeadSha": origin_head_sha, "prHeadSha": pr_head_sha,
             "originManifestBlob": manifest_blob, "manifestBlob": manifest_blob,
             "mergeCommitSha": merge_commit_sha,
-            "mergedAt": "2026-11-28T12:00:00Z",
+            "mergedAt": "2026-12-06T12:00:00Z",
         }
         f.k3.inputs = {
             "operation": "candidate",
@@ -1012,7 +1012,7 @@ class Boundary(unittest.TestCase):
             "issuerRepository": c.k3.live.ISSUER_REPOSITORY,
             "issuerRunId": str(f.k3.issuance["runId"]),
             "issuerRunAttempt": "1",
-            "recordedAt": "2026-11-28T15:29:55Z",
+            "recordedAt": "2026-12-06T15:29:55Z",
         }
         prefix = f"repos/{c.k3.live.ISSUER_REPOSITORY}"
         f.k3.issuer[f"{prefix}/git/ref/merged-candidate-anchors/{comment_id}"] = {
@@ -1033,7 +1033,7 @@ class Boundary(unittest.TestCase):
         f.k3.central[f"{c.REPO}/pulls/{pr_number}"] = {
             "number": pr_number, "state": "closed", "merged": True,
             "merged_at": descriptor["mergedAt"], "merge_commit_sha": merge_commit_sha,
-            "created_at": "2026-11-28T10:08:10Z",
+            "created_at": "2026-12-06T10:08:10Z",
             "user": dict(bot_user), "merged_by": dict(owner_user),
             "performed_via_github_app": {"id": fco.APP["appId"]},
             "body": f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n",
@@ -1052,7 +1052,7 @@ class Boundary(unittest.TestCase):
             "id": origin_run_id, "event": "schedule", "path": fco.WATCH,
             "head_branch": "main", "head_sha": h0_sha, "run_attempt": 1,
             "status": "completed", "conclusion": "success",
-            "created_at": "2026-11-28T10:05:11Z",
+            "created_at": "2026-12-06T10:05:11Z",
             "repository": dict(build_repo), "head_repository": dict(build_repo),
         }
         f.k3.central[f"{c.REPO}/actions/runs/{origin_run_id}/attempts/1/jobs?per_page=100"] = {
@@ -1060,12 +1060,12 @@ class Boundary(unittest.TestCase):
             "jobs": [
                 {"name": "readonly-fleet", "run_id": origin_run_id, "run_attempt": 1,
                  "head_sha": h0_sha, "status": "completed", "conclusion": "success",
-                 "completed_at": "2026-11-28T10:05:51Z"},
+                 "completed_at": "2026-12-06T10:05:51Z"},
                 {"name": f"propose / Bind fleet candidate {ext}", "run_id": origin_run_id,
                  "run_attempt": 1, "head_sha": h0_sha, "status": "completed", "conclusion": "success",
-                 "started_at": "2026-11-28T10:06:21Z", "completed_at": "2026-11-28T10:08:18Z",
+                 "started_at": "2026-12-06T10:06:21Z", "completed_at": "2026-12-06T10:08:18Z",
                  "steps": [{"name": fco.UPLOAD_STEP, "status": "completed", "conclusion": "success",
-                            "started_at": "2026-11-28T10:08:12Z", "completed_at": "2026-11-28T10:08:13Z"}]},
+                            "started_at": "2026-12-06T10:08:12Z", "completed_at": "2026-12-06T10:08:13Z"}]},
             ],
         }
         f.k3.central[f"{c.REPO}/actions/runs/{origin_run_id}/artifacts?per_page=100"] = {
@@ -1073,13 +1073,13 @@ class Boundary(unittest.TestCase):
             "artifacts": [
                 {"id": decision_art_id, "name": f"candidate-decision-{ext}", "expired": False,
                  "digest": "sha256:" + "c" * 64, "size_in_bytes": 485,
-                 "created_at": "2026-11-28T10:06:14Z",
+                 "created_at": "2026-12-06T10:06:14Z",
                  "workflow_run": {"id": origin_run_id, "repository_id": fco.APP["buildRepositoryId"],
                                   "head_repository_id": fco.APP["buildRepositoryId"],
                                   "head_branch": "main", "head_sha": h0_sha}},
                 {"id": origin_art_id, "name": origin_art_name, "expired": False,
                  "digest": origin_art_digest, "size_in_bytes": 741,
-                 "created_at": "2026-11-28T10:08:13Z",
+                 "created_at": "2026-12-06T10:08:13Z",
                  "workflow_run": {"id": origin_run_id, "repository_id": fco.APP["buildRepositoryId"],
                                   "head_repository_id": fco.APP["buildRepositoryId"],
                                   "head_branch": "main", "head_sha": h0_sha}},

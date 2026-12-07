@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import local_auth_central as central
 
-NOW = datetime(2026, 11, 29, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 7, tzinfo=timezone.utc)
 EXTENSION = "pg_bigm"
 EXT_ROOT = f"extensions/{EXTENSION}"
 MANIFEST = f"{EXT_ROOT}/extension.json"
@@ -184,7 +184,8 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
         self.rejected("INVALID_POLICY", policy=[])
         self.rejected("MODE_NOT_IMPLEMENTED", policy={"mode": "OBSERVE"})
         self.rejected("INVALID_CLOCK", now="2026-11-28")
-        self.rejected("OUTSIDE_DELEGATION", now=datetime(2026, 12, 28, 15, tzinfo=timezone.utc))
+        self.rejected("OUTSIDE_DELEGATION", now=datetime(2026, 12, 6, 14, 59, 59, tzinfo=timezone.utc))
+        self.rejected("OUTSIDE_DELEGATION", now=datetime(2027, 1, 5, 15, tzinfo=timezone.utc))
         self.rejected("DELEGATION_UNSET", policy=dict(POLICY, delegationStartsAt=None))
         ticket = {"policyEpoch": POLICY["policyEpoch"], "issuerKeyId": POLICY["issuerKeyId"]}
         newer = dict(POLICY, policyEpoch=POLICY["policyEpoch"] + 1)
@@ -192,6 +193,7 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
         self.rejected("EPOCH_REVOKED", policy=dict(newer, revokedPolicyEpochs=[ticket["policyEpoch"]]),
                       auth_binding={"ticket": ticket})
         self.rejected("EPOCH_REVOKED", auth_binding={"ticket": dict(ticket, policyEpoch=1)})
+        self.rejected("EPOCH_REVOKED", auth_binding={"ticket": dict(ticket, policyEpoch=2)})
         self.rejected("ISSUER_MISMATCH", auth_binding={"ticket": dict(ticket, issuerKeyId="old")})
         ordered = [("P5", POLICY_PATH), ("P7", "README.md"), ("P4", ".github/workflows/validate.yml"),
                    ("P3", "scripts/ci-router.py"), ("P6", "docs/x.md"), ("P2", MANIFEST)]
@@ -266,8 +268,8 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
         authority = import_module("local-auth-candidate")
         sha = "a" * 40
         base = authority.API + central.CENTRAL_REPOSITORY
-        self.assertEqual(POLICY["policyEpoch"], 2)
-        self.assertEqual(POLICY["revokedPolicyEpochs"], [1])
+        self.assertEqual(POLICY["policyEpoch"], 3)
+        self.assertEqual(POLICY["revokedPolicyEpochs"], [1, 2])
 
         def fetch(url):
             if url == base + "/branches/main":

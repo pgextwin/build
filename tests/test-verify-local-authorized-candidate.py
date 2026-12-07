@@ -369,6 +369,8 @@ class TicketTests(unittest.TestCase):
         # DENY also precedes every other failure, even with malformed evidence.
         self.assert_rejected("DENY_MODE", lambda: verifier.authorize({}, b"", deny, set(), None))
         self.assert_rejected("EPOCH_REVOKED", lambda: self.verify(policy=real))
+        epoch_2 = dict(self.ticket, policyEpoch=2)
+        self.assert_rejected("EPOCH_REVOKED", lambda: self.verify(ticket_obj=epoch_2, policy=real))
         epoch_matched = dict(self.ticket, policyEpoch=real["policyEpoch"])
         self.assert_rejected("ISSUER_MISMATCH", lambda: self.verify(ticket_obj=epoch_matched, policy=real))
 
@@ -417,8 +419,8 @@ class PolicySchemaTests(unittest.TestCase):
         self.assertEqual(set(self.policy), set(self.schema["properties"]))
         self.assertFalse(self.schema["additionalProperties"])
         self.assertEqual(self.policy["schemaVersion"], 1)
-        self.assertEqual(self.policy["policyEpoch"], 2)
-        self.assertEqual(self.policy["revokedPolicyEpochs"], [1])
+        self.assertEqual(self.policy["policyEpoch"], 3)
+        self.assertEqual(self.policy["revokedPolicyEpochs"], [1, 2])
         self.assertEqual(self.policy["allowedOperations"], ["candidate", "requalify"])
         self.assertIs(self.policy["publication"], False)
         self.assertEqual(self.policy["issuerKeyId"], "local-auth-prod-1")
