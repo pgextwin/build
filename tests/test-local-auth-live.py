@@ -1104,6 +1104,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
         ok_resp = subprocess.CompletedProcess(["gh"], 0, b"{}", b"")
         for endpoint in (
             f"{prefix}/git/ref/initial-anchors/123456",
+            f"{prefix}/git/ref/merged-candidate-anchors/123456",
             f"{prefix}/contents/anchor.json?ref={'a' * 40}",
         ):
             with self.subTest(endpoint=endpoint), patch.object(live.subprocess, "run", return_value=ok_resp):
@@ -1111,12 +1112,350 @@ class CentralCandidateBindingTests(unittest.TestCase):
         for bad in (
             f"{prefix}/git/ref/initial-anchors/0",
             f"{prefix}/git/ref/initial-anchors/abc",
+            f"{prefix}/git/ref/merged-candidate-anchors/0",
+            f"{prefix}/git/ref/merged-candidate-anchors/abc",
             f"{prefix}/contents/anchor.json?ref=main",
             f"{prefix}/contents/other.json?ref={'a' * 40}",
         ):
             with self.subTest(bad=bad), self.assertRaises(live.verifier.TicketRejected) as caught:
                 live.github_get(bad)
             self.assertEqual(caught.exception.code, "LIVE_ENDPOINT_DENIED")
+
+    def test_path_a_v2_prepare_merged_candidate_positive_and_negatives(self):
+        from datetime import datetime, timedelta, timezone
+        fco = authority.fleet_candidate_origin
+        ext = "plpgsql_check"
+        upstream_repo = "okbob/plpgsql_check"
+        upstream_commit = "e4ac8784f36d9a5730dc014d75e222130c3e2441"
+        h0_sha = "1" * 40
+        origin_head_sha = "2" * 40
+        pr_head_sha = "3" * 40
+        merge_commit_sha = "4" * 40
+        h1_sha = "5" * 40
+        pred_pr_num = 852
+        pr_num = 868
+        comment_id = 777999
+        run_id = 47443787594
+        decision_art_id = 15897783484
+        origin_art_id = 15899087209
+        now = datetime(2026, 12, 6, 12, 5, 0, tzinfo=timezone.utc)
+        base_api = authority.API + authority.BUILD
+        policy_raw = (ROOT / authority.AUTHORITY).read_bytes()
+        policy_blob = hashlib.sha1(f"blob {len(policy_raw)}\0".encode() + policy_raw).hexdigest()
+        registry_raw = (ROOT / authority.MANIFEST).read_bytes()
+        lic_bytes = b"MIT License\n"
+        registry_doc = json.loads(registry_raw.decode("utf-8"))
+        fleet_strategy = next(
+            row["strategy"] for row in registry_doc["entries"]
+            if row["repository"] == f"pgextwin/{ext}"
+        )
+        ext_doc = {
+            "schemaVersion": 1,
+            "name": ext,
+            "postgresql": {"majors": [15, 19]},
+            "upstream": {
+                "repository": upstream_repo,
+                "ref": "v2.11.3",
+                "version": "2.11.3",
+                "commit": upstream_commit,
+            },
+            "license": {"verifyAgainstUpstream": True},
+            "watch": {"source": "github", "strategy": fleet_strategy, "prereleases": False},
+        }
+        ext_raw = json.dumps(ext_doc).encode("utf-8")
+        ext_blob = hashlib.sha1(f"blob {len(ext_raw)}\0".encode() + ext_raw).hexdigest()
+        matrix_entries = [
+            {"major": 15, "upstreamCommit": upstream_commit, "upstreamRef": "v2.11.3",
+             "upstreamVersion": "2.11.3",
+             "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"}]},
+            {"major": 19, "upstreamCommit": upstream_commit, "upstreamRef": "v2.11.3",
+             "upstreamVersion": "2.11.3",
+             "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"}]},
+        ]
+        updates = [{
+            "major": None, "oldRef": "v2.11.1", "oldVersion": "2.11.1",
+            "ref": "v2.11.3", "version": "2.11.3", "commit": upstream_commit,
+            "notes": f"https://github.com/{upstream_repo}/releases/tag/v2.11.3",
+            "pinOnly": False, "initialOnly": False,
+        }]
+        root_cid = fco._root_candidate_id({"repository": upstream_repo, "updates": updates})
+        regen_cid = fco._regenerated_candidate_id(root_cid, pred_pr_num)
+
+        def b64_file(path, raw):
+            blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+            return {"path": path, "encoding": "base64", "size": len(raw), "sha": blob,
+                    "content": base64.b64encode(raw).decode()}
+
+        def make_state(*, with_followup=True, with_regen=True):
+            cid = regen_cid if with_regen else root_cid
+            branch = f"auto-candidate/{ext}/{cid}"
+            pred_record = {
+                "schemaVersion": 1, "repository": authority.BUILD,
+                "repositoryId": fco.APP["buildRepositoryId"],
+                "appId": fco.APP["appId"], "botUserId": fco.APP["botUserId"],
+                "runId": run_id - 10, "runAttempt": 1, "runSha": h0_sha,
+                "decisionArtifactId": decision_art_id - 10,
+                "baseSha": h0_sha, "headSha": "9" * 40, "manifestBlob": ext_blob,
+                "decision": {
+                    "schemaVersion": 1, "extension": ext, "repository": upstream_repo,
+                    "detectedAt": "2026-12-04T07:06:45Z", "releasePolicy": "manual-only",
+                    "status": "candidate", "updates": updates,
+                    "candidateId": root_cid, "branch": f"auto-candidate/{ext}/{root_cid}",
+                },
+            }
+            record = {
+                "schemaVersion": 1, "repository": authority.BUILD,
+                "repositoryId": fco.APP["buildRepositoryId"],
+                "appId": fco.APP["appId"], "botUserId": fco.APP["botUserId"],
+                "runId": run_id, "runAttempt": 1, "runSha": h0_sha,
+                "decisionArtifactId": decision_art_id,
+                "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": ext_blob,
+                "decision": {
+                    "schemaVersion": 1, "extension": ext, "repository": upstream_repo,
+                    "detectedAt": "2026-12-04T23:06:32Z", "releasePolicy": "manual-only",
+                    "status": "candidate", "updates": updates,
+                    "candidateId": cid, "branch": branch,
+                },
+            }
+            if with_regen:
+                record["regeneration"] = {
+                    "predecessorCandidateId": root_cid,
+                    "predecessorPrNumber": pred_pr_num,
+                }
+            origin_art_name = fco.artifact_name(authority.BUILD, record, pr_num)
+            cur_pr_head = pr_head_sha if with_followup else origin_head_sha
+            owner_user = {"login": "ShutenOishi", "id": 27071164, "type": "User"}
+            bot_user = {"login": fco.BOT, "id": fco.APP["botUserId"], "type": "Bot"}
+            build_repo = {"id": fco.APP["buildRepositoryId"], "full_name": authority.BUILD}
+            pr_body = f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n"
+            pred_body = f"<!-- pgextwin-candidate:v1:{root_cid} -->\n{fco.marker(pred_record)}\n"
+            files = [{"filename": f"extensions/{ext}/extension.json", "status": "modified", "sha": ext_blob}]
+            if with_followup:
+                files.append({"filename": f"extensions/{ext}/adapter.ps1", "status": "modified", "sha": "7" * 40})
+                files.append({"filename": "tests/test_plpgsql_check_adapter_exports.py", "status": "added", "sha": "8" * 40})
+            commits = [{"sha": origin_head_sha, "author": bot_user}]
+            if with_followup:
+                commits.append({"sha": pr_head_sha, "author": owner_user})
+            return {
+                "cid": cid, "branch": branch, "record": record,
+                "origin_art_name": origin_art_name, "pr_head": cur_pr_head,
+                "main_sha": h1_sha, "tags": [],
+                "lic_upstream": lic_bytes, "lic_repo": lic_bytes,
+                "issue": {"number": 311, "state": "open"},
+                "comment": {
+                    "id": comment_id, "issue_url": f"{base_api}/issues/311",
+                    "user": dict(owner_user),
+                    "created_at": "2026-12-06T12:00:00Z", "updated_at": "2026-12-06T12:00:00Z",
+                    "body": f"/pgextwin authorize-merged-candidate ext={ext} pr={pr_num} sha={h1_sha}",
+                },
+                "pred_pr": {
+                    "number": pred_pr_num, "state": "closed", "merged": False,
+                    "user": dict(bot_user), "body": pred_body,
+                    "head": {"ref": f"auto-candidate/{ext}/{root_cid}", "sha": "9" * 40, "repo": dict(build_repo)},
+                    "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
+                },
+                "pr": {
+                    "number": pr_num, "state": "closed", "merged": True,
+                    "merged_at": "2026-12-06T00:06:48Z", "merge_commit_sha": merge_commit_sha,
+                    "created_at": "2026-12-04T23:08:10Z",
+                    "user": dict(bot_user), "merged_by": dict(owner_user),
+                    "performed_via_github_app": {"id": fco.APP["appId"]},
+                    "body": pr_body,
+                    "head": {"ref": branch, "sha": cur_pr_head, "repo": dict(build_repo)},
+                    "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
+                },
+                "run": {
+                    "id": run_id, "event": "schedule", "path": fco.WATCH,
+                    "head_branch": "main", "head_sha": h0_sha, "run_attempt": 1,
+                    "status": "completed", "conclusion": "success",
+                    "created_at": "2026-12-04T23:05:11Z",
+                    "repository": dict(build_repo), "head_repository": dict(build_repo),
+                },
+                "jobs": {"total_count": 2, "jobs": [
+                    {"name": "readonly-fleet", "run_id": run_id, "run_attempt": 1, "head_sha": h0_sha,
+                     "status": "completed", "conclusion": "success", "completed_at": "2026-12-04T23:05:51Z"},
+                    {"name": f"propose / Bind fleet candidate {ext}", "run_id": run_id, "run_attempt": 1,
+                     "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                     "started_at": "2026-12-04T23:06:21Z", "completed_at": "2026-12-04T23:08:18Z",
+                     "steps": [{"name": fco.UPLOAD_STEP, "status": "completed", "conclusion": "success",
+                                "started_at": "2026-12-04T23:08:12Z", "completed_at": "2026-12-04T23:08:13Z"}]},
+                ]},
+                "artifacts": {"total_count": 2, "artifacts": [
+                    {"id": decision_art_id, "name": f"candidate-decision-{ext}", "expired": False,
+                     "digest": "sha256:" + "c" * 64, "size_in_bytes": 485,
+                     "created_at": "2026-12-04T23:06:14Z",
+                     "workflow_run": {"id": run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                      "head_repository_id": fco.APP["buildRepositoryId"],
+                                      "head_branch": "main", "head_sha": h0_sha}},
+                    {"id": origin_art_id, "name": origin_art_name, "expired": False,
+                     "digest": "sha256:" + "d" * 64, "size_in_bytes": 741,
+                     "created_at": "2026-12-04T23:08:13Z",
+                     "workflow_run": {"id": run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                      "head_repository_id": fco.APP["buildRepositoryId"],
+                                      "head_branch": "main", "head_sha": h0_sha}},
+                ]},
+                "origin_commit": {
+                    "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+                    "files": [{"filename": f"extensions/{ext}/extension.json", "status": "modified", "sha": ext_blob}],
+                },
+                "merge_commit": {
+                    "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": cur_pr_head}],
+                },
+                "pr_commits": commits,
+                "pr_files": files,
+                "manifest_by_ref": {
+                    h1_sha: ext_raw, origin_head_sha: ext_raw,
+                    cur_pr_head: ext_raw, merge_commit_sha: ext_raw,
+                },
+            }
+
+        def make_fetch(state):
+            def fetch(url):
+                if url == base_api + "/branches/main":
+                    return {"name": "main", "protected": True, "commit": {"sha": state["main_sha"]}}
+                if url == base_api:
+                    return {"full_name": authority.BUILD, "default_branch": "main",
+                            "id": fco.APP["buildRepositoryId"]}
+                if url == f"{base_api}/contents/{authority.AUTHORITY}?ref={h1_sha}":
+                    return {"path": authority.AUTHORITY, "encoding": "base64", "sha": policy_blob,
+                            "content": base64.b64encode(policy_raw).decode()}
+                if url == f"{base_api}/contents/{authority.MANIFEST}?ref={h1_sha}":
+                    return b64_file(authority.MANIFEST, registry_raw)
+                if url == f"{base_api}/git/matching-refs/tags/{ext}/v2.11.3-":
+                    return state["tags"]
+                if url == f"{base_api}/issues/311":
+                    return state["issue"]
+                if url == f"{base_api}/issues/comments/{comment_id}":
+                    return state["comment"]
+                if url == f"{base_api}/pulls/{pr_num}":
+                    return state["pr"]
+                if url == f"{base_api}/pulls/{pred_pr_num}":
+                    return state["pred_pr"]
+                if url == f"{base_api}/pulls/{pr_num}/commits?per_page=100":
+                    return state["pr_commits"]
+                if url == f"{base_api}/pulls/{pr_num}/files?per_page=100":
+                    return state["pr_files"]
+                if url == f"{base_api}/actions/runs/{run_id}":
+                    return state["run"]
+                if url == f"{base_api}/actions/runs/{run_id}/attempts/1/jobs?per_page=100":
+                    return state["jobs"]
+                if url == f"{base_api}/actions/runs/{run_id}/artifacts?per_page=100":
+                    return state["artifacts"]
+                if url == f"{base_api}/commits/{origin_head_sha}":
+                    return state["origin_commit"]
+                if url == f"{base_api}/commits/{merge_commit_sha}":
+                    return state["merge_commit"]
+                if url.startswith(f"{base_api}/compare/"):
+                    left, right = url.removeprefix(f"{base_api}/compare/").split("...", 1)
+                    return {"status": "ahead", "merge_base_commit": {"sha": left}}
+                if url.startswith(f"{base_api}/contents/extensions/{ext}/extension.json?ref="):
+                    ref = url.split("?ref=", 1)[1]
+                    return b64_file(f"extensions/{ext}/extension.json", state["manifest_by_ref"][ref])
+                if url.startswith(f"{authority.API}{upstream_repo}/contents/"):
+                    rel = url.removeprefix(f"{authority.API}{upstream_repo}/contents/").split("?", 1)[0]
+                    return b64_file(rel, state["lic_upstream"])
+                if url.startswith(f"{base_api}/contents/extensions/{ext}/licenses/"):
+                    rel = url.removeprefix(f"{base_api}/contents/").split("?", 1)[0]
+                    return b64_file(rel, state["lic_repo"])
+                raise AssertionError(f"unexpected URL: {url}")
+            return fetch
+
+        # Positive cases: both clean bot PR and owner-followup + regenerated PR (like #868)
+        for label, followup, regen in (
+            ("clean_bot_pr", False, False),
+            ("owner_followup_regenerated_pr", True, True),
+        ):
+            with self.subTest(case=label):
+                state = make_state(with_followup=followup, with_regen=regen)
+                with patch.object(authority.candidate, "execute", return_value=h1_sha), \
+                        patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
+                    pol, repos, bindings, raw_inputs, anchor_record = authority.prepare_merged_candidate(
+                        authority.BUILD, h1_sha, comment_id, pr_num,
+                        fetch=make_fetch(state), now=now, extension=ext)
+                self.assertEqual(pol["policyEpoch"], 2)
+                self.assertEqual(bindings["manifestBlob"], ext_blob)
+                inputs_obj = json.loads(raw_inputs)
+                self.assertEqual(inputs_obj["issuanceMode"], "merged-candidate")
+                self.assertEqual(inputs_obj["mergedAnchor"]["commentId"], comment_id)
+                self.assertEqual(inputs_obj["mergedCandidate"]["pullRequestNumber"], pr_num)
+                self.assertEqual(inputs_obj["mergedCandidate"]["candidateId"], state["cid"])
+                self.assertEqual(anchor_record["mode"], "merged-candidate")
+                self.assertEqual(anchor_record["candidatePrNumber"], pr_num)
+                self.assertEqual(anchor_record["manifestBlob"], ext_blob)
+
+        # Negative / denial tests
+        denial_cases = [
+            ("tag_stem_already_exists",
+             lambda s: s.__setitem__("tags", [{"ref": f"refs/tags/{ext}/v2.11.3-windows.1"}]),
+             "MERGED_RELEASE_ALREADY_EXISTS"),
+            ("edited_comment",
+             lambda s: s["comment"].__setitem__("updated_at", "2026-12-06T12:00:05Z"),
+             "MERGED_CANDIDATE_ANCHOR_EDITED"),
+            ("wrong_owner_comment",
+             lambda s: s["comment"]["user"].__setitem__("login", "other"),
+             "MERGED_CANDIDATE_ANCHOR_UNAUTHORIZED"),
+            ("wrong_command_pr",
+             lambda s: s["comment"].__setitem__(
+                 "body", f"/pgextwin authorize-merged-candidate ext={ext} pr=999 sha={h1_sha}"),
+             "INVALID_MERGED_CANDIDATE_ANCHOR"),
+            ("pr_not_merged",
+             lambda s: s["pr"].__setitem__("merged", False),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_wrong_author",
+             lambda s: s["pr"]["user"].__setitem__("login", "ShutenOishi"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_wrong_merger",
+             lambda s: s["pr"]["merged_by"].__setitem__("id", 1),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_from_fork",
+             lambda s: s["pr"]["head"]["repo"].__setitem__("id", 999999),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("missing_origin_artifact",
+             lambda s: s["artifacts"]["artifacts"].pop(),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("expired_origin_artifact",
+             lambda s: s["artifacts"]["artifacts"][1].__setitem__("expired", True),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_non_owner_commit",
+             lambda s: s["pr_commits"][1]["author"].__setitem__("login", "attacker"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_touches_p5",
+             lambda s: s["pr_files"].append(
+                 {"filename": "metadata/local-candidate-authority.json", "status": "modified", "sha": "a" * 40}),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_touches_other_ext",
+             lambda s: s["pr_files"].append(
+                 {"filename": "extensions/hypopg/adapter.ps1", "status": "modified", "sha": "a" * 40}),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("squash_merge_rejected",
+             lambda s: s["merge_commit"].__setitem__("parents", [{"sha": "6" * 40}]),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("manifest_changed_at_merge",
+             lambda s: s["manifest_by_ref"].__setitem__(merge_commit_sha, ext_raw + b" "),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("license_byte_mismatch",
+             lambda s: s.__setitem__("lic_upstream", b"TAMPERED LICENSE\n"),
+             "VERSIONED_LICENSE_MISMATCH"),
+        ]
+        for label, mutator, expected_code in denial_cases:
+            with self.subTest(denial=label):
+                state = make_state(with_followup=True, with_regen=True)
+                mutator(state)
+                with patch.object(authority.candidate, "execute", return_value=h1_sha), \
+                        patch.object(authority, "build_matrix", return_value=("true", matrix_entries)), \
+                        self.assertRaisesRegex(authority.verifier.TicketRejected, expected_code):
+                    authority.prepare_merged_candidate(
+                        authority.BUILD, h1_sha, comment_id, pr_num,
+                        fetch=make_fetch(state), now=now, extension=ext)
+
+        # Stale comment (> 15 min)
+        state = make_state(with_followup=True, with_regen=True)
+        with patch.object(authority.candidate, "execute", return_value=h1_sha), \
+                patch.object(authority, "build_matrix", return_value=("true", matrix_entries)), \
+                self.assertRaisesRegex(authority.verifier.TicketRejected, "MERGED_CANDIDATE_ANCHOR_STALE"):
+            authority.prepare_merged_candidate(
+                authority.BUILD, h1_sha, comment_id, pr_num,
+                fetch=make_fetch(state), now=now + timedelta(minutes=11), extension=ext)
 
 if __name__ == "__main__":
     unittest.main()
