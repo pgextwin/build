@@ -1,5 +1,7 @@
 # plpgsql_check
 
+[日本語](README_ja.md) | English
+
 Central pgextwin Windows x64 declaration for [okbob/plpgsql_check](https://github.com/okbob/plpgsql_check) (tag `v2.11.1`, version `2.11.1`, pinned commit `08fe12edb7a2ea4de15a43722729948414fce136`, SQL `default_version` `2.11`, DLL + SQL extension built via Meson 1.8.3 / Ninja 1.11.1.4 with MSVC x64). This is an unofficial Windows build; the upstream project does not publish Windows binaries for this extension.
 
 - Target PostgreSQL majors: `15`, `16`, `17`, `18`, `19`

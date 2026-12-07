@@ -1,5 +1,7 @@
 # orafce
 
+[日本語](README_ja.md) | English
+
 `orafce/orafce` `VERSION_4_17_3`（バージョン `4.17.3`）を Windows（x64）向けに中央収容したものです。PostgreSQL 15〜19 を対象とし、Oracle 互換関数・パッケージ群を提供します。
 
 ## 上流

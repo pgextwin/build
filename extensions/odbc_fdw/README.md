@@ -1,5 +1,7 @@
 # odbc_fdw
 
+[日本語](README_ja.md) | English
+
 Central pgextwin Windows x64 declaration for [CartoDB/odbc_fdw](https://github.com/CartoDB/odbc_fdw) (version `0.5.2.3`, pinned commit `dfb157dbf75c41381687608caf8fd35e2f973493` from unmerged upstream PR #143, SQL `default_version` `0.5.2`, DLL + SQL extension built via direct MSVC `cl`/`link` adapter with `odbc32.lib`).
 
 - Target PostgreSQL majors: `15`, `16`, `17`, `18`, `19`

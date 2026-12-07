@@ -1,5 +1,7 @@
 # pg_ivm
 
+[日本語](README_ja.md) | English
+
 `sraoss/pg_ivm` v1.17 を Windows（x64）向けに中央収容したものです。PostgreSQL 15〜19 を対象とし、増分マテリアライズドビュー（IMMV）を提供します。
 
 ## 上流

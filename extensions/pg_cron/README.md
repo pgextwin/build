@@ -1,5 +1,7 @@
 # pg_cron
 
+[日本語](README_ja.md) | English
+
 pg_cron is a simple cron-based job scheduler for PostgreSQL that runs inside the database. It allows you to schedule SQL commands to run periodically, using the same syntax as a regular cron daemon.
 
 The Windows binaries in this package are unofficial builds from the pinned upstream release, built from the `citusdata/pg_cron` repository (v1.6.8). See the upstream documentation for the full reference: https://github.com/citusdata/pg_cron

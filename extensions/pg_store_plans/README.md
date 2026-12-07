@@ -1,5 +1,7 @@
 # pg_store_plans (Windows x64)
 
+[日本語](README_ja.md) | English
+
 pg_store_plans 1.10 unofficial Windows x64 package, housed centrally in
 pgextwin/build (`extensions/pg_store_plans/`).
 
