@@ -986,7 +986,8 @@ class Boundary(unittest.TestCase):
             "decisionArtifactId": decision_art_id, "originArtifactId": origin_art_id,
             "originArtifactName": origin_art_name, "originArtifactDigest": origin_art_digest,
             "originBaseSha": h0_sha, "originHeadSha": origin_head_sha, "prHeadSha": pr_head_sha,
-            "manifestBlob": manifest_blob, "mergeCommitSha": merge_commit_sha,
+            "originManifestBlob": manifest_blob, "manifestBlob": manifest_blob,
+            "mergeCommitSha": merge_commit_sha,
             "mergedAt": "2026-11-28T12:00:00Z",
         }
         f.k3.inputs = {
@@ -1005,7 +1006,8 @@ class Boundary(unittest.TestCase):
             "originRunId": origin_run_id, "originRunAttempt": 1,
             "originArtifactId": origin_art_id, "originArtifactDigest": origin_art_digest,
             "originBaseSha": h0_sha, "originHeadSha": origin_head_sha, "prHeadSha": pr_head_sha,
-            "manifestBlob": manifest_blob, "mergeCommitSha": merge_commit_sha,
+            "originManifestBlob": manifest_blob, "manifestBlob": manifest_blob,
+            "mergeCommitSha": merge_commit_sha,
             "policyEpoch": f.k3.authority["policyEpoch"],
             "issuerRepository": c.k3.live.ISSUER_REPOSITORY,
             "issuerRunId": str(f.k3.issuance["runId"]),

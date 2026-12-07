@@ -1258,6 +1258,145 @@ def exercise_central_enforcement_diff(*, reuse):
                                args[:3] in {("gh", "pr", "create"), ("gh", "workflow", "run")} for args in calls)
 
 
+def exercise_upstream_expected_count_sync():
+    """Verify candidate apply() recomputes source=='upstream' expectedCount from pinned upstream trees."""
+    ext = {
+        "schemaVersion": 1,
+        "name": "hypopg",
+        "upstream": {
+            "repository": "HypoPG/hypopg",
+            "ref": "1.4.5",
+            "version": "1.4.5",
+            "commit": "1" * 40,
+        },
+        "windows": {"architecture": "x64"},
+        "packaging": {
+            "files": [
+                {"source": "buildOutput", "path": "hypopg.dll",
+                 "destination": "lib/hypopg.dll", "targets": ["install", "zip"]},
+                {"source": "buildOutput", "path": "generated--*.sql",
+                 "destination": "share/extension/{fileName}", "targets": ["install", "zip"],
+                 "expectedCount": 2},
+                {"source": "upstream", "path": "hypopg--*.sql",
+                 "destination": "share/extension/{fileName}", "targets": ["install", "zip"],
+                 "expectedCount": 13, "requiredMatches": ["hypopg--{version}.sql"]},
+                {"source": "upstream", "path": "updates/hypopg--*.sql",
+                 "destination": "share/extension/{fileName}", "targets": ["install", "zip"],
+                 "expectedCount": 2},
+            ]
+        },
+    }
+    new_commit = "32e0f751ef2bda3fa94ad1385604bf50b968d6f0"
+    updates_tree_sha = "4" * 40
+    rec = {
+        "status": "candidate",
+        "extension": "hypopg",
+        "repository": "HypoPG/hypopg",
+        "updates": [{
+            "major": None, "oldRef": "1.4.5", "oldVersion": "1.4.5",
+            "ref": "1.4.6", "version": "1.4.6", "commit": new_commit,
+            "pinOnly": False, "initialOnly": False,
+        }],
+    }
+    root_entries = [
+        {"path": f"hypopg--1.4.{i}.sql", "mode": "100644", "type": "blob", "sha": "a" * 40}
+        for i in range(1, 7)
+    ] + [
+        {"path": f"hypopg--1.4.{i}--1.4.{i+1}.sql", "mode": "100644", "type": "blob", "sha": "b" * 40}
+        for i in range(1, 6)
+    ] + [
+        {"path": f"HYPOPG--1.3.{i}.sql", "mode": "100644", "type": "blob", "sha": "c" * 40}
+        for i in range(1, 5)
+    ] + [
+        {"path": "updates", "mode": "040000", "type": "tree", "sha": updates_tree_sha},
+        {"path": "README.md", "mode": "100644", "type": "blob", "sha": "d" * 40},
+    ]
+    assert len([e for e in root_entries if e["path"].lower().startswith("hypopg--")]) == 15
+    sub_entries = [
+        {"path": "hypopg--1.0--1.1.sql", "mode": "100644", "type": "blob", "sha": "e" * 40},
+        {"path": "hypopg--1.1--1.2.sql", "mode": "100644", "type": "blob", "sha": "e" * 40},
+        {"path": "hypopg--1.2--1.3.sql", "mode": "100644", "type": "blob", "sha": "e" * 40},
+    ]
+    tree_calls = []
+
+    def tree_fetch(url):
+        tree_calls.append(url)
+        if url == f"https://api.github.com/repos/HypoPG/hypopg/git/trees/{new_commit}":
+            return {"sha": new_commit, "truncated": False, "tree": root_entries}
+        if url == f"https://api.github.com/repos/HypoPG/hypopg/git/trees/{updates_tree_sha}":
+            return {"sha": updates_tree_sha, "truncated": False, "tree": sub_entries}
+        raise WatchError("unexpected tree URL " + url)
+
+    upgraded = c.apply(ext, rec, fetch=tree_fetch)
+    assert upgraded["packaging"]["files"][1]["expectedCount"] == 2  # buildOutput untouched
+    assert upgraded["packaging"]["files"][2]["expectedCount"] == 15  # 13 -> 15
+    assert upgraded["packaging"]["files"][3]["expectedCount"] == 3   # updates subdir 2 -> 3
+    assert len(tree_calls) == 2  # root tree cached across both rows
+
+    # Fail closed on missing requiredMatches
+    missing_req = [e for e in root_entries if e["path"] != "hypopg--1.4.6.sql"]
+    expect_fail(lambda: c.apply(ext, rec, fetch=lambda u: (
+        {"sha": new_commit, "truncated": False, "tree": missing_req}
+        if u.endswith(new_commit) else {"sha": updates_tree_sha, "truncated": False, "tree": sub_entries}
+    )))
+    # Fail closed on truncated Git tree
+    expect_fail(lambda: c.apply(ext, rec, fetch=lambda u: {"sha": new_commit, "truncated": True, "tree": root_entries}))
+    # Fail closed on zero matches
+    expect_fail(lambda: c.apply(ext, rec, fetch=lambda u: {"sha": new_commit, "truncated": False, "tree": []}))
+    # Fail closed on symlink matching glob
+    symlink_entries = list(root_entries) + [
+        {"path": "hypopg--evil.sql", "mode": "120000", "type": "blob", "sha": "f" * 40}
+    ]
+    expect_fail(lambda: c.apply(ext, rec, fetch=lambda u: (
+        {"sha": new_commit, "truncated": False, "tree": symlink_entries}
+        if u.endswith(new_commit) else {"sha": updates_tree_sha, "truncated": False, "tree": sub_entries}
+    )))
+
+    # Per-PostgreSQL packaging globs only update the updated major(s)
+    pg_ext = {
+        "schemaVersion": 1,
+        "name": "pgaudit",
+        "upstream": {
+            "repository": "pgaudit/pgaudit",
+            "perPostgresql": {
+                "16": {"ref": "16.0", "version": "16.0", "commit": "1" * 40},
+                "17": {"ref": "17.0", "version": "17.0", "commit": "2" * 40},
+            },
+        },
+        "packaging": {
+            "files": [],
+            "perPostgresql": {
+                "16": {"files": [{"source": "upstream", "path": "pgaudit--*.sql",
+                                  "destination": "share/extension/{fileName}",
+                                  "targets": ["install", "zip"], "expectedCount": 3}]},
+                "17": {"files": [{"source": "upstream", "path": "pgaudit--*.sql",
+                                  "destination": "share/extension/{fileName}",
+                                  "targets": ["install", "zip"], "expectedCount": 3}]},
+            },
+        },
+    }
+    pg17_new = "5" * 40
+    pg_rec = {
+        "status": "candidate",
+        "extension": "pgaudit",
+        "repository": "pgaudit/pgaudit",
+        "updates": [{
+            "major": 17, "oldRef": "17.0", "oldVersion": "17.0",
+            "ref": "17.1", "version": "17.1", "commit": pg17_new,
+            "pinOnly": False, "initialOnly": False,
+        }],
+    }
+    pg_upgraded = c.apply(pg_ext, pg_rec, fetch=lambda u: (
+        {"sha": pg17_new, "truncated": False, "tree": [
+            {"path": f"pgaudit--17.{i}.sql", "mode": "100644", "type": "blob", "sha": "a" * 40}
+            for i in range(4)
+        ]} if u == f"https://api.github.com/repos/pgaudit/pgaudit/git/trees/{pg17_new}"
+        else (_ for _ in ()).throw(WatchError("unexpected URL " + u))
+    ))
+    assert pg_upgraded["packaging"]["perPostgresql"]["16"]["files"][0]["expectedCount"] == 3
+    assert pg_upgraded["packaging"]["perPostgresql"]["17"]["files"][0]["expectedCount"] == 4
+
+
 def main():
     for mode in ("WATCH", "OFF"):
         record=c.suppressed(EXT,mode)
@@ -1354,6 +1493,7 @@ def main():
     exercise_central_enforcement_before_write()
     exercise_central_enforcement_diff(reuse=True)
     exercise_central_enforcement_diff(reuse=False)
+    exercise_upstream_expected_count_sync()
     print("Step 19/20 candidate and proposer-safety fixture tests passed")
 
 if __name__=="__main__":main()

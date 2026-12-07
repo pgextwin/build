@@ -482,6 +482,7 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
             "originBaseSha": "1" * 40,
             "originHeadSha": "2" * 40,
             "prHeadSha": "3" * 40,
+            "originManifestBlob": "e" * 40,
             "manifestBlob": manifest_blob,
             "mergeCommitSha": "4" * 40,
             "mergedAt": "2026-12-06T00:06:48Z",
@@ -543,6 +544,9 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
             binding | {"inputs_obj": dict(inputs, issuanceMode="initial-central")},
             binding | {"inputs_obj": dict(inputs, mergedAnchor=dict(anchor, actorId=1))},
             binding | {"inputs_obj": dict(inputs, mergedCandidate=dict(descriptor, manifestBlob="0" * 40))},
+            binding | {"inputs_obj": dict(inputs, mergedCandidate=dict(descriptor, originManifestBlob="short"))},
+            binding | {"inputs_obj": dict(inputs, mergedCandidate=dict(
+                descriptor, prHeadSha=descriptor["originHeadSha"], originManifestBlob="e" * 40))},
             binding | {"inputs_obj": dict(inputs, mergedCandidate=dict(descriptor, originRunAttempt=2))},
             binding | {"inputs_obj": dict(inputs, centralScope=dict(scope, publication=True))},
             binding | {"ticket": dict(ticket, inputsSha256="0" * 64)},

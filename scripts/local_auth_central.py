@@ -67,7 +67,7 @@ MERGED_CANDIDATE_DESCRIPTOR_FIELDS = frozenset({
     "originRunId", "originRunAttempt", "originRunSha",
     "decisionArtifactId", "originArtifactId", "originArtifactName", "originArtifactDigest",
     "originBaseSha", "originHeadSha", "prHeadSha",
-    "manifestBlob", "mergeCommitSha", "mergedAt",
+    "originManifestBlob", "manifestBlob", "mergeCommitSha", "mergedAt",
 })
 CENTRAL_RATE_LIMITS = {
     "maxUnresolvedCandidatesPerRepository": 1,
@@ -296,9 +296,11 @@ def validate_merged_candidate_descriptor(descriptor, *, extension, manifest_blob
         raise TicketRejected(code) from exc
     need(parsed.candidate_id == descriptor["candidateId"], code)
     for sha_field in ("originRunSha", "originBaseSha", "originHeadSha", "prHeadSha",
-                      "manifestBlob", "mergeCommitSha"):
+                      "originManifestBlob", "manifestBlob", "mergeCommitSha"):
         verifier._hex(descriptor[sha_field], 40, code)
     need(descriptor["manifestBlob"] == manifest_blob, code)
+    if descriptor["prHeadSha"] == descriptor["originHeadSha"]:
+        need(descriptor["originManifestBlob"] == manifest_blob, code)
     need(isinstance(descriptor["originArtifactName"], str)
          and re.fullmatch(r"candidate-origin-build-[0-9a-f]{64}",
                           descriptor["originArtifactName"]) is not None, code)

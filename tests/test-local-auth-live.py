@@ -1381,6 +1381,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 self.assertEqual(inputs_obj["mergedCandidate"]["candidateId"], state["cid"])
                 self.assertEqual(anchor_record["mode"], "merged-candidate")
                 self.assertEqual(anchor_record["candidatePrNumber"], pr_num)
+                self.assertEqual(anchor_record["originManifestBlob"], ext_blob)
                 self.assertEqual(anchor_record["manifestBlob"], ext_blob)
 
         # Negative / denial tests
@@ -1456,6 +1457,288 @@ class CentralCandidateBindingTests(unittest.TestCase):
             authority.prepare_merged_candidate(
                 authority.BUILD, h1_sha, comment_id, pr_num,
                 fetch=make_fetch(state), now=now + timedelta(minutes=11), extension=ext)
+
+    def test_path_a_v2_owner_expected_count_followup_positive_and_negatives(self):
+        """Exact hypopg 1.4.6 scenario: bot origin has stale expectedCount=13, owner follow-up updates to 15."""
+        from datetime import datetime, timezone
+        fco = authority.fleet_candidate_origin
+        ext = "hypopg"
+        upstream_repo = "HypoPG/hypopg"
+        upstream_commit = "32e0f751ef2bda3fa94ad1385604bf50b968d6f0"
+        h0_sha = "688f98e82295614bc0eea8cdca8202b0dae0df26"
+        origin_head_sha = "a868d7013faf48c8b043fc61da5bf22b6d7ed698"
+        followup_sha = "cd7e49076f0fa0f07cd6a109f4366cc15ce4bcf9"
+        pr_head_sha = "f8d16b1e9c34377ddbc1d19089b55d808689e355"
+        merge_commit_sha = "c33d467c96ca79dd61d6cc40ae96c892cfeb10e8"
+        h2_sha = "9" * 40
+        pr_num = 891
+        comment_id = 7469000001
+        run_id = 47705635653
+        decision_art_id = 16011132231
+        origin_art_id = 16010907547
+        now = datetime(2026, 12, 7, 1, 5, 0, tzinfo=timezone.utc)
+        base_api = authority.API + authority.BUILD
+        policy_raw = (ROOT / authority.AUTHORITY).read_bytes()
+        registry_raw = (ROOT / authority.MANIFEST).read_bytes()
+        lic_bytes = b"PostgreSQL License\n"
+        registry_doc = json.loads(registry_raw.decode("utf-8"))
+        fleet_strategy = next(
+            row["strategy"] for row in registry_doc["entries"]
+            if row["repository"] == f"pgextwin/{ext}"
+        )
+
+        def make_manifest(expected_count=15, **overrides):
+            doc = {
+                "schemaVersion": 1,
+                "name": ext,
+                "postgresql": {"majors": [15, 19]},
+                "upstream": {
+                    "repository": upstream_repo,
+                    "ref": "1.4.6",
+                    "version": "1.4.6",
+                    "commit": upstream_commit,
+                },
+                "packaging": {
+                    "files": [
+                        {"source": "buildOutput", "path": "hypopg.dll",
+                         "destination": "lib/hypopg.dll", "targets": ["install", "zip"]},
+                        {"source": "upstream", "path": "hypopg--*.sql",
+                         "destination": "share/extension/{fileName}", "targets": ["install", "zip"],
+                         "expectedCount": expected_count, "requiredMatches": ["hypopg--{version}.sql"]},
+                    ]
+                },
+                "license": {"verifyAgainstUpstream": True},
+                "watch": {"source": "github", "strategy": fleet_strategy, "prereleases": False},
+            }
+            doc.update(overrides)
+            return doc
+
+        origin_doc = make_manifest(expected_count=13)
+        origin_raw = json.dumps(origin_doc, indent=2).encode("utf-8")
+        origin_blob = hashlib.sha1(f"blob {len(origin_raw)}\0".encode() + origin_raw).hexdigest()
+
+        matrix_entries = [
+            {"major": 15, "upstreamCommit": upstream_commit, "upstreamRef": "1.4.6",
+             "upstreamVersion": "1.4.6",
+             "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"}]},
+            {"major": 19, "upstreamCommit": upstream_commit, "upstreamRef": "1.4.6",
+             "upstreamVersion": "1.4.6",
+             "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE"}]},
+        ]
+        updates = [{
+            "major": None, "oldRef": "1.4.5", "oldVersion": "1.4.5",
+            "ref": "1.4.6", "version": "1.4.6", "commit": upstream_commit,
+            "notes": f"https://github.com/{upstream_repo}/releases/tag/1.4.6",
+            "pinOnly": False, "initialOnly": False,
+        }]
+        cid = fco._root_candidate_id({"repository": upstream_repo, "updates": updates})
+        branch = f"auto-candidate/{ext}/{cid}"
+
+        def b64_file(path, raw):
+            blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+            return {"path": path, "encoding": "base64", "size": len(raw), "sha": blob,
+                    "content": base64.b64encode(raw).decode()}
+
+        def make_state(target_raw, *, pr_head=pr_head_sha, merge_raw=None, with_followup=True):
+            target_blob = hashlib.sha1(f"blob {len(target_raw)}\0".encode() + target_raw).hexdigest()
+            record = {
+                "schemaVersion": 1, "repository": authority.BUILD,
+                "repositoryId": fco.APP["buildRepositoryId"],
+                "appId": fco.APP["appId"], "botUserId": fco.APP["botUserId"],
+                "runId": run_id, "runAttempt": 1, "runSha": h0_sha,
+                "decisionArtifactId": decision_art_id,
+                "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": origin_blob,
+                "decision": {
+                    "schemaVersion": 1, "extension": ext, "repository": upstream_repo,
+                    "detectedAt": "2026-12-06T21:44:35Z", "releasePolicy": "manual-only",
+                    "status": "candidate", "updates": updates,
+                    "candidateId": cid, "branch": branch,
+                },
+            }
+            origin_art_name = fco.artifact_name(authority.BUILD, record, pr_num)
+            owner_user = {"login": "ShutenOishi", "id": 27071164, "type": "User"}
+            bot_user = {"login": fco.BOT, "id": fco.APP["botUserId"], "type": "Bot"}
+            build_repo = {"id": fco.APP["buildRepositoryId"], "full_name": authority.BUILD}
+            pr_body = f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n"
+            commits = [{"sha": origin_head_sha, "author": bot_user}]
+            if with_followup:
+                commits.append({"sha": followup_sha, "author": owner_user})
+                commits.append({"sha": pr_head, "author": owner_user})
+            return {
+                "target_blob": target_blob,
+                "manifest_by_ref": {
+                    h2_sha: target_raw,
+                    merge_commit_sha: target_raw if merge_raw is None else merge_raw,
+                    pr_head: target_raw,
+                    origin_head_sha: origin_raw,
+                },
+                "issue": {"number": 311, "state": "open"},
+                "comment": {
+                    "id": comment_id, "issue_url": f"{base_api}/issues/311",
+                    "user": dict(owner_user),
+                    "created_at": "2026-12-07T01:00:00Z", "updated_at": "2026-12-07T01:00:00Z",
+                    "body": f"/pgextwin authorize-merged-candidate ext={ext} pr={pr_num} sha={h2_sha}",
+                },
+                "pr": {
+                    "number": pr_num, "state": "closed", "merged": True,
+                    "merged_at": "2026-12-07T00:25:46Z", "merge_commit_sha": merge_commit_sha,
+                    "created_at": "2026-12-06T21:45:43Z",
+                    "user": dict(bot_user), "merged_by": dict(owner_user),
+                    "performed_via_github_app": {"id": fco.APP["appId"]},
+                    "body": pr_body,
+                    "head": {"ref": branch, "sha": pr_head, "repo": dict(build_repo)},
+                    "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
+                },
+                "run": {
+                    "id": run_id, "event": "schedule", "path": fco.WATCH,
+                    "head_branch": "main", "head_sha": h0_sha, "run_attempt": 1,
+                    "status": "completed", "conclusion": "success",
+                    "created_at": "2026-12-06T21:42:00Z",
+                    "repository": dict(build_repo), "head_repository": dict(build_repo),
+                },
+                "jobs": {
+                    "total_count": 2,
+                    "jobs": [
+                        {"name": "readonly-fleet", "run_id": run_id, "run_attempt": 1,
+                         "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                         "completed_at": "2026-12-06T21:43:00Z"},
+                        {"name": f"propose / Bind fleet candidate {ext}", "run_id": run_id,
+                         "run_attempt": 1, "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                         "started_at": "2026-12-06T21:45:00Z", "completed_at": "2026-12-06T21:46:10Z",
+                         "steps": [{"name": fco.UPLOAD_STEP, "status": "completed", "conclusion": "success",
+                                    "started_at": "2026-12-06T21:45:50Z", "completed_at": "2026-12-06T21:46:00Z"}]},
+                    ],
+                },
+                "artifacts": {
+                    "total_count": 2,
+                    "artifacts": [
+                        {"id": decision_art_id, "name": f"candidate-decision-{ext}", "expired": False,
+                         "digest": "sha256:" + "c" * 64, "size_in_bytes": 485,
+                         "created_at": "2026-12-06T21:44:40Z",
+                         "workflow_run": {"id": run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                          "head_repository_id": fco.APP["buildRepositoryId"],
+                                          "head_branch": "main", "head_sha": h0_sha}},
+                        {"id": origin_art_id, "name": origin_art_name, "expired": False,
+                         "digest": "sha256:" + "d" * 64, "size_in_bytes": 741,
+                         "created_at": "2026-12-06T21:45:55Z",
+                         "workflow_run": {"id": run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                          "head_repository_id": fco.APP["buildRepositoryId"],
+                                          "head_branch": "main", "head_sha": h0_sha}},
+                    ],
+                },
+                "origin_commit": {
+                    "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+                    "files": [{"filename": f"extensions/{ext}/extension.json", "status": "modified",
+                               "sha": origin_blob}],
+                },
+                "pr_commits": commits,
+                "pr_files": [{"filename": f"extensions/{ext}/extension.json", "status": "modified",
+                              "sha": target_blob}],
+                "merge_commit": {
+                    "sha": merge_commit_sha, "parents": [{"sha": "b" * 40}, {"sha": pr_head}],
+                },
+            }
+
+        def make_fetch(state):
+            def fetch(url):
+                if url == f"{base_api}/branches/main":
+                    return {"name": "main", "protected": True, "commit": {"sha": h2_sha}}
+                if url == base_api:
+                    return {"full_name": authority.BUILD, "default_branch": "main",
+                            "id": fco.APP["buildRepositoryId"]}
+                if url == f"{base_api}/contents/{authority.AUTHORITY}?ref={h2_sha}":
+                    return b64_file(authority.AUTHORITY, policy_raw)
+                if url == f"{base_api}/contents/{authority.MANIFEST}?ref={h2_sha}":
+                    return b64_file(authority.MANIFEST, registry_raw)
+                if url == f"{base_api}/issues/311":
+                    return state["issue"]
+                if url == f"{base_api}/issues/comments/{comment_id}":
+                    return state["comment"]
+                if url.startswith(f"{base_api}/git/matching-refs/tags/{ext}/"):
+                    return []
+                if url == f"{base_api}/pulls/{pr_num}":
+                    return state["pr"]
+                if url == f"{base_api}/pulls/{pr_num}/commits?per_page=100":
+                    return state["pr_commits"]
+                if url == f"{base_api}/pulls/{pr_num}/files?per_page=100":
+                    return state["pr_files"]
+                if url == f"{base_api}/actions/runs/{run_id}":
+                    return state["run"]
+                if url == f"{base_api}/actions/runs/{run_id}/attempts/1/jobs?per_page=100":
+                    return state["jobs"]
+                if url == f"{base_api}/actions/runs/{run_id}/artifacts?per_page=100":
+                    return state["artifacts"]
+                if url == f"{base_api}/commits/{origin_head_sha}":
+                    return state["origin_commit"]
+                if url == f"{base_api}/commits/{merge_commit_sha}":
+                    return state["merge_commit"]
+                if url.startswith(f"{base_api}/compare/"):
+                    left = url.removeprefix(f"{base_api}/compare/").split("...", 1)[0]
+                    return {"status": "ahead", "merge_base_commit": {"sha": left}}
+                if url.startswith(f"{base_api}/contents/extensions/{ext}/extension.json?ref="):
+                    ref = url.split("?ref=", 1)[1]
+                    return b64_file(f"extensions/{ext}/extension.json", state["manifest_by_ref"][ref])
+                if url.startswith(f"{authority.API}{upstream_repo}/contents/"):
+                    rel = url.removeprefix(f"{authority.API}{upstream_repo}/contents/").split("?", 1)[0]
+                    return b64_file(rel, lic_bytes)
+                if url.startswith(f"{base_api}/contents/extensions/{ext}/licenses/"):
+                    rel = url.removeprefix(f"{base_api}/contents/").split("?", 1)[0]
+                    return b64_file(rel, lic_bytes)
+                raise AssertionError(f"unexpected URL: {url}")
+            return fetch
+
+        # Positive: owner follow-up updates expectedCount 13 -> 15 on PR #891, H2 ahead of H1
+        target_raw = json.dumps(make_manifest(expected_count=15), indent=2).encode("utf-8")
+        state = make_state(target_raw)
+        with patch.object(authority.candidate, "execute", return_value=h2_sha), \
+                patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
+            pol, repos, bindings, raw_inputs, anchor_record = authority.prepare_merged_candidate(
+                authority.BUILD, h2_sha, comment_id, pr_num,
+                fetch=make_fetch(state), now=now, extension=ext)
+        self.assertEqual(bindings["manifestBlob"], state["target_blob"])
+        inputs_obj = json.loads(raw_inputs)
+        self.assertEqual(inputs_obj["mergedCandidate"]["originManifestBlob"], origin_blob)
+        self.assertEqual(inputs_obj["mergedCandidate"]["manifestBlob"], state["target_blob"])
+        self.assertEqual(anchor_record["originManifestBlob"], origin_blob)
+        self.assertEqual(anchor_record["manifestBlob"], state["target_blob"])
+
+        # Negative tampering cases on owner manifest edits
+        bad_upstream = make_manifest(expected_count=15)
+        bad_upstream["upstream"]["commit"] = "0" * 40
+        bad_path = make_manifest(expected_count=15)
+        bad_path["packaging"]["files"][1]["path"] = "*.sql"
+        bad_req = make_manifest(expected_count=15)
+        bad_req["packaging"]["files"][1]["requiredMatches"] = []
+        bad_extra_row = make_manifest(expected_count=15)
+        bad_extra_row["packaging"]["files"].append(
+            {"source": "upstream", "path": "extra.sql", "destination": "share/extension/extra.sql",
+             "targets": ["zip"]})
+        bad_license = make_manifest(expected_count=15)
+        bad_license["license"]["files"] = [{"repositoryPath": "licenses/OTHER", "upstreamPath": "OTHER"}]
+        bad_zero = make_manifest(expected_count=0)
+        bad_bool = make_manifest(expected_count=True)
+        whitespace_only = json.dumps(origin_doc, indent=4).encode("utf-8")
+
+        for label, bad_state in (
+            ("altered_upstream_commit", make_state(json.dumps(bad_upstream, indent=2).encode("utf-8"))),
+            ("altered_glob_path", make_state(json.dumps(bad_path, indent=2).encode("utf-8"))),
+            ("altered_required_matches", make_state(json.dumps(bad_req, indent=2).encode("utf-8"))),
+            ("added_packaging_row", make_state(json.dumps(bad_extra_row, indent=2).encode("utf-8"))),
+            ("altered_license_section", make_state(json.dumps(bad_license, indent=2).encode("utf-8"))),
+            ("zero_expected_count", make_state(json.dumps(bad_zero, indent=2).encode("utf-8"))),
+            ("bool_expected_count", make_state(json.dumps(bad_bool, indent=2).encode("utf-8"))),
+            ("whitespace_only_without_count_change", make_state(whitespace_only)),
+            ("unmodified_pr_head_cannot_change_blob",
+             make_state(target_raw, pr_head=origin_head_sha, with_followup=False)),
+            ("post_merge_manifest_drift", make_state(target_raw, merge_raw=origin_raw)),
+        ):
+            with self.subTest(tamper=label), \
+                    patch.object(authority.candidate, "execute", return_value=h2_sha), \
+                    patch.object(authority, "build_matrix", return_value=("true", matrix_entries)), \
+                    self.assertRaisesRegex(authority.verifier.TicketRejected, "MERGED_CANDIDATE_ORIGIN_DENIED"):
+                authority.prepare_merged_candidate(
+                    authority.BUILD, h2_sha, comment_id, pr_num,
+                    fetch=make_fetch(bad_state), now=now, extension=ext)
 
 if __name__ == "__main__":
     unittest.main()

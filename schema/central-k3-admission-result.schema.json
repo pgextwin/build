@@ -861,6 +861,7 @@
                 "originBaseSha",
                 "originHeadSha",
                 "prHeadSha",
+                "originManifestBlob",
                 "manifestBlob",
                 "mergeCommitSha",
                 "mergedAt"
@@ -907,6 +908,9 @@
                   "$ref": "#/$defs/sha"
                 },
                 "prHeadSha": {
+                  "$ref": "#/$defs/sha"
+                },
+                "originManifestBlob": {
                   "$ref": "#/$defs/sha"
                 },
                 "manifestBlob": {
