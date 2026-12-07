@@ -31,8 +31,8 @@ rfc = runpy.run_path(str(ROOT / "tests/test-verify-local-authorized-candidate.py
 sign_ticket = rfc["sign_ticket"]
 canonical = k3.ticket_verifier.canonical_json
 
-NOW = datetime(2026, 11, 28, 15, 40, tzinfo=timezone.utc)
-TIMESTAMP = "2026-11-28T15:40:00Z"
+NOW = datetime(2026, 12, 6, 15, 40, tzinfo=timezone.utc)
+TIMESTAMP = "2026-12-06T15:40:00Z"
 MAIN, BASE, PIN, EXTENSION_SOURCE, ISSUER_MAIN, CLAIM_COMMIT = (c * 40 for c in "abcdef")
 REQUEST_ID = "1" * 32
 CANDIDATE_ID = "2" * 20
@@ -67,7 +67,7 @@ class Fixture:
         self.branch = f"auto-candidate/{extension}/{CANDIDATE_ID}"
         self.manifest = f"extensions/{extension}/extension.json"
         self.authority = load(ROOT / k3.AUTHORITY_PATH)
-        self.authority.update(policyEpoch=2, issuerPublicKey=rfc["RFC_VECTORS"][0][0])
+        self.authority.update(policyEpoch=3, issuerPublicKey=rfc["RFC_VECTORS"][0][0])
         self.fleet = load(ROOT / k3.FLEET_PATH)
         self.fleet["entries"].append({
             "repository": k3.REPOSITORY, "mode": "BUILD", "candidateEnabled": True,
@@ -110,9 +110,9 @@ class Fixture:
         self.ticket = {
             "schemaVersion": 1, "sourceKind": "LOCAL_AUTH_REQUEST_V1", "operation": "candidate",
             "repository": k3.REPOSITORY, "repositoryId": 123, "workflowPath": k3.ticket_verifier.WORKFLOW_PATH,
-            "issuerKeyId": k3.live.ISSUER_KEY_ID, "policyEpoch": 2, "requestId": REQUEST_ID, "nonce": "3" * 64,
-            "issuedAt": "2026-11-28T15:30:00Z", "notBefore": "2026-11-28T15:30:00Z",
-            "expiresAt": "2026-11-28T15:45:00Z",
+            "issuerKeyId": k3.live.ISSUER_KEY_ID, "policyEpoch": 3, "requestId": REQUEST_ID, "nonce": "3" * 64,
+            "issuedAt": "2026-12-06T15:30:00Z", "notBefore": "2026-12-06T15:30:00Z",
+            "expiresAt": "2026-12-06T15:45:00Z",
             "manifestBlob": self.central[self.content_endpoint(self.manifest, ticket_base)]["sha"],
             **dict.fromkeys(("policySha", "centralMainSha", "targetMainSha", "verifierSha"), ticket_base),
         }
@@ -139,7 +139,7 @@ class Fixture:
         self.claim = {
             "requestId": REQUEST_ID, "issuerRepository": k3.live.ISSUER_REPOSITORY,
             "issuerRunId": str(ISSUER_RUN_ID), "issuerRunAttempt": "1", "operation": "candidate",
-            "recordedAt": "2026-11-28T15:31:00Z",
+            "recordedAt": "2026-12-06T15:31:00Z",
         }
         self.resign()
         self.artifacts = self.root / "artifacts"
@@ -569,7 +569,7 @@ class CentralK3Admission(unittest.TestCase):
 
     def test_tc08_authority_ticket_and_claim_windows(self):
         for field, stamp in (("delegationEndsAt", TIMESTAMP),
-                             ("delegationStartsAt", "2026-11-28T15:41:00Z"),
+                             ("delegationStartsAt", "2026-12-06T15:41:00Z"),
                              ("delegationStartsAt", None), ("delegationEndsAt", None)):
             with self.subTest(case="NK-13", field=field, value=stamp):
                 fixture = self.fixture()
@@ -582,18 +582,18 @@ class CentralK3Admission(unittest.TestCase):
                 self.assertEqual(fixture.issuer_calls, [])
         for changes in (
             {"expiresAt": TIMESTAMP},
-            {"notBefore": "2026-11-28T15:41:01Z"},
-            {"expiresAt": "2026-11-28T15:45:01Z"},
-            {"notBefore": "2026-11-28T15:29:59Z"},
-            {"notBefore": "2026-11-28T15:45:00Z"},
-            {"expiresAt": "2026-11-28T15:29:59Z"},
+            {"notBefore": "2026-12-06T15:41:01Z"},
+            {"expiresAt": "2026-12-06T15:45:01Z"},
+            {"notBefore": "2026-12-06T15:29:59Z"},
+            {"notBefore": "2026-12-06T15:45:00Z"},
+            {"expiresAt": "2026-12-06T15:29:59Z"},
         ):
             with self.subTest(case="NK-14/NK-15", changes=changes):
                 fixture = self.fixture()
                 fixture.resign(**changes)
                 self.reject(fixture, "K3_TICKET_EXPIRED_OR_INVALID_WINDOW")
                 self.assertEqual(fixture.issuer_calls, [])
-        for recorded in ("2026-11-28T15:29:59Z", "2026-11-28T15:45:00Z"):
+        for recorded in ("2026-12-06T15:29:59Z", "2026-12-06T15:45:00Z"):
             fixture = self.fixture()
             fixture.claim["recordedAt"] = recorded
             fixture.set_claim()
@@ -787,13 +787,20 @@ class CentralK3Admission(unittest.TestCase):
                 self.assertEqual(fixture.central_calls, [k3.MAIN_ENDPOINT, fixture.content_endpoint(k3.AUTHORITY_PATH)])
 
     def test_tc17_current_epoch_overrides_historical_ticket(self):
-        for base, revoked in ((MAIN, []), (MAIN, [2]), (BASE, [2])):
+        for base, revoked in ((MAIN, []), (MAIN, [1, 2, 3]), (BASE, [1, 2, 3])):
             with self.subTest(case="NK-28", base=base, revoked=revoked):
                 fixture = self.fixture(ticket_base=base)
-                fixture.set_central(k3.AUTHORITY_PATH, dict(fixture.authority, policyEpoch=3,
+                fixture.set_central(k3.AUTHORITY_PATH, dict(fixture.authority, policyEpoch=4,
                                                           revokedPolicyEpochs=revoked))
                 code = "K3_AUTHORITY_EPOCH_REVOKED" if revoked else "K3_AUTHORITY_EPOCH_MISMATCH"
                 self.reject(fixture, code)
+                self.assertEqual(fixture.issuer_calls, [])
+        # Historical Epoch 2 ticket against current Epoch 3 authority fails closed before any issuer call.
+        for base in (MAIN, BASE):
+            with self.subTest(case="NK-28-epoch2", base=base):
+                fixture = self.fixture(ticket_base=base)
+                fixture.resign(policyEpoch=2)
+                self.reject(fixture, "K3_AUTHORITY_EPOCH_REVOKED")
                 self.assertEqual(fixture.issuer_calls, [])
 
     def test_tc18_protected_anchor_drift_and_endpoint_allowlists(self):
@@ -827,21 +834,23 @@ class CentralK3Admission(unittest.TestCase):
             run.assert_not_called()
 
     def test_tc19a_pre_b9_epoch_1_authority_is_rejected(self):
-        fixture = self.fixture()
-        pre_b9 = dict(fixture.authority, policyEpoch=1, revokedPolicyEpochs=[])
-        fixture.set_central(k3.AUTHORITY_PATH, pre_b9)
-        self.reject(fixture, "K3_AUTHORITY_EPOCH_MISMATCH")
-        self.assertEqual(fixture.issuer_calls, [])
-        fixture = self.fixture()
-        fixture.resign(policyEpoch=1)
-        self.reject(fixture, "K3_AUTHORITY_EPOCH_REVOKED")
-        self.assertEqual(fixture.issuer_calls, [])
+        for prior_epoch, prior_revoked in ((1, []), (2, [1])):
+            with self.subTest(prior_epoch=prior_epoch):
+                fixture = self.fixture()
+                prior = dict(fixture.authority, policyEpoch=prior_epoch, revokedPolicyEpochs=prior_revoked)
+                fixture.set_central(k3.AUTHORITY_PATH, prior)
+                self.reject(fixture, "K3_AUTHORITY_EPOCH_MISMATCH")
+                self.assertEqual(fixture.issuer_calls, [])
+                fixture = self.fixture()
+                fixture.resign(policyEpoch=prior_epoch)
+                self.reject(fixture, "K3_AUTHORITY_EPOCH_REVOKED")
+                self.assertEqual(fixture.issuer_calls, [])
 
     def test_tc19b_checked_in_post_b9_authority_admits_real_fleet(self):
         real_authority = load(ROOT / k3.AUTHORITY_PATH)
         real_fleet = load(ROOT / k3.FLEET_PATH)
-        self.assertEqual(real_authority["policyEpoch"], 2)
-        self.assertEqual(real_authority["revokedPolicyEpochs"], [1])
+        self.assertEqual(real_authority["policyEpoch"], 3)
+        self.assertEqual(real_authority["revokedPolicyEpochs"], [1, 2])
         self.assertNotIn(k3.REPOSITORY, {row["repository"] for row in real_fleet["entries"]})
         repositories, registered = k3.resolve_target_set(real_authority, real_fleet, "pg_bigm")
         self.assertIn(k3.REPOSITORY, repositories)
@@ -857,7 +866,7 @@ class CentralK3Admission(unittest.TestCase):
         result = fixture.verify()
         self.assert_schema(result)
         self.assertEqual(result["status"], k3.STATUS)
-        self.assertEqual(result["principal"]["policyEpoch"], 2)
+        self.assertEqual(result["principal"]["policyEpoch"], 3)
 
     def test_tc20_legacy_admission_does_not_verify_k3(self):
         for case, expected in (
@@ -879,7 +888,7 @@ class CentralK3Admission(unittest.TestCase):
                 elif case == "claim absent":
                     del fixture.issuer[fixture.claim_ref]
                 else:
-                    fixture.set_central(k3.AUTHORITY_PATH, dict(fixture.authority, revokedPolicyEpochs=[2]))
+                    fixture.set_central(k3.AUTHORITY_PATH, dict(fixture.authority, revokedPolicyEpochs=[1, 2, 3]))
                 self.assertEqual(legacy.protected_admission(
                     lambda endpoint: fixture.central_api(f"{k3.CENTRAL_API}/{endpoint}")),
                     identity.parse_admission(canonical(fixture.admission)))
@@ -941,7 +950,7 @@ class CentralK3Admission(unittest.TestCase):
             "commentId": comment_id,
             "actorLogin": k3.local_auth_central.INITIAL_ANCHOR_OWNER,
             "actorId": k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
-            "createdAt": "2026-11-28T15:25:00Z",
+            "createdAt": "2026-12-06T15:25:00Z",
             "command": k3.local_auth_central.initial_command(extension, ticket_base),
         }
         fixture.inputs = {
@@ -965,7 +974,7 @@ class CentralK3Admission(unittest.TestCase):
             "issuerRepository": k3.live.ISSUER_REPOSITORY,
             "issuerRunId": str(fixture.issuance["runId"]),
             "issuerRunAttempt": "1",
-            "recordedAt": "2026-11-28T15:29:55Z",
+            "recordedAt": "2026-12-06T15:29:55Z",
         }
         fixture.anchor_commit = anchor_commit
         fixture.comment_id = comment_id
@@ -1018,7 +1027,7 @@ class CentralK3Admission(unittest.TestCase):
             ("targetMainSha", "0" * 40),
             ("policyEpoch", 1),
             ("mode", "fleet-candidate"),
-            ("commentCreatedAt", "2026-11-28T23:00:00Z"),
+            ("commentCreatedAt", "2026-12-06T23:00:00Z"),
         ):
             with self.subTest(anchor_field=field):
                 fixture = self.make_path_b_fixture()
@@ -1029,7 +1038,7 @@ class CentralK3Admission(unittest.TestCase):
 
         # Stale owner comment (> 15 min before ticket issuedAt)
         fixture = self.make_path_b_fixture()
-        stale_ts = "2026-11-28T15:00:00Z"
+        stale_ts = "2026-12-06T15:00:00Z"
         fixture.inputs["initialAnchor"]["createdAt"] = stale_ts
         fixture.anchor_doc["commentCreatedAt"] = stale_ts
         fixture.issuer[f"{prefix}/contents/anchor.json?ref={fixture.anchor_commit}"] = contents(
@@ -1164,7 +1173,7 @@ class CentralK3Admission(unittest.TestCase):
             "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": origin_manifest_blob,
             "decision": {
                 "schemaVersion": 1, "extension": extension, "repository": upstream_repo,
-                "detectedAt": "2026-11-28T10:06:32Z", "releasePolicy": "manual-only",
+                "detectedAt": "2026-12-06T10:06:32Z", "releasePolicy": "manual-only",
                 "status": "candidate", "updates": updates,
                 "candidateId": cid, "branch": branch,
             },
@@ -1182,7 +1191,7 @@ class CentralK3Admission(unittest.TestCase):
             "commentId": comment_id,
             "actorLogin": k3.local_auth_central.INITIAL_ANCHOR_OWNER,
             "actorId": k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
-            "createdAt": "2026-11-28T15:25:00Z",
+            "createdAt": "2026-12-06T15:25:00Z",
             "command": command,
         }
         descriptor = {
@@ -1202,7 +1211,7 @@ class CentralK3Admission(unittest.TestCase):
             "originManifestBlob": origin_manifest_blob,
             "manifestBlob": manifest_blob,
             "mergeCommitSha": merge_commit_sha,
-            "mergedAt": "2026-11-28T12:00:00Z",
+            "mergedAt": "2026-12-06T12:00:00Z",
         }
         fixture.inputs = {
             "operation": "candidate",
@@ -1239,7 +1248,7 @@ class CentralK3Admission(unittest.TestCase):
             "issuerRepository": k3.live.ISSUER_REPOSITORY,
             "issuerRunId": str(fixture.issuance["runId"]),
             "issuerRunAttempt": "1",
-            "recordedAt": "2026-11-28T15:29:55Z",
+            "recordedAt": "2026-12-06T15:29:55Z",
         }
         fixture.anchor_commit = anchor_commit
         fixture.comment_id = comment_id
@@ -1271,7 +1280,7 @@ class CentralK3Admission(unittest.TestCase):
         fixture.central[f"{k3.CENTRAL_API}/pulls/{pr_number}"] = {
             "number": pr_number, "state": "closed", "merged": True,
             "merged_at": descriptor["mergedAt"], "merge_commit_sha": merge_commit_sha,
-            "created_at": "2026-11-28T10:08:10Z",
+            "created_at": "2026-12-06T10:08:10Z",
             "user": dict(bot_user), "merged_by": dict(owner_user),
             "performed_via_github_app": {"id": fco.APP["appId"]},
             "body": f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n",
@@ -1284,7 +1293,7 @@ class CentralK3Admission(unittest.TestCase):
             "id": origin_run_id, "event": "schedule", "path": fco.WATCH,
             "head_branch": "main", "head_sha": h0_sha, "run_attempt": 1,
             "status": "completed", "conclusion": "success",
-            "created_at": "2026-11-28T10:05:11Z",
+            "created_at": "2026-12-06T10:05:11Z",
             "repository": dict(build_repo), "head_repository": dict(build_repo),
         }
         fixture.central[f"{k3.CENTRAL_API}/actions/runs/{origin_run_id}/attempts/1/jobs?per_page=100"] = {
@@ -1292,12 +1301,12 @@ class CentralK3Admission(unittest.TestCase):
             "jobs": [
                 {"name": "readonly-fleet", "run_id": origin_run_id, "run_attempt": 1,
                  "head_sha": h0_sha, "status": "completed", "conclusion": "success",
-                 "completed_at": "2026-11-28T10:05:51Z"},
+                 "completed_at": "2026-12-06T10:05:51Z"},
                 {"name": f"propose / Bind fleet candidate {extension}", "run_id": origin_run_id,
                  "run_attempt": 1, "head_sha": h0_sha, "status": "completed", "conclusion": "success",
-                 "started_at": "2026-11-28T10:06:21Z", "completed_at": "2026-11-28T10:08:18Z",
+                 "started_at": "2026-12-06T10:06:21Z", "completed_at": "2026-12-06T10:08:18Z",
                  "steps": [{"name": fco.UPLOAD_STEP, "status": "completed", "conclusion": "success",
-                            "started_at": "2026-11-28T10:08:12Z", "completed_at": "2026-11-28T10:08:13Z"}]},
+                            "started_at": "2026-12-06T10:08:12Z", "completed_at": "2026-12-06T10:08:13Z"}]},
             ],
         }
         fixture.central[f"{k3.CENTRAL_API}/actions/runs/{origin_run_id}/artifacts?per_page=100"] = {
@@ -1305,13 +1314,13 @@ class CentralK3Admission(unittest.TestCase):
             "artifacts": [
                 {"id": decision_art_id, "name": f"candidate-decision-{extension}", "expired": False,
                  "digest": "sha256:" + "c" * 64, "size_in_bytes": 485,
-                 "created_at": "2026-11-28T10:06:14Z",
+                 "created_at": "2026-12-06T10:06:14Z",
                  "workflow_run": {"id": origin_run_id, "repository_id": fco.APP["buildRepositoryId"],
                                   "head_repository_id": fco.APP["buildRepositoryId"],
                                   "head_branch": "main", "head_sha": h0_sha}},
                 {"id": origin_art_id, "name": origin_art_name, "expired": False,
                  "digest": origin_art_digest, "size_in_bytes": 741,
-                 "created_at": "2026-11-28T10:08:13Z",
+                 "created_at": "2026-12-06T10:08:13Z",
                  "workflow_run": {"id": origin_run_id, "repository_id": fco.APP["buildRepositoryId"],
                                   "head_repository_id": fco.APP["buildRepositoryId"],
                                   "head_branch": "main", "head_sha": h0_sha}},
@@ -1407,7 +1416,7 @@ class CentralK3Admission(unittest.TestCase):
         # Live comment edited after issuance
         fixture = self.make_merged_candidate_fixture()
         fixture.central[f"{k3.CENTRAL_API}/issues/comments/{fixture.comment_id}"]["updated_at"] = (
-            "2026-11-28T15:26:00Z"
+            "2026-12-06T15:26:00Z"
         )
         self.reject(fixture, "K3_CLAIM_INVALID")
 

@@ -33,7 +33,7 @@ APP_WRITER = c.central_writer(ROOT)
 LOCAL_REPO = "pgextwin/plpgsql_check"
 CENTRAL_REPO = "pgextwin/build"
 CENTRAL_MANIFEST = Path("extensions/plpgsql_check/extension.json")
-CENTRAL_TIME = datetime(2026, 11, 29, tzinfo=timezone.utc)
+CENTRAL_TIME = datetime(2026, 12, 7, tzinfo=timezone.utc)
 CENTRAL_AUTHORITY = c.local_auth_central.load_policy(ROOT)
 PR_HEAD = "b" * 40
 INVALID_FETCHED_HEADS = {"fetched-head-mismatch": "0" * 40, "fetched-head-malformed": "not-a-sha"}

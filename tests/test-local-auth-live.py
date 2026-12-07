@@ -914,7 +914,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
     def test_path_b_prepare_initial_positive_for_pilots_and_negatives(self):
         from datetime import datetime, timedelta, timezone
         sha = "a" * 40
-        now = datetime(2026, 11, 29, 12, 5, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 12, 7, 12, 5, 0, tzinfo=timezone.utc)
         comment_id = 777888
         base_api = authority.API + authority.BUILD
         policy = json.loads((ROOT / "metadata/local-candidate-authority.json").read_text(encoding="utf-8"))
@@ -974,8 +974,8 @@ class CentralCandidateBindingTests(unittest.TestCase):
                         "id": comment_id,
                         "issue_url": f"{base_api}/issues/311",
                         "user": {"login": "ShutenOishi", "id": 27071164, "type": "User"},
-                        "created_at": "2026-11-29T12:00:00Z",
-                        "updated_at": "2026-11-29T12:00:00Z",
+                        "created_at": "2026-12-07T12:00:00Z",
+                        "updated_at": "2026-12-07T12:00:00Z",
                         "body": f"/pgextwin authorize-initial ext={ext} sha={sha}",
                     },
                     "main_sha": sha,
@@ -1014,7 +1014,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 with patch.object(authority.candidate, "execute", return_value=sha),                         patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
                     pol, repos, bindings, raw_inputs, anchor_record = authority.prepare_initial(
                         authority.BUILD, sha, comment_id, fetch=fetch, now=now, extension=ext)
-                self.assertEqual(pol["policyEpoch"], 2)
+                self.assertEqual(pol["policyEpoch"], 3)
                 self.assertEqual(len(repos), 26)
                 self.assertEqual(bindings["repository"], authority.BUILD)
                 self.assertEqual(bindings["manifestBlob"], ext_blob)
@@ -1051,11 +1051,11 @@ class CentralCandidateBindingTests(unittest.TestCase):
                             authority.prepare_initial(authority.BUILD, sha, comment_id, fetch=fetch,
                                                       now=now + timedelta(minutes=11), extension=ext)
                         # Edited comment refused
-                        state["comment"]["updated_at"] = "2026-11-29T12:00:05Z"
+                        state["comment"]["updated_at"] = "2026-12-07T12:00:05Z"
                         with self.assertRaisesRegex(authority.verifier.TicketRejected, "INITIAL_ANCHOR_EDITED"):
                             authority.prepare_initial(authority.BUILD, sha, comment_id,
                                                       fetch=fetch, now=now, extension=ext)
-                        state["comment"]["updated_at"] = "2026-11-29T12:00:00Z"
+                        state["comment"]["updated_at"] = "2026-12-07T12:00:00Z"
                         # Non-owner actor refused
                         state["comment"]["user"]["login"] = "someone_else"
                         with self.assertRaisesRegex(authority.verifier.TicketRejected, "INITIAL_ANCHOR_UNAUTHORIZED"):
@@ -1138,7 +1138,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
         run_id = 47443787594
         decision_art_id = 15897783484
         origin_art_id = 15899087209
-        now = datetime(2026, 12, 6, 12, 5, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 12, 7, 12, 5, 0, tzinfo=timezone.utc)
         base_api = authority.API + authority.BUILD
         policy_raw = (ROOT / authority.AUTHORITY).read_bytes()
         policy_blob = hashlib.sha1(f"blob {len(policy_raw)}\0".encode() + policy_raw).hexdigest()
@@ -1245,7 +1245,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 "comment": {
                     "id": comment_id, "issue_url": f"{base_api}/issues/311",
                     "user": dict(owner_user),
-                    "created_at": "2026-12-06T12:00:00Z", "updated_at": "2026-12-06T12:00:00Z",
+                    "created_at": "2026-12-07T12:00:00Z", "updated_at": "2026-12-07T12:00:00Z",
                     "body": f"/pgextwin authorize-merged-candidate ext={ext} pr={pr_num} sha={h1_sha}",
                 },
                 "pred_pr": {
@@ -1372,7 +1372,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     pol, repos, bindings, raw_inputs, anchor_record = authority.prepare_merged_candidate(
                         authority.BUILD, h1_sha, comment_id, pr_num,
                         fetch=make_fetch(state), now=now, extension=ext)
-                self.assertEqual(pol["policyEpoch"], 2)
+                self.assertEqual(pol["policyEpoch"], 3)
                 self.assertEqual(bindings["manifestBlob"], ext_blob)
                 inputs_obj = json.loads(raw_inputs)
                 self.assertEqual(inputs_obj["issuanceMode"], "merged-candidate")
@@ -1390,7 +1390,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
              lambda s: s.__setitem__("tags", [{"ref": f"refs/tags/{ext}/v2.11.3-windows.1"}]),
              "MERGED_RELEASE_ALREADY_EXISTS"),
             ("edited_comment",
-             lambda s: s["comment"].__setitem__("updated_at", "2026-12-06T12:00:05Z"),
+             lambda s: s["comment"].__setitem__("updated_at", "2026-12-07T12:00:05Z"),
              "MERGED_CANDIDATE_ANCHOR_EDITED"),
             ("wrong_owner_comment",
              lambda s: s["comment"]["user"].__setitem__("login", "other"),
