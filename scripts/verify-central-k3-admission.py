@@ -386,6 +386,7 @@ def verify_merged_candidate_anchor_claim(issuer_api, anchor, descriptor, extensi
             "originBaseSha": descriptor["originBaseSha"],
             "originHeadSha": descriptor["originHeadSha"],
             "prHeadSha": descriptor["prHeadSha"],
+            "originManifestBlob": descriptor["originManifestBlob"],
             "manifestBlob": descriptor["manifestBlob"],
             "mergeCommitSha": descriptor["mergeCommitSha"],
             "policyEpoch": authority["policyEpoch"],

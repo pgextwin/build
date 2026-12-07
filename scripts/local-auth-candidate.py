@@ -586,6 +586,7 @@ def prepare_merged_candidate(repository, target_sha, owner_comment_id, candidate
         "originBaseSha": merged_candidate["originBaseSha"],
         "originHeadSha": merged_candidate["originHeadSha"],
         "prHeadSha": merged_candidate["prHeadSha"],
+        "originManifestBlob": merged_candidate["originManifestBlob"],
         "manifestBlob": merged_candidate["manifestBlob"],
         "mergeCommitSha": merged_candidate["mergeCommitSha"],
         "policyEpoch": policy["policyEpoch"],

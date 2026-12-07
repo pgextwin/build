@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import copy
 from datetime import timedelta
 import hashlib
 import importlib.util
@@ -512,6 +513,45 @@ def _is_owner_account(account, owner_login, owner_id):
             and account.get("type") == "User")
 
 
+def _extract_expected_counts(manifest):
+    require(type(manifest) is dict, "manifest must be a JSON object")
+    normalized = copy.deepcopy(manifest)
+    counts = {}
+
+    def normalize_rows(scope_key, rows):
+        if type(rows) is not list:
+            return
+        for idx, row in enumerate(rows):
+            if type(row) is dict and "expectedCount" in row:
+                val = row["expectedCount"]
+                require(row.get("source") != "license" and row.get("optional") is not True
+                        and type(val) is int and val >= 1,
+                        "invalid packaging expectedCount in manifest")
+                counts[(scope_key, idx)] = val
+                row["expectedCount"] = None
+
+    packaging = normalized.get("packaging")
+    if type(packaging) is dict:
+        normalize_rows("files", packaging.get("files"))
+        per_pg = packaging.get("perPostgresql")
+        if type(per_pg) is dict:
+            for major, sub in per_pg.items():
+                if type(sub) is dict:
+                    normalize_rows(f"perPostgresql.{major}.files", sub.get("files"))
+    return normalized, counts
+
+
+def _verify_owner_manifest_expected_count_only(origin_manifest, target_manifest):
+    """Allow an owner follow-up PR commit to adjust ONLY existing positive-int expectedCount values."""
+    norm_origin, origin_counts = _extract_expected_counts(origin_manifest)
+    norm_target, target_counts = _extract_expected_counts(target_manifest)
+    require(bool(origin_counts) and origin_counts.keys() == target_counts.keys()
+            and canonical(norm_origin) == canonical(norm_target),
+            "owner follow-up manifest edit may only adjust existing packaging expectedCount fields")
+    require(any(origin_counts[k] != target_counts[k] for k in origin_counts),
+            "owner follow-up manifest blob changed without adjusting expectedCount")
+
+
 def _verify_manifest_matches_decision(manifest, decision, extension):
     upstream = manifest.get("upstream") or {}
     updates = decision.get("updates")
@@ -608,7 +648,6 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
             and record.get("appId") == APP["appId"]
             and record.get("botUserId") == APP["botUserId"]
             and sha(origin_base_sha) and sha(origin_head_sha) and sha(origin_manifest_blob)
-            and origin_manifest_blob == expected_manifest_blob
             and positive(run_id) and positive(decision_artifact_id)
             and sha(run_sha) and type(record.get("runAttempt")) is int
             and record["runAttempt"] == 1,
@@ -716,8 +755,12 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
     origin_manifest = contents.decode_json_file(origin_manifest_src, manifest_path)
     _verify_manifest_matches_decision(origin_manifest, decision, extension)
 
-    # 5. Verify PR head commits (allowing owner-authored follow-up fixes while keeping exact manifestBlob).
-    if pr_head_sha != origin_head_sha:
+    # 5. Verify PR head commits (allowing owner-authored follow-up fixes, and manifest edits
+    #    strictly bounded to existing packaging expectedCount adjustments).
+    if pr_head_sha == origin_head_sha:
+        require(origin_manifest_blob == expected_manifest_blob,
+                "unmodified candidate PR manifest blob differs from target main")
+    else:
         compare_head = api(f"{build}compare/{origin_head_sha}...{pr_head_sha}")
         require(type(compare_head) is dict and compare_head.get("status") == "ahead"
                 and (compare_head.get("merge_base_commit") or {}).get("sha") == origin_head_sha,
@@ -733,10 +776,14 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
                     "follow-up PR commit must be authored by the configured owner")
         pr_head_manifest_src = api(f"{build}contents/{manifest_path}?ref={pr_head_sha}")
         require(type(pr_head_manifest_src) is dict
-                and pr_head_manifest_src.get("sha") == origin_manifest_blob,
-                "PR head altered the original candidate manifest blob")
+                and pr_head_manifest_src.get("sha") == expected_manifest_blob,
+                "PR head manifest blob differs from target main")
+        if expected_manifest_blob != origin_manifest_blob:
+            pr_head_manifest = contents.decode_json_file(pr_head_manifest_src, manifest_path)
+            _verify_owner_manifest_expected_count_only(origin_manifest, pr_head_manifest)
+            _verify_manifest_matches_decision(pr_head_manifest, decision, extension)
 
-    # 6. Verify PR changed files preserve exact manifestBlob and touch no P5 or foreign extension paths.
+    # 6. Verify PR changed files preserve expected manifestBlob and touch no P5 or foreign extension paths.
     pr_files = api(f"{build}pulls/{pr_number}/files?per_page=100")
     require(type(pr_files) is list and 0 < len(pr_files) < 100
             and all(type(entry) is dict for entry in pr_files),
@@ -745,8 +792,8 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
     require(len(manifest_entries) == 1
             and manifest_entries[0].get("status") == "modified"
             and "previous_filename" not in manifest_entries[0]
-            and manifest_entries[0].get("sha") == origin_manifest_blob,
-            "PR files do not contain the exact bot manifest modification")
+            and manifest_entries[0].get("sha") == expected_manifest_blob,
+            "PR files do not contain the exact expected manifest modification")
     if pr_head_sha == origin_head_sha:
         require(len(pr_files) == 1, "unmodified bot PR must touch only the extension manifest")
     else:
@@ -775,8 +822,8 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
             "candidate PR must land via a merge commit whose second parent is PR head")
     merge_manifest_src = api(f"{build}contents/{manifest_path}?ref={merge_commit_sha}")
     require(type(merge_manifest_src) is dict
-            and merge_manifest_src.get("sha") == origin_manifest_blob,
-            "merge commit manifest blob differs from bot origin")
+            and merge_manifest_src.get("sha") == expected_manifest_blob,
+            "merge commit manifest blob differs from target main")
     if merge_commit_sha != target_main_sha:
         compare_merge = api(f"{build}compare/{merge_commit_sha}...{target_main_sha}")
         require(type(compare_merge) is dict and compare_merge.get("status") == "ahead"
@@ -797,7 +844,8 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
         "originBaseSha": origin_base_sha,
         "originHeadSha": origin_head_sha,
         "prHeadSha": pr_head_sha,
-        "manifestBlob": origin_manifest_blob,
+        "originManifestBlob": origin_manifest_blob,
+        "manifestBlob": expected_manifest_blob,
         "mergeCommitSha": merge_commit_sha,
         "mergedAt": pr["merged_at"],
     }

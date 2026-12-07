@@ -1097,7 +1097,7 @@ class CentralK3Admission(unittest.TestCase):
 
     def make_merged_candidate_fixture(self, *, extension="pg_permissions", event="schedule",
                                       comment_id=555777, pr_number=868, ticket_base=MAIN,
-                                      with_followup=True):
+                                      with_followup=True, owner_expected_count_delta=0):
         fco = k3.fleet_candidate_origin
         fixture = self.fixture(extension=extension, event=event, ticket_base=ticket_base)
         anchor_commit = "8" * 40
@@ -1111,6 +1111,30 @@ class CentralK3Admission(unittest.TestCase):
         manifest_path = f"extensions/{extension}/extension.json"
         decl_entry = fixture.central[f"{k3.CENTRAL_API}/contents/{manifest_path}?ref={MAIN}"]
         manifest_blob = decl_entry["sha"]
+        origin_decl_entry = deepcopy(decl_entry)
+        origin_manifest_blob = manifest_blob
+        if owner_expected_count_delta:
+            origin_decl = deepcopy(fixture.declaration)
+            pkg = origin_decl["packaging"]
+            adjusted = False
+            for row in pkg.get("files", []):
+                if isinstance(row, dict) and "expectedCount" in row:
+                    row["expectedCount"] = max(1, row["expectedCount"] + owner_expected_count_delta)
+                    adjusted = True
+                    break
+            if not adjusted and isinstance(pkg.get("perPostgresql"), dict):
+                for sub in pkg["perPostgresql"].values():
+                    for row in sub.get("files", []):
+                        if isinstance(row, dict) and "expectedCount" in row:
+                            row["expectedCount"] = max(1, row["expectedCount"] + owner_expected_count_delta)
+                            adjusted = True
+                            break
+                    if adjusted:
+                        break
+            assert adjusted, f"fixture {extension} has no expectedCount row"
+            origin_decl_entry = contents(manifest_path, json.dumps(origin_decl, indent=2).encode("utf-8"))
+            origin_manifest_blob = origin_decl_entry["sha"]
+            assert origin_manifest_blob != manifest_blob
         upstream_repo = fixture.declaration["upstream"]["repository"]
         per_pg = fixture.declaration["upstream"].get("perPostgresql")
         if per_pg is None:
@@ -1137,7 +1161,7 @@ class CentralK3Admission(unittest.TestCase):
             "appId": fco.APP["appId"], "botUserId": fco.APP["botUserId"],
             "runId": origin_run_id, "runAttempt": 1, "runSha": h0_sha,
             "decisionArtifactId": decision_art_id,
-            "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": manifest_blob,
+            "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": origin_manifest_blob,
             "decision": {
                 "schemaVersion": 1, "extension": extension, "repository": upstream_repo,
                 "detectedAt": "2026-11-28T10:06:32Z", "releasePolicy": "manual-only",
@@ -1175,6 +1199,7 @@ class CentralK3Admission(unittest.TestCase):
             "originBaseSha": h0_sha,
             "originHeadSha": origin_head_sha,
             "prHeadSha": pr_head_sha,
+            "originManifestBlob": origin_manifest_blob,
             "manifestBlob": manifest_blob,
             "mergeCommitSha": merge_commit_sha,
             "mergedAt": "2026-11-28T12:00:00Z",
@@ -1207,6 +1232,7 @@ class CentralK3Admission(unittest.TestCase):
             "originBaseSha": h0_sha,
             "originHeadSha": origin_head_sha,
             "prHeadSha": pr_head_sha,
+            "originManifestBlob": origin_manifest_blob,
             "manifestBlob": manifest_blob,
             "mergeCommitSha": merge_commit_sha,
             "policyEpoch": fixture.authority["policyEpoch"],
@@ -1293,7 +1319,7 @@ class CentralK3Admission(unittest.TestCase):
         }
         fixture.central[f"{k3.CENTRAL_API}/commits/{origin_head_sha}"] = {
             "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
-            "files": [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}],
+            "files": [{"filename": manifest_path, "status": "modified", "sha": origin_manifest_blob}],
         }
         fixture.central[f"{k3.CENTRAL_API}/commits/{merge_commit_sha}"] = {
             "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": pr_head_sha}],
@@ -1303,16 +1329,34 @@ class CentralK3Admission(unittest.TestCase):
                 fixture.central[f"{k3.CENTRAL_API}/compare/{left}...{right}"] = {
                     "status": "ahead", "merge_base_commit": {"sha": left},
                 }
-        for ref in (origin_head_sha, pr_head_sha, merge_commit_sha):
+        fixture.central[f"{k3.CENTRAL_API}/contents/{manifest_path}?ref={origin_head_sha}"] = deepcopy(origin_decl_entry)
+        for ref in (pr_head_sha, merge_commit_sha):
             fixture.central[f"{k3.CENTRAL_API}/contents/{manifest_path}?ref={ref}"] = deepcopy(decl_entry)
         fixture.resign()
         return fixture
 
     def test_tc30_merged_candidate_single_and_per_series_with_cli_and_schema(self):
-        for ext, followup in (("pg_permissions", True), ("pg_permissions", False), ("pgaudit", True)):
-            with self.subTest(extension=ext, followup=followup):
-                fixture = self.make_merged_candidate_fixture(extension=ext, with_followup=followup)
+        for ext, followup, delta in (
+            ("pg_permissions", True, 0),
+            ("pg_permissions", False, 0),
+            ("pg_permissions", True, -2),
+            ("pgaudit", True, 0),
+            ("pgaudit", True, 1),
+        ):
+            with self.subTest(extension=ext, followup=followup, delta=delta):
+                fixture = self.make_merged_candidate_fixture(
+                    extension=ext, with_followup=followup, owner_expected_count_delta=delta)
                 result = fixture.verify()
+                if delta:
+                    self.assertNotEqual(
+                        result["admission"]["mergedCandidate"]["originManifestBlob"],
+                        result["admission"]["mergedCandidate"]["manifestBlob"],
+                    )
+                else:
+                    self.assertEqual(
+                        result["admission"]["mergedCandidate"]["originManifestBlob"],
+                        result["admission"]["mergedCandidate"]["manifestBlob"],
+                    )
                 self.assert_schema(result)
                 self.assertEqual(result["status"], k3.STATUS)
                 self.assertIs(result["verified"], True)
@@ -1349,6 +1393,7 @@ class CentralK3Admission(unittest.TestCase):
             ("candidatePrNumber", 999),
             ("extension", "pg_bigm"),
             ("targetMainSha", "0" * 40),
+            ("originManifestBlob", "0" * 40),
             ("mergeCommitSha", "0" * 40),
             ("mode", "initial-central"),
         ):

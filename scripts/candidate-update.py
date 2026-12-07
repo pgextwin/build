@@ -205,6 +205,147 @@ def plan(extension, watch, policy, fetch=api, lifecycle=None, *, branch_style="l
     return result
 
 
+def _expand_package_tokens(text, tokens):
+    if not isinstance(text, str):
+        raise WatchError("packaging path or match must be a string")
+    def replace(match):
+        key = match.group(1)
+        if key not in tokens:
+            raise WatchError(f"unknown packaging token: {key}")
+        return str(tokens[key])
+    return re.sub(r"\{([A-Za-z][A-Za-z0-9]*)\}", replace, text)
+
+
+def _packaging_glob_regex(pattern):
+    if (not isinstance(pattern, str) or not pattern
+            or any(ch in pattern for ch in '<>:"\\|[]')
+            or not any(ch in pattern for ch in "*?")):
+        raise WatchError(f"invalid upstream packaging glob pattern: {pattern!r}")
+    parts = ["^"]
+    for ch in pattern:
+        if ch == "*":
+            parts.append(".*")
+        elif ch == "?":
+            parts.append(".")
+        else:
+            parts.append(re.escape(ch))
+    parts.append("$")
+    return re.compile("".join(parts), re.IGNORECASE)
+
+
+def _sync_upstream_expected_counts(modified, record, fetch):
+    """Recompute packaging expectedCount for source=='upstream' globs from pinned upstream trees."""
+    packaging = modified.get("packaging")
+    if not isinstance(packaging, dict):
+        return
+    active_updates = [
+        update for update in record["updates"]
+        if update.get("pinOnly") is not True and update.get("initialOnly") is not True
+    ]
+    if not active_updates:
+        return
+    upstream = modified["upstream"]
+    repo = upstream["repository"]
+    per_major = "perPostgresql" in upstream
+    architecture = (modified.get("windows") or {}).get("architecture", "x64")
+    tree_cache = {}
+
+    def fetch_tree(sha):
+        if sha not in tree_cache:
+            obj = fetch(f"https://api.github.com/repos/{repo}/git/trees/{sha}")
+            if (not isinstance(obj, dict) or obj.get("truncated") is not False
+                    or not isinstance(obj.get("tree"), list)):
+                raise WatchError("upstream Git tree is missing, malformed or truncated")
+            tree_cache[sha] = obj["tree"]
+        return tree_cache[sha]
+
+    def count_row(target, row, major=None):
+        existing = row.get("expectedCount")
+        if type(existing) is not int or existing < 1 or row.get("optional") is True:
+            raise WatchError("invalid upstream packaging expectedCount row")
+        commit = target.get("commit")
+        if not isinstance(commit, str) or not HEX_SHA.fullmatch(commit):
+            raise WatchError("upstream packaging expectedCount requires a pinned commit SHA")
+        tokens = {
+            "extensionName": modified["name"],
+            "architecture": architecture,
+            "upstreamRepository": repo,
+            "upstreamRef": target["ref"],
+            "upstreamVersion": str(target["version"]),
+            "version": str(target["version"]),
+            "upstreamCommit": commit,
+        }
+        if major is not None:
+            tokens["pgMajor"] = str(major)
+        expanded = _expand_package_tokens(row.get("path"), tokens)
+        segments = expanded.split("/")
+        if any(seg in ("", ".", "..") for seg in segments):
+            raise WatchError(f"invalid upstream packaging path: {expanded!r}")
+        entries = fetch_tree(commit.lower())
+        for seg in segments[:-1]:
+            dirs = [e for e in entries if isinstance(e, dict) and e.get("path") == seg]
+            if (len(dirs) != 1 or dirs[0].get("type") != "tree"
+                    or not isinstance(dirs[0].get("sha"), str)
+                    or not HEX_SHA.fullmatch(dirs[0]["sha"])):
+                raise WatchError(f"upstream packaging directory missing or invalid: {seg!r}")
+            entries = fetch_tree(dirs[0]["sha"].lower())
+        pattern = _packaging_glob_regex(segments[-1])
+        matched = [
+            e for e in entries
+            if isinstance(e, dict) and isinstance(e.get("path"), str)
+            and pattern.fullmatch(e["path"])
+        ]
+        for entry in matched:
+            if entry.get("type") != "blob" or entry.get("mode") not in ("100644", "100755"):
+                raise WatchError(f"upstream packaging match is not a regular file: {entry.get('path')!r}")
+        names = [entry["path"] for entry in matched]
+        if not names:
+            raise WatchError(f"no upstream files matched packaging glob: {expanded!r}")
+        if "requiredMatches" in row:
+            required = row["requiredMatches"]
+            if not isinstance(required, list):
+                raise WatchError("packaging requiredMatches must be a list")
+            for req in required:
+                expected_name = _expand_package_tokens(req, tokens)
+                if expected_name not in names:
+                    raise WatchError(f"required upstream match not found: {expected_name!r}")
+        return len(names)
+
+    if not per_major:
+        rows = packaging.get("files")
+        if isinstance(rows, list):
+            for row in rows:
+                if isinstance(row, dict) and row.get("source") == "upstream" and "expectedCount" in row:
+                    row["expectedCount"] = count_row(upstream, row)
+        return
+
+    updated_majors = sorted({str(update["major"]) for update in active_updates}, key=int)
+    per_pg_pkg = packaging.get("perPostgresql")
+    if isinstance(per_pg_pkg, dict):
+        for major in updated_majors:
+            sub = per_pg_pkg.get(major)
+            if not isinstance(sub, dict):
+                continue
+            rows = sub.get("files")
+            if not isinstance(rows, list):
+                continue
+            target = upstream["perPostgresql"][major]
+            for row in rows:
+                if isinstance(row, dict) and row.get("source") == "upstream" and "expectedCount" in row:
+                    row["expectedCount"] = count_row(target, row, major=major)
+    uniform_rows = packaging.get("files")
+    if isinstance(uniform_rows, list):
+        for row in uniform_rows:
+            if isinstance(row, dict) and row.get("source") == "upstream" and "expectedCount" in row:
+                counts = {
+                    count_row(upstream["perPostgresql"][major], row, major=major)
+                    for major in updated_majors
+                }
+                if len(counts) != 1:
+                    raise WatchError("uniform upstream packaging glob count differs across PostgreSQL majors")
+                row["expectedCount"] = next(iter(counts))
+
+
 def apply(extension, record, pin_remaining=False, fetch=api):
     if record.get("status") != "candidate" or extension["name"] != record["extension"]:
         raise WatchError("candidate manifest identity mismatch")
@@ -239,6 +380,7 @@ def apply(extension, record, pin_remaining=False, fetch=api):
             if existing and existing.lower() != pinned:
                 raise WatchError("existing PostgreSQL series tag moved")
             target["commit"] = pinned
+    _sync_upstream_expected_counts(modified, record, fetch)
     return modified
 
 
