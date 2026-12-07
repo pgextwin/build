@@ -8,7 +8,7 @@ pgextwinはPostgreSQL拡張機能の**非公式Windows x64バイナリ**を配�
 
 [pgextwinの拡張機能カタログ](https://pgextwin.github.io/catalog/ja/)では、プロジェクトが扱う**26種類の拡張機能**について、公開済みバージョン、対応するPostgreSQLのバージョン、ダウンロード先を確認できます。カタログに掲載されている拡張機能でも、上流の新しいバージョンがpgextwinから配布済みとは限りません。
 
-各拡張機能の[GitHubリポジトリ](https://github.com/orgs/pgextwin/repositories)にある**Releases**ページでも、公開済みパッケージとリリースノートを確認できます。
+pgextwin独自ビルドの最新パッケージとリリースノートは、拡張機能名付きタグで[中央buildリポジトリのReleases](https://github.com/pgextwin/build/releases)に公開されます。アーカイブ済みの個別リポジトリには過去のReleaseが残っています。対象バージョンとPostgreSQLメジャーに合うパッケージはカタログから確認してください。
 
 ## 対応環境とインストール
 
