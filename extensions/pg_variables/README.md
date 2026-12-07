@@ -9,8 +9,8 @@ PostgreSQL 15〜18 向けの `pg_variables` 非公式 Windows x64 パッケー�
 - Distribution: `dll-sql` — `pg_variables.dll` + generated `pg_variables--1.2.sql` + `pg_variables.control`
 - License: PostgreSQL License (see `licenses/LICENSE`)
 
-> **PostgreSQL 19 is not supported.** PG19 support depends on upstream PR #60 ("Add support for PostgreSQL 19"), which is still open. Per the owner decision of 2026-12-03, this housing pins the current release `v1.2.1` for majors 15–18 and does not wait for PR #60.
-> **PostgreSQL 19 には対応していません。** PG19 対応は上流 PR #60（"Add support for PostgreSQL 19"、未マージ）に依存します。2026-12-03 のオーナー決定により、本収容は現行リリース `v1.2.1` を PG 15–18 で収容し、PR #60 を待ちません。
+> **PostgreSQL 19 is not supported.** Upstream PR #60 ("Add support for PostgreSQL 19") was merged into `master` on 2026-12-04 (merge commit `be3465c9`), but no official release or tag containing `be3465c9` has been published yet (latest GitHub Release: `v1.2.1`, latest tag: `v1.2.5`). Per the owner decision of 2026-12-03, this housing pins `v1.2.1` for majors 15–18 until an official release or tag containing `be3465c9` is published.
+> **PostgreSQL 19 には対応していません。** 上流 PR #60（"Add support for PostgreSQL 19"）は 2026-12-04 に `master` へマージ済み（マージコミット `be3465c9`）ですが、`be3465c9` を含む正式 Release／タグはまだ公開されていません（最新 GitHub Release: `v1.2.1`、最新タグ: `v1.2.5`）。2026-12-03 のオーナー決定により、本収容は `be3465c9` を含む正式 Release／タグの出現まで `v1.2.1` を PG 15–18 で収容します。
 
 ## Overview / 概要
 
@@ -94,9 +94,9 @@ The central build uses `adapter.ps1` in this directory: a direct MSVC x64 `cl.ex
 
 ## Watch / 更新監視
 
-Upstream releases are watched with strategy `github-releases` (see `extension.json`). Upstream stopped publishing GitHub Releases after `v1.2.1`, so tag-only releases are not auto-detected; track upstream PR #60 manually and switch the watch strategy to `github-tags` together with `metadata/automation-fleet.json` when upgrading off `v1.2.1`.
+Upstream releases are watched with strategy `github-releases` (see `extension.json`). Upstream stopped publishing GitHub Releases after `v1.2.1`, so tag-only releases are not auto-detected; track an official release or tag containing `be3465c9` (PR #60) manually and switch the watch strategy to `github-tags` together with `metadata/automation-fleet.json` when upgrading off `v1.2.1`.
 
-上流リリースの監視は `github-releases` で行います（`extension.json` 参照）。上流は `v1.2.1` 以降 GitHub Release を出していないため、タグのみのリリースは自動検知されません。PR #60 を手動で追跡し、`v1.2.1` から更新する際に `metadata/automation-fleet.json` と合わせて `github-tags` へ切り替えます。
+上流リリースの監視は `github-releases` で行います（`extension.json` 参照）。上流は `v1.2.1` 以降 GitHub Release を出していないため、タグのみのリリースは自動検知されません。`be3465c9`（PR #60）を含む正式 Release／タグの公開を手動で追跡し、`v1.2.1` から更新する際に `metadata/automation-fleet.json` と合わせて `github-tags` へ切り替えます。
 
 ## License / ライセンス
 
@@ -107,5 +107,5 @@ PostgreSQL License です。`licenses/LICENSE`（上流 `LICENSE` の逐語コ�
 ## Links / リンク
 
 - Upstream repository: https://github.com/postgrespro/pg_variables
-- Upstream PR #60 (PostgreSQL 19 support, open): https://github.com/postgrespro/pg_variables/pull/60
+- Upstream PR #60 (PostgreSQL 19 support, merged 2026-12-04 as `be3465c9`; awaiting an official release/tag): https://github.com/postgrespro/pg_variables/pull/60
 - Legacy Windows repository: https://github.com/pgextwin/pg_variables
