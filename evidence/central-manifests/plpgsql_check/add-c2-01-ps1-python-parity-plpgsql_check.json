@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
   "verificationId": "ADD-C2-01",
-  "title": "ps1/Python central receipt binding parity (plpgsql_check + 22-extension cohort)",
+  "title": "ps1/Python central receipt binding parity (plpgsql_check + 26-extension cohort)",
   "extension": "plpgsql_check",
-  "measuredAt": "2026-12-04T19:05:00+09:00",
+  "measuredAt": "2026-12-07T10:42:21+09:00",
   "inputs": {
-    "buildMain": "ff95637021e7313cc5c43efc8568f024ef11d53e",
-    "catalogCommitFeed": "4dc0a2a35058789c04770b1242c0a77884483d83",
-    "catalogMain": "4dc0a2a35058789c04770b1242c0a77884483d83",
+    "buildMain": "05d0f1ddc3db294174f09ff7fbaaac3b97762d91",
+    "catalogCommitFeed": "4f9bce9bb2a996c8d31a06396c3a96f38370348a",
+    "catalogMain": "4f9bce9bb2a996c8d31a06396c3a96f38370348a",
     "manifest": {
       "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
-      "combinedArraySha256": "9ea42bb4b84caadbe4a0a2cd78359438091dc67bcd468015a4ca2136fedaa352",
-      "hostArtifactId": 15760238332,
-      "hostCombinedArtifactId": 15760597709,
-      "hostRunId": 47176094070,
+      "combinedArraySha256": "2a1421f9db02515901d2beda5e2f7d30bea563a357a3c8b363f37d4445dd8e19",
+      "hostArtifactId": 16020241954,
+      "hostCombinedArtifactId": 16020815662,
+      "hostRunId": 47728258501,
       "path": "evidence/central-manifests/plpgsql_check/central-zip-t0-t3-manifest.json",
-      "releaseId": 468070541,
-      "releaseTag": "plpgsql_check/v2.11.1-windows.1",
-      "sha256": "4bdcdb5bd450615eba455cc5cc3df548e60c0721251c023af3487cfcfcb6a53d",
+      "releaseId": 471597105,
+      "releaseTag": "plpgsql_check/v2.11.3-windows.1",
+      "sha256": "5f135aea84af4ef015fe4150df632f0e90a5fe8a111af39fc7b720bc086e46cc",
       "stageStatus": "COMPLETE_T0_T3"
     },
     "receipt": {
       "artifact": "v09-fixed-cli-download-info",
-      "artifactId": 15759882886,
+      "artifactId": 16020942836,
       "hypopgRows": 5,
       "odbcFdwRows": 5,
       "orafceRows": 5,
@@ -49,55 +49,55 @@
       "pldebuggerRows": 5,
       "plpgsqlCheckRows": 5,
       "setUserRows": 5,
-      "sourceRunId": 47176218068,
+      "sourceRunId": 47729018558,
       "wal2jsonRows": 5,
       "zipCount": 127
     },
     "v09Run": {
       "catalogAuth": "SIGSTORE_VERIFIED_FEED",
-      "catalogCommit": "4dc0a2a35058789c04770b1242c0a77884483d83",
+      "catalogCommit": "4f9bce9bb2a996c8d31a06396c3a96f38370348a",
       "conclusion": "success",
       "extensionCount": 26,
-      "receiptArtifactId": 15759882886,
-      "runId": 47176218068,
-      "summaryArtifactId": 15759807961,
+      "receiptArtifactId": 16020942836,
+      "runId": 47729018558,
+      "summaryArtifactId": 16021317617,
       "v09FixedCliBytes": "PASS",
       "v09Measurement": "PASS",
       "zipCount": 127
     },
-    "verifierCatalogMain": "c7db274cbd50521af2eecba651ba6cfff0499dac",
+    "verifierCatalogMain": "4f9bce9bb2a996c8d31a06396c3a96f38370348a",
     "verifierCatalogPr": 604
   },
   "implementations": {
-    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, harness ~/workspace/evidence-replacement-batch/run_recheck_postmerge.py; -Source 4dc0a2a35058789c04770b1242c0a77884483d83, -CentralManifestPath = combined 22-extension manifest at build main ff95637021e7313cc5c43efc8568f024ef11d53e). Re-run against the PR #855-corrected manifests: the pre-fix single/combined manifests carried a corrupted 70-hex-char pg19 T2 (SBOM) sha256 (segment 372554 duplicated; corrected to the true 64-char value), and the previous record's normal-case PASS was a hand translation that could not have come from a real verifier run (pre-fix verifier fails the normal case with C2_HANDOFF_CHAIN_MISMATCH at T2 for pg19).",
-    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed locally by Muse (2026-12-04, same harness; catalog verifier post-PR #604 unified commit-binding semantics, catalog_commit 4dc0a2a35058789c04770b1242c0a77884483d83, ledger at that commit) against the PR #855-corrected plpgsql_check single manifest at build main ff95637021e7313cc5c43efc8568f024ef11d53e and real V-09 Run 47176218068 DOWNLOAD-INFO.json."
+    "ps1": "PENDING (Muse がローカルで実行予定のため pending; pwsh unavailable in Gemini Task Linux VM). Muse will execute catalog scripts/check-cli-signed-feed-receipt.ps1 locally against DOWNLOAD-INFO.json and the 26-extension combined manifest before merge.",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed live in this environment against catalog main 4f9bce9bb2a996c8d31a06396c3a96f38370348a (post-PR #604 unified commit-binding semantics), plpgsql_check single manifest, and real V-09 Run 47729018558 DOWNLOAD-INFO.json on 2026-12-07."
   },
   "cases": [
     {
       "id": "normal",
-      "mutation": "none (real DOWNLOAD-INFO.json + completed 22-extension manifest)",
-      "ps1": "PASS",
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 26-extension manifest)",
+      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (expected: PASS)",
       "python": "PASS"
     },
     {
       "id": "sha-mismatch",
       "mutation": "plpgsql_check pg17 receipt row sha256 set to 64 zeros",
-      "ps1": "FAIL: Central ledger and receipt asset differ for plpgsql_check|17",
-      "python": "FAIL: [C2_RECEIPT_BINDING_MISMATCH] DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('plpgsql_check', '17', 'plpgsql_check-v2.11.1-pg17-windows-x64.zip')"
+      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (expected: FAIL — Central ledger and receipt asset differ for plpgsql_check|17)",
+      "python": "FAIL: [C2_RECEIPT_BINDING_MISMATCH] DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('plpgsql_check', '17', 'plpgsql_check-v2.11.3-pg17-windows-x64.zip')"
     },
     {
       "id": "count-shortage",
       "mutation": "plpgsql_check pg19 receipt row removed, zipCount set to 126",
-      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (expected: FAIL — Signed Catalog cohort and actual ZIP matrix differ)",
       "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt rows for 'plpgsql_check' (4) != manifest entries (5)"
     },
     {
-      "id": "zipcount-mismatch",
-      "mutation": "receipt zipCount set to 999, packages unchanged (127)",
-      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
-      "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt zipCount (999) does not match packages length"
+      "id": "commit-mismatch",
+      "mutation": "plpgsql_check pg15 receipt row catalogCommit set to 40 zeros",
+      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (expected: FAIL — Receipt row catalogCommit mismatch for plpgsql_check|15)",
+      "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '0000000000000000000000000000000000000000' != '4f9bce9bb2a996c8d31a06396c3a96f38370348a'"
     }
   ],
-  "parity": "4/4 conclusions match (1 PASS + 3 FAIL)",
-  "conclusion": "ADD-C2-01 PASS"
+  "parity": "Python 4/4 executed (1 PASS + 3 FAIL); ps1 pending local execution by Muse",
+  "conclusion": "PENDING_MUSE_PS1_EXECUTION (Python 4/4 verified against real V-09 Run 47729018558 DOWNLOAD-INFO.json; pending Muse local ps1 harness run)"
 }
