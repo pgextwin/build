@@ -3,9 +3,9 @@
   "name": "hypopg",
   "upstream": {
     "repository": "HypoPG/hypopg",
-    "ref": "1.4.5",
-    "version": "1.4.5",
-    "commit": "9ab5c4fd3701b14ca3c996da360bba9fa5e9b970"
+    "ref": "1.4.6",
+    "version": "1.4.6",
+    "commit": "32e0f751ef2bda3fa94ad1385604bf50b968d6f0"
   },
   "postgresql": {
     "majors": [
@@ -53,7 +53,7 @@
           "install",
           "zip"
         ],
-        "expectedCount": 13,
+        "expectedCount": 15,
         "requiredMatches": [
           "hypopg--{version}.sql"
         ]

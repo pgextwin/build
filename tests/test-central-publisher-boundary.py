@@ -922,5 +922,196 @@ class Boundary(unittest.TestCase):
         self.denied(c.K3, lambda: intake.intake(f.args, f, SimpleNamespace(get=f.k3.issuer_api), f.env,
                                                 now=NOW, attestation_check=f.attest))
 
+    def test_TC_27_path_a_v2_merged_candidate_ticket_passes_central_publisher_intake(self):
+        f = self.fixture()
+        fco = c.k3.fleet_candidate_origin
+        comment_id = 889001
+        pr_number = 868
+        anchor_commit = "7" * 40
+        h0_sha = "1" * 40
+        origin_head_sha = "2" * 40
+        pr_head_sha = "3" * 40
+        merge_commit_sha = "4" * 40
+        origin_run_id = 47443787594
+        decision_art_id = 15897783484
+        origin_art_id = 15899087209
+        ext = f.k3.extension
+        manifest_path = f"extensions/{ext}/extension.json"
+        decl_entry = f.k3.central[f"{c.REPO}/contents/{manifest_path}?ref={MAIN}"]
+        manifest_blob = decl_entry["sha"]
+        upstream_repo = f.k3.declaration["upstream"]["repository"]
+        updates = [{
+            "major": None, "oldRef": "v0.0.1", "oldVersion": "0.0.1",
+            "ref": f.k3.declaration["upstream"]["ref"],
+            "version": f.k3.declaration["upstream"]["version"],
+            "commit": f.k3.declaration["upstream"]["commit"],
+            "notes": f"https://github.com/{upstream_repo}/releases",
+            "pinOnly": False, "initialOnly": False,
+        }]
+        cid = fco._root_candidate_id({"repository": upstream_repo, "updates": updates})
+        branch = f"auto-candidate/{ext}/{cid}"
+        record = {
+            "schemaVersion": 1, "repository": c.REPOSITORY,
+            "repositoryId": fco.APP["buildRepositoryId"],
+            "appId": fco.APP["appId"], "botUserId": fco.APP["botUserId"],
+            "runId": origin_run_id, "runAttempt": 1, "runSha": h0_sha,
+            "decisionArtifactId": decision_art_id,
+            "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": manifest_blob,
+            "decision": {
+                "schemaVersion": 1, "extension": ext, "repository": upstream_repo,
+                "detectedAt": "2026-11-28T10:06:32Z", "releasePolicy": "manual-only",
+                "status": "candidate", "updates": updates,
+                "candidateId": cid, "branch": branch,
+            },
+        }
+        origin_art_name = fco.artifact_name(c.REPOSITORY, record, pr_number)
+        origin_art_digest = "sha256:" + "d" * 64
+        owner_user = {"login": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER,
+                      "id": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID, "type": "User"}
+        bot_user = {"login": fco.BOT, "id": fco.APP["botUserId"], "type": "Bot"}
+        build_repo = {"id": fco.APP["buildRepositoryId"], "full_name": c.REPOSITORY}
+        command = c.k3.local_auth_central.merged_candidate_command(ext, pr_number, MAIN)
+        anchor = {
+            "kind": c.k3.local_auth_central.INITIAL_ANCHOR_KIND,
+            "issueNumber": c.k3.local_auth_central.INITIAL_ANCHOR_ISSUE,
+            "commentId": comment_id,
+            "actorLogin": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER,
+            "actorId": c.k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
+            "createdAt": "2026-11-28T15:25:00Z",
+            "command": command,
+        }
+        descriptor = {
+            "pullRequestNumber": pr_number, "candidateId": cid, "branch": branch,
+            "originRunId": origin_run_id, "originRunAttempt": 1, "originRunSha": h0_sha,
+            "decisionArtifactId": decision_art_id, "originArtifactId": origin_art_id,
+            "originArtifactName": origin_art_name, "originArtifactDigest": origin_art_digest,
+            "originBaseSha": h0_sha, "originHeadSha": origin_head_sha, "prHeadSha": pr_head_sha,
+            "originManifestBlob": manifest_blob, "manifestBlob": manifest_blob,
+            "mergeCommitSha": merge_commit_sha,
+            "mergedAt": "2026-11-28T12:00:00Z",
+        }
+        f.k3.inputs = {
+            "operation": "candidate",
+            "issuanceMode": c.k3.local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE,
+            "repository": c.REPOSITORY, "extension": ext, "targetMainSha": MAIN,
+            "mergedAnchor": anchor, "mergedCandidate": descriptor,
+            "sources": list(f.k3.sources.values()),
+            "centralScope": c.k3.local_auth_central.central_merged_candidate_scope(ext),
+        }
+        anchor_doc = {
+            "mode": c.k3.local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE,
+            "repository": c.REPOSITORY, "extension": ext, "targetMainSha": MAIN,
+            "ownerCommentId": comment_id, "commentCreatedAt": anchor["createdAt"],
+            "command": command, "candidatePrNumber": pr_number, "candidateId": cid,
+            "originRunId": origin_run_id, "originRunAttempt": 1,
+            "originArtifactId": origin_art_id, "originArtifactDigest": origin_art_digest,
+            "originBaseSha": h0_sha, "originHeadSha": origin_head_sha, "prHeadSha": pr_head_sha,
+            "originManifestBlob": manifest_blob, "manifestBlob": manifest_blob,
+            "mergeCommitSha": merge_commit_sha,
+            "policyEpoch": f.k3.authority["policyEpoch"],
+            "issuerRepository": c.k3.live.ISSUER_REPOSITORY,
+            "issuerRunId": str(f.k3.issuance["runId"]),
+            "issuerRunAttempt": "1",
+            "recordedAt": "2026-11-28T15:29:55Z",
+        }
+        prefix = f"repos/{c.k3.live.ISSUER_REPOSITORY}"
+        f.k3.issuer[f"{prefix}/git/ref/merged-candidate-anchors/{comment_id}"] = {
+            "ref": f"refs/merged-candidate-anchors/{comment_id}",
+            "object": {"type": "commit", "sha": anchor_commit},
+        }
+        f.k3.issuer[f"{prefix}/contents/anchor.json?ref={anchor_commit}"] = previous["contents"](
+            "anchor.json", c.k3.ticket_verifier.canonical_json(anchor_doc))
+        # Register merged-candidate live central endpoints on fixture `f`
+        f.k3.central[f"{c.REPO}/issues/311"] = {"number": 311, "state": "open"}
+        f.k3.central[f"{c.REPO}/issues/comments/{comment_id}"] = {
+            "id": comment_id,
+            "issue_url": f"https://api.github.com/{c.REPO}/issues/311",
+            "user": dict(owner_user),
+            "created_at": anchor["createdAt"], "updated_at": anchor["createdAt"],
+            "body": command,
+        }
+        f.k3.central[f"{c.REPO}/pulls/{pr_number}"] = {
+            "number": pr_number, "state": "closed", "merged": True,
+            "merged_at": descriptor["mergedAt"], "merge_commit_sha": merge_commit_sha,
+            "created_at": "2026-11-28T10:08:10Z",
+            "user": dict(bot_user), "merged_by": dict(owner_user),
+            "performed_via_github_app": {"id": fco.APP["appId"]},
+            "body": f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n",
+            "head": {"ref": branch, "sha": pr_head_sha, "repo": dict(build_repo)},
+            "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
+        }
+        f.k3.central[f"{c.REPO}/pulls/{pr_number}/commits?per_page=100"] = [
+            {"sha": origin_head_sha, "author": dict(bot_user)},
+            {"sha": pr_head_sha, "author": dict(owner_user)},
+        ]
+        f.k3.central[f"{c.REPO}/pulls/{pr_number}/files?per_page=100"] = [
+            {"filename": manifest_path, "status": "modified", "sha": manifest_blob},
+            {"filename": f"extensions/{ext}/adapter.ps1", "status": "modified", "sha": "9" * 40},
+        ]
+        f.k3.central[f"{c.REPO}/actions/runs/{origin_run_id}"] = {
+            "id": origin_run_id, "event": "schedule", "path": fco.WATCH,
+            "head_branch": "main", "head_sha": h0_sha, "run_attempt": 1,
+            "status": "completed", "conclusion": "success",
+            "created_at": "2026-11-28T10:05:11Z",
+            "repository": dict(build_repo), "head_repository": dict(build_repo),
+        }
+        f.k3.central[f"{c.REPO}/actions/runs/{origin_run_id}/attempts/1/jobs?per_page=100"] = {
+            "total_count": 2,
+            "jobs": [
+                {"name": "readonly-fleet", "run_id": origin_run_id, "run_attempt": 1,
+                 "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                 "completed_at": "2026-11-28T10:05:51Z"},
+                {"name": f"propose / Bind fleet candidate {ext}", "run_id": origin_run_id,
+                 "run_attempt": 1, "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                 "started_at": "2026-11-28T10:06:21Z", "completed_at": "2026-11-28T10:08:18Z",
+                 "steps": [{"name": fco.UPLOAD_STEP, "status": "completed", "conclusion": "success",
+                            "started_at": "2026-11-28T10:08:12Z", "completed_at": "2026-11-28T10:08:13Z"}]},
+            ],
+        }
+        f.k3.central[f"{c.REPO}/actions/runs/{origin_run_id}/artifacts?per_page=100"] = {
+            "total_count": 2,
+            "artifacts": [
+                {"id": decision_art_id, "name": f"candidate-decision-{ext}", "expired": False,
+                 "digest": "sha256:" + "c" * 64, "size_in_bytes": 485,
+                 "created_at": "2026-11-28T10:06:14Z",
+                 "workflow_run": {"id": origin_run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                  "head_repository_id": fco.APP["buildRepositoryId"],
+                                  "head_branch": "main", "head_sha": h0_sha}},
+                {"id": origin_art_id, "name": origin_art_name, "expired": False,
+                 "digest": origin_art_digest, "size_in_bytes": 741,
+                 "created_at": "2026-11-28T10:08:13Z",
+                 "workflow_run": {"id": origin_run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                  "head_repository_id": fco.APP["buildRepositoryId"],
+                                  "head_branch": "main", "head_sha": h0_sha}},
+            ],
+        }
+        f.k3.central[f"{c.REPO}/commits/{origin_head_sha}"] = {
+            "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+            "files": [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}],
+        }
+        f.k3.central[f"{c.REPO}/commits/{merge_commit_sha}"] = {
+            "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": pr_head_sha}],
+        }
+        for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
+            f.k3.central[f"{c.REPO}/compare/{left}...{right}"] = {
+                "status": "ahead", "merge_base_commit": {"sha": left},
+            }
+        for ref in (origin_head_sha, pr_head_sha, merge_commit_sha):
+            f.k3.central[f"{c.REPO}/contents/{manifest_path}?ref={ref}"] = deepcopy(decl_entry)
+
+        f.k3.resign()
+        f.args.ticket.write_bytes(f.k3.raw_ticket)
+        f.args.inputs.write_bytes(f.k3.raw_inputs)
+        previous["write"](f.args.issuance_policy, f.k3.issuance)
+
+        document = intake.intake(f.args, f, SimpleNamespace(get=f.k3.issuer_api), f.env,
+                                 now=NOW, attestation_check=f.attest)
+        self.assertEqual(document["request"], f.request)
+
+        # Removing the issuer merged-candidate anchor ref fails closed with CPUB_K3_ADMISSION_DENIED.
+        del f.k3.issuer[f"{prefix}/git/ref/merged-candidate-anchors/{comment_id}"]
+        self.denied(c.K3, lambda: intake.intake(f.args, f, SimpleNamespace(get=f.k3.issuer_api), f.env,
+                                                now=NOW, attestation_check=f.attest))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

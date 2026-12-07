@@ -24,6 +24,7 @@ import zlib
 
 from jsonschema import Draft202012Validator
 
+import fleet_candidate_origin
 import github_contents
 import local_auth_central
 from candidate_branch import parse_branch
@@ -57,6 +58,24 @@ RATE_LIMITS = local_auth_central.CENTRAL_RATE_LIMITS
 INPUT_FIELDS = {"operation", "consumerRunId", "repository", "plan", "sources", "centralScope"}
 INITIAL_INPUT_FIELDS = {"operation", "issuanceMode", "repository", "extension",
                         "targetMainSha", "initialAnchor", "sources", "centralScope"}
+MERGED_CANDIDATE_INPUT_FIELDS = {"operation", "issuanceMode", "repository", "extension",
+                                 "targetMainSha", "mergedAnchor", "mergedCandidate",
+                                 "sources", "centralScope"}
+MERGED_LIST_ENDPOINTS = re.compile(
+    rf"{re.escape(CENTRAL_API)}/pulls/[1-9][0-9]*/(?:files|commits)\?per_page=100"
+)
+MERGED_OBJECT_ENDPOINTS = re.compile(
+    rf"{re.escape(CENTRAL_API)}/(?:"
+    rf"issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}"
+    rf"|issues/comments/[1-9][0-9]*"
+    rf"|pulls/[1-9][0-9]*"
+    rf"|commits/[0-9a-f]{{40}}"
+    rf"|compare/[0-9a-f]{{40}}\.\.\.[0-9a-f]{{40}}"
+    rf"|actions/runs/[1-9][0-9]*"
+    rf"|actions/runs/[1-9][0-9]*/attempts/1/jobs\?per_page=100"
+    rf"|actions/runs/[1-9][0-9]*/artifacts\?per_page=100"
+    rf")"
+)
 AUDIT_FILES = {"audit.json", "claims.json", "run.json", "slsa.json", "spdx.json"}
 CHECKS = ("authorityPresent", "targetExtension", "postgresqlSeries", "operation",
           "validityWindow", "signature", "targetSha", "signingRunBinding", "nonPublishing")
@@ -113,6 +132,39 @@ def github_get(endpoint):
     require(result.returncode == 0 and 0 < len(result.stdout) <= 2 * github_contents.MAX_FILE_BYTES,
             "K3_FETCH_FAILED")
     with reject_as("K3_FETCH_FAILED"):
+        return json_object(result.stdout)
+
+
+def merged_candidate_github_get(endpoint):
+    """Read-only GET strictly allowlisted for merged-candidate live evidence re-verification."""
+    is_list = isinstance(endpoint, str) and MERGED_LIST_ENDPOINTS.fullmatch(endpoint) is not None
+    is_obj = isinstance(endpoint, str) and MERGED_OBJECT_ENDPOINTS.fullmatch(endpoint) is not None
+    is_manifest = False
+    if isinstance(endpoint, str) and endpoint.startswith(f"{CENTRAL_API}/contents/"):
+        path, separator, ref = endpoint.removeprefix(f"{CENTRAL_API}/contents/").partition("?ref=")
+        manifest = MANIFEST_PATH.fullmatch(path)
+        is_manifest = bool(
+            separator and auth.matches(auth.SHA, ref)
+            and manifest and local_auth_central.valid_extension_name(manifest[1])
+        )
+    require(is_list or is_obj or is_manifest, "K3_ENDPOINT_DENIED")
+    env = dict(os.environ, GH_PROMPT_DISABLED="1")
+    env.pop("GH_DEBUG", None)
+    try:
+        result = subprocess.run(
+            ["gh", "api", "--hostname", "github.com", "--method", "GET", endpoint],
+            capture_output=True, env=env, timeout=45, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        raise Denied("K3_FETCH_FAILED") from None
+    require(result.returncode == 0 and 0 < len(result.stdout) <= 2 * github_contents.MAX_FILE_BYTES,
+            "K3_FETCH_FAILED")
+    with reject_as("K3_FETCH_FAILED"):
+        if is_list:
+            value = auth.parse_json(result.stdout.decode("utf-8"))
+            if type(value) is not list:
+                raise ValueError("expected JSON array")
+            json.dumps(value, allow_nan=False)
+            return value
         return json_object(result.stdout)
 
 
@@ -298,9 +350,111 @@ def verify_initial_anchor_claim(issuer_api, anchor, extension, ticket_base_sha, 
     return anchor_commit
 
 
+def verify_merged_candidate_anchor_claim(issuer_api, anchor, descriptor, extension,
+                                         ticket_base_sha, ticket, authority, evidence, references):
+    comment_id = anchor["commentId"]
+    prefix = f"repos/{live.ISSUER_REPOSITORY}"
+    with reject_as("K3_CLAIM_INVALID"):
+        ref = auth.object_or_empty(
+            issuer_api(f"{prefix}/git/ref/merged-candidate-anchors/{comment_id}"))
+        obj = auth.object_or_empty(ref.get("object"))
+        anchor_commit = obj.get("sha")
+        require(ref.get("ref") == f"refs/merged-candidate-anchors/{comment_id}"
+                and obj.get("type") == "commit"
+                and auth.matches(auth.SHA, anchor_commit), "K3_CLAIM_INVALID")
+        anchor_file = auth.object_or_empty(
+            issuer_api(f"{prefix}/contents/anchor.json?ref={anchor_commit}"))
+        require(anchor_file.get("type") == "file" and anchor_file.get("path") == "anchor.json"
+                and anchor_file.get("encoding") == "base64", "K3_CLAIM_INVALID")
+        raw_anchor = github_contents.decode_file(anchor_file, "anchor.json")
+        anchor_doc = json_object(raw_anchor)
+        require(ticket_verifier.canonical_json(anchor_doc) == raw_anchor, "K3_CLAIM_INVALID")
+        expected_anchor = {
+            "mode": local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE,
+            "repository": REPOSITORY,
+            "extension": extension,
+            "targetMainSha": ticket_base_sha,
+            "ownerCommentId": comment_id,
+            "commentCreatedAt": anchor["createdAt"],
+            "command": anchor["command"],
+            "candidatePrNumber": descriptor["pullRequestNumber"],
+            "candidateId": descriptor["candidateId"],
+            "originRunId": descriptor["originRunId"],
+            "originRunAttempt": descriptor["originRunAttempt"],
+            "originArtifactId": descriptor["originArtifactId"],
+            "originArtifactDigest": descriptor["originArtifactDigest"],
+            "originBaseSha": descriptor["originBaseSha"],
+            "originHeadSha": descriptor["originHeadSha"],
+            "prHeadSha": descriptor["prHeadSha"],
+            "originManifestBlob": descriptor["originManifestBlob"],
+            "manifestBlob": descriptor["manifestBlob"],
+            "mergeCommitSha": descriptor["mergeCommitSha"],
+            "policyEpoch": authority["policyEpoch"],
+            "issuerRepository": live.ISSUER_REPOSITORY,
+            "issuerRunId": str(evidence["issuerRunId"]),
+            "issuerRunAttempt": "1",
+        }
+        require(set(anchor_doc) == set(expected_anchor) | {"recordedAt"}
+                and all(anchor_doc.get(key) == value for key, value in expected_anchor.items()),
+                "K3_CLAIM_INVALID")
+        recorded = ticket_verifier._timestamp(anchor_doc["recordedAt"])
+        comment_created = ticket_verifier._timestamp(anchor["createdAt"])
+        issued = ticket_verifier._timestamp(ticket["issuedAt"])
+        expires = ticket_verifier._timestamp(ticket["expiresAt"])
+        skew = local_auth_central.INITIAL_ANCHOR_FUTURE_SKEW
+        max_age = local_auth_central.INITIAL_ANCHOR_MAX_AGE
+        require(-skew <= (issued - comment_created) <= max_age
+                and comment_created - skew <= recorded <= issued + skew
+                and recorded < expires, "K3_CLAIM_INVALID")
+    references["issuerMergedCandidateAnchorRef"] = {
+        "repository": live.ISSUER_REPOSITORY,
+        "ref": f"refs/merged-candidate-anchors/{comment_id}",
+        "commitSha": anchor_commit,
+    }
+    references["issuerMergedCandidateAnchorFile"] = file_reference(
+        live.ISSUER_REPOSITORY, anchor_commit, "anchor.json", anchor_file["sha"], raw_anchor)
+    return anchor_commit
+
+
+def verify_merged_candidate_live(merged_api, anchor, descriptor, extension,
+                                 central_main_sha, manifest_blob, registered):
+    comment_id = anchor["commentId"]
+    with reject_as("K3_CLAIM_INVALID"):
+        issue = auth.object_or_empty(
+            merged_api(f"{CENTRAL_API}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}"))
+        require(type(issue.get("number")) is int
+                and issue["number"] == local_auth_central.INITIAL_ANCHOR_ISSUE
+                and issue.get("state") == "open"
+                and "pull_request" not in issue, "K3_CLAIM_INVALID")
+        comment = auth.object_or_empty(
+            merged_api(f"{CENTRAL_API}/issues/comments/{comment_id}"))
+        user = auth.object_or_empty(comment.get("user"))
+        expected_issue_url = (
+            f"https://api.github.com/{CENTRAL_API}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}"
+        )
+        require(type(comment.get("id")) is int and comment["id"] == comment_id
+                and comment.get("issue_url") == expected_issue_url
+                and user.get("login") == local_auth_central.INITIAL_ANCHOR_OWNER
+                and type(user.get("id")) is int
+                and user["id"] == local_auth_central.INITIAL_ANCHOR_OWNER_ID
+                and user.get("type") == "User"
+                and comment.get("created_at") == anchor["createdAt"]
+                and comment.get("updated_at") == anchor["createdAt"]
+                and comment.get("body") == anchor["command"], "K3_CLAIM_INVALID")
+        verified_descriptor = fleet_candidate_origin.verify_central_merged_candidate(
+            merged_api,
+            extension=extension,
+            pr_number=descriptor["pullRequestNumber"],
+            target_main_sha=central_main_sha,
+            expected_manifest_blob=manifest_blob,
+            registered_extensions=registered,
+        )
+        require(verified_descriptor == descriptor, "K3_CLAIM_INVALID")
+
+
 def verify_scope(ticket, inputs, extension, manifest, ticket_base_sha, manifest_blob,
                  authority, registered, now, evidence, *, issuer_api=None, references=None,
-                 central_main_sha=None):
+                 central_main_sha=None, merged_api=None):
     code = "K3_TARGET_EXTENSION_MISMATCH"
     require(ticket["repository"] == REPOSITORY, code)
     require(all(ticket[key] == ticket_base_sha
@@ -334,6 +488,45 @@ def verify_scope(ticket, inputs, extension, manifest, ticket_base_sha, manifest_
             issuer_api, anchor, extension, ticket_base_sha, ticket, authority, evidence, references)
         return {"mode": local_auth_central.INITIAL_ISSUANCE_MODE, "extension": extension,
                 "anchor": anchor, "anchorCommitSha": anchor_commit}
+
+    if inputs.get("issuanceMode") == local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE:
+        require(central_main_sha is None or ticket_base_sha == central_main_sha, "K3_SHA_MISMATCH")
+        require(inputs.keys() == MERGED_CANDIDATE_INPUT_FIELDS and inputs["repository"] == REPOSITORY
+                and inputs["extension"] == extension, code)
+        require(inputs["targetMainSha"] == ticket_base_sha, "K3_SHA_MISMATCH")
+        scope = auth.object_or_empty(inputs["centralScope"])
+        require(isinstance(inputs["centralScope"], dict), code)
+        require(scope.get("publication") is False, "K3_PUBLICATION_FORBIDDEN")
+        with reject_as(code):
+            descriptor = local_auth_central.validate_merged_candidate_descriptor(
+                inputs["mergedCandidate"], extension=extension,
+                manifest_blob=manifest_blob, code=code)
+            anchor = local_auth_central.validate_merged_candidate_anchor(
+                inputs["mergedAnchor"], extension=extension,
+                pr_number=descriptor["pullRequestNumber"],
+                target_sha=ticket_base_sha, code=code)
+        require(scope == local_auth_central.central_merged_candidate_scope(extension), code)
+        require(sha256(ticket_verifier.canonical_json(inputs["sources"])) == ticket["upstreamSourcesSha256"],
+                "K3_SHA_MISMATCH")
+        with reject_as(code):
+            local_auth_central.enforce_central_merged_candidate(
+                policy=authority, repository=REPOSITORY, extension=extension,
+                registered_extensions=registered, target_sha=ticket_base_sha,
+                now=now, require_binding=True,
+                auth_binding={"ticket": ticket, "inputs_obj": inputs, "live_evidence": evidence,
+                              "owner_comment_id": anchor["commentId"],
+                              "candidate_pr_number": descriptor["pullRequestNumber"]})
+        require(issuer_api is not None and references is not None and merged_api is not None,
+                "K3_CLAIM_INVALID")
+        anchor_commit = verify_merged_candidate_anchor_claim(
+            issuer_api, anchor, descriptor, extension, ticket_base_sha, ticket,
+            authority, evidence, references)
+        verify_merged_candidate_live(
+            merged_api, anchor, descriptor, extension,
+            central_main_sha if central_main_sha is not None else ticket_base_sha,
+            manifest_blob, registered)
+        return {"mode": local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE, "extension": extension,
+                "anchor": anchor, "anchorCommitSha": anchor_commit, "descriptor": descriptor}
 
     require(inputs.keys() == INPUT_FIELDS and inputs["repository"] == REPOSITORY, code)
     plan = auth.object_or_empty(inputs["plan"])
@@ -583,6 +776,10 @@ def build_result(*, now, references, authority, ticket, ticket_base_sha, inputs,
                 "issuanceMode": local_auth_central.INITIAL_ISSUANCE_MODE,
                 "initialAnchor": {**scope_info["anchor"], "anchorCommitSha": scope_info["anchorCommitSha"]},
             } if scope_info["mode"] == local_auth_central.INITIAL_ISSUANCE_MODE else {
+                "issuanceMode": local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE,
+                "mergedAnchor": {**scope_info["anchor"], "anchorCommitSha": scope_info["anchorCommitSha"]},
+                "mergedCandidate": scope_info["descriptor"],
+            } if scope_info["mode"] == local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE else {
                 "branch": scope_info["branch"].branch,
                 "candidateId": scope_info["branch"].candidate_id,
                 "consumerRunId": inputs["consumerRunId"],
@@ -612,7 +809,8 @@ def build_result(*, now, references, authority, ticket, ticket_base_sha, inputs,
 def verify_central_k3_admission(*, extension, central_main_sha, reusable_pin_sha, signing_run_id,
                                 expected_event, raw_ticket_text, raw_inputs_bytes, issuance_policy,
                                 dist_dir, intent_dir, audit_dir, now, ticket_base_sha=None,
-                                signing_run_attempt=1, central_api=github_get, issuer_api=live.github_get):
+                                signing_run_attempt=1, central_api=github_get, issuer_api=live.github_get,
+                                merged_api=None):
     """Return schema-validated, ZIP-wise evidence when every stage succeeds."""
     # 1. Inputs and live protected-main anchor.
     require(local_auth_central.valid_extension_name(extension), "K3_TARGET_EXTENSION_MISMATCH")
@@ -663,10 +861,15 @@ def verify_central_k3_admission(*, extension, central_main_sha, reusable_pin_sha
         fetch_central_protected_snapshot(central_api, ticket_base_sha, manifest,
                                          references, binding, "K3_SHA_MISMATCH")
     inputs = json_object(raw_inputs_bytes)
+    effective_merged_api = (
+        merged_api if merged_api is not None
+        else merged_candidate_github_get if central_api is github_get
+        else central_api
+    )
     scope_info = verify_scope(ticket, inputs, extension, manifest, ticket_base_sha,
                               references[binding]["blobSha"], authority, registered, now, evidence,
                               issuer_api=issuer_api, references=references,
-                              central_main_sha=central_main_sha)
+                              central_main_sha=central_main_sha, merged_api=effective_merged_api)
 
     # 5. Verify the declared versions and the exact admitted, maintained series.
     admission_raw = fetch_central_protected_snapshot(central_api, central_main_sha, ADMISSION_PATH,

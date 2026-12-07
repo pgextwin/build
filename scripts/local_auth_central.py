@@ -52,6 +52,7 @@ PATH_DENIAL_ORDER = ("P5", "P7", "P4", "P3", "P6")
 BINDING_MISMATCH = "RUN_CLAIM_CHANGE_BINDING_MISMATCH"
 CENTRAL_SCOPE_UNIT = "extension"
 INITIAL_ISSUANCE_MODE = "initial-central"
+MERGED_CANDIDATE_ISSUANCE_MODE = "merged-candidate"
 INITIAL_ANCHOR_KIND = "owner_issue_comment"
 INITIAL_ANCHOR_ISSUE = 311
 INITIAL_ANCHOR_OWNER = "ShutenOishi"
@@ -60,6 +61,13 @@ INITIAL_ANCHOR_MAX_AGE = timedelta(minutes=15)
 INITIAL_ANCHOR_FUTURE_SKEW = timedelta(seconds=60)
 INITIAL_ANCHOR_FIELDS = frozenset({
     "kind", "issueNumber", "commentId", "actorLogin", "actorId", "createdAt", "command",
+})
+MERGED_CANDIDATE_DESCRIPTOR_FIELDS = frozenset({
+    "pullRequestNumber", "candidateId", "branch",
+    "originRunId", "originRunAttempt", "originRunSha",
+    "decisionArtifactId", "originArtifactId", "originArtifactName", "originArtifactDigest",
+    "originBaseSha", "originHeadSha", "prHeadSha",
+    "originManifestBlob", "manifestBlob", "mergeCommitSha", "mergedAt",
 })
 CENTRAL_RATE_LIMITS = {
     "maxUnresolvedCandidatesPerRepository": 1,
@@ -245,6 +253,62 @@ def validate_initial_anchor(anchor, *, extension, target_sha, code="INVALID_INIT
     verifier._timestamp(anchor["createdAt"], code)
     need(anchor["command"] == initial_command(extension, target_sha), code)
     return anchor
+
+
+def merged_candidate_command(extension, pr_number, target_sha):
+    need(valid_extension_name(extension), "INVALID_EXTENSION_NAME")
+    verifier._positive_integer(pr_number, "INVALID_MERGED_CANDIDATE_PR")
+    verifier._hex(target_sha, 40, "INVALID_MAIN_SHA")
+    return f"/pgextwin authorize-merged-candidate ext={extension} pr={pr_number} sha={target_sha}"
+
+
+def central_merged_candidate_scope(extension):
+    manifest = f"extensions/{extension}/extension.json"
+    return {"extension": extension, "manifestPath": manifest,
+            "issuanceMode": MERGED_CANDIDATE_ISSUANCE_MODE,
+            "allowedPaths": [manifest], "operation": "candidate", "publication": False}
+
+
+def validate_merged_candidate_anchor(anchor, *, extension, pr_number, target_sha,
+                                     code="INVALID_MERGED_CANDIDATE_ANCHOR"):
+    need(type(anchor) is dict and set(anchor) == INITIAL_ANCHOR_FIELDS, code)
+    need(anchor["kind"] == INITIAL_ANCHOR_KIND, code)
+    need(type(anchor["issueNumber"]) is int and anchor["issueNumber"] == INITIAL_ANCHOR_ISSUE, code)
+    verifier._positive_integer(anchor["commentId"], code)
+    need(anchor["actorLogin"] == INITIAL_ANCHOR_OWNER
+         and type(anchor["actorId"]) is int and anchor["actorId"] == INITIAL_ANCHOR_OWNER_ID, code)
+    verifier._timestamp(anchor["createdAt"], code)
+    need(anchor["command"] == merged_candidate_command(extension, pr_number, target_sha), code)
+    return anchor
+
+
+def validate_merged_candidate_descriptor(descriptor, *, extension, manifest_blob,
+                                         code="INVALID_MERGED_CANDIDATE_EVIDENCE"):
+    need(type(descriptor) is dict and set(descriptor) == MERGED_CANDIDATE_DESCRIPTOR_FIELDS, code)
+    for field in ("pullRequestNumber", "originRunId", "decisionArtifactId", "originArtifactId"):
+        verifier._positive_integer(descriptor[field], code)
+    need(type(descriptor["originRunAttempt"]) is int and descriptor["originRunAttempt"] == 1, code)
+    verifier._hex(descriptor["candidateId"], 20, code)
+    try:
+        parsed = parse_branch(descriptor["branch"], expected_extension=extension,
+                              allow_legacy=False, allow_central=True)
+    except ValueError as exc:
+        raise TicketRejected(code) from exc
+    need(parsed.candidate_id == descriptor["candidateId"], code)
+    for sha_field in ("originRunSha", "originBaseSha", "originHeadSha", "prHeadSha",
+                      "originManifestBlob", "manifestBlob", "mergeCommitSha"):
+        verifier._hex(descriptor[sha_field], 40, code)
+    need(descriptor["manifestBlob"] == manifest_blob, code)
+    if descriptor["prHeadSha"] == descriptor["originHeadSha"]:
+        need(descriptor["originManifestBlob"] == manifest_blob, code)
+    need(isinstance(descriptor["originArtifactName"], str)
+         and re.fullmatch(r"candidate-origin-build-[0-9a-f]{64}",
+                          descriptor["originArtifactName"]) is not None, code)
+    need(isinstance(descriptor["originArtifactDigest"], str)
+         and re.fullmatch(r"sha256:[0-9a-f]{64}",
+                          descriptor["originArtifactDigest"]) is not None, code)
+    verifier._timestamp(descriptor["mergedAt"], code)
+    return descriptor
 
 
 def _check_branch(branch, extension, expected_candidate_id, allow_legacy_reuse):
@@ -465,6 +529,90 @@ def enforce_central_initial(*, policy, repository, extension, registered_extensi
         "issuanceMode": INITIAL_ISSUANCE_MODE, "repository": CENTRAL_REPOSITORY,
         "policy": {key: policy[key] for key in ("mode", "policyEpoch", "issuerKeyId")},
         "initialAnchor": initial_anchor, "issuerRun": issuer_run, "claim": claim,
+        "target": {"extension": extension, "targetMainSha": target_sha,
+                   "paths": [manifest], "pathClasses": ["P1"]},
+    }
+
+
+def _check_merged_candidate_binding(binding, policy, extension, target_sha):
+    need(type(binding) is dict, BINDING_MISMATCH)
+    ticket, inputs, live = (binding.get(key) for key in ("ticket", "inputs_obj", "live_evidence"))
+    need(all(type(obj) is dict for obj in (ticket, inputs, live)), BINDING_MISMATCH)
+    verifier._positive_integer(ticket.get("policyEpoch"), BINDING_MISMATCH)
+    need(ticket.get("operation") == inputs.get("operation") == "candidate"
+         and inputs.get("issuanceMode") == MERGED_CANDIDATE_ISSUANCE_MODE
+         and inputs.get("extension") == extension
+         and inputs.get("targetMainSha") == target_sha
+         and ticket.get("repository") == inputs.get("repository") == CENTRAL_REPOSITORY
+         and ticket.get("targetMainSha") == target_sha
+         and ticket.get("centralMainSha") == target_sha
+         and ticket.get("policyEpoch") == policy["policyEpoch"]
+         and ticket.get("issuerKeyId") == policy["issuerKeyId"], BINDING_MISMATCH)
+    comment_id = binding.get("owner_comment_id")
+    verifier._positive_integer(comment_id, BINDING_MISMATCH)
+    pr_number = binding.get("candidate_pr_number")
+    verifier._positive_integer(pr_number, BINDING_MISMATCH)
+    anchor = validate_merged_candidate_anchor(
+        inputs.get("mergedAnchor"), extension=extension, pr_number=pr_number,
+        target_sha=target_sha, code=BINDING_MISMATCH)
+    need(anchor["commentId"] == comment_id, BINDING_MISMATCH)
+    descriptor = validate_merged_candidate_descriptor(
+        inputs.get("mergedCandidate"), extension=extension,
+        manifest_blob=ticket.get("manifestBlob"), code=BINDING_MISMATCH)
+    need(descriptor["pullRequestNumber"] == pr_number, BINDING_MISMATCH)
+
+    verifier._hex(ticket.get("requestId"), 32, BINDING_MISMATCH)
+    need(live.get("authorized") is False and live.get("publication") is False
+         and live.get("requestId") == ticket["requestId"], BINDING_MISMATCH)
+    verifier._positive_integer(live.get("issuerRunId"), BINDING_MISMATCH)
+    need(live.get("issuerRepository") == live_verifier.ISSUER_REPOSITORY
+         and type(live.get("issuerRunAttempt")) is int and live["issuerRunAttempt"] == 1,
+         BINDING_MISMATCH)
+    verifier._hex(live.get("claimCommitSha"), 40, BINDING_MISMATCH)
+    verifier._hex(live.get("ticketSha256"), 64, BINDING_MISMATCH)
+
+    scope = inputs.get("centralScope")
+    need(type(scope) is dict and scope == central_merged_candidate_scope(extension)
+         and scope["publication"] is False, BINDING_MISMATCH)
+    try:
+        inputs_sha = hashlib.sha256(canonical_json(inputs)).hexdigest()
+    except ValueError as exc:
+        raise TicketRejected(BINDING_MISMATCH) from exc
+    need(ticket.get("inputsSha256") == inputs_sha, BINDING_MISMATCH)
+
+
+def enforce_central_merged_candidate(*, policy, repository, extension, registered_extensions,
+                                     target_sha, now=None, operation="candidate", publication=False,
+                                     auth_binding=None, require_binding=False):
+    """Enforce policy, identity, and live binding for Path A v2 merged-candidate issuance."""
+    ticket = auth_binding.get("ticket") if type(auth_binding) is dict else None
+    validate_policy(policy, datetime.now(timezone.utc) if now is None else now, ticket)
+    need(publication is False, "PUBLICATION_DENIED")
+    need(operation == "candidate", "OPERATION_NOT_ALLOWED")
+    need(repository == CENTRAL_REPOSITORY, "CENTRAL_REPOSITORY_MISMATCH")
+    need(valid_extension_name(extension), "INVALID_EXTENSION_NAME")
+    verifier._hex(target_sha, 40, "INVALID_MAIN_SHA")
+    need(isinstance(registered_extensions, (set, frozenset))
+         and extension in registered_extensions
+         and all(isinstance(name, str) for name in registered_extensions), "EXTENSION_NOT_REGISTERED")
+    if require_binding or auth_binding is not None:
+        _check_merged_candidate_binding(auth_binding, policy, extension, target_sha)
+    manifest = f"extensions/{extension}/extension.json"
+    merged_anchor = issuer_run = claim = None
+    if auth_binding is not None:
+        live = auth_binding["live_evidence"]
+        merged_anchor = {"repository": CENTRAL_REPOSITORY, "issueNumber": INITIAL_ANCHOR_ISSUE,
+                         "commentId": auth_binding["owner_comment_id"],
+                         "candidatePrNumber": auth_binding["candidate_pr_number"]}
+        issuer_run = {"repository": live["issuerRepository"], "runId": live["issuerRunId"],
+                      "attempt": live["issuerRunAttempt"]}
+        claim = {key: live[key] for key in ("requestId", "claimCommitSha", "ticketSha256")}
+    return {
+        "schemaVersion": 1, "status": "AUTHORIZED_CENTRAL_MERGED_CANDIDATE",
+        "authorized": True, "publication": False, "operation": "candidate",
+        "issuanceMode": MERGED_CANDIDATE_ISSUANCE_MODE, "repository": CENTRAL_REPOSITORY,
+        "policy": {key: policy[key] for key in ("mode", "policyEpoch", "issuerKeyId")},
+        "mergedAnchor": merged_anchor, "issuerRun": issuer_run, "claim": claim,
         "target": {"extension": extension, "targetMainSha": target_sha,
                    "paths": [manifest], "pathClasses": ["P1"]},
     }

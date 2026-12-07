@@ -1095,6 +1095,381 @@ class CentralK3Admission(unittest.TestCase):
         fixture = self.make_path_b_fixture(ticket_base=BASE)
         self.reject(fixture, "K3_SHA_MISMATCH")
 
+    def make_merged_candidate_fixture(self, *, extension="pg_permissions", event="schedule",
+                                      comment_id=555777, pr_number=868, ticket_base=MAIN,
+                                      with_followup=True, owner_expected_count_delta=0):
+        fco = k3.fleet_candidate_origin
+        fixture = self.fixture(extension=extension, event=event, ticket_base=ticket_base)
+        anchor_commit = "8" * 40
+        h0_sha = "1" * 40
+        origin_head_sha = "2" * 40
+        pr_head_sha = "3" * 40 if with_followup else origin_head_sha
+        merge_commit_sha = "4" * 40
+        origin_run_id = 47443787594
+        decision_art_id = 15897783484
+        origin_art_id = 15899087209
+        manifest_path = f"extensions/{extension}/extension.json"
+        decl_entry = fixture.central[f"{k3.CENTRAL_API}/contents/{manifest_path}?ref={MAIN}"]
+        manifest_blob = decl_entry["sha"]
+        origin_decl_entry = deepcopy(decl_entry)
+        origin_manifest_blob = manifest_blob
+        if owner_expected_count_delta:
+            origin_decl = deepcopy(fixture.declaration)
+            pkg = origin_decl["packaging"]
+            adjusted = False
+            for row in pkg.get("files", []):
+                if isinstance(row, dict) and "expectedCount" in row:
+                    row["expectedCount"] = max(1, row["expectedCount"] + owner_expected_count_delta)
+                    adjusted = True
+                    break
+            if not adjusted and isinstance(pkg.get("perPostgresql"), dict):
+                for sub in pkg["perPostgresql"].values():
+                    for row in sub.get("files", []):
+                        if isinstance(row, dict) and "expectedCount" in row:
+                            row["expectedCount"] = max(1, row["expectedCount"] + owner_expected_count_delta)
+                            adjusted = True
+                            break
+                    if adjusted:
+                        break
+            assert adjusted, f"fixture {extension} has no expectedCount row"
+            origin_decl_entry = contents(manifest_path, json.dumps(origin_decl, indent=2).encode("utf-8"))
+            origin_manifest_blob = origin_decl_entry["sha"]
+            assert origin_manifest_blob != manifest_blob
+        upstream_repo = fixture.declaration["upstream"]["repository"]
+        per_pg = fixture.declaration["upstream"].get("perPostgresql")
+        if per_pg is None:
+            updates = [{
+                "major": None, "oldRef": "v0.0.1", "oldVersion": "0.0.1",
+                "ref": fixture.declaration["upstream"]["ref"],
+                "version": fixture.declaration["upstream"]["version"],
+                "commit": fixture.declaration["upstream"]["commit"],
+                "notes": f"https://github.com/{upstream_repo}/releases",
+                "pinOnly": False, "initialOnly": False,
+            }]
+        else:
+            updates = [{
+                "major": int(m), "oldRef": "0.0.1", "oldVersion": "0.0.1",
+                "ref": entry["ref"], "version": entry["version"], "commit": entry["commit"],
+                "notes": f"https://github.com/{upstream_repo}/releases",
+                "pinOnly": False, "initialOnly": False,
+            } for m, entry in sorted(per_pg.items(), key=lambda kv: int(kv[0]))]
+        cid = fco._root_candidate_id({"repository": upstream_repo, "updates": updates})
+        branch = f"auto-candidate/{extension}/{cid}"
+        record = {
+            "schemaVersion": 1, "repository": k3.REPOSITORY,
+            "repositoryId": fco.APP["buildRepositoryId"],
+            "appId": fco.APP["appId"], "botUserId": fco.APP["botUserId"],
+            "runId": origin_run_id, "runAttempt": 1, "runSha": h0_sha,
+            "decisionArtifactId": decision_art_id,
+            "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": origin_manifest_blob,
+            "decision": {
+                "schemaVersion": 1, "extension": extension, "repository": upstream_repo,
+                "detectedAt": "2026-11-28T10:06:32Z", "releasePolicy": "manual-only",
+                "status": "candidate", "updates": updates,
+                "candidateId": cid, "branch": branch,
+            },
+        }
+        origin_art_name = fco.artifact_name(k3.REPOSITORY, record, pr_number)
+        origin_art_digest = "sha256:" + "d" * 64
+        owner_user = {"login": k3.local_auth_central.INITIAL_ANCHOR_OWNER,
+                      "id": k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID, "type": "User"}
+        bot_user = {"login": fco.BOT, "id": fco.APP["botUserId"], "type": "Bot"}
+        build_repo = {"id": fco.APP["buildRepositoryId"], "full_name": k3.REPOSITORY}
+        command = k3.local_auth_central.merged_candidate_command(extension, pr_number, ticket_base)
+        anchor = {
+            "kind": k3.local_auth_central.INITIAL_ANCHOR_KIND,
+            "issueNumber": k3.local_auth_central.INITIAL_ANCHOR_ISSUE,
+            "commentId": comment_id,
+            "actorLogin": k3.local_auth_central.INITIAL_ANCHOR_OWNER,
+            "actorId": k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID,
+            "createdAt": "2026-11-28T15:25:00Z",
+            "command": command,
+        }
+        descriptor = {
+            "pullRequestNumber": pr_number,
+            "candidateId": cid,
+            "branch": branch,
+            "originRunId": origin_run_id,
+            "originRunAttempt": 1,
+            "originRunSha": h0_sha,
+            "decisionArtifactId": decision_art_id,
+            "originArtifactId": origin_art_id,
+            "originArtifactName": origin_art_name,
+            "originArtifactDigest": origin_art_digest,
+            "originBaseSha": h0_sha,
+            "originHeadSha": origin_head_sha,
+            "prHeadSha": pr_head_sha,
+            "originManifestBlob": origin_manifest_blob,
+            "manifestBlob": manifest_blob,
+            "mergeCommitSha": merge_commit_sha,
+            "mergedAt": "2026-11-28T12:00:00Z",
+        }
+        fixture.inputs = {
+            "operation": "candidate",
+            "issuanceMode": k3.local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE,
+            "repository": k3.REPOSITORY,
+            "extension": extension,
+            "targetMainSha": ticket_base,
+            "mergedAnchor": anchor,
+            "mergedCandidate": descriptor,
+            "sources": list(fixture.sources.values()),
+            "centralScope": k3.local_auth_central.central_merged_candidate_scope(extension),
+        }
+        fixture.anchor_doc = {
+            "mode": k3.local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE,
+            "repository": k3.REPOSITORY,
+            "extension": extension,
+            "targetMainSha": ticket_base,
+            "ownerCommentId": comment_id,
+            "commentCreatedAt": anchor["createdAt"],
+            "command": command,
+            "candidatePrNumber": pr_number,
+            "candidateId": cid,
+            "originRunId": origin_run_id,
+            "originRunAttempt": 1,
+            "originArtifactId": origin_art_id,
+            "originArtifactDigest": origin_art_digest,
+            "originBaseSha": h0_sha,
+            "originHeadSha": origin_head_sha,
+            "prHeadSha": pr_head_sha,
+            "originManifestBlob": origin_manifest_blob,
+            "manifestBlob": manifest_blob,
+            "mergeCommitSha": merge_commit_sha,
+            "policyEpoch": fixture.authority["policyEpoch"],
+            "issuerRepository": k3.live.ISSUER_REPOSITORY,
+            "issuerRunId": str(fixture.issuance["runId"]),
+            "issuerRunAttempt": "1",
+            "recordedAt": "2026-11-28T15:29:55Z",
+        }
+        fixture.anchor_commit = anchor_commit
+        fixture.comment_id = comment_id
+        fixture.pr_number = pr_number
+        issuer_prefix = f"repos/{k3.live.ISSUER_REPOSITORY}"
+        fixture.issuer[f"{issuer_prefix}/git/ref/merged-candidate-anchors/{comment_id}"] = {
+            "ref": f"refs/merged-candidate-anchors/{comment_id}",
+            "object": {"type": "commit", "sha": anchor_commit},
+        }
+        fixture.issuer[f"{issuer_prefix}/contents/anchor.json?ref={anchor_commit}"] = contents(
+            "anchor.json", k3.ticket_verifier.canonical_json(fixture.anchor_doc))
+
+        # Populate live central API fixtures for merged-candidate re-verification
+        pr_files = [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}]
+        pr_commits = [{"sha": origin_head_sha, "author": dict(bot_user)}]
+        if with_followup:
+            pr_files.append({"filename": f"extensions/{extension}/adapter.ps1",
+                             "status": "modified", "sha": "7" * 40})
+            pr_commits.append({"sha": pr_head_sha, "author": dict(owner_user)})
+        fixture.central[f"{k3.CENTRAL_API}/issues/311"] = {"number": 311, "state": "open"}
+        fixture.central[f"{k3.CENTRAL_API}/issues/comments/{comment_id}"] = {
+            "id": comment_id,
+            "issue_url": f"https://api.github.com/{k3.CENTRAL_API}/issues/311",
+            "user": dict(owner_user),
+            "created_at": anchor["createdAt"],
+            "updated_at": anchor["createdAt"],
+            "body": command,
+        }
+        fixture.central[f"{k3.CENTRAL_API}/pulls/{pr_number}"] = {
+            "number": pr_number, "state": "closed", "merged": True,
+            "merged_at": descriptor["mergedAt"], "merge_commit_sha": merge_commit_sha,
+            "created_at": "2026-11-28T10:08:10Z",
+            "user": dict(bot_user), "merged_by": dict(owner_user),
+            "performed_via_github_app": {"id": fco.APP["appId"]},
+            "body": f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n",
+            "head": {"ref": branch, "sha": pr_head_sha, "repo": dict(build_repo)},
+            "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
+        }
+        fixture.central[f"{k3.CENTRAL_API}/pulls/{pr_number}/commits?per_page=100"] = pr_commits
+        fixture.central[f"{k3.CENTRAL_API}/pulls/{pr_number}/files?per_page=100"] = pr_files
+        fixture.central[f"{k3.CENTRAL_API}/actions/runs/{origin_run_id}"] = {
+            "id": origin_run_id, "event": "schedule", "path": fco.WATCH,
+            "head_branch": "main", "head_sha": h0_sha, "run_attempt": 1,
+            "status": "completed", "conclusion": "success",
+            "created_at": "2026-11-28T10:05:11Z",
+            "repository": dict(build_repo), "head_repository": dict(build_repo),
+        }
+        fixture.central[f"{k3.CENTRAL_API}/actions/runs/{origin_run_id}/attempts/1/jobs?per_page=100"] = {
+            "total_count": 2,
+            "jobs": [
+                {"name": "readonly-fleet", "run_id": origin_run_id, "run_attempt": 1,
+                 "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                 "completed_at": "2026-11-28T10:05:51Z"},
+                {"name": f"propose / Bind fleet candidate {extension}", "run_id": origin_run_id,
+                 "run_attempt": 1, "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                 "started_at": "2026-11-28T10:06:21Z", "completed_at": "2026-11-28T10:08:18Z",
+                 "steps": [{"name": fco.UPLOAD_STEP, "status": "completed", "conclusion": "success",
+                            "started_at": "2026-11-28T10:08:12Z", "completed_at": "2026-11-28T10:08:13Z"}]},
+            ],
+        }
+        fixture.central[f"{k3.CENTRAL_API}/actions/runs/{origin_run_id}/artifacts?per_page=100"] = {
+            "total_count": 2,
+            "artifacts": [
+                {"id": decision_art_id, "name": f"candidate-decision-{extension}", "expired": False,
+                 "digest": "sha256:" + "c" * 64, "size_in_bytes": 485,
+                 "created_at": "2026-11-28T10:06:14Z",
+                 "workflow_run": {"id": origin_run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                  "head_repository_id": fco.APP["buildRepositoryId"],
+                                  "head_branch": "main", "head_sha": h0_sha}},
+                {"id": origin_art_id, "name": origin_art_name, "expired": False,
+                 "digest": origin_art_digest, "size_in_bytes": 741,
+                 "created_at": "2026-11-28T10:08:13Z",
+                 "workflow_run": {"id": origin_run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                  "head_repository_id": fco.APP["buildRepositoryId"],
+                                  "head_branch": "main", "head_sha": h0_sha}},
+            ],
+        }
+        fixture.central[f"{k3.CENTRAL_API}/commits/{origin_head_sha}"] = {
+            "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+            "files": [{"filename": manifest_path, "status": "modified", "sha": origin_manifest_blob}],
+        }
+        fixture.central[f"{k3.CENTRAL_API}/commits/{merge_commit_sha}"] = {
+            "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": pr_head_sha}],
+        }
+        for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
+            if left != right:
+                fixture.central[f"{k3.CENTRAL_API}/compare/{left}...{right}"] = {
+                    "status": "ahead", "merge_base_commit": {"sha": left},
+                }
+        fixture.central[f"{k3.CENTRAL_API}/contents/{manifest_path}?ref={origin_head_sha}"] = deepcopy(origin_decl_entry)
+        for ref in (pr_head_sha, merge_commit_sha):
+            fixture.central[f"{k3.CENTRAL_API}/contents/{manifest_path}?ref={ref}"] = deepcopy(decl_entry)
+        fixture.resign()
+        return fixture
+
+    def test_tc30_merged_candidate_single_and_per_series_with_cli_and_schema(self):
+        for ext, followup, delta in (
+            ("pg_permissions", True, 0),
+            ("pg_permissions", False, 0),
+            ("pg_permissions", True, -2),
+            ("pgaudit", True, 0),
+            ("pgaudit", True, 1),
+        ):
+            with self.subTest(extension=ext, followup=followup, delta=delta):
+                fixture = self.make_merged_candidate_fixture(
+                    extension=ext, with_followup=followup, owner_expected_count_delta=delta)
+                result = fixture.verify()
+                if delta:
+                    self.assertNotEqual(
+                        result["admission"]["mergedCandidate"]["originManifestBlob"],
+                        result["admission"]["mergedCandidate"]["manifestBlob"],
+                    )
+                else:
+                    self.assertEqual(
+                        result["admission"]["mergedCandidate"]["originManifestBlob"],
+                        result["admission"]["mergedCandidate"]["manifestBlob"],
+                    )
+                self.assert_schema(result)
+                self.assertEqual(result["status"], k3.STATUS)
+                self.assertIs(result["verified"], True)
+                self.assertIs(result["publicationAuthorized"], False)
+                self.assertEqual(result["admission"]["issuanceMode"], "merged-candidate")
+                self.assertEqual(result["admission"]["mergedAnchor"]["commentId"], fixture.comment_id)
+                self.assertEqual(result["admission"]["mergedAnchor"]["anchorCommitSha"], fixture.anchor_commit)
+                self.assertEqual(result["admission"]["mergedCandidate"]["pullRequestNumber"], fixture.pr_number)
+                self.assertEqual(
+                    result["canonicalReferences"]["issuerMergedCandidateAnchorRef"]["commitSha"],
+                    fixture.anchor_commit,
+                )
+                self.assertEqual(
+                    result["canonicalReferences"]["issuerMergedCandidateAnchorFile"]["path"],
+                    "anchor.json",
+                )
+                if ext == "pg_permissions" and followup:
+                    output = fixture.root / "merged-candidate-result.json"
+                    cli_run = fixture.cli(output)
+                    self.assertEqual((cli_run.returncode, cli_run.stderr), (0, ""))
+                    self.assertEqual(load(output), result)
+
+    def test_tc31_merged_candidate_negative_bindings_anchor_and_live_tampering(self):
+        prefix = f"repos/{k3.live.ISSUER_REPOSITORY}"
+        # Missing merged-candidate anchor ref
+        fixture = self.make_merged_candidate_fixture()
+        del fixture.issuer[f"{prefix}/git/ref/merged-candidate-anchors/{fixture.comment_id}"]
+        self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Tampered anchor.json fields in issuer repo
+        for field, bad_val in (
+            ("issuerRunId", "999999"),
+            ("ownerCommentId", 999999),
+            ("candidatePrNumber", 999),
+            ("extension", "pg_bigm"),
+            ("targetMainSha", "0" * 40),
+            ("originManifestBlob", "0" * 40),
+            ("mergeCommitSha", "0" * 40),
+            ("mode", "initial-central"),
+        ):
+            with self.subTest(anchor_field=field):
+                fixture = self.make_merged_candidate_fixture()
+                bad_doc = dict(fixture.anchor_doc, **{field: bad_val})
+                fixture.issuer[f"{prefix}/contents/anchor.json?ref={fixture.anchor_commit}"] = contents(
+                    "anchor.json", k3.ticket_verifier.canonical_json(bad_doc))
+                self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Live comment edited after issuance
+        fixture = self.make_merged_candidate_fixture()
+        fixture.central[f"{k3.CENTRAL_API}/issues/comments/{fixture.comment_id}"]["updated_at"] = (
+            "2026-11-28T15:26:00Z"
+        )
+        self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Live comment author changed
+        fixture = self.make_merged_candidate_fixture()
+        fixture.central[f"{k3.CENTRAL_API}/issues/comments/{fixture.comment_id}"]["user"]["id"] = 1
+        self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Live origin artifact expired
+        fixture = self.make_merged_candidate_fixture()
+        fixture.central[f"{k3.CENTRAL_API}/actions/runs/47443787594/artifacts?per_page=100"]["artifacts"][1][
+            "expired"
+        ] = True
+        self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Live PR merge commit ancestry broken
+        fixture = self.make_merged_candidate_fixture()
+        fixture.central[f"{k3.CENTRAL_API}/compare/{'4' * 40}...{MAIN}"]["status"] = "diverged"
+        self.reject(fixture, "K3_CLAIM_INVALID")
+
+        # Ticket base SHA mismatch rejected
+        fixture = self.make_merged_candidate_fixture(ticket_base=BASE)
+        self.reject(fixture, "K3_SHA_MISMATCH")
+
+        # Publication flag tampered in centralScope
+        fixture = self.make_merged_candidate_fixture()
+        fixture.inputs["centralScope"]["publication"] = True
+        fixture.resign()
+        self.reject(fixture, "K3_PUBLICATION_FORBIDDEN")
+
+    def test_tc32_merged_candidate_schema_coupling_and_endpoint_allowlist(self):
+        merged_result = self.make_merged_candidate_fixture().verify()
+        path_a_result = self.fixture().verify()
+        path_b_result = self.make_path_b_fixture().verify()
+        self.assert_schema(merged_result)
+
+        m_ref = deepcopy(merged_result["canonicalReferences"]["issuerMergedCandidateAnchorRef"])
+        m_file = deepcopy(merged_result["canonicalReferences"]["issuerMergedCandidateAnchorFile"])
+        for base_result in (path_a_result, path_b_result):
+            mixed = deepcopy(base_result)
+            mixed["canonicalReferences"]["issuerMergedCandidateAnchorRef"] = m_ref
+            mixed["canonicalReferences"]["issuerMergedCandidateAnchorFile"] = m_file
+            with self.assertRaises(ValidationError):
+                self.assert_schema(mixed)
+        for drop_key in ("issuerMergedCandidateAnchorRef", "issuerMergedCandidateAnchorFile"):
+            incomplete = deepcopy(merged_result)
+            del incomplete["canonicalReferences"][drop_key]
+            with self.assertRaises(ValidationError):
+                self.assert_schema(incomplete)
+
+        # merged_candidate_github_get strict allowlist
+        with patch.object(k3.subprocess, "run") as run:
+            for bad in (
+                f"{k3.CENTRAL_API}/issues/312",
+                f"{k3.CENTRAL_API}/actions/runs/47443787594/artifacts/1/zip",
+                f"{k3.CENTRAL_API}/contents/metadata/local-candidate-authority.json?ref={MAIN}",
+                f"repos/other/build/pulls/868",
+            ):
+                with self.subTest(bad=bad), self.assertRaisesRegex(k3.Denied, "^K3_ENDPOINT_DENIED$"):
+                    k3.merged_candidate_github_get(bad)
+            run.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
