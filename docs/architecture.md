@@ -1,48 +1,45 @@
-# pgextwin architecture — protected 17-extension Windows fleet
+# pgextwin architecture — central Windows extension fleet
 
-> Current operating contract: [Chat-first publication](chat-first-publication.md), [Fleet policy](automation-fleet.md), [Test Contract v2](test-contract-v2.md), [Issue #510](https://github.com/pgextwin/build/issues/510).
-> This page describes existing reusable paths, not a new release authorization. The live protected repositories and GitHub Runs remain authoritative.
+> Current operating contract: [Chat-first publication](chat-first-publication.md), [Fleet policy](automation-fleet.md), [Test Contract v2](test-contract-v2.md), [central Publisher arming](central-publisher-arming.md), [Issue #510](https://github.com/pgextwin/build/issues/510).
+> The live protected repositories, versioned policies and genuine GitHub Runs remain authoritative. This document grants no release authorization.
 
 ## Single sources of truth
 
-| Scope | Existing authoritative location | Responsibility |
+| Scope | Authoritative location | Responsibility |
 | --- | --- | --- |
-| Registered native extensions and their policy | `pgextwin/build/metadata/automation-fleet.json` on protected `main` | Repository membership, update strategy, candidate mode; currently 17 native entries. Do not maintain a second roster. |
-| Per-extension source identity and target PG majors | `pgextwin/<extension>/config/extension.json` | Upstream repository, stable ref, immutable commit, PG versions, Windows x64 and license policy. |
-| Upstream detection semantics | `config/update-watch.json` | Stable-only tags/releases and optional per-PG matching. Must agree with the central Fleet entry. |
-| Candidate opt-in | `config/candidate-build.json` | `enabled=true`, `releasePolicy=manual-only`, `workflow=windows.yml` for a BUILD candidate. This is never Publisher authority. |
-| Windows functional acceptance | `config/test-contract.json` and `windows/ci/smoke-test.ps1` | Contract v2 and real extension-owned SQL/plan/log/client/worker assertions. |
-| Common schemas and validation | `pgextwin/build/schema/{extension,test-contract,update-watch}.schema.json`; shared validators and `scripts/fleet-control.py` | Versioned contract and fail-closed identities; no per-repository schema forks. |
-| Public versions and website delivery | `pgextwin/catalog`, signed original GitHub Releases, `pgextwin/website` | Catalog/Website only after independently accepted formal Release. |
+| Registered native extension identities and policy | `pgextwin/build/metadata/automation-fleet.json` on protected `main` | Membership, update strategy, candidate mode and release policy. Do not duplicate the roster. |
+| Extension declarations and adapter | `extensions/<name>/extension.json` and its referenced files in `pgextwin/build` | Source identity and immutable pins, target PG majors, Windows x64, build/packaging, watch, license and test contracts. |
+| Shared implementation and validation | `schema/central-extension.schema.json`, shared scripts and central workflows in `pgextwin/build` | Common manifest validation, native Windows build, package, test and source-bound evidence. |
+| Signed source and formal native releases | Protected `pgextwin/build` and applicable Publisher/issuer policies | Authentic signing and independent verification; central Release tags are extension-qualified. |
+| Public versions and website delivery | `pgextwin/catalog`, original Release assets and the [catalog website](https://pgextwin.github.io/catalog/en/) | Version-specific download links, hashes and evidence; catalog serves the current website. |
 
-The current protected Fleet contains 17 native entries. It is not an assertion that 17 new upstream updates or 17 new Release builds are pending. The two external PG18 test sources from [#112](https://github.com/pgextwin/build/issues/112) are **not** an eighteenth/nineteenth native Fleet member and remain under their separate DENY policy.
+The individual native extension repositories and the old website repository are archived. Their identities, historical releases, fixed-commit capability sources and immutable evidence remain valid references where the corresponding contract requires them. They are not the destination for new native builds or releases. Do not bulk rewrite those references. The two external PG18 test sources from [#112](https://github.com/pgextwin/build/issues/112) remain under their separate policy; they are not native Fleet members.
 
 ## Established shared execution paths
 
-1. **Watch/prepare:** Existing `.github/workflows/update-watch.yml` callers use pinned shared watch/candidate workflows and a live protected Fleet read. A stable update may generate a source-SHA-pinned draft PR and nonpublishing Windows `workflow_dispatch`; a bot-created `pull_request` run can separately be `action_required`. Preserve both event identities; do not relabel dispatched CI as a successful original PR event.
-2. **Build/test:** Local `.github/workflows/windows.yml` calls a full-SHA-pinned central `build-extension.yml`. PG matrix resolution intersects the manifest with protected [PostgreSQL lifecycle](postgresql-lifecycle.md), not a hard-coded fleet-wide matrix. Each supported Windows PG major must pass functional smoke and the required summary. Runtime and test setup may differ.
-3. **Source/sign:** The existing genuine owner `sign-main` caller and reusable attested Windows workflow are separate from unsigned CI. Original event, actor, attempt, protected main, ZIP, SPDX/Grype and two independent Sigstore audits cannot be inherited from another Run.
-4. **Publish:** Formal Publisher policies, dedicated App/Environment, signed source, independent verifier, vulnerability gate, original Run and create-only Release are independently enforced. An owner Chat instruction expresses intent; it does not replace these technical gates. Never publish from a candidate PR or a `PUBLISH_DENY` path.
-5. **Postpublish:** Existing Catalog signed-Release verifier proposes a narrow protected PR; required CI, protected merge, Website JA/EN and actual public ZIP/hash checks establish `PUBLIC_COMPLETE`.
+1. **Watch/prepare:** The central [Fleet watch](automation-fleet.md) reads protected Fleet policy and extension declarations. Only an eligible genuine scheduled event can authorize its scheduled candidate route. Preserve the event, actor, run attempt and pinned candidate identity; do not relabel a read-only or dispatched run as a genuine schedule or original PR run.
+2. **Build/test:** The central manifest, its referenced adapter and tests drive the Windows PG matrix. Resolve supported majors against protected [PostgreSQL lifecycle](postgresql-lifecycle.md). Require applicable native functional and package checks; retain source-specific installation and test semantics.
+3. **Source/sign:** The central signed-main workflow (`.github/workflows/central-signed-main.yml`) and its applicable authentic authorization are separate from unsigned candidate CI. Verify the original event, actor, attempt, protected main SHA, completed successful signing and required independent evidence before using that source.
+4. **Publish:** Follow the [central Publisher procedure](central-publisher-arming.md) and applicable versioned policies, including the dedicated App/Environment, issuer, independent verification, original Run and create-only Release. Owner intent does not replace technical authorization. Never publish from a candidate PR or a `PUBLISH_DENY` path.
+5. **Postpublish:** Update the catalog through its applicable protected, verified route. The legacy signed-release sync verifier is not a substitute for central release verification; do not force a central tag through a legacy repository/tag contract. Confirm Catalog, Website JA/EN and required actual public ZIP/hash checks before claiming `PUBLIC_COMPLETE`.
 
-Shared executable code is pinned to immutable full SHAs in each caller. Different callers may intentionally pin different **verified** versions; do not bulk-replace pins to claim uniformity. Extension-owned `windows/ci/build.ps1`, `install.ps1`, `package.ps1`, `smoke-test.ps1` and any source-specific adapter remain local.
+Keep shared code and source identities pinned as their contracts require. Do not rewrite archived callers or immutable evidence to claim uniformity.
 
 ## Smallest safe path to an additional native extension (Issue #510)
 
-1. **Choose a real upstream and establish scope:** Verify stable release/tag, source commit, license/NOTICE, runtime dependencies, Windows/MSVC feasibility, supported PostgreSQL majors and source-specific build/SQL behavior. For a pilot, first use an already registered extension as a regression fixture; do not fabricate a new upstream Release.
-2. **Reuse the declaration:** Start from a successful repository's `config/extension.json` and the central `schema/extension.schema.json`. Set the actual `name`, `upstream.repository/ref/version/commit`, `postgresql.majors` (or range), `windows.architecture=x64`, and upstream license path or file mapping. Use `upstream.perPostgresql` only when upstream truly differs per PG major. Do not add a duplicate central version ledger.
-3. **Reuse watch/contract:** Add a semantically compatible `config/update-watch.json`, a contract v2 `config/test-contract.json` with observable functional scenarios, and only the necessary local Windows adapter/smoke. Select the existing shared `windows.yml`, `update-watch.yml` and signer callers; retain their original events, permissions, pin identities and default nonpublishing behavior.
-4. **Register centrally once:** In a protected central PR, add one unique `pgextwin/<name>` entry to `metadata/automation-fleet.json` with matching strategy, schedule and releasePolicy. Start with `OFF`/`WATCH` if BUILD acceptance is not demonstrated. For `BUILD`, the local `candidate-build.json` must exactly opt in; a Fleet entry alone cannot enable publication. Review changes against `scripts/fleet-control.py` and existing tests.
-5. **Dry-run and actual native validation:** Validate the common JSON Schemas and negative cases (unknown repo, duplicate member, mismatched watch/upstream, malformed immutable SHA, unsupported major, disabled BUILD opt-in). Use a genuine nonpublishing Windows PG matrix with ZIP/package/Test Contract proof on a disposable PG installation. Do not substitute a Linux-only schema test for Windows acceptance.
-6. **Promote changes only through protected gates:** Check original required PR CI on the exact head, merge through current branch protection, then independently read the original postmerge `push` and results. When unsigned Windows CI reuses an equivalent PR Run, follow the source linked from the postmerge summary. For changes that require actual postmerge Windows execution, configure the exception before merging. Do not rerun successful Runs. If the original Run needs GUI-only `Approve and run`, record the blocker. [Windows CI evidence and exceptions](issue311-r06-original-child-join.md#windows-ci-の代替証拠)
-7. **Formal publishing is optional and separate:** If a **real** new stable is eligible, obtain a fresh authorized signed source tied to protected main, dual independent verification, scoped formal Publisher, create-only Release, then Catalog and Website E2E. A successful onboarding dry-run does not imply a new published extension.
+1. **Choose a real upstream:** Verify stable ref, immutable source commit, license/NOTICE, runtime dependencies, Windows/MSVC feasibility, supported PostgreSQL majors and source-specific build/SQL behavior. Use an existing registered regression fixture for a pilot; do not fabricate an upstream release.
+2. **Reuse the central declaration:** Use an existing successful `extensions/<name>/extension.json` and `schema/central-extension.schema.json` as the basis. Add only necessary adapter, package, license and test files. Preserve per-major source mappings when upstream genuinely differs.
+3. **Register centrally once:** Add the matching unique identity and policy in `metadata/automation-fleet.json` through a protected PR. Confirm the real central candidate and Publisher policy separately; Fleet membership alone is not publication authorization.
+4. **Validate nonpublishing:** Exercise common manifest/schema checks, source-pinned native Windows PG matrix, package and functional proof. Do not substitute Linux-only schema validation for native functional acceptance.
+5. **Promote through protected gates:** Check required CI on the exact PR head, protected merge and original postmerge event/results. Follow only the permitted source-bound reuse contract; do not rerun successful Runs to manufacture evidence. [Windows CI evidence and exceptions](issue311-r06-original-child-join.md#windows-ci-の代替証拠)
+6. **Publish separately if eligible:** For a real stable update, use a fresh authorized signed source tied to protected main, required independent verification, formal Publisher and create-only Release, followed by Catalog and Website verification. An onboarding dry run does not imply formal publication.
 
-## Source-specific adapter examples — no new general-purpose engine
+## Source-specific adapters
 
-- **`pg_hint_plan` and `pgaudit`:** Per-PostgreSQL upstream refs/commits; verify all supported major mappings rather than flattening into one version.
-- **`pg_bigm`:** Dated upstream release reference; preserve its approved tag resolution and Windows packaging adapter.
-- **`set_user`:** Shared preload plus actual role-transition/reset behavior; security-sensitive upstream changes require careful negative-case review, not only a successful compilation.
-- **`plpgsql_check`:** Its tested SQL/C export and compatibility contract remain local. Owner issue-comment signing and formal Publisher have distinct receipt types.
-- **`pg_repack`, `wal2json` and other special packages:** Respect local executable, logical decoding, preload, SQL and installation requirements declared by Test Contract v2; do not infer all ZIP layouts are identical.
+- **`pg_hint_plan` and `pgaudit`:** Preserve per-PostgreSQL upstream refs/commits.
+- **`pg_bigm`:** Preserve dated upstream tag resolution and packaging adapter.
+- **`set_user`:** Preserve shared preload and actual role transition/reset behavior.
+- **`plpgsql_check`:** Preserve tested SQL/C exports and distinct signing and Publisher authorization.
+- **`pg_repack`, `wal2json` and other special packages:** Respect executable, logical decoding, preload, SQL and installation requirements.
 
-This is a reuse-first contract, not an instruction to rewrite all existing callers. Keep accepted 17/17 public artifacts and protected policies intact; track independent pilot/build/onboarding acceptance on [#510](https://github.com/pgextwin/build/issues/510). The currently configured PG14–18 matrix must still honor EOL dynamically (PG14 through 2026-11-12 UTC); do not silently add pre-GA PG19 to formal releases.
+This is a reuse-first contract. Keep accepted public artifacts and protected policies intact; use [#510](https://github.com/pgextwin/build/issues/510) for independent onboarding/commonization acceptance. Resolve maintained PostgreSQL majors dynamically against lifecycle policy; do not silently include EOL majors in new packages.
