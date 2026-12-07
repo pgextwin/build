@@ -1,81 +1,103 @@
 {
   "schemaVersion": 1,
   "verificationId": "ADD-C2-01",
-  "title": "ps1/Python central receipt binding parity (hypopg + 8-extension cohort)",
+  "title": "ps1/Python central receipt binding parity (hypopg + 26-extension cohort)",
   "extension": "hypopg",
-  "measuredAt": "2026-12-04T12:54:47+09:00",
+  "measuredAt": "2026-12-07T18:29:10+09:00",
   "inputs": {
-    "catalogCommitFeed": "04a85da7bf3680c42b1adefce5760616b717dd95",
-    "catalogMain": "04a85da7bf3680c42b1adefce5760616b717dd95",
-    "buildMain": "5bd401411d5bb79697dc4ea9341098f80e41586e",
+    "buildMain": "4a4c50f977954b8e0520718e99a0dc0e0846fca0",
+    "catalogCommitFeed": "4ccc8c26346ac0ef909ed79e988bd46a8cea6c2c",
+    "catalogMain": "4ccc8c26346ac0ef909ed79e988bd46a8cea6c2c",
     "manifest": {
-      "path": "evidence/central-manifests/hypopg/central-zip-t0-t3-manifest.json",
-      "sha256": "ccd17e1c8639487f53c9bcacdd6c6dc06b13382da2fecb75f17f74728938a88b",
       "combinedArrayPath": "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
-      "combinedArraySha256": "b380e70bbf6c6bb73c15d5db4fea27be43d32baa01eb36f42156e74e3354333f",
-      "stageStatus": "COMPLETE_T0_T3",
-      "hostRunId": 46676364732,
-      "hostArtifactId": 15502014187,
-      "hostCombinedArtifactId": 15502153941
+      "combinedArraySha256": "7a6e4b2878d10faf99344d82a29807f57b13a19f193fdec209f5c55a76f419cf",
+      "hostArtifactId": 16045978282,
+      "hostCombinedArtifactId": 16046023321,
+      "hostRunId": 47788596369,
+      "path": "evidence/central-manifests/hypopg/central-zip-t0-t3-manifest.json",
+      "releaseId": 471749328,
+      "releaseTag": "hypopg/v1.4.6-windows.1",
+      "sha256": "475d93309812f2e00a0e3fe5eaf3990386392ab6326da1331aaa89de7b4bc5ec",
+      "stageStatus": "COMPLETE_T0_T3"
     },
     "receipt": {
       "artifact": "v09-fixed-cli-download-info",
-      "sourceRunId": 46676501468,
-      "artifactId": 15503955954,
-      "zipCount": 127,
-      "packages": 127,
-      "pgPermissionsRows": 5,
-      "pgBigmRows": 5,
-      "pgauditRows": 5,
-      "pgTrackSettingsRows": 5,
-      "pgtapRows": 5,
-      "pgProfileRows": 5,
+      "artifactId": 16046526633,
       "hypopgRows": 5,
-      "pgWaitSamplingRows": 5
+      "odbcFdwRows": 5,
+      "orafceRows": 5,
+      "packages": 127,
+      "pgBigmRows": 5,
+      "pgCronRows": 5,
+      "pgFailoverSlotsRows": 4,
+      "pgHintPlanRows": 5,
+      "pgIvmRows": 5,
+      "pgPartmanRows": 5,
+      "pgPermissionsRows": 5,
+      "pgProfileRows": 5,
+      "pgQualstatsRows": 5,
+      "pgRepackRows": 5,
+      "pgShowPlansRows": 5,
+      "pgSqueezeRows": 5,
+      "pgStatMonitorRows": 5,
+      "pgStorePlansRows": 4,
+      "pgTrackSettingsRows": 5,
+      "pgVariablesRows": 4,
+      "pgWaitSamplingRows": 5,
+      "pgauditRows": 5,
+      "pgtapRows": 5,
+      "pldebuggerRows": 5,
+      "plpgsqlCheckRows": 5,
+      "setUserRows": 5,
+      "sourceRunId": 47789185792,
+      "wal2jsonRows": 5,
+      "zipCount": 127
     },
     "v09Run": {
-      "runId": 46676501468,
-      "conclusion": "success",
-      "v09Measurement": "PASS",
-      "v09FixedCliBytes": "PASS",
       "catalogAuth": "SIGSTORE_VERIFIED_FEED",
-      "catalogCommit": "04a85da7bf3680c42b1adefce5760616b717dd95",
-      "zipCount": 127,
+      "catalogCommit": "4ccc8c26346ac0ef909ed79e988bd46a8cea6c2c",
+      "conclusion": "success",
       "extensionCount": 26,
-      "summaryArtifactId": 15503371262,
-      "receiptArtifactId": 15503955954
-    }
+      "receiptArtifactId": 16046526633,
+      "runId": 47789185792,
+      "summaryArtifactId": 16044874582,
+      "v09FixedCliBytes": "PASS",
+      "v09Measurement": "PASS",
+      "zipCount": 127
+    },
+    "verifierCatalogMain": "4ccc8c26346ac0ef909ed79e988bd46a8cea6c2c",
+    "verifierCatalogPr": 604
   },
   "implementations": {
-    "ps1": "catalog scripts/check-cli-signed-feed-receipt.ps1 executed locally by Muse with bundled pwsh 7.4.6 (2026-12-04, fleet re-execution harness ~/workspace/addc201-fleet-recheck/recheck.py, catalog verifier post-PR #604; -Source 04a85da7bf3680c42b1adefce5760616b717dd95 — the feed commit the V-09 receipt was built against — -CentralManifestPath = combined 8-extension manifest at build main 5bd401411d5bb79697dc4ea9341098f80e41586e). Real results: normal PASS; sha-mismatch / count-shortage / zipcount-mismatch FAIL.",
-    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed locally by Muse (2026-12-04, same fleet re-execution harness; catalog_commit = the single manifest's own cliReceipt.catalogCommit 19b5f2a5fc823f989a221f06efe5527bf266d15b, ledger at that commit). Real result: normal FAIL ([C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '04a85da7bf3680c42b1adefce5760616b717dd95' != '19b5f2a5fc823f989a221f06efe5527bf266d15b'). The previously recorded python PASS was a hand translation and could not have come from a real verifier run: no single catalog_commit satisfies both verifiers on these historical artifacts (see conclusion)."
+    "ps1": "PENDING (Muse がローカルで実行予定のため pending; pwsh unavailable in Gemini Task Linux VM). Muse will execute catalog scripts/check-cli-signed-feed-receipt.ps1 locally against DOWNLOAD-INFO.json and the 26-extension combined manifest before merge.",
+    "python": "catalog scripts/package_ledger.py::verify_central_receipt_binding executed live in this environment against catalog main 4ccc8c26346ac0ef909ed79e988bd46a8cea6c2c (post-PR #604 unified commit-binding semantics), hypopg single manifest, and real V-09 Run 47789185792 DOWNLOAD-INFO.json on 2026-12-07."
   },
   "cases": [
     {
       "id": "normal",
-      "mutation": "none (real DOWNLOAD-INFO.json + completed 8-extension manifest)",
-      "ps1": "PASS",
-      "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '04a85da7bf3680c42b1adefce5760616b717dd95' != '19b5f2a5fc823f989a221f06efe5527bf266d15b'"
+      "mutation": "none (real DOWNLOAD-INFO.json + completed 26-extension manifest)",
+      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (expected: PASS)",
+      "python": "PASS"
     },
     {
       "id": "sha-mismatch",
       "mutation": "hypopg pg17 receipt row sha256 set to 64 zeros",
-      "ps1": "FAIL: Central ledger and receipt asset differ for hypopg|17",
-      "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '04a85da7bf3680c42b1adefce5760616b717dd95' != '19b5f2a5fc823f989a221f06efe5527bf266d15b' (commit check fires before the sha comparison)"
+      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (expected: FAIL — Central ledger and receipt asset differ for hypopg|17)",
+      "python": "FAIL: [C2_RECEIPT_BINDING_MISMATCH] DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for ('hypopg', '17', 'hypopg-1.4.6-pg17-windows-x64.zip')"
     },
     {
       "id": "count-shortage",
       "mutation": "hypopg pg19 receipt row removed, zipCount set to 126",
-      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
+      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (expected: FAIL — Signed Catalog cohort and actual ZIP matrix differ)",
       "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt rows for 'hypopg' (4) != manifest entries (5)"
     },
     {
-      "id": "zipcount-mismatch",
-      "mutation": "receipt zipCount set to 999, packages unchanged (127)",
-      "ps1": "FAIL: Signed Catalog cohort and actual ZIP matrix differ",
-      "python": "FAIL: [C2_RECEIPT_COUNT_MISMATCH] Receipt zipCount (999) does not match packages length"
+      "id": "commit-mismatch",
+      "mutation": "hypopg pg15 receipt row catalogCommit set to 40 zeros",
+      "ps1": "PENDING_MUSE_LOCAL_EXECUTION (expected: FAIL — Receipt row catalogCommit mismatch for hypopg|15)",
+      "python": "FAIL: [C2_CATALOG_COMMIT_MISMATCH] Receipt row catalogCommit '0000000000000000000000000000000000000000' != '4ccc8c26346ac0ef909ed79e988bd46a8cea6c2c'"
     }
   ],
-  "parity": "3/4 conclusions match (normal case diverges: ps1 PASS / python FAIL — historical cross-artifact binding gap, see conclusion)",
-  "conclusion": "ADD-C2-01 NOT CLEANLY PASSABLE ON THE HISTORICAL ARTIFACTS — closed record-only by owner decision A (2026-12-04; no Phase B redo). Cause: Phase A ran between two catalog merges — the single manifest binds cliReceipt.catalogCommit 19b5f2a5fc823f989a221f06efe5527bf266d15b (hypopg's own D1 merge, catalog PR #586) while the V-09 receipt rows bind catalogCommit 04a85da7bf3680c42b1adefce5760616b717dd95 (the later pg_wait_sampling D1 merge, catalog PR #587) — so the ps1 (feed commit) passes the normal case while the python verifier (manifest commit) fails it with C2_CATALOG_COMMIT_MISMATCH. The gap is historical, not live: the current combined manifest binds hypopg to 6fec8e93 (pg_ivm D1 merge)."
+  "parity": "Python 4/4 executed (1 PASS + 3 FAIL); ps1 pending local execution by Muse",
+  "conclusion": "PENDING_MUSE_PS1_EXECUTION (Python 4/4 verified against real V-09 Run 47789185792 DOWNLOAD-INFO.json; pending Muse local ps1 harness run)"
 }
