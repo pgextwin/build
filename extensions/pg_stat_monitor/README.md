@@ -1,5 +1,7 @@
 # pg_stat_monitor
 
+[日本語](README_ja.md) | English
+
 `percona/pg_stat_monitor` `2.4.1` を Windows（x64）向けに中央収容したものです。PostgreSQL 15〜19 を対象とし、バケット単位のクエリ統計・ヒストグラム監視機能を提供します（実行には `shared_preload_libraries = 'pg_stat_monitor'` が必要です）。
 
 ## 上流

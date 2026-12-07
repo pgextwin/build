@@ -1,5 +1,7 @@
 # pldebugger
 
+[日本語](README_ja.md) | English
+
 `EnterpriseDB/pldebugger` `v1.11`（バージョン `1.11`）を Windows（x64）向けに中央収容したものです。PostgreSQL 15〜19 を対象とし、PL/pgSQL 関数向けのサーバーサイドデバッガ（`plugin_debugger` / `pldbgapi`）を提供します。
 
 ## 上流

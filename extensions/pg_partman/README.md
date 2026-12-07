@@ -1,5 +1,7 @@
 # pg_partman
 
+[日本語](README_ja.md) | English
+
 Central pgextwin Windows x64 declaration and installation guide for [pgpartman/pg_partman](https://github.com/pgpartman/pg_partman) (`v5.5.1`, version `5.5.1`, SQL + optional native BGW DLL built via direct MSVC `cl`/`link` adapter).
 
 - Target PostgreSQL majors: `15`, `16`, `17`, `18`, `19`

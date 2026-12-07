@@ -1,5 +1,7 @@
 # pg_variables — Windows x64 (pgextwin central housing)
 
+[日本語](README_ja.md) | English
+
 Unofficial Windows x64 package of `pg_variables` for PostgreSQL 15–18.
 PostgreSQL 15〜18 向けの `pg_variables` 非公式 Windows x64 パッケージです。
 

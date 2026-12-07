@@ -617,6 +617,29 @@ class TreeValidationTests(unittest.TestCase):
             )
         self.assertEqual(self.errors_for(build), [])
 
+    def test_substantive_readme_ja_passes(self):
+        def build(root):
+            ext = valid_tree(root)
+            write_file(
+                ext, "README_ja.md",
+                "# pg_permissions\n\nこの拡張機能の中央パッケージ定義メモです。\n",
+            )
+        self.assertEqual(self.errors_for(build), [])
+
+    def test_heading_only_readme_ja_rejected_n15(self):
+        def build(root):
+            ext = valid_tree(root)
+            write_file(ext, "README_ja.md", "# pg_permissions\n\n<!-- todo -->\n")
+        errors = self.errors_for(build)
+        self.assertTrue(any("N-15" in e for e in errors), errors)
+
+    def test_deep_readme_ja_rejected_n18(self):
+        def build(root):
+            ext = valid_tree(root)
+            write_file(ext, "packaging/README_ja.md", "# メモ\n\n本文です。\n")
+        errors = self.errors_for(build)
+        self.assertTrue(any("N-18" in e for e in errors), errors)
+
     def test_non_powershell_script_in_tests_scanned(self):
         # Execution rights and static inspection coverage stay aligned:
         # a non-PowerShell helper under tests/ is scanned with the same

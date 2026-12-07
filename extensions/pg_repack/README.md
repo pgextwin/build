@@ -1,5 +1,7 @@
 # pg_repack
 
+[日本語](README_ja.md) | English
+
 `reorg/pg_repack`（バージョン `1.5.3`、PostgreSQL 19 対応マージを含むピンコミット `ceda969343edc6884cb7e12af157b1e72eace3d5`）を Windows（x64）向けに中央収容したものです。PostgreSQL 15〜19 を対象とし、最小ロックでテーブル・インデックスを再編成する拡張 DLL（`pg_repack.dll`）とクライアント実行ファイル（`pg_repack.exe`）を提供します。
 
 ## 上流

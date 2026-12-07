@@ -46,7 +46,7 @@ PACKAGING_SCALAR_KEYS = (
 )
 
 # Files and directories allowed directly under extensions/<name>/ (DESIGN 1.2).
-ALLOWED_FILES = {"extension.json", "adapter.ps1", "README.md"}
+ALLOWED_FILES = {"extension.json", "adapter.ps1", "README.md", "README_ja.md"}
 ALLOWED_DIRS = {"patches", "tests", "packaging", "licenses"}
 
 # Non-carry-in asset classes (DESIGN 1.5, N-01..N-18). Each entry maps a
@@ -98,10 +98,10 @@ def _carry_in_class(rel):
         return "N-16"
     if "__pycache__" in folded or any(part in ("bin", "obj") for part in folded) or lower.endswith((".pyc", ".tmp", ".temp")):
         return "N-17"
-    # The README exception is limited to the extension root README.md;
-    # a Markdown document at any deeper level is a non-carry-in
-    # operational document (N-18).
-    if lower.endswith(".md") and rel != "README.md":
+    # The README exception is limited to the extension root README.md
+    # and README_ja.md; a Markdown document at any deeper level is a
+    # non-carry-in operational document (N-18).
+    if lower.endswith(".md") and rel not in ("README.md", "README_ja.md"):
         return "N-18"
     return None
 
@@ -714,14 +714,14 @@ def validate_extension_dir(ext_dir, validator=None):
                 f"extensions/{name}/{rel}: test asset parses as empty JSON and "
                 "carries no test content (N-15)."
             )
-        if rel == "README.md":
+        if rel in ("README.md", "README_ja.md"):
             # BOM-aware decoding (UTF-8 / UTF-16 / UTF-32): a
             # byte-order mark is a signature, not substance, in
             # whichever encoding the file carries (Neon B1R6-M2).
             text = _bom_decoded_text(data)
             if _readme_effectively_empty(text):
                 errors.append(
-                    f"extensions/{name}/{rel}: README.md holds only headings or "
+                    f"extensions/{name}/{rel}: {rel} holds only headings or "
                     "comments and is not a substantive asset (N-15)."
                 )
         if rel == "extension.json":
