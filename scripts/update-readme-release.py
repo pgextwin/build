@@ -25,6 +25,7 @@ DEFAULT_README_EN = ROOT / "README.md"
 DEFAULT_README_JA = ROOT / "README_ja.md"
 
 RELEASE_URL_PREFIX = "https://github.com/pgextwin/build/releases/tag/"
+UNPUBLISHED_CELL = "—"
 # Matches scripts/fleet-release-identity.py TAG_NAME with \Z so trailing newlines never match.
 VERSION_RE = re.compile(r"^v[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\.[1-9][0-9]*\Z")
 
@@ -99,7 +100,13 @@ def _cell_pattern(ext: str) -> re.Pattern[str]:
     )
 
 
-def extract_release_cell(text: str, ext: str, *, path_label: str = "README") -> tuple[str, str, str]:
+def extract_release_cell(
+    text: str,
+    ext: str,
+    *,
+    path_label: str = "README",
+    allow_unpublished: bool = False,
+) -> tuple[str, str, str]:
     """Return ``(cell_text, display_version, url_version)`` for ``ext`` in ``text``."""
     row_re = _row_pattern(ext)
     cell_re = _cell_pattern(ext)
@@ -113,6 +120,8 @@ def extract_release_cell(text: str, ext: str, *, path_label: str = "README") -> 
     if len(matches) > 1:
         raise ReadmeUpdateError(f"{path_label}: duplicate rows for extension {ext!r}")
     cell = matches[0].group(2)
+    if allow_unpublished and cell == UNPUBLISHED_CELL:
+        return cell, "", ""
     cell_match = cell_re.fullmatch(cell)
     if not cell_match:
         raise ReadmeUpdateError(
@@ -146,7 +155,7 @@ def update_readme_text(
 
     target_idx, match = match_indices[0]
     prefix, old_cell, suffix, newline = match.groups()
-    if not cell_re.fullmatch(old_cell):
+    if old_cell != UNPUBLISHED_CELL and not cell_re.fullmatch(old_cell):
         raise ReadmeUpdateError(
             f"{path_label}: unexpected Latest release cell format for {ext!r}: {old_cell!r}"
         )

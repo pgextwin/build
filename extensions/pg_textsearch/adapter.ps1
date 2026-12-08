@@ -172,7 +172,7 @@ if (-not $haveLayoutCheck) {
 
 $dataFiles = @(Get-MakefileVariable -Path $makefilePath -Name 'DATA')
 $wantedExports = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-foreach ($sym in @('Pg_magic_func', '_PG_init', 'tp_parallel_build_main')) {
+foreach ($sym in @('Pg_magic_func', '_PG_init', 'tp_parallel_build_worker_main')) {
     [void]$wantedExports.Add($sym)
 }
 foreach ($data in $dataFiles) {
