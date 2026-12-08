@@ -1,57 +1,36 @@
 name: Update README latest release
 
-# Independent post-publication workflow that updates the "Latest release /
-# 最新リリース" table cell in root README.md and README_ja.md after a central
-# GitHub Release is published.
-#
-# - Runs strictly AFTER publication (on release: published), so it never
-#   moves main during the signing-to-publish window or affects publishing.
-# - Protected main requires PRs + the `resolver` status check even for admins,
-#   so updates land via an automated per-extension PR rather than direct push.
+# DIAGNOSTIC SCRATCH BRANCH ONLY (diag/readme-guard-20261209)
+# Strictly read-only diagnostic to measure all suspect areas for the change-scope guard failure.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Published central release tag to apply (e.g. hypopg/v1.4.6-windows.1)
+        description: Published central release tag to test (e.g. pg_textsearch/v1.6.1-windows.1)
         required: true
         type: string
 
 permissions:
   contents: read
 
-# Per-tag concurrency group so releases for different extensions do not
-# displace each other in the single pending slot, while duplicate runs for
-# the same tag serialize cleanly. cancel-in-progress stays false per the
-# repository concurrency contract.
-concurrency:
-  group: update-readme-release-${{ github.event.release.tag_name || inputs.release_tag || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
-  update-readme:
-    name: Update README release links
+  diagnose-readme-guard:
+    name: Diagnose README guard discrepancy
     if: >-
       github.repository == 'pgextwin/build' &&
-      (
-        (github.event_name == 'release' &&
-         github.event.release.draft == false &&
-         github.event.release.prerelease == false) ||
-        (github.event_name == 'workflow_dispatch' &&
-         github.ref == 'refs/heads/main')
-      )
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/diag/readme-guard-20261209'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     steps:
       - name: Check out main branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 0
+          clean: true
           persist-credentials: true
 
       - name: Set up Python
@@ -59,175 +38,116 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Verify published release exists on manual dispatch
-        if: github.event_name == 'workflow_dispatch'
+      - name: Run synthetic README update and inspect in SAME step
         env:
-          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== BEFORE ==="
+          date -u +"%Y-%m-%dT%H:%M:%S.%NZ"
+          echo "pwd=$(pwd)"
+          echo "GITHUB_WORKSPACE=${GITHUB_WORKSPACE}"
+          echo "HEAD=$(git rev-parse HEAD)"
+          echo "toplevel=$(git rev-parse --show-toplevel)"
+          sha256sum README.md README_ja.md
+          stat README.md README_ja.md
+
+          echo "=== RUN SCRIPT (synthetic hypopg/v9.9.9-windows.1) ==="
+          python3 scripts/update-readme-release.py \
+            --tag "hypopg/v9.9.9-windows.1" \
+            --json
+
+          echo "=== AFTER (SAME STEP) ==="
+          date -u +"%Y-%m-%dT%H:%M:%S.%NZ"
+          sha256sum README.md README_ja.md
+          stat README.md README_ja.md
+          python3 - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("u", "scripts/update-readme-release.py")
+          mod = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          print("script ROOT:", mod.ROOT)
+          print("script DEFAULT_README_EN:", mod.DEFAULT_README_EN)
+          print("script DEFAULT_README_JA:", mod.DEFAULT_README_JA)
+          print("cwd:", Path.cwd().resolve())
+          PY
+          echo "--- git status --porcelain ---"
+          git status --porcelain
+          echo "--- git status --porcelain -z | od -tx1 -tc ---"
+          git status --porcelain -z | od -tx1 -tc
+          echo "--- git diff --stat ---"
+          git diff --stat
+
+      - name: Inspect in FOLLOWING step and compare broken vs fixed guard
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
           RELEASE_TAG: ${{ inputs.release_tag }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import os
-          import subprocess
-          import sys
-          from urllib.parse import quote
+          echo "=== FOLLOWING STEP ==="
+          echo "pwd=$(pwd)"
+          echo "GITHUB_WORKSPACE=${GITHUB_WORKSPACE}"
+          echo "HEAD=$(git rev-parse HEAD)"
+          git --version
+          python3 --version
+          bash --version | head -n 1
 
-          tag = os.environ["RELEASE_TAG"]
-          repo = os.environ["GITHUB_REPOSITORY"]
-          encoded = quote(tag, safe="")
-          proc = subprocess.run(
-              ["gh", "api", f"repos/{repo}/releases/tags/{encoded}"],
-              capture_output=True,
-              text=True,
-          )
-          if proc.returncode != 0:
-              print(
-                  f"No published GitHub Release found for tag {tag!r}: {proc.stderr.strip()}",
-                  file=sys.stderr,
-              )
-              raise SystemExit(1)
-          release = json.loads(proc.stdout)
-          if release.get("draft") or release.get("prerelease"):
-              print(
-                  f"Release {tag!r} is draft or prerelease; refusing to update README.",
-                  file=sys.stderr,
-              )
-              raise SystemExit(1)
-          PY
+          echo "=== GIT CONFIG & ATTRIBUTES ==="
+          for key in core.autocrlf core.eol core.fsmonitor core.untrackedcache core.fscache core.symlinks core.filemode core.quotepath index.version; do
+            val=$(git config --show-origin --get "$key" 2>&1 || echo "<unset>")
+            echo "$key = $val"
+          done
+          git check-attr --all README.md README_ja.md
 
-      - name: Update root README release cells
-        id: update
-        env:
-          PYTHONDONTWRITEBYTECODE: "1"
-          RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.release_tag }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 scripts/update-readme-release.py \
-            --tag "$RELEASE_TAG" \
-            --github-output "$GITHUB_OUTPUT" \
-            --json
+          echo "=== FILE STATE IN FOLLOWING STEP ==="
+          sha256sum README.md README_ja.md
+          stat README.md README_ja.md
+          echo "--- git status --porcelain ---"
+          git status --porcelain
+          echo "--- git diff --stat -- README.md README_ja.md ---"
+          git diff --stat -- README.md README_ja.md
 
-      - name: Verify only root README files were modified
-        if: steps.update.outputs.changed == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
+          echo "=== TEST 1: EXACT PRODUCTION PIPE + HEREDOC COMMAND ==="
+          set +e
           git status --porcelain -z | python3 - <<'PY'
           import sys
-
           raw = sys.stdin.buffer.read()
           entries = [entry for entry in raw.split(b"\0") if entry]
+          print(f"[BROKEN pipe+heredoc] len(raw)={len(raw)} raw={raw!r} entries={entries!r}")
+          if not entries:
+              print("[BROKEN pipe+heredoc] WOULD RAISE: Expected README changes, but working tree is clean.")
+          PY
+          echo "[BROKEN pipe+heredoc] PIPESTATUS=${PIPESTATUS[*]}"
+          set -e
+
+          echo "=== TEST 2: FIXED SUBPROCESS COMMAND ==="
+          python3 - <<'PY'
+          import subprocess
+          proc = subprocess.run(
+              ["git", "status", "--porcelain", "-z"],
+              check=True,
+              capture_output=True,
+          )
+          raw = proc.stdout
+          entries = [entry for entry in raw.split(b"\0") if entry]
           allowed = {b"README.md", b"README_ja.md"}
+          print(f"[FIXED subprocess] len(raw)={len(raw)} raw={raw!r} entries={entries!r}")
           if not entries:
               raise SystemExit("Expected README changes, but working tree is clean.")
           for entry in entries:
               path = entry[3:]
               if path not in allowed:
                   raise SystemExit(f"Unexpected modified or untracked path: {path!r}")
+          print("[FIXED subprocess] PASS: only allowed README files modified")
           PY
-          git diff --stat -- README.md README_ja.md
 
-      - name: Create or update README pull request
-        id: pr
-        if: steps.update.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EXT_NAME: ${{ steps.update.outputs.extension }}
-          RELEASE_VERSION: ${{ steps.update.outputs.version }}
-          RELEASE_TAG: ${{ steps.update.outputs.tag }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          branch="docs/readme-release/${EXT_NAME}"
-          title="docs(readme): update ${EXT_NAME} latest release to ${RELEASE_VERSION}"
-          release_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}"
-          body=$(cat <<EOF
-          Automated README update triggered by published central release \`${RELEASE_TAG}\`.
-
-          - Extension: \`${EXT_NAME}\`
-          - Latest release: [\`${RELEASE_VERSION}\`](${release_url})
-          - Scope: updates only the \`${EXT_NAME}\` "Latest release / 最新リリース" cell in \`README.md\` and \`README_ja.md\`.
-
-          > Note: \`main\` branch protection requires the \`resolver\` status check. Because PRs created with \`GITHUB_TOKEN\` do not automatically trigger \`pull_request\` workflows, close/reopen or update this PR branch if \`resolver\` has not started.
-          EOF
-          )
-
-          remote_exists=0
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            git fetch --no-tags origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
-            remote_exists=1
-          fi
-
-          existing_pr=$(gh pr list \
-            --repo "$GITHUB_REPOSITORY" \
-            --head "$branch" \
-            --base main \
-            --state open \
-            --json number \
-            --jq '.[0].number // ""')
-
-          if [ -n "$existing_pr" ] && [ "$remote_exists" = "1" ]; then
-            extra_files=$(git diff --name-only origin/main "refs/remotes/origin/${branch}" \
-              | grep -Ev '^(README\.md|README_ja\.md)$' || true)
-            if [ -z "$extra_files" ] \
-              && git merge-base --is-ancestor origin/main "refs/remotes/origin/${branch}" \
-              && git diff --quiet "refs/remotes/origin/${branch}" -- README.md README_ja.md; then
-              gh pr edit "$existing_pr" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
-              echo "pr_action=unchanged" >> "$GITHUB_OUTPUT"
-              echo "pr_number=${existing_pr}" >> "$GITHUB_OUTPUT"
-              echo "Open PR #${existing_pr} on ${branch} already matches ${RELEASE_TAG}."
-              exit 0
-            fi
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
-          git add -- README.md README_ja.md
-          git commit -m "$title"
-          git push --force-with-lease origin "HEAD:refs/heads/${branch}"
-
-          if [ -n "$existing_pr" ]; then
-            gh pr edit "$existing_pr" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
-            echo "pr_action=updated" >> "$GITHUB_OUTPUT"
-            echo "pr_number=${existing_pr}" >> "$GITHUB_OUTPUT"
-            echo "Updated existing PR #${existing_pr} for ${RELEASE_TAG}."
-          else
-            pr_url=$(gh pr create \
-              --repo "$GITHUB_REPOSITORY" \
-              --base main \
-              --head "$branch" \
-              --title "$title" \
-              --body "$body")
-            echo "pr_action=created" >> "$GITHUB_OUTPUT"
-            echo "pr_url=${pr_url}" >> "$GITHUB_OUTPUT"
-            echo "Created PR: ${pr_url}"
-          fi
-
-      - name: Summarize README update result
-        if: always()
-        env:
-          STATUS: ${{ steps.update.outputs.status }}
-          CHANGED: ${{ steps.update.outputs.changed }}
-          EXT_NAME: ${{ steps.update.outputs.extension }}
-          RELEASE_VERSION: ${{ steps.update.outputs.version }}
-          PR_ACTION: ${{ steps.pr.outputs.pr_action }}
-          PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
-          PR_URL: ${{ steps.pr.outputs.pr_url }}
-        shell: bash
-        run: |
-          {
-            echo "### Update README latest release"
-            echo "- status: \`${STATUS:-unknown}\`"
-            echo "- changed: \`${CHANGED:-false}\`"
-            if [ -n "$EXT_NAME" ]; then
-              echo "- extension: \`${EXT_NAME}\`"
-              echo "- version: \`${RELEASE_VERSION}\`"
-            fi
-            if [ -n "$PR_ACTION" ]; then
-              echo "- pull request: \`${PR_ACTION}\` ${PR_URL:-#${PR_NUMBER}}"
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "=== TEST 3: REAL TAG NO-OP CHECK ON CURRENT MAIN ==="
+          git checkout -- README.md README_ja.md
+          python3 scripts/update-readme-release.py \
+            --tag "$RELEASE_TAG" \
+            --json
+          echo "--- git status --porcelain after no-op ---"
+          git status --porcelain
