@@ -26,20 +26,78 @@ function Assert-PackagePath {
 }
 
 function Get-PackageItem {
-    param([string]$Root, [string]$Path)
+    param([string]$Root, [string]$Path, [switch]$AllowInRootSymlinks)
     Assert-PackagePath $Path
-    $current = Get-Item -LiteralPath $Root -Force -ErrorAction SilentlyContinue
-    if (!$current) { return }
-    if (!$current.PSIsContainer -or ($current.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    $rootInfo = Get-Item -LiteralPath $Root -Force -ErrorAction SilentlyContinue
+    if (!$rootInfo) { return }
+    if (!$rootInfo.PSIsContainer -or ($rootInfo.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         throw "Invalid package root '$Root'."
     }
-    foreach ($segment in $Path.Split('/')) {
+    $rootFull = $rootInfo.FullName.TrimEnd('\', '/')
+    $rootPrefix = $rootFull + [IO.Path]::DirectorySeparatorChar
+    $current = $rootInfo
+    $queue = [Collections.Generic.Queue[string]]::new()
+    foreach ($segment in $Path.Split('/')) { $queue.Enqueue($segment) }
+    $hops = 0
+    $targetRemaining = 0
+
+    while ($queue.Count -gt 0) {
         if (!$current.PSIsContainer) { throw "Non-directory parent in package path '$Path'." }
-        $current = Get-Item -LiteralPath (Join-Path $current.FullName $segment) -Force -ErrorAction SilentlyContinue
-        if (!$current) { return }
-        if ($current.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-            throw "Reparse point in package path '$Path' under '$Root'."
+        $segment = $queue.Dequeue()
+        $inTarget = $targetRemaining -gt 0
+        if ($inTarget) { $targetRemaining-- }
+        if ($segment -eq '.') { continue }
+        if ($segment -eq '..') {
+            $parentInfo = [IO.Directory]::GetParent($current.FullName)
+            if (!$parentInfo) {
+                throw "Reparse point in package path '$Path' escapes '$Root'."
+            }
+            $parentFull = $parentInfo.FullName.TrimEnd('\', '/')
+            if ($parentFull -ine $rootFull -and !$parentFull.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+                throw "Reparse point in package path '$Path' escapes '$Root'."
+            }
+            $current = Get-Item -LiteralPath $parentInfo.FullName -Force
+            continue
         }
+        $next = Get-Item -LiteralPath (Join-Path $current.FullName $segment) -Force -ErrorAction SilentlyContinue
+        if (!$next) {
+            if ($inTarget) { throw "Reparse point target missing in package path '$Path' under '$Root'." }
+            return
+        }
+        if ($next.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            if (!$AllowInRootSymlinks -or $next.LinkType -cne 'SymbolicLink') {
+                throw "Reparse point in package path '$Path' under '$Root'."
+            }
+            $hops++
+            if ($hops -gt 16) {
+                throw "Reparse point loop in package path '$Path' under '$Root'."
+            }
+            $target = $next.LinkTarget
+            if ([string]::IsNullOrWhiteSpace($target) -or [IO.Path]::IsPathRooted($target) -or
+                $target.StartsWith('\') -or $target.StartsWith('/') -or $target -match '^[A-Za-z]:') {
+                throw "Reparse point in package path '$Path' escapes '$Root'."
+            }
+            $targetSegments = @($target.Replace('\', '/').Split('/') | Where-Object { $_ -ne '' })
+            if (!$targetSegments.Count) {
+                throw "Reparse point in package path '$Path' under '$Root'."
+            }
+            $remaining = [Collections.Generic.List[string]]::new()
+            foreach ($ts in $targetSegments) {
+                if ($ts -ne '.' -and $ts -ne '..') {
+                    Assert-PackagePath $ts
+                }
+                $remaining.Add($ts)
+            }
+            while ($queue.Count -gt 0) { $remaining.Add($queue.Dequeue()) }
+            foreach ($r in $remaining) { $queue.Enqueue($r) }
+            $targetRemaining += $targetSegments.Count
+            continue
+        }
+        $current = $next
+    }
+    $finalFull = $current.FullName.TrimEnd('\', '/')
+    if ($finalFull -ine $rootFull -and !$finalFull.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Reparse point in package path '$Path' escapes '$Root'."
     }
     return $current
 }
@@ -204,6 +262,7 @@ function Resolve-WindowsPackage {
             throw "License document '$path' must use the verified source blob as UPSTREAM-README.md."
         }
         Assert-PackagePath $path -Glob:$glob
+        $allowSymlinks = $row.source -eq 'upstream'
         if ($glob) {
             if ($row.source -eq 'license' -or $row['optional'] -or $row.expectedCount -isnot [long] -or
                 $row.expectedCount -lt 1 -or $path.Split('/')[-1] -notmatch '[*?]' -or
@@ -212,48 +271,59 @@ function Resolve-WindowsPackage {
             }
             $segments = $path.Split('/')
             $parent = if ($segments.Count -eq 1) { Get-Item -LiteralPath $roots[$row.source] -Force -ErrorAction SilentlyContinue } else {
-                Get-PackageItem $roots[$row.source] ($segments[0..($segments.Count - 2)] -join '/')
+                Get-PackageItem $roots[$row.source] ($segments[0..($segments.Count - 2)] -join '/') -AllowInRootSymlinks:$allowSymlinks
             }
-            $matches = @()
+            $rawMatches = @()
             if ($parent) {
                 if (!$parent.PSIsContainer -or ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
                     throw "Invalid glob directory for '$path'."
                 }
-                $matches = @(Get-ChildItem -LiteralPath $parent.FullName -Force |
+                $rawMatches = @(Get-ChildItem -LiteralPath $parent.FullName -Force |
                     Where-Object Name -Like $segments[-1] | Sort-Object Name)
             }
-            if ($matches.Count -ne $row.expectedCount) {
-                throw "Expected $($row.expectedCount) matches for '$path', found $($matches.Count)."
+            if ($rawMatches.Count -ne $row.expectedCount) {
+                throw "Expected $($row.expectedCount) matches for '$path', found $($rawMatches.Count)."
             }
             if ($row.Contains('requiredMatches')) {
                 if ($row.requiredMatches -isnot [array]) { throw "requiredMatches for '$path' must be an array." }
                 foreach ($required in $row.requiredMatches) {
-                    if ($required -isnot [string] -or (Expand-PackageTokens $required $Tokens) -cnotin $matches.Name) {
+                    if ($required -isnot [string] -or (Expand-PackageTokens $required $Tokens) -cnotin $rawMatches.Name) {
                         throw "Required glob match '$required' was not found for '$path'."
                     }
                 }
             }
+            $matches = @(foreach ($entry in $rawMatches) {
+                $entryRelative = [IO.Path]::GetRelativePath($roots[$row.source], $entry.FullName).Replace('\', '/')
+                $resolved = if ($allowSymlinks -and ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                    Get-PackageItem $roots[$row.source] $entryRelative -AllowInRootSymlinks
+                } else { $entry }
+                @{ file = $resolved; name = $entry.Name; declaredRelative = $entryRelative }
+            })
         } else {
             if ($row.Contains('requiredMatches')) { throw "requiredMatches requires a counted glob." }
-            $matches = @(Get-PackageItem $roots[$row.source] $path)
+            $item = Get-PackageItem $roots[$row.source] $path -AllowInRootSymlinks:$allowSymlinks
+            $matches = if ($item) { @(@{ file = $item; name = $item.Name; declaredRelative = $path }) } else { @() }
             if (!$matches.Count -and !$row['optional']) { throw "Required package file missing: '$path'." }
         }
         if ($row.source -eq 'license' -and
             ($row['optional'] -or $row.targets.Count -ne 1 -or $row.targets[0] -cne 'zip' -or !$licenses.ContainsKey($path) -or $matchedLicenses.ContainsKey($path))) {
             throw "License '$path' must select one verified blob for ZIP placement."
         }
-        foreach ($file in $matches) {
+        foreach ($match in $matches) {
+            $file = $match.file
             if ($file -isnot [IO.FileInfo] -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
                 throw "Package source is not an ordinary file: '$($file.FullName)'."
             }
-            $destination = Expand-PackageTokens $row.destination ($Tokens + @{ fileName = $file.Name })
+            $destination = Expand-PackageTokens $row.destination ($Tokens + @{ fileName = $match.name })
             Assert-PackagePath $destination
             if ($destination -match '^PACKAGE-INFO\.(?:txt|json)(?:/|$)') { throw "Reserved package destination '$destination'." }
             $relative = [IO.Path]::GetRelativePath($roots[$row.source], $file.FullName).Replace('\', '/')
             if ($row.source -ne 'license') {
                 $isLicenseName = '(?:^|/)(?:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE)(?:[.\-_]|$)'
-                if ($relative -match $isLicenseName -or $destination -match $isLicenseName -or
-                    ($row.source -eq 'upstream' -and $relative -in $upstreamLicensePaths) -or
+                $declaredRelative = $match.declaredRelative
+                if ($relative -match $isLicenseName -or $declaredRelative -match $isLicenseName -or
+                    $destination -match $isLicenseName -or
+                    ($row.source -eq 'upstream' -and ($relative -in $upstreamLicensePaths -or $declaredRelative -in $upstreamLicensePaths)) -or
                     ($row.source -eq 'packaging' -and $licenses.ContainsKey($relative)) -or
                     ($generatedLicensePaths.ContainsKey($row.source) -and $relative -in $generatedLicensePaths[$row.source])) {
                     throw "License '$relative' must come from the verification stage."
