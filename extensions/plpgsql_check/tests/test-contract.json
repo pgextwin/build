@@ -42,7 +42,7 @@
     },
     {
       "id": "check-extension-version",
-      "description": "Verify CREATE EXTENSION plpgsql_check reports SQL version 2.11",
+      "description": "Verify CREATE EXTENSION plpgsql_check reports the declared packaging SQL version",
       "evidence": [
         "sql-result"
       ]

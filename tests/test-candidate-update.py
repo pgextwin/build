@@ -1397,6 +1397,297 @@ def exercise_upstream_expected_count_sync():
     assert pg_upgraded["packaging"]["perPostgresql"]["17"]["files"][0]["expectedCount"] == 4
 
 
+def _control_contents_response(path, text):
+    import base64
+    raw = text.encode("utf-8")
+    blob_sha = hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
+    return {
+        "path": path,
+        "encoding": "base64",
+        "size": len(raw),
+        "sha": blob_sha,
+        "content": base64.b64encode(raw).decode("ascii") + "\n",
+    }
+
+
+def exercise_upstream_sql_version_sync():
+    """Verify candidate apply() syncs packaging.sqlVersion from pinned upstream .control files."""
+    import contextlib
+    import io
+
+    # 1. Real plpgsql_check manifest: 2.11 -> 2.12 sync
+    plpgsql_ext = json.loads(
+        (ROOT / "extensions/plpgsql_check/extension.json").read_text(encoding="utf-8")
+    )
+    new_commit = "12c9e748218eac6c04a5dd57b4a6974826fbbf6d"
+    rec = {
+        "status": "candidate",
+        "extension": "plpgsql_check",
+        "repository": "okbob/plpgsql_check",
+        "updates": [{
+            "major": None,
+            "oldRef": plpgsql_ext["upstream"]["ref"],
+            "oldVersion": plpgsql_ext["upstream"]["version"],
+            "ref": "v2.12.1",
+            "version": "2.12.1",
+            "commit": new_commit,
+            "pinOnly": False,
+            "initialOnly": False,
+        }],
+    }
+    expected_url = (
+        f"https://api.github.com/repos/okbob/plpgsql_check/contents/"
+        f"plpgsql_check.control?ref={new_commit}"
+    )
+    control_212 = (
+        "# plpgsql_check extension\n"
+        "comment = 'extended check for plpgsql functions'\n"
+        "default_version = '2.12'\n"
+        "module_pathname = '$libdir/plpgsql_check'\n"
+        "relocatable = true\n"
+    )
+    stderr_buf = io.StringIO()
+    with contextlib.redirect_stderr(stderr_buf):
+        upgraded = c.apply(
+            plpgsql_ext,
+            rec,
+            fetch=lambda u: (
+                _control_contents_response("plpgsql_check.control", control_212)
+                if u == expected_url
+                else (_ for _ in ()).throw(WatchError("unexpected URL " + u))
+            ),
+        )
+    assert upgraded["packaging"]["sqlVersion"] == "2.12"
+    assert upgraded["packaging"]["files"][2]["path"] == "plpgsql_check--2.12.sql"
+    assert upgraded["packaging"]["files"][2]["destination"] == "share/extension/plpgsql_check--2.12.sql"
+    assert upgraded["packaging"]["files"][0] == plpgsql_ext["packaging"]["files"][0]
+    assert upgraded["packaging"]["files"][1] == plpgsql_ext["packaging"]["files"][1]
+    assert upgraded["packaging"]["files"][3] == plpgsql_ext["packaging"]["files"][3]
+    assert upgraded["packaging"]["files"][4] == plpgsql_ext["packaging"]["files"][4]
+    assert "SQL default_version: 2.12" in upgraded["packaging"]["packageInfo"]
+    assert "SQL default_version: 2.11" not in upgraded["packaging"]["packageInfo"]
+    assert "2.11 -> 2.12" in stderr_buf.getvalue()
+
+    # 2. Matching control default_version leaves packaging completely unchanged
+    control_211 = control_212.replace("'2.12'", "'2.11'")
+    stderr_buf = io.StringIO()
+    with contextlib.redirect_stderr(stderr_buf):
+        unchanged = c.apply(
+            plpgsql_ext,
+            rec,
+            fetch=lambda u: (
+                _control_contents_response("plpgsql_check.control", control_211)
+                if u == expected_url
+                else (_ for _ in ()).throw(WatchError("unexpected URL " + u))
+            ),
+        )
+    assert unchanged["packaging"] == plpgsql_ext["packaging"]
+    assert stderr_buf.getvalue() == ""
+
+    # 3. Verify all existing central manifests with sqlVersion remain unchanged when control matches
+    for manifest_path in sorted((ROOT / "extensions").glob("*/extension.json")):
+        ext_doc = json.loads(manifest_path.read_text(encoding="utf-8"))
+        pkg = ext_doc.get("packaging") or {}
+        per_pg_pkg = pkg.get("perPostgresql") or {}
+        has_sv = isinstance(pkg.get("sqlVersion"), str) or any(
+            isinstance(v, dict) and isinstance(v.get("sqlVersion"), str)
+            for v in per_pg_pkg.values()
+        )
+        if not has_sv:
+            continue
+        modified_doc = copy.deepcopy(ext_doc)
+        repo = ext_doc["upstream"]["repository"]
+        if "perPostgresql" in ext_doc["upstream"]:
+            updates = []
+            expected_responses = {}
+            for major, target in ext_doc["upstream"]["perPostgresql"].items():
+                sub = per_pg_pkg.get(major) or {}
+                sv = sub.get("sqlVersion")
+                if not sv:
+                    continue
+                sql_ext = sub.get("sqlExtensionName") or pkg.get("sqlExtensionName") or ext_doc["name"]
+                ctrl = f"{sql_ext}.control"
+                url = f"https://api.github.com/repos/{repo}/contents/{ctrl}?ref={target['commit'].lower()}"
+                expected_responses[url] = _control_contents_response(ctrl, f"default_version = '{sv}'\n")
+                updates.append({
+                    "major": int(major), "oldRef": target["ref"], "oldVersion": target["version"],
+                    "ref": target["ref"], "version": target["version"], "commit": target["commit"],
+                    "pinOnly": False, "initialOnly": False,
+                })
+            syn_rec = {"status": "candidate", "extension": ext_doc["name"], "repository": repo, "updates": updates}
+            c._sync_upstream_sql_version(
+                modified_doc, syn_rec,
+                lambda u, r=expected_responses: r[u] if u in r else (_ for _ in ()).throw(WatchError("unexpected " + u)),
+            )
+            assert modified_doc["packaging"] == ext_doc["packaging"], f"unexpected change for {ext_doc['name']}"
+        else:
+            sv = pkg["sqlVersion"]
+            sql_ext = pkg.get("sqlExtensionName") or ext_doc["name"]
+            ctrl = f"{sql_ext}.control"
+            commit = ext_doc["upstream"]["commit"].lower()
+            url = f"https://api.github.com/repos/{repo}/contents/{ctrl}?ref={commit}"
+            syn_rec = {
+                "status": "candidate", "extension": ext_doc["name"], "repository": repo,
+                "updates": [{
+                    "major": None, "oldRef": ext_doc["upstream"]["ref"], "oldVersion": ext_doc["upstream"]["version"],
+                    "ref": ext_doc["upstream"]["ref"], "version": ext_doc["upstream"]["version"],
+                    "commit": commit, "pinOnly": False, "initialOnly": False,
+                }],
+            }
+            stderr_buf = io.StringIO()
+            with contextlib.redirect_stderr(stderr_buf):
+                c._sync_upstream_sql_version(
+                    modified_doc, syn_rec,
+                    lambda u, expected=url, cpath=ctrl, ver=sv: (
+                        _control_contents_response(cpath, f"default_version = '{ver}'\n")
+                        if u == expected
+                        else (_ for _ in ()).throw(WatchError("unexpected " + u))
+                    ),
+                )
+            assert modified_doc["packaging"] == ext_doc["packaging"], f"unexpected change for {ext_doc['name']}"
+
+    # 4. Graceful skip (non-fatal) with stderr logging when control is unreadable or lacks valid default_version
+    for label, fetch_fn in (
+        ("unreadable-404", lambda u: (_ for _ in ()).throw(WatchError("HTTP 404"))),
+        ("missing-default-version", lambda u: _control_contents_response("plpgsql_check.control", "comment = 'x'\n")),
+        ("duplicate-default-version", lambda u: _control_contents_response(
+            "plpgsql_check.control", "default_version = '2.12'\ndefault_version = '2.13'\n"
+        )),
+        ("template-default-version", lambda u: _control_contents_response(
+            "plpgsql_check.control", "default_version = '@EXTVERSION@'\n"
+        )),
+    ):
+        stderr_buf = io.StringIO()
+        with contextlib.redirect_stderr(stderr_buf):
+            skipped = c.apply(plpgsql_ext, rec, fetch=fetch_fn)
+        assert skipped["packaging"] == plpgsql_ext["packaging"], label
+        assert "sqlVersion sync skipped" in stderr_buf.getvalue(), label
+
+    # 5. buildOutput control (pg_repack) is skipped without fetching upstream
+    repack_ext = json.loads((ROOT / "extensions/pg_repack/extension.json").read_text(encoding="utf-8"))
+    repack_rec = {
+        "status": "candidate", "extension": "pg_repack",
+        "repository": repack_ext["upstream"]["repository"],
+        "updates": [{
+            "major": None, "oldRef": repack_ext["upstream"]["ref"],
+            "oldVersion": repack_ext["upstream"]["version"],
+            "ref": "ver_1.5.4", "version": "1.5.4", "commit": "a" * 40,
+            "pinOnly": False, "initialOnly": False,
+        }],
+    }
+    stderr_buf = io.StringIO()
+    with contextlib.redirect_stderr(stderr_buf):
+        repack_out = c.apply(
+            repack_ext, repack_rec,
+            fetch=lambda u: (_ for _ in ()).throw(AssertionError("should not fetch buildOutput control: " + u)),
+        )
+    assert repack_out["packaging"] == repack_ext["packaging"]
+    assert "sqlVersion sync skipped" in stderr_buf.getvalue()
+
+    # 6. Upgrade scripts (--from--to.sql) are not corrupted when sqlVersion bumps (pldebugger)
+    pldbg_ext = json.loads((ROOT / "extensions/pldebugger/extension.json").read_text(encoding="utf-8"))
+    pldbg_commit = "b" * 40
+    pldbg_rec = {
+        "status": "candidate", "extension": "pldebugger",
+        "repository": pldbg_ext["upstream"]["repository"],
+        "updates": [{
+            "major": None, "oldRef": pldbg_ext["upstream"]["ref"],
+            "oldVersion": pldbg_ext["upstream"]["version"],
+            "ref": "v1.12", "version": "1.12", "commit": pldbg_commit,
+            "pinOnly": False, "initialOnly": False,
+        }],
+    }
+    pldbg_url = f"https://api.github.com/repos/{pldbg_ext['upstream']['repository']}/contents/pldbgapi.control?ref={pldbg_commit}"
+    stderr_buf = io.StringIO()
+    with contextlib.redirect_stderr(stderr_buf):
+        pldbg_out = c.apply(
+            pldbg_ext, pldbg_rec,
+            fetch=lambda u: _control_contents_response("pldbgapi.control", "default_version = '1.3'\n")
+            if u == pldbg_url else (_ for _ in ()).throw(WatchError("unexpected " + u)),
+        )
+    assert pldbg_out["packaging"]["sqlVersion"] == "1.3"
+    assert "SQL default_version: 1.3" in pldbg_out["packaging"]["packageInfo"]
+    assert any(r["path"] == "pldbgapi--1.1--1.2.sql" for r in pldbg_out["packaging"]["files"])
+
+    # 7. buildOutput install SQL filename syncs too (pg_variables)
+    pgvar_ext = json.loads((ROOT / "extensions/pg_variables/extension.json").read_text(encoding="utf-8"))
+    pgvar_commit = "c" * 40
+    pgvar_rec = {
+        "status": "candidate", "extension": "pg_variables",
+        "repository": pgvar_ext["upstream"]["repository"],
+        "updates": [{
+            "major": None, "oldRef": pgvar_ext["upstream"]["ref"],
+            "oldVersion": pgvar_ext["upstream"]["version"],
+            "ref": "v1.3.0", "version": "1.3.0", "commit": pgvar_commit,
+            "pinOnly": False, "initialOnly": False,
+        }],
+    }
+    pgvar_url = f"https://api.github.com/repos/{pgvar_ext['upstream']['repository']}/contents/pg_variables.control?ref={pgvar_commit}"
+    stderr_buf = io.StringIO()
+    with contextlib.redirect_stderr(stderr_buf):
+        pgvar_out = c.apply(
+            pgvar_ext, pgvar_rec,
+            fetch=lambda u: _control_contents_response("pg_variables.control", "default_version = '1.3'\n")
+            if u == pgvar_url else (_ for _ in ()).throw(WatchError("unexpected " + u)),
+        )
+    assert pgvar_out["packaging"]["sqlVersion"] == "1.3"
+    assert pgvar_out["packaging"]["files"][2]["path"] == "pg_variables--1.3.sql"
+    assert pgvar_out["packaging"]["files"][2]["destination"] == "share/extension/pg_variables--1.3.sql"
+
+    # 8. perPostgresql sqlVersion sync updates only the updated major
+    pgaudit_ext = json.loads((ROOT / "extensions/pgaudit/extension.json").read_text(encoding="utf-8"))
+    pg17_commit = "d" * 40
+    pgaudit_rec = {
+        "status": "candidate", "extension": "pgaudit",
+        "repository": pgaudit_ext["upstream"]["repository"],
+        "updates": [{
+            "major": 17,
+            "oldRef": pgaudit_ext["upstream"]["perPostgresql"]["17"]["ref"],
+            "oldVersion": pgaudit_ext["upstream"]["perPostgresql"]["17"]["version"],
+            "ref": "17.3", "version": "17.3", "commit": pg17_commit,
+            "pinOnly": False, "initialOnly": False,
+        }],
+    }
+    pgaudit_ctrl_url = f"https://api.github.com/repos/pgaudit/pgaudit/contents/pgaudit.control?ref={pg17_commit}"
+    pgaudit_tree_url = f"https://api.github.com/repos/pgaudit/pgaudit/git/trees/{pg17_commit}"
+    stderr_buf = io.StringIO()
+    with contextlib.redirect_stderr(stderr_buf):
+        pgaudit_out = c.apply(
+            pgaudit_ext, pgaudit_rec,
+            fetch=lambda u: (
+                _control_contents_response("pgaudit.control", "default_version = '17.3'\n")
+                if u == pgaudit_ctrl_url else
+                {"sha": pg17_commit, "truncated": False, "tree": [
+                    {"path": f"pgaudit--17.{i}.sql", "mode": "100644", "type": "blob", "sha": "e" * 40}
+                    for i in range(4)
+                ]} if u == pgaudit_tree_url else
+                (_ for _ in ()).throw(WatchError("unexpected " + u))
+            ),
+        )
+    assert pgaudit_out["packaging"]["perPostgresql"]["17"]["sqlVersion"] == "17.3"
+    assert pgaudit_out["packaging"]["perPostgresql"]["17"]["files"][0]["expectedCount"] == 4
+    assert pgaudit_out["packaging"]["perPostgresql"]["16"]["sqlVersion"] == pgaudit_ext["packaging"]["perPostgresql"]["16"]["sqlVersion"]
+
+    # 9. pinOnly candidates do not fetch upstream control or alter sqlVersion
+    unpinned = copy.deepcopy(plpgsql_ext)
+    unpinned["upstream"].pop("commit")
+    pin_rec = {
+        "status": "candidate", "extension": "plpgsql_check",
+        "repository": "okbob/plpgsql_check",
+        "updates": [{
+            "major": None, "oldRef": unpinned["upstream"]["ref"],
+            "oldVersion": unpinned["upstream"]["version"],
+            "ref": unpinned["upstream"]["ref"], "version": unpinned["upstream"]["version"],
+            "commit": "f" * 40, "pinOnly": True, "initialOnly": False,
+        }],
+    }
+    pinned = c.apply(
+        unpinned, pin_rec,
+        fetch=lambda u: (_ for _ in ()).throw(AssertionError("pinOnly must not fetch control: " + u)),
+    )
+    assert pinned["packaging"] == plpgsql_ext["packaging"]
+
+
 def main():
     for mode in ("WATCH", "OFF"):
         record=c.suppressed(EXT,mode)
@@ -1494,6 +1785,7 @@ def main():
     exercise_central_enforcement_diff(reuse=True)
     exercise_central_enforcement_diff(reuse=False)
     exercise_upstream_expected_count_sync()
+    exercise_upstream_sql_version_sync()
     print("Step 19/20 candidate and proposer-safety fixture tests passed")
 
 if __name__=="__main__":main()

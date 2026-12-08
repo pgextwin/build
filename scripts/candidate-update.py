@@ -15,6 +15,7 @@ import sys
 from urllib.parse import quote
 
 import candidate_branch
+import github_contents
 import local_auth_central
 from update_watch_lib import (
     WatchError, detect_extension_update, github_get_json, load_watch, natural_key,
@@ -22,6 +23,8 @@ from update_watch_lib import (
 )
 
 HEX_SHA = re.compile(r"^[0-9a-fA-F]{40}$")
+SQL_VERSION_RE = re.compile(r"^[A-Za-z0-9_.+]+(?:-[A-Za-z0-9_.+]+)*\Z")
+CONTROL_DEFAULT_VERSION_RE = re.compile(r"^\s*default_version\s*=\s*'([^']+)'", re.MULTILINE)
 MARKER_PREFIX = "pgextwin-candidate:v1"
 DEFAULT_LOCAL_WRITER = ("github-actions[bot]", 41898282)
 FIRST_RELEASE = frozenset({"pgextwin/pgtap", "pgextwin/pg_variables", "pgextwin/pg_store_plans"})
@@ -233,6 +236,190 @@ def _packaging_glob_regex(pattern):
     return re.compile("".join(parts), re.IGNORECASE)
 
 
+def _replace_sql_version_file_path(value, old_sql_version, new_sql_version):
+    if not isinstance(value, str):
+        return value
+    suffix = f"--{old_sql_version}.sql"
+    if not value.endswith(suffix):
+        return value
+    prefix, sep, basename = value.rpartition("/")
+    stem = basename[:-len(suffix)]
+    if not stem or "--" in stem:
+        return value
+    return f"{prefix}{sep}{stem}--{new_sql_version}.sql"
+
+
+def _replace_package_info_sql_version(lines, old_sql_version, new_sql_version):
+    if not isinstance(lines, list):
+        return
+    pattern = re.compile(
+        r"^(SQL\s+default_version:\s+)" + re.escape(old_sql_version) + r"(\s*)\Z"
+    )
+    for idx, line in enumerate(lines):
+        if isinstance(line, str):
+            lines[idx] = pattern.sub(
+                lambda m: m.group(1) + new_sql_version + m.group(2),
+                line,
+            )
+
+
+def _find_control_row(rows, sql_ext_name):
+    expected_dest = f"share/extension/{sql_ext_name}.control"
+    fallback = None
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        path = row.get("path")
+        if not isinstance(path, str) or any(ch in path for ch in "*?"):
+            continue
+        if row.get("destination") == expected_dest:
+            return row
+        if fallback is None and path.endswith(".control"):
+            fallback = row
+    return fallback
+
+
+def _sync_upstream_sql_version(modified, record, fetch):
+    """Sync packaging.sqlVersion (and matching SQL paths/packageInfo) from pinned upstream .control."""
+    packaging = modified.get("packaging")
+    if not isinstance(packaging, dict):
+        return
+    active_updates = [
+        update for update in record["updates"]
+        if update.get("pinOnly") is not True and update.get("initialOnly") is not True
+    ]
+    if not active_updates:
+        return
+    upstream = modified["upstream"]
+    repo = upstream["repository"]
+    per_major = "perPostgresql" in upstream
+    architecture = (modified.get("windows") or {}).get("architecture", "x64")
+
+    def sync_scope(scope, target, search_rows, file_rows, *, major=None, update_package_info=False):
+        old_sql_version = scope.get("sqlVersion")
+        if not isinstance(old_sql_version, str) or not old_sql_version or "{" in old_sql_version:
+            return
+        label = modified["name"] if major is None else f"{modified['name']} (PG {major})"
+        commit = target.get("commit")
+        if not isinstance(commit, str) or not HEX_SHA.fullmatch(commit):
+            print(
+                f"sqlVersion sync skipped for {label}: missing pinned upstream commit SHA",
+                file=sys.stderr,
+            )
+            return
+        sql_ext_name = (
+            scope.get("sqlExtensionName")
+            or packaging.get("sqlExtensionName")
+            or modified["name"]
+        )
+        tokens = {
+            "extensionName": modified["name"],
+            "architecture": architecture,
+            "upstreamRepository": repo,
+            "upstreamRef": target["ref"],
+            "upstreamVersion": str(target["version"]),
+            "version": str(target["version"]),
+            "upstreamCommit": commit,
+        }
+        if major is not None:
+            tokens["pgMajor"] = str(major)
+        control_row = _find_control_row(search_rows, sql_ext_name)
+        if control_row is not None:
+            if control_row.get("source") != "upstream":
+                print(
+                    f"sqlVersion sync skipped for {label}: control file {control_row.get('path')!r} "
+                    f"uses source {control_row.get('source')!r} instead of 'upstream'",
+                    file=sys.stderr,
+                )
+                return
+            try:
+                control_path = _expand_package_tokens(control_row.get("path"), tokens)
+            except WatchError as exc:
+                print(
+                    f"sqlVersion sync skipped for {label}: invalid control path ({exc})",
+                    file=sys.stderr,
+                )
+                return
+        else:
+            control_path = f"{sql_ext_name}.control"
+        if any(seg in ("", ".", "..") for seg in control_path.split("/")):
+            print(
+                f"sqlVersion sync skipped for {label}: invalid control path {control_path!r}",
+                file=sys.stderr,
+            )
+            return
+        url = f"https://api.github.com/repos/{repo}/contents/{quote(control_path, safe='/')}?ref={commit.lower()}"
+        try:
+            obj = fetch(url)
+            raw = github_contents.decode_file(obj, control_path)
+            control_text = raw.decode("utf-8")
+        except (WatchError, ValueError, TypeError, OSError, UnicodeDecodeError) as exc:
+            print(
+                f"sqlVersion sync skipped for {label}: could not read upstream control "
+                f"{control_path!r} ({exc})",
+                file=sys.stderr,
+            )
+            return
+        matches = CONTROL_DEFAULT_VERSION_RE.findall(control_text)
+        if len(matches) != 1 or not SQL_VERSION_RE.fullmatch(matches[0]):
+            print(
+                f"sqlVersion sync skipped for {label}: upstream control {control_path!r} "
+                f"does not declare a single valid literal default_version",
+                file=sys.stderr,
+            )
+            return
+        new_sql_version = matches[0]
+        if new_sql_version == old_sql_version:
+            return
+        scope["sqlVersion"] = new_sql_version
+        if isinstance(file_rows, list):
+            for row in file_rows:
+                if (not isinstance(row, dict)
+                        or row.get("source") in ("license", "licenseDocument")
+                        or "expectedCount" in row):
+                    continue
+                if "path" in row:
+                    row["path"] = _replace_sql_version_file_path(
+                        row["path"], old_sql_version, new_sql_version
+                    )
+                if "destination" in row:
+                    row["destination"] = _replace_sql_version_file_path(
+                        row["destination"], old_sql_version, new_sql_version
+                    )
+        if update_package_info:
+            _replace_package_info_sql_version(
+                packaging.get("packageInfo"), old_sql_version, new_sql_version
+            )
+        print(
+            f"Synced packaging.sqlVersion for {label}: "
+            f"{old_sql_version} -> {new_sql_version} (from {control_path})",
+            file=sys.stderr,
+        )
+
+    if not per_major:
+        rows = packaging.get("files") if isinstance(packaging.get("files"), list) else []
+        sync_scope(packaging, upstream, rows, rows, update_package_info=True)
+        return
+
+    updated_majors = sorted({str(update["major"]) for update in active_updates}, key=int)
+    per_pg_pkg = packaging.get("perPostgresql")
+    uniform_rows = packaging.get("files") if isinstance(packaging.get("files"), list) else []
+    if isinstance(per_pg_pkg, dict):
+        for major in updated_majors:
+            sub = per_pg_pkg.get(major)
+            if not isinstance(sub, dict):
+                continue
+            sub_rows = sub.get("files") if isinstance(sub.get("files"), list) else []
+            sync_scope(
+                sub,
+                upstream["perPostgresql"][major],
+                sub_rows + uniform_rows,
+                sub_rows,
+                major=major,
+                update_package_info=False,
+            )
+
+
 def _sync_upstream_expected_counts(modified, record, fetch):
     """Recompute packaging expectedCount for source=='upstream' globs from pinned upstream trees."""
     packaging = modified.get("packaging")
@@ -380,6 +567,7 @@ def apply(extension, record, pin_remaining=False, fetch=api):
             if existing and existing.lower() != pinned:
                 raise WatchError("existing PostgreSQL series tag moved")
             target["commit"] = pinned
+    _sync_upstream_sql_version(modified, record, fetch)
     _sync_upstream_expected_counts(modified, record, fetch)
     return modified
 

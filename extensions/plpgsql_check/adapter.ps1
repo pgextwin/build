@@ -11,8 +11,9 @@
     then python -m mesonbuild.mesonmain compile).
 
     The export surface is a checked-in audit, not a scan of whatever the
-    source happens to declare: the adapter reads the 23 SQL-callable C
-    functions listed in this file, cross-checks each one against the
+    source happens to declare: the adapter selects the audited SQL-callable C
+    function list for the declared pin (23 for v2.11.3, 25 for v2.12.1),
+    cross-checks each one against the
     PG_FUNCTION_INFO_V1() declarations in src/*.c and against the install
     SQL, and audits the hook callbacks registered by _PG_init. It fails on
     any missing, duplicate, unapproved or newly discovered declaration.
@@ -32,7 +33,8 @@
     The built plpgsql_check.dll is copied to the build output directory
     for packaging. The control file and the install SQL are shipped from
     the pinned upstream checkout by the packaging step, not by this
-    adapter; this adapter only verifies that they report SQL version 2.11.
+    adapter; this adapter only verifies that they report the pinned SQL
+    version (2.11 for v2.11.3, 2.12 for v2.12.1).
 #>
 [CmdletBinding()]
 param(
@@ -54,19 +56,19 @@ $ErrorActionPreference = 'Stop'
 
 $script:PinnedName = 'plpgsql_check'
 $script:PinnedUpstreamRepository = 'okbob/plpgsql_check'
-$script:PinnedUpstreamRef = 'v2.11.1'
-$script:PinnedUpstreamVersion = '2.11.1'
-$script:PinnedUpstreamCommit = '08fe12edb7a2ea4de15a43722729948414fce136'
+$script:PinnedUpstreamRef = 'v2.11.3'
+$script:PinnedUpstreamVersion = '2.11.3'
+$script:PinnedUpstreamCommit = 'e4ac8784f36d9a5730dc014d75e222130c3e2441'
 $script:PinnedSqlVersion = '2.11'
 $script:MesonVersion = '1.8.3'
 $script:NinjaVersion = '1.11.1.4'
 
-# Export audit for the two exact approved pins: v2.11.1 / 08fe12edb7a2ea4de15a43722729948414fce136
-# and v2.11.3 / e4ac8784f36d9a5730dc014d75e222130c3e2441.
+# Export audit for the current main pin: v2.11.3 / e4ac8784f36d9a5730dc014d75e222130c3e2441
+# (SQL default_version 2.11, plpgsql_check--2.11.sql).
 # Regenerated for v2.11.3 from all 20 src/*.c files and the install SQL:
-# 23 declarations, 23 unique, all 23 referenced in SQL, identical audited set.
+# 23 declarations, 23 unique, all 23 referenced in SQL.
 # Do not carry this list forward to another pin without regenerating and reviewing it.
-$script:AuditedFunctions = @(
+$script:AuditedFunctionsV2113 = @(
     'plpgsql_check_function',
     'plpgsql_check_function_name',
     'plpgsql_check_function_tb',
@@ -92,10 +94,47 @@ $script:AuditedFunctions = @(
     'plpgsql_show_dependency_tb_name'
 )
 
-# Exported function-pointer callbacks registered by _PG_init for this exact
-# v2.11.3 pin. PostgreSQL 15+ requires both profiler shmem hooks to be
-# reachable outside the DLL. Keep this list in sync with the audited
-# assignments in src/plpgsql_check.c.
+# Export audit for the next approved pin: v2.12.1 / 12c9e748218eac6c04a5dd57b4a6974826fbbf6d
+# (SQL default_version 2.12, plpgsql_check--2.12.sql).
+# Regenerated for v2.12.1 from all 20 src/*.c files and plpgsql_check--2.12.sql:
+# 25 declarations, 25 unique, all 25 referenced in SQL
+# (+2 in src/tablefunc.c: plpgsql_profiler_function_branches_tb,
+# plpgsql_profiler_function_branches_tb_name).
+# Do not carry this list forward to another pin without regenerating and reviewing it.
+$script:AuditedFunctionsV2121 = @(
+    'plpgsql_check_function',
+    'plpgsql_check_function_name',
+    'plpgsql_check_function_tb',
+    'plpgsql_check_function_tb_name',
+    'plpgsql_check_pragma',
+    'plpgsql_check_profiler_ctrl',
+    'plpgsql_check_tracer_ctrl',
+    'plpgsql_coverage_branches',
+    'plpgsql_coverage_branches_name',
+    'plpgsql_coverage_statements',
+    'plpgsql_coverage_statements_name',
+    'plpgsql_make_pragma',
+    'plpgsql_profiler_function_branches_tb',
+    'plpgsql_profiler_function_branches_tb_name',
+    'plpgsql_profiler_function_statements_tb',
+    'plpgsql_profiler_function_statements_tb_name',
+    'plpgsql_profiler_function_tb',
+    'plpgsql_profiler_function_tb_name',
+    'plpgsql_profiler_functions_all_tb',
+    'plpgsql_profiler_install_fake_queryid_hook',
+    'plpgsql_profiler_remove_fake_queryid_hook',
+    'plpgsql_profiler_reset',
+    'plpgsql_profiler_reset_all',
+    'plpgsql_show_dependency_tb',
+    'plpgsql_show_dependency_tb_name'
+)
+
+$script:AuditedFunctions = $script:AuditedFunctionsV2113
+
+# Exported function-pointer callbacks registered by _PG_init for the exact
+# audited v2.11.3 and v2.12.1 pins. PostgreSQL 15+ requires both profiler
+# shmem hooks to be reachable outside the DLL. Keep this list in sync with
+# the audited assignments in src/plpgsql_check.c.
 $script:AuditedHookCallbacks = @(
     'plpgsql_check_profiler_shmem_request',
     'plpgsql_check_profiler_shmem_startup'
@@ -146,14 +185,17 @@ function Confirm-PinnedExtensionIdentity {
         Fail "Upstream repository '$($Declaration.upstream.repository)' does not match the pinned repository '$script:PinnedUpstreamRepository'."
     }
     # Select the next audited pin only as an exact ref/version/commit tuple.
-    # Keep the current main pin usable until the genuine manifest-only candidate
+    # Keep the current main pin (v2.11.3 / SQL 2.11 / 23 functions) usable until
+    # the genuine manifest-only candidate (v2.12.1 / SQL 2.12 / 25 functions)
     # is regenerated on a protected main containing this housing change.
-    if ($Declaration.upstream.ref -ceq 'v2.11.3' -and
-        $Declaration.upstream.version -ceq '2.11.3' -and
-        $Declaration.upstream.commit -ceq 'e4ac8784f36d9a5730dc014d75e222130c3e2441') {
-        $script:PinnedUpstreamRef = 'v2.11.3'
-        $script:PinnedUpstreamVersion = '2.11.3'
-        $script:PinnedUpstreamCommit = 'e4ac8784f36d9a5730dc014d75e222130c3e2441'
+    if ($Declaration.upstream.ref -ceq 'v2.12.1' -and
+        $Declaration.upstream.version -ceq '2.12.1' -and
+        $Declaration.upstream.commit -ceq '12c9e748218eac6c04a5dd57b4a6974826fbbf6d') {
+        $script:PinnedUpstreamRef = 'v2.12.1'
+        $script:PinnedUpstreamVersion = '2.12.1'
+        $script:PinnedUpstreamCommit = '12c9e748218eac6c04a5dd57b4a6974826fbbf6d'
+        $script:PinnedSqlVersion = '2.12'
+        $script:AuditedFunctions = $script:AuditedFunctionsV2121
     }
     if ($Declaration.upstream.ref -ne $script:PinnedUpstreamRef) {
         Fail "Upstream ref '$($Declaration.upstream.ref)' does not match the pinned ref '$script:PinnedUpstreamRef'."
@@ -478,11 +520,12 @@ if (-not (Test-Path -LiteralPath $controlPath -PathType Leaf)) {
     Fail "Upstream control file was not found at '$controlPath'."
 }
 $control = Get-Content -LiteralPath $controlPath -Raw -Encoding utf8
-if ($control -notmatch "(?m)^\s*default_version\s*=\s*'2\.11'\s*$") {
-    Fail "Upstream control file does not report default_version = '2.11'."
+$expectedControlPattern = "(?m)^\s*default_version\s*=\s*'" + [regex]::Escape($script:PinnedSqlVersion) + "'\s*$"
+if ($control -notmatch $expectedControlPattern) {
+    Fail "Upstream control file does not report default_version = '$($script:PinnedSqlVersion)'."
 }
 
-$sqlPath = Join-Path -Path $UpstreamDir -ChildPath 'plpgsql_check--2.11.sql'
+$sqlPath = Join-Path -Path $UpstreamDir -ChildPath ("plpgsql_check--$($script:PinnedSqlVersion).sql")
 if (-not (Test-Path -LiteralPath $sqlPath -PathType Leaf)) {
     Fail "Upstream install SQL was not found at '$sqlPath'."
 }
