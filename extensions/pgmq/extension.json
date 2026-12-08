@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "name": "pgmq",
+  "upstream": {
+    "repository": "pgmq/pgmq",
+    "ref": "v1.13.2",
+    "version": "1.13.2",
+    "commit": "51468f6ba2afeb4a4a9a67e9a532f37b590a0929"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "upstream",
+        "path": "pgmq-extension/pgmq.control",
+        "destination": "share/extension/pgmq.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pgmq-extension/sql/pgmq.sql",
+        "destination": "share/extension/pgmq--{version}.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pgmq-extension/sql/pgmq--*--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 76
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pgmq Windows package",
+      "====================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pgmq version:        {version}",
+      "SQL default_version: {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            not-applicable",
+      "License:             PostgreSQL License; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pgmq source.",
+      "pgmq is a pure SQL/PLpgSQL extension and does not require a native DLL or preloading.",
+      "Install pg_partman separately if you need partitioned queues (pgmq.create_partitioned)."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

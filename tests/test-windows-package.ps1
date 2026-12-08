@@ -63,6 +63,16 @@ function Invoke-ContractCase {
             $info = [IO.File]::ReadAllText((Join-Path $stage 'PACKAGE-INFO.txt'))
             if ($info -match '[\r\n]$') { throw 'Unexpected terminal newline in PACKAGE-INFO.txt.' }
         }
+        if ($Name -in @('upstream-in-root-symlink', 'upstream-in-root-subdir-parent-symlink')) {
+            $stagedReadme = Get-Item -LiteralPath (Join-Path $stage 'UPSTREAM-README.md') -Force
+            if ($stagedReadme.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw 'Staged symlink target must be copied as an ordinary file.'
+            }
+            $targetReadme = Join-Path $upstream 'docs/README.md'
+            if ((Get-FileHash -LiteralPath $stagedReadme.FullName).Hash -cne (Get-FileHash -LiteralPath $targetReadme).Hash) {
+                throw 'Staged symlink content differs from the in-root target file.'
+            }
+        }
 
         $oldRoot = Join-Path $caseDir 'pg-old'
         $oldShare = Join-Path $oldRoot 'share/extension'
@@ -237,6 +247,48 @@ try {
             $type = if ($IsWindows) { 'Junction' } else { 'SymbolicLink' }
             New-Item -ItemType $type -Path $link -Target $outside | Out-Null
             $map.files[0].path = 'link/example.control'
+        } 'Reparse point'
+        Invoke-ContractCase upstream-in-root-symlink {
+            [void][IO.Directory]::CreateDirectory((Join-Path $upstream 'docs'))
+            Set-Content -LiteralPath (Join-Path $upstream 'docs/README.md') -Value 'real upstream readme'
+            [void][IO.File]::CreateSymbolicLink((Join-Path $upstream 'README.md'), (Join-Path 'docs' 'README.md'))
+        }
+        Invoke-ContractCase upstream-in-root-subdir-parent-symlink {
+            [void][IO.Directory]::CreateDirectory((Join-Path $upstream 'docs'))
+            [void][IO.Directory]::CreateDirectory((Join-Path $upstream 'sub'))
+            Set-Content -LiteralPath (Join-Path $upstream 'docs/README.md') -Value 'real upstream readme via parent'
+            [void][IO.File]::CreateSymbolicLink((Join-Path $upstream 'sub/README.md'), (Join-Path '..' (Join-Path 'docs' 'README.md')))
+            $map.files[2].path = 'sub/README.md'
+        }
+        Invoke-ContractCase upstream-symlink-escapes-root {
+            $outside = Join-Path $caseDir 'outside'
+            [void][IO.Directory]::CreateDirectory($outside)
+            Set-Content -LiteralPath (Join-Path $outside 'secret.md') -Value 'outside secret'
+            [void][IO.File]::CreateSymbolicLink((Join-Path $upstream 'README.md'), (Join-Path '..' (Join-Path 'outside' 'secret.md')))
+        } 'Reparse point'
+        Invoke-ContractCase upstream-symlink-absolute-target {
+            $outside = Join-Path $caseDir 'outside'
+            [void][IO.Directory]::CreateDirectory($outside)
+            $secret = Join-Path $outside 'secret.md'
+            Set-Content -LiteralPath $secret -Value 'outside secret'
+            [void][IO.File]::CreateSymbolicLink((Join-Path $upstream 'README.md'), $secret)
+        } 'Reparse point'
+        Invoke-ContractCase upstream-symlink-loop {
+            [void][IO.File]::CreateSymbolicLink((Join-Path $upstream 'a.md'), 'b.md')
+            [void][IO.File]::CreateSymbolicLink((Join-Path $upstream 'b.md'), 'a.md')
+            $map.files[2].path = 'a.md'
+        } 'Reparse point'
+        Invoke-ContractCase upstream-symlink-dangling {
+            [void][IO.File]::CreateSymbolicLink((Join-Path $upstream 'README.md'), (Join-Path 'docs' 'missing.md'))
+        } 'Reparse point'
+        Invoke-ContractCase upstream-symlink-license-bypass {
+            [IO.File]::WriteAllBytes((Join-Path $upstream 'LICENSE'), [byte[]]@(65, 10, 66))
+            [void][IO.File]::CreateSymbolicLink((Join-Path $upstream 'README.md'), 'LICENSE')
+        } 'must come from the verification stage'
+        Invoke-ContractCase packaging-symlink-rejected {
+            Set-Content -LiteralPath (Join-Path $caseDir 'real.md') -Value 'packaging doc'
+            [void][IO.File]::CreateSymbolicLink((Join-Path $caseDir 'linked.md'), 'real.md')
+            $map.files += @{ source = 'packaging'; path = 'linked.md'; destination = 'EXTRA.md'; targets = @('zip') }
         } 'Reparse point'
         Invoke-ContractCase collision {
             $map.files += @{ source = 'upstream'; path = 'example.control'; destination = 'SHARE/extension/EXAMPLE.control'; targets = @('zip') }
