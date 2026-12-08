@@ -44,7 +44,7 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
     def test_all_27_fleet_extensions_exist_and_match_in_live_readmes(self):
         known = updater.load_known_extensions(FLEET)
         self.assertEqual(len(known), 27)
-        unpublished = frozenset({"pg_textsearch"})
+        unpublished = frozenset()
         en_text = README_EN.read_text(encoding="utf-8")
         ja_text = README_JA.read_text(encoding="utf-8")
         for ext in sorted(known):
@@ -69,7 +69,7 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
             ("hypopg", "v1.4.7-windows.1"),
             ("pg_bigm", "v1.2-20261208-windows.2"),
             ("odbc_fdw", "v0.5.2.3-windows.2"),
-            ("pg_textsearch", "v1.6.1-windows.1"),
+            ("pg_textsearch", "v1.6.2-windows.1"),
             ("pgaudit", "v19.1-windows.1"),
             ("wal2json", "v2.8-windows.10"),
         ]
