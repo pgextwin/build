@@ -13,7 +13,7 @@ on:
         description: Exact source-specific pilot (no other external source)
         required: true
         type: choice
-        options: [pg_trickle, hypopg, portalcorp_pgvector]
+        options: [pg_trickle, hypopg, portalcorp_pgvector, pglogical]
       operation:
         description: Immutable original provider ZIP to user local disk ONLY
         required: true
@@ -35,7 +35,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       github.actor == 'ShutenOishi' &&
       github.run_attempt == 1 &&
-      (inputs.extension == 'pg_trickle' || inputs.extension == 'hypopg' || inputs.extension == 'portalcorp_pgvector') &&
+      (inputs.extension == 'pg_trickle' || inputs.extension == 'hypopg' || inputs.extension == 'portalcorp_pgvector' || inputs.extension == 'pglogical') &&
       inputs.operation == 'ORIGINAL_PROVIDER_GET_ONLY'
     environment: external-direct-provider-publisher
     runs-on: ubuntu-latest
@@ -74,6 +74,7 @@ jobs:
           ORIGINAL_ZIP: ${{ runner.temp }}/original-pg-trickle.zip
           ORIGINAL_BATCH_DIR: ${{ runner.temp }}/original-hypopg
           ORIGINAL_PORTALCORP_ZIP: ${{ runner.temp }}/original-portalcorp-pg16.zip
+          ORIGINAL_PGLOGICAL_DIR: ${{ runner.temp }}/original-pglogical
           EXTENSION: ${{ inputs.extension }}
           OUTPUT_FILE: ${{ runner.temp }}/external-get-admission.json
         shell: bash
@@ -83,12 +84,14 @@ jobs:
             python3 scripts/external-direct-get-hypopg-issuer.py
           elif [ "$EXTENSION" = "portalcorp_pgvector" ]; then
             python3 scripts/external-direct-get-portalcorp-issuer.py
+          elif [ "$EXTENSION" = "pglogical" ]; then
+            python3 scripts/external-direct-get-pglogical-issuer.py
           else
             python3 scripts/external-direct-get-issuer.py
           fi
           echo "source=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           rm -f "$ORIGINAL_ZIP" "$ORIGINAL_PORTALCORP_ZIP"
-          rm -f "$RUNNER_TEMP"/original-hypopg/*.zip
+          rm -f "$RUNNER_TEMP"/original-hypopg/*.zip "$RUNNER_TEMP"/original-pglogical/*.zip
       - name: Sign only the source-specific, direct-only ephemeral admission
         id: attest
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -197,6 +200,27 @@ jobs:
               assert r["assetName"]=="hypopg-1.4.1-pg"+r["pgMajor"]+"-x64.zip"
               assert r["approvedOperation"]=="ORIGINAL_PROVIDER_GET_ONLY"
               assert r["downloadAuthorized"] is True and r["mirrorAuthorized"] is False
+          elif len(d["records"])==4:
+            pins={
+              "15":(541766450,176749,"ff60107d6adef9a5b61dc2b78214f8ac9831a8df8f230a9cd9c90e7f7d3ebef2"),
+              "16":(541766449,176275,"be599b6d3171cbb4d12d26bab51f909cb179af3ad7b4b6768c5fb89f4dec1157"),
+              "17":(541766446,176170,"3cba8b233db52835ca62586d337132c816c42237151716e57dfa28a860633d7b"),
+              "18":(541766448,176460,"1f69a4528b506a1bda01b8171f83d44268bbefe08b0adab49e00788c26d52eb3"),
+            }
+            assert [r["pgMajor"] for r in d["records"]]==["15","16","17","18"]
+            for r in d["records"]:
+              aid,size,sha=pins[r["pgMajor"]]
+              name="pglogical-2.4.8-pg"+r["pgMajor"]+"-w1-x64.zip"
+              assert r["extension"]=="pglogical" and r["sourceRepo"]=="semihkiroglu/pglogical-windows"
+              assert r["repositoryId"]==1324318750 and r["releaseId"]==381578857
+              assert r["releaseTag"]=="2.4.8-w1" and r["assetId"]==aid and r["originalBytes"]==size
+              assert r["originalSha256"]==sha and r["assetName"]==name
+              assert r["originalProviderUrl"]=="https://github.com/semihkiroglu/pglogical-windows/releases/download/2.4.8-w1/"+name
+              assert r["licenseUrl"]=="https://github.com/semihkiroglu/pglogical-windows/blob/2.4.8-w1/LICENSE"
+              assert "https://github.com/2ndQuadrant/pglogical/blob/REL2_4_8/COPYRIGHT" in r["noticeTreatment"]
+              assert "https://github.com/semihkiroglu/pglogical-windows/blob/2.4.8-w1/THIRD_PARTY_NOTICES.md" in r["noticeTreatment"]
+              assert r["approvedOperation"]=="ORIGINAL_PROVIDER_GET_ONLY"
+              assert r["downloadAuthorized"] is True and r["mirrorAuthorized"] is False
           else:
             raise ValueError("unsupported exact signed cohort")
           PY
@@ -251,6 +275,8 @@ jobs:
             hypopg) python3 tests/test-external-direct-get-hypopg-cohort.py &&
                     python3 scripts/external-direct-get-hypopg-pin-pr.py ;;
             portalcorp_pgvector) python3 scripts/external-direct-get-portalcorp-pin-pr.py ;;
+            pglogical) python3 tests/test-external-direct-get-pglogical-cohort.py &&
+                       python3 scripts/external-direct-get-pglogical-pin-pr.py ;;
             *) exit 1 ;;
           esac
           echo 'PUBLIC_PIN_PR_PROPOSED; PROTECTED_MERGE_AND_POSTMERGE_STILL_REQUIRED; ORIGINAL_ZIP_NOT_STORED'

@@ -107,7 +107,8 @@ class Tests(unittest.TestCase):
 
     def test_secondary_pin_scripts_use_local_scoped_token_helper(self):
         for name in ("external-direct-get-hypopg-pin-pr.py",
-                     "external-direct-get-portalcorp-pin-pr.py"):
+                     "external-direct-get-portalcorp-pin-pr.py",
+                     "external-direct-get-pglogical-pin-pr.py"):
             source = (ROOT / "scripts" / name).read_text(encoding="utf-8")
             with self.subTest(script=name):
                 self.assertNotIn("old.APP_MODULE", source)

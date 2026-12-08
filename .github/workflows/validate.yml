@@ -93,6 +93,9 @@ jobs:
       - name: Reject wrong portalcorp PG16 original ZIP binding and GET escalation (OFFLINE)
         run: python tests/test-external-direct-get-portalcorp-cohort.py
 
+      - name: Reject wrong pglogical PG15-18 original ZIP, producer Sigstore and GET escalation (OFFLINE)
+        run: python tests/test-external-direct-get-pglogical-cohort.py
+
 
       - name: Install schema validator
         run: python -m pip install --disable-pip-version-check "jsonschema>=4,<5"
