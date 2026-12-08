@@ -431,6 +431,83 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
                         self.assertNotIn("github.event.", run_cmd)
                         self.assertNotIn("inputs.", run_cmd)
 
+    def test_workflow_change_scope_guard_executes_against_git_tree(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML is required to parse workflow YAML")
+
+        data = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+        steps = data["jobs"]["update-readme"]["steps"]
+        guard_steps = [
+            step for step in steps if step.get("name") == "Verify only root README files were modified"
+        ]
+        self.assertEqual(len(guard_steps), 1)
+        guard_run = guard_steps[0]["run"]
+        # Regression check: never combine a pipe with a stdin heredoc for python3 -
+        self.assertNotIn("| python3 - <<", guard_run)
+
+        def run_guard(repo_dir: Path) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                ["bash", "--noprofile", "--norc", "-c", guard_run],
+                cwd=repo_dir,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        with TemporaryDirectory() as tmpdir:
+            repo = Path(tmpdir)
+            for cmd in (
+                ["git", "init", "-q"],
+                ["git", "config", "user.name", "Test User"],
+                ["git", "config", "user.email", "test@example.invalid"],
+            ):
+                subprocess.run(cmd, cwd=repo, check=True)
+            (repo / "README.md").write_text("en v1\n", encoding="utf-8")
+            (repo / "README_ja.md").write_text("ja v1\n", encoding="utf-8")
+            (repo / "other.txt").write_text("keep\n", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=repo, check=True)
+
+            # 1. Clean working tree must fail closed.
+            clean = run_guard(repo)
+            self.assertNotEqual(clean.returncode, 0)
+            self.assertIn("working tree is clean", clean.stderr)
+
+            # 2. Modifying both root READMEs must pass.
+            (repo / "README.md").write_text("en v2\n", encoding="utf-8")
+            (repo / "README_ja.md").write_text("ja v2\n", encoding="utf-8")
+            both = run_guard(repo)
+            self.assertEqual(both.returncode, 0, both.stderr)
+            self.assertIn("README.md", both.stdout)
+            self.assertIn("README_ja.md", both.stdout)
+
+            # 3. Single-file drift repair (only README_ja.md modified) must pass.
+            subprocess.run(["git", "checkout", "--", "README.md"], cwd=repo, check=True)
+            single = run_guard(repo)
+            self.assertEqual(single.returncode, 0, single.stderr)
+
+            # 4. Any unexpected untracked file must fail closed.
+            (repo / "stray.txt").write_text("nope\n", encoding="utf-8")
+            untracked = run_guard(repo)
+            self.assertNotEqual(untracked.returncode, 0)
+            self.assertIn("Unexpected git status entry", untracked.stderr)
+            (repo / "stray.txt").unlink()
+
+            # 5. Any unexpected tracked modification must fail closed.
+            (repo / "other.txt").write_text("tampered\n", encoding="utf-8")
+            other = run_guard(repo)
+            self.assertNotEqual(other.returncode, 0)
+            self.assertIn("Unexpected git status entry", other.stderr)
+            subprocess.run(["git", "checkout", "--", "other.txt"], cwd=repo, check=True)
+
+            # 6. Deleting an allowed README must fail closed.
+            (repo / "README.md").unlink()
+            deleted = run_guard(repo)
+            self.assertNotEqual(deleted.returncode, 0)
+            self.assertIn("Unexpected git status entry", deleted.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

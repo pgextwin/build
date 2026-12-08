@@ -115,18 +115,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git status --porcelain -z | python3 - <<'PY'
-          import sys
+          python3 - <<'PY'
+          import subprocess
 
-          raw = sys.stdin.buffer.read()
+          raw = subprocess.run(
+              ["git", "status", "--porcelain", "-z", "--untracked-files=all"],
+              check=True,
+              capture_output=True,
+          ).stdout
           entries = [entry for entry in raw.split(b"\0") if entry]
           allowed = {b"README.md", b"README_ja.md"}
           if not entries:
               raise SystemExit("Expected README changes, but working tree is clean.")
           for entry in entries:
+              status = entry[:2]
               path = entry[3:]
-              if path not in allowed:
-                  raise SystemExit(f"Unexpected modified or untracked path: {path!r}")
+              if status != b" M" or entry[2:3] != b" " or path not in allowed:
+                  raise SystemExit(f"Unexpected git status entry: {entry!r}")
           PY
           git diff --stat -- README.md README_ja.md
 
