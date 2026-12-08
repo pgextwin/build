@@ -302,7 +302,7 @@ function Resolve-WindowsPackage {
         } else {
             if ($row.Contains('requiredMatches')) { throw "requiredMatches requires a counted glob." }
             $item = Get-PackageItem $roots[$row.source] $path -AllowInRootSymlinks:$allowSymlinks
-            $matches = if ($item) { @(@{ file = $item; name = $item.Name; declaredRelative = $path }) } else { @() }
+            $matches = @(if ($item) { @{ file = $item; name = $item.Name; declaredRelative = $path } })
             if (!$matches.Count -and !$row['optional']) { throw "Required package file missing: '$path'." }
         }
         if ($row.source -eq 'license' -and
