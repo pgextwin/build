@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "pgmq",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "queue-send-read-vt-archive-delete",
+      "description": "Creates pgmq, creates a standard queue, verifies send/read with headers, visibility timeout hiding, set_vt, archive, send_batch, pop, delete, metrics, and drop_queue.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "unlogged-queue-and-topic-routing",
+      "description": "Verifies unlogged queue creation and purge_queue as well as topic routing via bind_topic, send_topic, read, and unbind_topic.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

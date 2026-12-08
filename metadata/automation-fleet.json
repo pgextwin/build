@@ -245,6 +245,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "Central publication enabled"
+    },
+    {
+      "repository": "pgextwin/pgmq",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pgmq 1.13.2 own-build registration for PG15 through PG19 with the exact upstream PostgreSQL License (unarmed; central publication pending arming)."
     }
   ]
 }

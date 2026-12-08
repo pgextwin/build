@@ -28,6 +28,7 @@
     "pg_variables",
     "pg_wait_sampling",
     "pgaudit",
+    "pgmq",
     "pgtap",
     "pldebugger",
     "plpgsql_check",

@@ -25,6 +25,7 @@
     "pldebugger",
     "pg_partman",
     "odbc_fdw",
-    "pg_textsearch"
+    "pg_textsearch",
+    "pgmq"
   ]
 }
