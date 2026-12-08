@@ -24,6 +24,7 @@
     "pgtap",
     "pldebugger",
     "pg_partman",
-    "odbc_fdw"
+    "odbc_fdw",
+    "pg_textsearch"
   ]
 }

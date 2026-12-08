@@ -236,6 +236,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "Central publication enabled"
+    },
+    {
+      "repository": "pgextwin/pg_textsearch",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_textsearch 1.6.1 own-build registration for PG17 through PG19 with the exact upstream PostgreSQL License (unarmed; central publication pending arming)."
     }
   ]
 }

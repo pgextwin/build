@@ -41,29 +41,35 @@ def copy_readmes(tmp: Path) -> tuple[Path, Path]:
 
 
 class UpdateReadmeReleaseTests(unittest.TestCase):
-    def test_all_26_fleet_extensions_exist_and_match_in_live_readmes(self):
+    def test_all_27_fleet_extensions_exist_and_match_in_live_readmes(self):
         known = updater.load_known_extensions(FLEET)
-        self.assertEqual(len(known), 26)
+        self.assertEqual(len(known), 27)
+        unpublished = frozenset({"pg_textsearch"})
         en_text = README_EN.read_text(encoding="utf-8")
         ja_text = README_JA.read_text(encoding="utf-8")
         for ext in sorted(known):
             with self.subTest(extension=ext):
+                is_unpublished = ext in unpublished
                 en_cell, en_disp, en_url = updater.extract_release_cell(
-                    en_text, ext, path_label="README.md"
+                    en_text, ext, path_label="README.md", allow_unpublished=is_unpublished
                 )
                 ja_cell, ja_disp, ja_url = updater.extract_release_cell(
-                    ja_text, ext, path_label="README_ja.md"
+                    ja_text, ext, path_label="README_ja.md", allow_unpublished=is_unpublished
                 )
                 self.assertEqual(en_cell, ja_cell)
                 self.assertEqual(en_disp, en_url)
                 self.assertEqual(ja_disp, ja_url)
-                self.assertIsNotNone(updater.parse_release_tag(f"{ext}/{en_disp}", known))
+                if is_unpublished:
+                    self.assertEqual(en_cell, updater.UNPUBLISHED_CELL)
+                else:
+                    self.assertIsNotNone(updater.parse_release_tag(f"{ext}/{en_disp}", known))
 
     def test_updates_only_target_cell_in_both_readmes(self):
         cases = [
             ("hypopg", "v1.4.7-windows.1"),
             ("pg_bigm", "v1.2-20261208-windows.2"),
             ("odbc_fdw", "v0.5.2.3-windows.2"),
+            ("pg_textsearch", "v1.6.1-windows.1"),
             ("pgaudit", "v19.1-windows.1"),
             ("wal2json", "v2.8-windows.10"),
         ]

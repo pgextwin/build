@@ -26,7 +26,8 @@
     "pgextwin/pg_wait_sampling",
     "pgextwin/pg_failover_slots",
     "pgextwin/pg_squeeze",
-    "pgextwin/odbc_fdw"
+    "pgextwin/odbc_fdw",
+    "pgextwin/pg_textsearch"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }
