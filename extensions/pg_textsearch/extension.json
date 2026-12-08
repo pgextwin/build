@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_textsearch",
+  "upstream": {
+    "repository": "timescale/pg_textsearch",
+    "ref": "v1.6.1",
+    "version": "1.6.1",
+    "commit": "857aa8e74cee744a7893a19d67281517011c64f8"
+  },
+  "postgresql": {
+    "majors": [
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_textsearch.dll",
+        "destination": "lib/pg_textsearch.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_textsearch.control",
+        "destination": "share/extension/pg_textsearch.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pg_textsearch--{version}.sql",
+        "destination": "share/extension/pg_textsearch--{version}.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pg_textsearch--*--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 24
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/NOTICE",
+        "destination": "NOTICE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pg_textsearch Windows x64 (unofficial pgextwin package)",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Supported PostgreSQL majors: 17, 18, 19 (PostgreSQL 15-16 are not supported upstream)",
+      "Architecture: {architecture}",
+      "Compiler: MSVC x64",
+      "License: PostgreSQL License; see LICENSE and NOTICE",
+      "Install by copying lib/pg_textsearch.dll and share/extension files to the respective PostgreSQL directories.",
+      "Add pg_textsearch to shared_preload_libraries in postgresql.conf, restart PostgreSQL, then run CREATE EXTENSION pg_textsearch.",
+      "This is not an official Tiger Data / Timescale release."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE",
+        "upstreamPath": "NOTICE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

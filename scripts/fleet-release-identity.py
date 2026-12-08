@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure, fail-closed release identity for the 26 pgextwin Windows extensions.
+"""Pure, fail-closed release identity for the 27 pgextwin Windows extensions.
 
 Not a publisher. This module does NOT authorize, create, or modify Releases.
 The manual main-only gate must separately establish reviewed SHA-pinned sources,
@@ -38,6 +38,7 @@ UPSTREAMS = {
     "pg_failover_slots": "EnterpriseDB/pg_failover_slots",
     "pg_squeeze": "Cybertec-PostgreSQL/pg_squeeze",
     "odbc_fdw": "CartoDB/odbc_fdw",
+    "pg_textsearch": "timescale/pg_textsearch",
 }
 TAG_NAME = re.compile(r"^v[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\.[1-9][0-9]*$")
 VERSION = re.compile(r"^[0-9]+(?:\.[0-9]+){1,3}$")
