@@ -6,7 +6,7 @@ pgextwin provides **unofficial Windows x64 binaries** for PostgreSQL extensions.
 
 ## Find and download
 
-Browse the [pgextwin catalog](https://pgextwin.github.io/catalog/en/) to find the **26 extensions** in the project, their published versions, PostgreSQL compatibility, and download links. Inclusion in the project does not mean a new upstream version has already been published.
+Browse the [pgextwin catalog](https://pgextwin.github.io/catalog/en/) to find the **27 extensions** in the project, their published versions, PostgreSQL compatibility, and download links. Inclusion in the project does not mean a new upstream version has already been published.
 
 The latest pgextwin native packages and release notes are published on the [central build Releases page](https://github.com/pgextwin/build/releases), with extension-qualified tags. The archived individual extension repositories retain historical releases. Use the catalog to find the correct package for your version and PostgreSQL major.
 
