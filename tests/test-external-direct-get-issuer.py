@@ -100,7 +100,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(set(doc["on"]), {"workflow_dispatch"})
         # E3 PR4 (J05 retirement): qualified_cohort is no longer dispatchable.
         self.assertEqual(doc["on"]["workflow_dispatch"]["inputs"]["extension"]["options"],
-                         ["pg_trickle", "hypopg", "portalcorp_pgvector"])
+                         ["pg_trickle", "hypopg", "portalcorp_pgvector", "pglogical"])
         jobs = doc["jobs"]
         self.assertEqual(set(jobs),
                          {"issue-and-attest", "independent-verify", "propose-public-pin-pr"})

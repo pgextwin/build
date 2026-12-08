@@ -60,7 +60,9 @@ def gh_get(route):
             route in ("repos/pgextwin/catalog", "repos/trickle-labs/pg-trickle",
                       "repos/HypoPG/hypopg", "repos/portalcorp/pgvector_compiled",
                       "repos/laurenz/oracle_fdw", "repos/andreiramani/pgvector_pgsql_windows",
-                      "repos/portalcorp/pgvector_compiled/git/ref/tags/v0.16.105"),
+                      "repos/portalcorp/pgvector_compiled/git/ref/tags/v0.16.105",
+                      "repos/semihkiroglu/pglogical-windows",
+                      "repos/semihkiroglu/pglogical-windows/git/ref/tags/2.4.8-w1"),
             "nonallowlisted GitHub read")
     result = subprocess.run(["gh", "api", "--method", "GET", route],
                             capture_output=True, check=False, timeout=60)
@@ -69,7 +71,8 @@ def gh_get(route):
     return json.loads(result.stdout, object_pairs_hook=no_duplicates)
 
 def validate_original_owner_run(env, event, build_branch, run, expected_extension="pg_trickle"):
-    require(expected_extension in ("pg_trickle", "hypopg", "portalcorp_pgvector"), "unreviewed dispatch cohort")
+    require(expected_extension in ("pg_trickle", "hypopg", "portalcorp_pgvector", "pglogical"),
+            "unreviewed dispatch cohort")
     """A real owner workflow_dispatch is not equivalent to a Chat flag."""
     expected = {
         "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": BUILD,
@@ -249,7 +252,8 @@ def make_manifest(*, build_sha, runid, catalog_sha, row, proof, now):
 
 # Fixed, nonsecret stage labels only; never log exceptions or API response bodies.
 DENIAL_STAGES = frozenset({
-    "EVENT", "OWNER_RUN", "CATALOG_PROVIDER", "ORIGINAL_ZIP",
+    "EVENT", "OWNER_RUN", "CATALOG_PROVIDER", "CATALOG_PROVIDER_ORIGINAL",
+    "ORIGINAL_ZIP", "PRODUCER_SIGSTORE",
     "APP_MODULE", "APP_SCOPE", "SOURCE_RECHECK", "MANIFEST", "OUTPUT_CREATE",
 })
 

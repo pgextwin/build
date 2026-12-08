@@ -85,6 +85,19 @@ case "$extension" in
       '15 164673166 23123 d23ea9ba7d064ee08e431b12ade50bed4b19a725b5f4df1e088e79e4af8d08ec' \
       '16 164673171 22997 7afd7cda50050829787d4e901fc8292cf1eb2bc5ad59c996a92e414a1bead1f7')
     ;;
+  pglogical)
+    mkdir "$RUNNER_TEMP/original-pglogical"
+    while read -r pg asset size sha; do
+      get_exact \
+        "https://github.com/semihkiroglu/pglogical-windows/releases/download/2.4.8-w1/pglogical-2.4.8-pg$pg-w1-x64.zip" \
+        "$RUNNER_TEMP/original-pglogical/pglogical-2.4.8-pg$pg-w1-x64.zip" "$size" "$sha" \
+        "pglogical PG$pg asset=$asset"
+    done < <(printf '%s\n' \
+      '15 541766450 176749 ff60107d6adef9a5b61dc2b78214f8ac9831a8df8f230a9cd9c90e7f7d3ebef2' \
+      '16 541766449 176275 be599b6d3171cbb4d12d26bab51f909cb179af3ad7b4b6768c5fb89f4dec1157' \
+      '17 541766446 176170 3cba8b233db52835ca62586d337132c816c42237151716e57dfa28a860633d7b' \
+      '18 541766448 176460 1f69a4528b506a1bda01b8171f83d44268bbefe08b0adab49e00788c26d52eb3')
+    ;;
   *)
     echo 'Unknown reviewed original provider; fail-closed' >&2
     exit 1
