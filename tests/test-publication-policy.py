@@ -17,7 +17,7 @@ CANDIDATE = "candidate-build.json"
 RELEASE = "release-promotion.json"
 OWNER = "owner-source-publication.json"
 REPO = "pgextwin/orafce"
-NO_OWNER_SOURCE = {"pgextwin/pg_store_plans", "pgextwin/pg_variables", "pgextwin/pg_textsearch", "pgextwin/pgmq"}
+NO_OWNER_SOURCE = {"pgextwin/pg_store_plans", "pgextwin/pg_variables", "pgextwin/pg_textsearch", "pgextwin/pgmq", "pgextwin/system_stats"}
 
 
 class PublicationPolicyTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class PublicationPolicyTests(unittest.TestCase):
         central_release = json.loads((ROOT / "metadata" / RELEASE).read_text("utf-8"))
         central_owner = json.loads((ROOT / "metadata" / OWNER).read_text("utf-8"))
         repositories = {entry["repository"] for entry in fleet["entries"]}
-        self.assertEqual(len(repositories), 28)
+        self.assertEqual(len(repositories), 29)
         self.assertTrue(NO_OWNER_SOURCE <= repositories)
         self.assertEqual(len(repositories - NO_OWNER_SOURCE), 24)
         release = {"schemaVersion": 1, "enabled": True, "releasePolicy": "automatic-signed-schedule"}
