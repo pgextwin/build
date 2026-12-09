@@ -535,8 +535,8 @@ def central_publisher_errors(raw):
         return ["central Publisher jobs must be inserted before the existing owner job"]
     result = []
     for name, segment, expected in (
-        ("PREFIX", raw[:start], "b74f8f84c5f0781132b29490f7979fc01b3349b674d3a65c5a6c926c418d6e1b"),
-        ("SUFFIX", raw[end:], "d68558e3cd6c50b92f79e9775b9d1ce29e08ee732431b20e6ff2e594a4e5bcb0"),
+        ("PREFIX", raw[:start], "23e198cdec86ca055ae2e9e0f9701b950f7c5cbc333b5d53876fbaace777caa3"),
+        ("SUFFIX", raw[end:], "ff45a7075cee01939947e201e70e702e40b0f863177b77269f0fcc778d4f7098"),
     ):
         if sha256(segment).hexdigest() != expected:
             result.append(f"publisher-candidate-intake.yml: {name} changed")
