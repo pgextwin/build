@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure, fail-closed release identity for the 32 pgextwin Windows extensions.
+"""Pure, fail-closed release identity for the 33 pgextwin Windows extensions.
 
 Not a publisher. This module does NOT authorize, create, or modify Releases.
 The manual main-only gate must separately establish reviewed SHA-pinned sources,
@@ -44,6 +44,7 @@ UPSTREAMS = {
     "h3": "zachasme/h3-pg",
     "duckdb_fdw": "alitrack/duckdb_fdw",
     "powa": "powa-team/powa-archivist",
+    "index_advisor": "supabase/index_advisor",
 }
 TAG_NAME = re.compile(r"^v[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\.[1-9][0-9]*$")
 VERSION = re.compile(r"^[0-9]+(?:\.[0-9]+){1,3}$")

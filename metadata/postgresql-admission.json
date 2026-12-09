@@ -36,6 +36,7 @@
     "system_stats",
     "h3",
     "duckdb_fdw",
-    "powa"
+    "powa",
+    "index_advisor"
   ]
 }

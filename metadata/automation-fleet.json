@@ -290,6 +290,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "powa 5.3.0 own-build registration for PG15 through PG19 pinned at REL_5_3_0 (commit 1b30dc3a839eec10336f87f4251add7d80836f9b) with the exact upstream PostgreSQL License LICENSE.md (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/index_advisor",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "index_advisor 0.2.1 own-build registration for PG15 through PG19 pinned at v0.2.1 (commit b41d1f5f42f8909091edd6752d1f5006d6535db3) with the exact upstream PostgreSQL License LICENSE (unarmed; central publication pending arming)."
     }
   ]
 }

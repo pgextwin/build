@@ -44,6 +44,7 @@ SOURCES = {
     "h3": ("04227cb62a7338eb2a655fff875b125de2f043f4", "4.2.3", "v4.2.3-windows.1"),
     "duckdb_fdw": ("v2.0.2", "2.0.2", "v2.0.2-windows.1"),
     "powa": ("REL_5_3_0", "5.3.0", "v5.3.0-windows.1"),
+    "index_advisor": ("v0.2.1", "0.2.1", "v0.2.1-windows.1"),
 }
 PER_MAJOR = {
     "pgaudit": {
@@ -74,7 +75,7 @@ def manifest(name):
 
 class IdentityTests(unittest.TestCase):
     def test_every_fleet_member_has_an_exact_tag_and_fifteen_assets(self):
-        self.assertEqual(len(lib.UPSTREAMS),32)
+        self.assertEqual(len(lib.UPSTREAMS),33)
         self.assertEqual(set(lib.UPSTREAMS),set(SOURCES)|set(PER_MAJOR))
         for name in lib.UPSTREAMS:
             with self.subTest(extension=name):
@@ -133,6 +134,10 @@ class IdentityTests(unittest.TestCase):
         powa = manifest("powa")
         powa["postgresql"]["majors"] = [15, 16, 17, 18, 19]
         self.assertEqual(lib.maintained_majors(powa, data, today), [15, 16, 17, 18, 19])
+
+        index_advisor = manifest("index_advisor")
+        index_advisor["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(index_advisor, data, today), [15, 16, 17, 18, 19])
 
         ext = manifest("hypopg")
         ext["postgresql"] = {"minMajor": 14, "maxMajor": 19}
