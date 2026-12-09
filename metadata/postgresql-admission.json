@@ -41,6 +41,7 @@
     "rum",
     "http",
     "credcheck",
-    "roaringbitmap"
+    "roaringbitmap",
+    "pg_tle"
   ]
 }
