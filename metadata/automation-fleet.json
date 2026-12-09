@@ -317,6 +317,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "http (pgsql-http) 1.7.2 own-build registration for PG15 through PG19 pinned at v1.7.2 (commit ee52345b5929f63a3871685f85974f34b5fa8508) with the exact upstream MIT License LICENSE.md and pinned static libcurl 8.24.0 (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/credcheck",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "credcheck 6.0 (SQL 6.0.0) own-build registration for PG15 through PG19 pinned at v6.0 (commit ac9127dfe0892579a42bd2255638f9948074a151) with the exact upstream PostgreSQL License LICENSE and minimal Win32 MSVC/file-mapping compatibility patch (unarmed; central publication pending arming)."
     }
   ]
 }

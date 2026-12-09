@@ -14,6 +14,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 
 | 拡張機能 | README | 最新リリース | 概要 |
 | --- | --- | --- | --- |
+| `credcheck` | [README](extensions/credcheck/README_ja.md) | — | ユーザー名・パスワードポリシー強制、パスワード再利用履歴、認証失敗追跡、任意のログイン履歴を提供する拡張機能（`HexaCluster/credcheck`、`shared_preload_libraries = 'credcheck'` が必要）。 |
 | `duckdb_fdw` | [README](extensions/duckdb_fdw/README_ja.md) | — | DuckDB へアクセスする PostgreSQL 外部データラッパー（`alitrack/duckdb_fdw`、ピン留めした DuckDB `v2.0.1` ランタイムを同梱）。 |
 | `h3` | [README](extensions/h3/README_ja.md) | — | Uber H3 六角形階層空間インデックスの PostgreSQL バインディング（`zachasme/h3-pg`、`h3` のみ・`h3_postgis` 対象外）。 |
 | `http` | [README](extensions/http/README_ja.md) | — | SQL 内から Web ページや API へアクセスできる PostgreSQL 向け HTTP クライアント拡張機能（`pramsey/pgsql-http`、Windows Schannel TLS 対応 `libcurl` を静的リンク）。 |

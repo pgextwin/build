@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "name": "credcheck",
+  "upstream": {
+    "repository": "HexaCluster/credcheck",
+    "ref": "v6.0",
+    "version": "6.0",
+    "commit": "ac9127dfe0892579a42bd2255638f9948074a151"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "credcheck.dll",
+        "destination": "lib/credcheck.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "credcheck.control",
+        "destination": "share/extension/credcheck.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/credcheck--6.0.0.sql",
+        "destination": "share/extension/credcheck--6.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/credcheck--*--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 26,
+        "requiredMatches": [
+          "credcheck--0.1.0--0.1.1.sql",
+          "credcheck--5.1.0--6.0.0.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "6.0.0",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "credcheck Windows package",
+      "=========================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "credcheck version:   {version}",
+      "SQL default_version: 6.0.0",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64 (cracklib disabled; Win32 file-mapping persistence patch)",
+      "License:             PostgreSQL; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official HexaCluster/credcheck source.",
+      "Requires shared_preload_libraries = 'credcheck' (and server restart) for credential hooks, password history, authentication failure tracking, and optional credcheck.lastlog, then run CREATE EXTENSION credcheck;"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+(?:\\.[0-9]+)?)$"
+  }
+}
