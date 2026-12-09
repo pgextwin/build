@@ -1,0 +1,31 @@
+diff --git a/roaringbitmap.c b/roaringbitmap.c
+index d31e977..1917c63 100644
+--- a/roaringbitmap.c
++++ b/roaringbitmap.c
+@@ -69,12 +69,16 @@ static inline void pg_free(void *ptr) {
+     }
+ }
+ 
++static inline void *pg_malloc(size_t size) {
++    return palloc(size);
++}
++
+ static inline void *pg_realloc(void *ptr, size_t size) {
+     return ptr == NULL ? palloc(size) : repalloc(ptr, size);
+ }
+ 
+ static roaring_memory_t rb_memory_hook = {
+-    .malloc = palloc,
++    .malloc = pg_malloc,
+     .realloc = pg_realloc,
+     .calloc = pg_calloc,
+     .free = pg_free,
+@@ -82,7 +86,7 @@ static roaring_memory_t rb_memory_hook = {
+     .aligned_free = pg_aligned_free,
+ };
+ 
+-void        _PG_init(void);
++extern PGDLLEXPORT void _PG_init(void);
+ /*
+  * Module load callback
+  */

@@ -1,0 +1,51 @@
+{
+  "contractVersion": 2,
+  "extension": "roaringbitmap",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "roaringbitmap-32bit-ops-aggregates-and-indexes",
+      "description": "Creates SQL version 1.3 without preloading, verifies 32-bit roaringbitmap construction, set operations (or/and/andnot/xor/cardinality/rank/index/range), aggregates (rb_build_agg/rb_or_agg/rb_and_agg), rb_group_elements_by_source, GUC roaringbitmap.output_format, and btree/hash/gin index usage.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "roaringbitmap64-ops-aggregates-and-conversion",
+      "description": "Verifies 64-bit roaringbitmap64 construction with values exceeding 32-bit range, set operations, aggregates (rb64_build_agg/rb64_or_agg), rb64_group_elements_by_source, 32-bit/64-bit conversion, and btree/hash/gin operator classes.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "upgrade-1-2-to-1-3",
+      "description": "Verifies the 1.2 -> 1.3 extension upgrade path installs operator classes and rb_typanalyze/rb64_typanalyze cleanly.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

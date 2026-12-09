@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "name": "roaringbitmap",
+  "upstream": {
+    "repository": "ChenHuajun/pg_roaringbitmap",
+    "ref": "v1.3.0",
+    "version": "1.3.0",
+    "commit": "9183dc7eb8a15c06541f10ec8a9039c94b282167"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "roaringbitmap.dll",
+        "destination": "lib/roaringbitmap.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "roaringbitmap.control",
+        "destination": "share/extension/roaringbitmap.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "roaringbitmap--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 10,
+        "requiredMatches": [
+          "roaringbitmap--0.2.sql",
+          "roaringbitmap--0.2--0.3.sql",
+          "roaringbitmap--1.2.sql",
+          "roaringbitmap--1.2--1.3.sql",
+          "roaringbitmap--1.3.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.3",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "roaringbitmap (pg_roaringbitmap) Windows package",
+      "================================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_roaringbitmap:    {version}",
+      "SQL default_version: 1.3",
+      "Vendored CRoaring:   5.2.2 (in-tree roaring.c / roaring.h; dual-licensed Apache-2.0 / MIT)",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64 (minimal Win32 MSVC compatibility patch)",
+      "License:             Apache-2.0 (pg_roaringbitmap: LICENSE; vendored CRoaring 5.2.2: Apache-2.0 / MIT)",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official ChenHuajun/pg_roaringbitmap source.",
+      "Copy lib/roaringbitmap.dll and share/extension/* into the PostgreSQL installation and run CREATE EXTENSION roaringbitmap;"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
