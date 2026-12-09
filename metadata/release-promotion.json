@@ -31,7 +31,8 @@
     "pgextwin/pgmq",
     "pgextwin/system_stats",
     "pgextwin/h3",
-    "pgextwin/duckdb_fdw"
+    "pgextwin/duckdb_fdw",
+    "pgextwin/powa"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

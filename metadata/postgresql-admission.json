@@ -35,6 +35,7 @@
     "pgmq",
     "system_stats",
     "h3",
-    "duckdb_fdw"
+    "duckdb_fdw",
+    "powa"
   ]
 }

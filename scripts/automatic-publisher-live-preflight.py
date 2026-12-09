@@ -125,22 +125,22 @@ def assess(handoff, branch, run, fleet, central, local, unattended,
     require(type(fleet) is dict and fleet.get("schemaVersion") == 1
             and fleet.get("releasePolicy") == "manual-only"
             and type(fleet.get("entries")) is list
-            and len(fleet["entries"]) == 31,
-            "central 31-extension manual-only policy changed")
+            and len(fleet["entries"]) == 32,
+            "central 32-extension manual-only policy changed")
     roster = [v.get("repository") for v in fleet["entries"] if type(v) is dict]
-    require(len(roster) == 31 and len(set(roster)) == 31
+    require(len(roster) == 32 and len(set(roster)) == 32
             and repository in roster
             and all(type(x) is str and REPO.fullmatch(x) for x in roster)
             and all(v.get("mode") == "BUILD"
                     and v.get("candidateEnabled") is True
                     and v.get("releasePolicy") == "manual-only"
                     for v in fleet["entries"]),
-            "incomplete or altered 31-extension fleet")
+            "incomplete or altered 32-extension fleet")
     require(type(central) is dict and central.get("schemaVersion") == 1
             and central.get("releasePolicy") == "manual-dispatch"
             and set(central.get("allowedRepositories", [])) == set(roster)
             and type(central.get("allowedRepositories")) is list
-            and len(central["allowedRepositories"]) == 31,
+            and len(central["allowedRepositories"]) == 32,
             "central formal Release policy differs from expected DENY")
     require(local == {"schemaVersion": 1, "enabled": True,
                       "releasePolicy": "manual-dispatch"},

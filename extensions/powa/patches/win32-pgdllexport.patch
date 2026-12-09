@@ -1,0 +1,20 @@
+diff --git a/powa.c b/powa.c
+index d4e8a49..20c7a76 100644
+--- a/powa.c
++++ b/powa.c
+@@ -77,8 +77,13 @@ static void		compute_powa_frequency(void);
+ static int64	compute_next_wakeup(void);
+ static void		powa_get_snapshot_query(StringInfo query);
+ 
+-Datum		powa_stat_user_functions(PG_FUNCTION_ARGS);
+-Datum		powa_stat_all_rel(PG_FUNCTION_ARGS);
++/*
++ * SQL-callable entry points. PGDLLEXPORT must match the declaration that
++ * PG_FUNCTION_INFO_V1 emits on PostgreSQL 16+, otherwise MSVC rejects the
++ * redeclaration (C2375) and the symbols are not exported from powa.dll.
++ */
++extern PGDLLEXPORT Datum powa_stat_user_functions(PG_FUNCTION_ARGS);
++extern PGDLLEXPORT Datum powa_stat_all_rel(PG_FUNCTION_ARGS);
+ static Datum powa_stat_common(PG_FUNCTION_ARGS, PowaStatKind kind);
+ 
+ PG_FUNCTION_INFO_V1(powa_stat_user_functions);

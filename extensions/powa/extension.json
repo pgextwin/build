@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "name": "powa",
+  "upstream": {
+    "repository": "powa-team/powa-archivist",
+    "ref": "REL_5_3_0",
+    "version": "5.3.0",
+    "commit": "1b30dc3a839eec10336f87f4251add7d80836f9b"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "powa.dll",
+        "destination": "lib/powa.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "powa.control",
+        "destination": "share/extension/powa.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "powa--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 17,
+        "requiredMatches": [
+          "powa--5.0.0.sql",
+          "powa--5.2.0--5.3.0.sql",
+          "powa--5.3.0.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "5.3.0",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "powa Windows package",
+      "====================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "powa version:        {version}",
+      "SQL default_version: 5.3.0",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official powa-team/powa-archivist source.",
+      "Requires shared_preload_libraries = 'pg_stat_statements,powa' (and server restart) for the PoWA background worker, and CREATE EXTENSION powa CASCADE;"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE.md"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^REL_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+  }
+}
