@@ -15,7 +15,7 @@ The latest pgextwin native packages and release notes are published on the [cent
 | Extension | README | Latest release | Description |
 | --- | --- | --- | --- |
 | `credcheck` | [README](extensions/credcheck/README.md) | — | Username and password policy enforcement, password reuse history, authentication failure tracking, and optional login history (`HexaCluster/credcheck`; requires `shared_preload_libraries = 'credcheck'`). |
-| `duckdb_fdw` | [README](extensions/duckdb_fdw/README.md) | — | DuckDB Foreign Data Wrapper for PostgreSQL (`alitrack/duckdb_fdw`, bundled with pinned DuckDB `v2.0.1` runtime). |
+| `duckdb_fdw` | [README](extensions/duckdb_fdw/README.md) | [`v2.0.2-windows.1`](https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1) | DuckDB Foreign Data Wrapper for PostgreSQL (`alitrack/duckdb_fdw`, bundled with pinned DuckDB `v2.0.1` runtime). |
 | `h3` | [README](extensions/h3/README.md) | [`v4.2.3-windows.1`](https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1) | Uber H3 hexagonal hierarchical geospatial indexing bindings for PostgreSQL (`zachasme/h3-pg`; `h3` only, excluding `h3_postgis`). |
 | `http` | [README](extensions/http/README.md) | — | HTTP client for PostgreSQL allowing web page and API retrieval inside SQL (`pramsey/pgsql-http`, statically linked `libcurl` with Windows Schannel TLS). |
 | `hypopg` | [README](extensions/hypopg/README.md) | [`v1.4.6-windows.1`](https://github.com/pgextwin/build/releases/tag/hypopg/v1.4.6-windows.1) | Hypothetical indexes for PostgreSQL (`HypoPG/hypopg`). |
