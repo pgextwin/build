@@ -3,9 +3,9 @@
   "name": "plpgsql_check",
   "upstream": {
     "repository": "okbob/plpgsql_check",
-    "ref": "v2.11.3",
-    "version": "2.11.3",
-    "commit": "e4ac8784f36d9a5730dc014d75e222130c3e2441"
+    "ref": "v2.12.1",
+    "version": "2.12.1",
+    "commit": "12c9e748218eac6c04a5dd57b4a6974826fbbf6d"
   },
   "postgresql": {
     "majors": [
@@ -47,8 +47,8 @@
       },
       {
         "source": "upstream",
-        "path": "plpgsql_check--2.11.sql",
-        "destination": "share/extension/plpgsql_check--2.11.sql",
+        "path": "plpgsql_check--2.12.sql",
+        "destination": "share/extension/plpgsql_check--2.12.sql",
         "targets": [
           "install",
           "zip"
@@ -71,7 +71,7 @@
         ]
       }
     ],
-    "sqlVersion": "2.11",
+    "sqlVersion": "2.12",
     "packageInfo": [
       "plpgsql_check Windows package",
       "============================",
@@ -80,7 +80,7 @@
       "Upstream ref:        {upstreamRef}",
       "Upstream commit:     {upstreamCommit}",
       "Upstream version:    {version}",
-      "SQL default_version: 2.11",
+      "SQL default_version: 2.12",
       "PostgreSQL major:    {pgMajor}",
       "PostgreSQL tested:   {pgTested}",
       "Architecture:        Windows x64",
