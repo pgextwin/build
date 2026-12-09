@@ -344,6 +344,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pg_tle 1.5.3 (SQL 1.5.3) own-build registration for PG15 through PG19 pinned at v1.5.3 (commit 6340fd2ef19a806dc0f2588d6aec10a0a12f7e8b) with the exact upstream Apache-2.0 LICENSE and NOTICE, win_flex scanner generation, and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pg_incremental",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_incremental 1.6.1 (SQL 1.6) own-build registration for PG15 through PG19 pinned at v1.6.1 (commit dfb798d20fe7472a2e3b85fb596d2487ec739ba0) with the exact upstream PostgreSQL License LICENSE and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
     }
   ]
 }

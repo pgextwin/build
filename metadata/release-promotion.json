@@ -38,7 +38,8 @@
     "pgextwin/http",
     "pgextwin/credcheck",
     "pgextwin/roaringbitmap",
-    "pgextwin/pg_tle"
+    "pgextwin/pg_tle",
+    "pgextwin/pg_incremental"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

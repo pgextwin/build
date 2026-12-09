@@ -41,10 +41,10 @@ def copy_readmes(tmp: Path) -> tuple[Path, Path]:
 
 
 class UpdateReadmeReleaseTests(unittest.TestCase):
-    def test_all_38_fleet_extensions_exist_and_match_in_live_readmes(self):
+    def test_all_39_fleet_extensions_exist_and_match_in_live_readmes(self):
         known = updater.load_known_extensions(FLEET)
-        self.assertEqual(len(known), 38)
-        unpublished = frozenset({"system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle"})
+        self.assertEqual(len(known), 39)
+        unpublished = frozenset({"system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental"})
         en_text = README_EN.read_text(encoding="utf-8")
         ja_text = README_JA.read_text(encoding="utf-8")
         for ext in sorted(known):
@@ -81,6 +81,7 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
             ("credcheck", "v6.0-windows.1"),
             ("roaringbitmap", "v1.3.0-windows.1"),
             ("pg_tle", "v1.5.3-windows.1"),
+            ("pg_incremental", "v1.6.1-windows.1"),
             ("pgaudit", "v19.1-windows.1"),
             ("wal2json", "v2.8-windows.10"),
         ]
