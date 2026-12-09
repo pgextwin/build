@@ -43,8 +43,8 @@ try {
     & (Join-Path $bin 'initdb.exe') -D $data -U postgres -A trust --encoding=UTF8 --no-locale
     if ($LASTEXITCODE -ne 0) { throw 'initdb failed' }
 
-    # Start with powa.frequency=-1 so the background worker sleeps until CREATE EXTENSION powa completes.
-    $serverOptions = "-p $PgPort -c listen_addresses=127.0.0.1 -c shared_preload_libraries=pg_stat_statements,powa -c powa.database=postgres -c powa.frequency=-1"
+    # Start with powa.frequency=-1 so the background worker sleeps until the powa database and extension exist.
+    $serverOptions = "-p $PgPort -c listen_addresses=127.0.0.1 -c shared_preload_libraries=pg_stat_statements,powa -c powa.frequency=-1"
     & (Join-Path $bin 'pg_ctl.exe') -D $data -l $log -o $serverOptions start
     if ($LASTEXITCODE -ne 0) { throw 'Preload startup failed' }
     $started = $true
@@ -57,6 +57,9 @@ try {
     }
     if (-not $ready) { throw 'Temporary PostgreSQL never became ready' }
 
+    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE powa;"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to create powa database' }
+
     $setupBody = @'
 \set ON_ERROR_STOP on
 SET statement_timeout = 30000;
@@ -65,7 +68,7 @@ DO $$ BEGIN
     IF (SELECT extversion FROM pg_extension WHERE extname = 'powa') IS DISTINCT FROM '@@EXPECTED_SQL_VERSION@@' THEN
         RAISE EXCEPTION 'Wrong powa extension version';
     END IF;
-    IF current_setting('powa.database') IS DISTINCT FROM 'postgres' THEN
+    IF current_setting('powa.database') IS DISTINCT FROM 'powa' THEN
         RAISE EXCEPTION 'Unexpected powa.database GUC: %', current_setting('powa.database');
     END IF;
 END $$;
@@ -75,13 +78,13 @@ SELECT pg_reload_conf();
     $setupBody.Replace('@@EXPECTED_SQL_VERSION@@', $expectedSqlVersion) |
         Set-Content -Path $setupSqlFile -Encoding utf8
 
-    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -v ON_ERROR_STOP=1 -f $setupSqlFile
+    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d powa -v ON_ERROR_STOP=1 -f $setupSqlFile
     if ($LASTEXITCODE -ne 0) { throw 'powa setup SQL failed' }
 
     # Wait briefly for the PoWA background worker to connect and initialize.
     $workerConnected = $false
     for ($i = 0; $i -lt 20; $i++) {
-        $workerCount = (& (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -Atc "SELECT count(*) FROM pg_stat_activity WHERE application_name = 'PoWA - collector';").Trim()
+        $workerCount = (& (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d powa -Atc "SELECT count(*) FROM pg_stat_activity WHERE application_name = 'PoWA - collector';").Trim()
         if ($LASTEXITCODE -eq 0 -and [int]$workerCount -ge 1) {
             $workerConnected = $true
             break
@@ -115,7 +118,7 @@ SELECT count(*) AS rel_stat_rows FROM powa_stat_all_rel((SELECT oid FROM pg_data
 '@
     $verifyBody | Set-Content -Path $verifySqlFile -Encoding utf8
 
-    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -v ON_ERROR_STOP=1 -f $verifySqlFile
+    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d powa -v ON_ERROR_STOP=1 -f $verifySqlFile
     if ($LASTEXITCODE -ne 0) { throw 'powa functional verification SQL failed' }
 
     $cleanupBody = @'
@@ -127,7 +130,7 @@ DROP EXTENSION powa;
 '@
     $cleanupBody | Set-Content -Path $cleanupSqlFile -Encoding utf8
 
-    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -v ON_ERROR_STOP=1 -f $cleanupSqlFile
+    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d powa -v ON_ERROR_STOP=1 -f $cleanupSqlFile
     if ($LASTEXITCODE -ne 0) { throw 'powa cleanup SQL failed' }
 
     Write-Host "PASS: powa PG$PostgreSqlMajor functional smoke test"

@@ -22,10 +22,6 @@
         "value": "pg_stat_statements,powa"
       },
       {
-        "name": "powa.database",
-        "value": "postgres"
-      },
-      {
         "name": "powa.frequency",
         "value": "-1"
       }
@@ -41,7 +37,7 @@
   "functionalScenarios": [
     {
       "id": "preload-bgworker-snapshot-and-c-srf",
-      "description": "Preloads pg_stat_statements and powa via shared_preload_libraries, runs CREATE EXTENSION powa CASCADE verifying SQL version 5.3.0, activates the PoWA background worker via powa.frequency reload and confirms PoWA - collector connects, executes powa_take_snapshot(), verifies powa_functions and powa_servers metadata, and invokes C SRFs powa_stat_user_functions() and powa_stat_all_rel().",
+      "description": "Preloads pg_stat_statements and powa via shared_preload_libraries, creates the default powa database and runs CREATE EXTENSION powa CASCADE verifying SQL version 5.3.0, activates the PoWA background worker via powa.frequency reload and confirms PoWA - collector connects, executes powa_take_snapshot(), verifies powa_functions and powa_servers metadata, and invokes C SRFs powa_stat_user_functions() and powa_stat_all_rel().",
       "evidence": [
         "sql-result",
         "background-worker-side-effect"
