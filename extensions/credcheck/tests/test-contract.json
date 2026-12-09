@@ -44,14 +44,14 @@
     },
     {
       "id": "password-history-reuse-and-auth-ban",
-      "description": "Verifies Win32 file-mapped password history persistence (credcheck.password_reuse_history, pg_password_history view, reuse rejection, and pg_password_history_reset()) plus authentication failure tracking (credcheck_record_auth_failure(), credcheck_is_banned(), pg_banned_role, and pg_banned_role_reset()).",
+      "description": "Verifies Win32 file-mapped password history persistence across a clean server restart (credcheck.password_reuse_history, pg_password_history view, reuse rejection, and pg_password_history_reset()) plus authentication failure tracking (credcheck_record_auth_failure(), credcheck_is_banned(), pg_banned_role, and pg_banned_role_reset()).",
       "evidence": [
         "sql-result"
       ]
     },
     {
       "id": "lastlog-bgworker-and-view",
-      "description": "Enables credcheck.lastlog = on, confirms the credcheck lastlog flusher background worker is running in pg_stat_activity, and verifies pg_lastlog returns boot/session records backed by the Win32 file-mapped store.",
+      "description": "Enables credcheck.lastlog = on, performs a clean server restart, and verifies pg_lastlog records both boot markers and the shutdown marker written by lastlog_bgworker_main's before_shmem_exit handler backed by the Win32 file-mapped store.",
       "evidence": [
         "sql-result",
         "background-worker-side-effect"

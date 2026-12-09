@@ -29,11 +29,22 @@ if ($LASTEXITCODE -ne 0 -or $version -notmatch ('^PostgreSQL\s+' + $PostgreSqlMa
     throw "Wrong PostgreSQL distribution: $version"
 }
 
+function Wait-PgReady {
+    param([string]$BinDir, [int]$Port)
+    for ($i = 0; $i -lt 45; $i++) {
+        & (Join-Path $BinDir 'pg_isready.exe') -h 127.0.0.1 -p $Port -q
+        if ($LASTEXITCODE -eq 0) { return }
+        Start-Sleep -Seconds 2
+    }
+    throw 'Temporary PostgreSQL never became ready'
+}
+
 $temp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
 $root = Join-Path $temp ('credcheck-smoke-' + [Guid]::NewGuid().ToString('N'))
 $data = Join-Path $root 'data'
 $log = Join-Path $root 'server.log'
 $verifySqlFile = Join-Path $root 'verify.sql'
+$restartSqlFile = Join-Path $root 'verify-after-restart.sql'
 $started = $false
 New-Item -Path $root -ItemType Directory -Force | Out-Null
 
@@ -50,28 +61,7 @@ try {
     & (Join-Path $bin 'pg_ctl.exe') -D $data -l $log -o $serverOptions start
     if ($LASTEXITCODE -ne 0) { throw 'Preload startup failed' }
     $started = $true
-
-    $ready = $false
-    for ($i = 0; $i -lt 45; $i++) {
-        & (Join-Path $bin 'pg_isready.exe') -h 127.0.0.1 -p $PgPort -q
-        if ($LASTEXITCODE -eq 0) { $ready = $true; break }
-        Start-Sleep -Seconds 2
-    }
-    if (-not $ready) { throw 'Temporary PostgreSQL never became ready' }
-
-    # Confirm the lastlog background worker is running.
-    $workerStarted = $false
-    for ($i = 0; $i -lt 20; $i++) {
-        $workerCount = (& (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -Atc "SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'credcheck lastlog';").Trim()
-        if ($LASTEXITCODE -eq 0 -and [int]$workerCount -ge 1) {
-            $workerStarted = $true
-            break
-        }
-        Start-Sleep -Milliseconds 500
-    }
-    if (-not $workerStarted) {
-        throw 'credcheck lastlog background worker did not start within timeout'
-    }
+    Wait-PgReady -BinDir $bin -Port $PgPort
 
     $verifyBody = @'
 \set ON_ERROR_STOP on
@@ -85,7 +75,7 @@ DECLARE
     hist_cnt integer;
     fail_cnt integer;
     banned_cnt integer;
-    lastlog_cnt integer;
+    boot_cnt integer;
     rejected boolean;
 BEGIN
     SELECT extversion INTO ext_ver FROM pg_extension WHERE extname = 'credcheck';
@@ -167,23 +157,66 @@ BEGIN
         RAISE EXCEPTION 'pg_banned_role_reset did not clear ban for cc_smoke_user';
     END IF;
 
-    -- 4. lastlog view backed by Win32 file-mapped store
-    SELECT count(*) INTO lastlog_cnt FROM pg_lastlog;
-    IF lastlog_cnt < 1 THEN
-        RAISE EXCEPTION 'Expected at least 1 row in pg_lastlog, got %', lastlog_cnt;
+    -- 4. lastlog boot marker backed by Win32 file-mapped store
+    SELECT count(*) INTO boot_cnt FROM pg_lastlog WHERE type = 'boot';
+    IF boot_cnt < 1 THEN
+        RAISE EXCEPTION 'Expected at least 1 boot row in pg_lastlog, got %', boot_cnt;
     END IF;
-
-    DROP USER cc_smoke_user;
-    PERFORM pg_password_history_reset();
 END $cc$;
-
-DROP EXTENSION credcheck;
 '@
     $verifyBody.Replace('@@EXPECTED_SQL_VERSION@@', $expectedSqlVersion) |
         Set-Content -Path $verifySqlFile -Encoding utf8
 
     & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -v ON_ERROR_STOP=1 -f $verifySqlFile
     if ($LASTEXITCODE -ne 0) { throw 'credcheck functional verification SQL failed' }
+
+    # Clean restart to verify both:
+    # (a) lastlog_bgworker_main ran and wrote a 'shutdown' marker via lastlog_bgworker_shutdown, and
+    # (b) Win32 file-mapped password history persisted across restart.
+    & (Join-Path $bin 'pg_ctl.exe') -D $data -m fast stop
+    if ($LASTEXITCODE -ne 0) { throw 'Clean stop for restart verification failed' }
+    $started = $false
+
+    & (Join-Path $bin 'pg_ctl.exe') -D $data -l $log -o $serverOptions start
+    if ($LASTEXITCODE -ne 0) { throw 'Restart after clean stop failed' }
+    $started = $true
+    Wait-PgReady -BinDir $bin -Port $PgPort
+
+    $restartBody = @'
+\set ON_ERROR_STOP on
+SET statement_timeout = 30000;
+
+DO $cc_restart$
+DECLARE
+    hist_cnt integer;
+    shutdown_cnt integer;
+    boot_cnt integer;
+BEGIN
+    SELECT count(*) INTO hist_cnt FROM pg_password_history WHERE rolename = 'cc_smoke_user';
+    IF hist_cnt <> 2 THEN
+        RAISE EXCEPTION 'Expected 2 persisted password history rows after restart, got %', hist_cnt;
+    END IF;
+
+    SELECT count(*) INTO shutdown_cnt FROM pg_lastlog WHERE type = 'shutdown';
+    IF shutdown_cnt < 1 THEN
+        RAISE EXCEPTION 'Expected at least 1 shutdown marker from lastlog bgworker, got %', shutdown_cnt;
+    END IF;
+
+    SELECT count(*) INTO boot_cnt FROM pg_lastlog WHERE type = 'boot';
+    IF boot_cnt < 2 THEN
+        RAISE EXCEPTION 'Expected at least 2 boot markers after restart, got %', boot_cnt;
+    END IF;
+
+    DROP USER cc_smoke_user;
+    PERFORM pg_password_history_reset();
+END $cc_restart$;
+
+DROP EXTENSION credcheck;
+'@
+    $restartBody | Set-Content -Path $restartSqlFile -Encoding utf8
+
+    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -v ON_ERROR_STOP=1 -f $restartSqlFile
+    if ($LASTEXITCODE -ne 0) { throw 'credcheck post-restart persistence verification SQL failed' }
 
     # Confirm the Win32 file-mapped backing files were created in PGDATA.
     if (-not (Test-Path -LiteralPath (Join-Path $data 'pg_password_history') -PathType Leaf)) {
