@@ -91,7 +91,7 @@ try {
         }
     }
 
-    foreach ($patchName in @('pg19-compat.patch', 'win32-delayload-duckdb.patch')) {
+    foreach ($patchName in @('pg19-compat.patch', 'win32-delayload-duckdb.patch', 'win32-pgdllexport.patch')) {
         $patchPath = Join-Path $PSScriptRoot ("patches\$patchName")
         if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
             throw "Patch missing: $patchPath"
