@@ -43,8 +43,13 @@ try {
     & (Join-Path $bin 'initdb.exe') -D $data -U postgres -A trust --encoding=UTF8 --no-locale
     if ($LASTEXITCODE -ne 0) { throw 'initdb failed' }
 
-    # Start with powa.frequency=-1 so the background worker sleeps until the powa database and extension exist.
-    $serverOptions = "-p $PgPort -c listen_addresses=127.0.0.1 -c shared_preload_libraries=pg_stat_statements,powa -c powa.frequency=-1"
+    # Configure powa.frequency=-1 in postgresql.conf (not -c command line) so ALTER SYSTEM + pg_reload_conf() can override it.
+    Add-Content -Path (Join-Path $data 'postgresql.conf') -Value @(
+        "shared_preload_libraries = 'pg_stat_statements,powa'"
+        "powa.frequency = -1"
+    ) -Encoding ascii
+
+    $serverOptions = "-p $PgPort -c listen_addresses=127.0.0.1"
     & (Join-Path $bin 'pg_ctl.exe') -D $data -l $log -o $serverOptions start
     if ($LASTEXITCODE -ne 0) { throw 'Preload startup failed' }
     $started = $true
@@ -72,7 +77,7 @@ DO $$ BEGIN
         RAISE EXCEPTION 'Unexpected powa.database GUC: %', current_setting('powa.database');
     END IF;
 END $$;
-ALTER SYSTEM SET powa.frequency = 5000;
+ALTER SYSTEM SET powa.frequency = 60000;
 SELECT pg_reload_conf();
 '@
     $setupBody.Replace('@@EXPECTED_SQL_VERSION@@', $expectedSqlVersion) |
