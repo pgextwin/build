@@ -280,7 +280,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "duckdb_fdw 2.0.2 own-build registration for PG15 through PG19 pinned at v2.0.2 (commit 4c444d19f80eace50bc09fa3ec766e8ca2cf667d) with pinned DuckDB v2.0.1 shared library and MIT licenses (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/powa",
