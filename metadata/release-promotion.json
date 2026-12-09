@@ -34,7 +34,8 @@
     "pgextwin/duckdb_fdw",
     "pgextwin/powa",
     "pgextwin/index_advisor",
-    "pgextwin/rum"
+    "pgextwin/rum",
+    "pgextwin/http"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

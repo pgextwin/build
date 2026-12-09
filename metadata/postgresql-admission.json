@@ -38,6 +38,7 @@
     "duckdb_fdw",
     "powa",
     "index_advisor",
-    "rum"
+    "rum",
+    "http"
   ]
 }

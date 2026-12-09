@@ -8,6 +8,7 @@
   "allowedExtensions": [
     "duckdb_fdw",
     "h3",
+    "http",
     "hypopg",
     "index_advisor",
     "odbc_fdw",

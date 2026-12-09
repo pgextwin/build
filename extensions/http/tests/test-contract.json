@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "http",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "http-loopback-methods-and-headers",
+      "description": "Creates SQL version 1.7 without preloading, starts a local loopback HTTP test server, and verifies http_get, http_post, http_put, http_patch, http_delete, http_head, custom request/response header parsing, and binary round-trips.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "http-curlopt-guc-and-utilities",
+      "description": "Verifies urlencode(varchar), urlencode(jsonb), text_to_bytea/bytea_to_text, http_set_curlopt/http_list_curlopt/http_reset_curlopt, and http.CURLOPT_TIMEOUT_MS GUC behavior.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

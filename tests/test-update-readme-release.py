@@ -41,10 +41,10 @@ def copy_readmes(tmp: Path) -> tuple[Path, Path]:
 
 
 class UpdateReadmeReleaseTests(unittest.TestCase):
-    def test_all_34_fleet_extensions_exist_and_match_in_live_readmes(self):
+    def test_all_35_fleet_extensions_exist_and_match_in_live_readmes(self):
         known = updater.load_known_extensions(FLEET)
-        self.assertEqual(len(known), 34)
-        unpublished = frozenset({"system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum"})
+        self.assertEqual(len(known), 35)
+        unpublished = frozenset({"system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http"})
         en_text = README_EN.read_text(encoding="utf-8")
         ja_text = README_JA.read_text(encoding="utf-8")
         for ext in sorted(known):
@@ -77,6 +77,7 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
             ("powa", "v5.3.0-windows.1"),
             ("index_advisor", "v0.2.1-windows.1"),
             ("rum", "v1.3.15-windows.1"),
+            ("http", "v1.7.2-windows.1"),
             ("pgaudit", "v19.1-windows.1"),
             ("wal2json", "v2.8-windows.10"),
         ]
