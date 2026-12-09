@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_tle",
+  "upstream": {
+    "repository": "aws/pg_tle",
+    "ref": "v1.5.3",
+    "version": "1.5.3",
+    "commit": "6340fd2ef19a806dc0f2588d6aec10a0a12f7e8b"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_tle.dll",
+        "destination": "lib/pg_tle.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_tle.control",
+        "destination": "share/extension/pg_tle.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_tle--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 15,
+        "requiredMatches": [
+          "pg_tle--1.0.0.sql",
+          "pg_tle--1.0.4.sql",
+          "pg_tle--1.1.1.sql",
+          "pg_tle--1.1.1--1.2.0.sql",
+          "pg_tle--1.2.0--1.3.0.sql",
+          "pg_tle--1.3.0--1.3.3.sql",
+          "pg_tle--1.3.3--1.3.4.sql",
+          "pg_tle--1.3.4--1.4.0.sql",
+          "pg_tle--1.4.0--1.5.0.sql",
+          "pg_tle--1.5.0--1.5.2.sql",
+          "pg_tle--1.5.2--1.5.3.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/NOTICE",
+        "destination": "NOTICE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.5.3",
+    "sqlInstallPath": [
+      "1.1.1",
+      "1.2.0",
+      "1.3.0",
+      "1.3.3",
+      "1.3.4",
+      "1.4.0",
+      "1.5.0",
+      "1.5.2",
+      "1.5.3"
+    ],
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "pg_tle Windows package",
+      "======================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_tle version:      {version}",
+      "SQL default_version: 1.5.3",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64 (win_flex + minimal Win32 MSVC compatibility patch)",
+      "License:             Apache-2.0; see LICENSE and NOTICE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official aws/pg_tle source.",
+      "Requires shared_preload_libraries = 'pg_tle' (and server restart) before running CREATE EXTENSION pg_tle;",
+      "Optional GUCs: pgtle.enable_password_check, pgtle.passcheck_db_name, pgtle.enable_clientauth, pgtle.clientauth_db_name, pgtle.clientauth_num_parallel_workers, pgtle.clientauth_users_to_skip, pgtle.clientauth_databases_to_skip."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE",
+        "upstreamPath": "NOTICE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
