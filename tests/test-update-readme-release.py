@@ -44,7 +44,7 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
     def test_all_39_fleet_extensions_exist_and_match_in_live_readmes(self):
         known = updater.load_known_extensions(FLEET)
         self.assertEqual(len(known), 39)
-        unpublished = frozenset({"h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental"})
+        unpublished = frozenset({"duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental"})
         en_text = README_EN.read_text(encoding="utf-8")
         ja_text = README_JA.read_text(encoding="utf-8")
         for ext in sorted(known):
@@ -72,7 +72,7 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
             ("pg_textsearch", "v1.6.2-windows.1"),
             ("pgmq", "v1.13.3-windows.1"),
             ("system_stats", "v4.2-windows.1"),
-            ("h3", "v4.2.3-windows.1"),
+            ("h3", "v4.2.4-windows.1"),
             ("duckdb_fdw", "v2.0.2-windows.1"),
             ("powa", "v5.3.0-windows.1"),
             ("index_advisor", "v0.2.1-windows.1"),
