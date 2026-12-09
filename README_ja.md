@@ -46,7 +46,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `pgmq` | [README](extensions/pgmq/README_ja.md) | [`v1.13.2-windows.1`](https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1) | AWS SQS 風の軽量メッセージキューを提供する SQL 専用拡張機能（`pgmq/pgmq`）。 |
 | `pgtap` | [README](extensions/pgtap/README_ja.md) | [`v1.3.4-windows.1`](https://github.com/pgextwin/build/releases/tag/pgtap/v1.3.4-windows.1) | TAP 形式で出力する PostgreSQL 向けユニットテストフレームワーク（`theory/pgtap`、SQL 専用）。 |
 | `pldebugger` | [README](extensions/pldebugger/README_ja.md) | [`v1.11-windows.1`](https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1) | PL/pgSQL 関数向けのサーバーサイドデバッガー（`plugin_debugger` / `pldbgapi`、`EnterpriseDB/pldebugger`）。 |
-| `plpgsql_check` | [README](extensions/plpgsql_check/README_ja.md) | [`v2.11.3-windows.1`](https://github.com/pgextwin/build/releases/tag/plpgsql_check/v2.11.3-windows.1) | PL/pgSQL 関数の静的解析・プロファイラー・トレーサーを提供する拡張機能（`okbob/plpgsql_check`）。 |
+| `plpgsql_check` | [README](extensions/plpgsql_check/README_ja.md) | [`v2.12.1-windows.1`](https://github.com/pgextwin/build/releases/tag/plpgsql_check/v2.12.1-windows.1) | PL/pgSQL 関数の静的解析・プロファイラー・トレーサーを提供する拡張機能（`okbob/plpgsql_check`）。 |
 | `powa` | [README](extensions/powa/README_ja.md) | — | PostgreSQL のワークロード統計を収集・保持する PoWA コア拡張機能（`powa-team/powa-archivist`、`shared_preload_libraries = 'pg_stat_statements,powa'` が必要）。 |
 | `roaringbitmap` | [README](extensions/roaringbitmap/README_ja.md) | — | 高速集合演算・集計・GIN/B-tree/Hash インデックスを備えた Roaring Bitmap 型（`roaringbitmap` / `roaringbitmap64`）を提供する拡張機能（`ChenHuajun/pg_roaringbitmap`、CRoaring `5.2.2` 同梱）。 |
 | `rum` | [README](extensions/rum/README_ja.md) | — | 距離順ソート対応の高速全文検索インデックスアクセスメソッド（`postgrespro/rum`）。 |
