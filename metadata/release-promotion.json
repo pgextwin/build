@@ -35,7 +35,8 @@
     "pgextwin/powa",
     "pgextwin/index_advisor",
     "pgextwin/rum",
-    "pgextwin/http"
+    "pgextwin/http",
+    "pgextwin/credcheck"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

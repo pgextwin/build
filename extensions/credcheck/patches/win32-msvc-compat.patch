@@ -1,0 +1,155 @@
+diff --git a/credcheck.c b/credcheck.c
+index 3366755..282aba2 100644
+--- a/credcheck.c
++++ b/credcheck.c
+@@ -14,7 +14,9 @@
+  */
+ #include <ctype.h>
+ #include <limits.h>
++#ifndef WIN32
+ #include <unistd.h>
++#endif
+ 
+ #ifdef USE_CRACKLIB
+ #include <crack.h>
+@@ -68,6 +70,16 @@
+ 
+ #ifndef WIN32
+ #include <sys/mman.h>
++#else
++#ifndef MS_ASYNC
++#define MS_ASYNC 1
++#endif
++#ifndef MS_SYNC
++#define MS_SYNC 2
++#endif
++#ifndef strtok_r
++#define strtok_r strtok_s
++#endif
+ #endif
+ #if PG_VERSION_NUM >= 190000
+ #include "storage/fd.h"
+@@ -430,8 +442,8 @@ static HTAB *pgaf_hash = NULL;
+ 
+ 
+ /* Functions */
+-extern void _PG_init(void);
+-extern void _PG_fini(void);
++extern PGDLLEXPORT void _PG_init(void);
++extern PGDLLEXPORT void _PG_fini(void);
+ static void cc_ProcessUtility(PEL_PROCESSUTILITY_PROTO);
+ static void cc_ExecutorStart(QueryDesc *queryDesc, int eflags);
+ 
+@@ -2036,13 +2048,40 @@ lastlog_mmap_attach(void)
+ 		}
+ 	}
+ #else
+-	/*
+-	 * Windows path: must be implemented with CreateFileMapping /
+-	 * MapViewOfFile on a real file handle (not the paging file).  Left as a
+-	 * follow-up; mmap-based persistence is currently POSIX-only.
+-	 */
+-	ereport(FATAL,
+-			(errmsg("credcheck.lastlog is not yet supported on Windows")));
++	{
++		HANDLE	hFile;
++		HANDLE	hMap;
++		DWORD	sizeHigh = (DWORD) (((uint64) filesize) >> 32);
++		DWORD	sizeLow = (DWORD) (((uint64) filesize) & 0xFFFFFFFFUL);
++
++		hFile = CreateFileA(LASTLOG_DUMP_FILE,
++							GENERIC_READ | GENERIC_WRITE,
++							FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
++							NULL,
++							OPEN_ALWAYS,
++							FILE_ATTRIBUTE_NORMAL,
++							NULL);
++		if (hFile == INVALID_HANDLE_VALUE)
++			ereport(FATAL,
++					(errmsg("could not open lastlog file \"%s\": error code %lu",
++							LASTLOG_DUMP_FILE, (unsigned long) GetLastError())));
++
++		hMap = CreateFileMappingA(hFile, NULL, PAGE_READWRITE,
++								  sizeHigh, sizeLow, NULL);
++		CloseHandle(hFile);
++		if (hMap == NULL)
++			ereport(FATAL,
++					(errmsg("could not create file mapping for lastlog file \"%s\": error code %lu",
++							LASTLOG_DUMP_FILE, (unsigned long) GetLastError())));
++
++		ll_mmap_base = (char *) MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS,
++											  0, 0, filesize);
++		CloseHandle(hMap);
++		if (ll_mmap_base == NULL)
++			ereport(FATAL,
++					(errmsg("could not map lastlog file \"%s\": error code %lu",
++							LASTLOG_DUMP_FILE, (unsigned long) GetLastError())));
++	}
+ #endif
+ 
+ 	ll_hdr = (LastlogFileHeader *) ll_mmap_base;
+@@ -2215,6 +2254,10 @@ lastlog_msync(int flags)
+ #ifndef WIN32
+ 	if (ll_mmap_base != NULL && ll_mmap_size > 0)
+ 		(void) msync(ll_mmap_base, ll_mmap_size, flags);
++#else
++	(void) flags;
++	if (ll_mmap_base != NULL && ll_mmap_size > 0)
++		(void) FlushViewOfFile(ll_mmap_base, ll_mmap_size);
+ #endif
+ }
+ 
+@@ -3276,8 +3319,40 @@ pgph_mmap_attach(void)
+ 		}
+ 	}
+ #else
+-	ereport(FATAL,
+-			(errmsg("credcheck password history mmap store is not yet supported on Windows")));
++	{
++		HANDLE	hFile;
++		HANDLE	hMap;
++		DWORD	sizeHigh = (DWORD) (((uint64) filesize) >> 32);
++		DWORD	sizeLow = (DWORD) (((uint64) filesize) & 0xFFFFFFFFUL);
++
++		hFile = CreateFileA(PGPH_DUMP_FILE,
++							GENERIC_READ | GENERIC_WRITE,
++							FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
++							NULL,
++							OPEN_ALWAYS,
++							FILE_ATTRIBUTE_NORMAL,
++							NULL);
++		if (hFile == INVALID_HANDLE_VALUE)
++			ereport(FATAL,
++					(errmsg("could not open password history file \"%s\": error code %lu",
++							PGPH_DUMP_FILE, (unsigned long) GetLastError())));
++
++		hMap = CreateFileMappingA(hFile, NULL, PAGE_READWRITE,
++								  sizeHigh, sizeLow, NULL);
++		CloseHandle(hFile);
++		if (hMap == NULL)
++			ereport(FATAL,
++					(errmsg("could not create file mapping for password history file \"%s\": error code %lu",
++							PGPH_DUMP_FILE, (unsigned long) GetLastError())));
++
++		pgph_base = (char *) MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS,
++										   0, 0, filesize);
++		CloseHandle(hMap);
++		if (pgph_base == NULL)
++			ereport(FATAL,
++					(errmsg("could not map password history file \"%s\": error code %lu",
++							PGPH_DUMP_FILE, (unsigned long) GetLastError())));
++	}
+ #endif
+ 
+ 	pgph_hdr = (PgphMmapHeader *) pgph_base;
+@@ -3447,6 +3522,10 @@ pgph_msync(int flags)
+ #ifndef WIN32
+ 	if (pgph_base != NULL && pgph_mmap_size > 0)
+ 		(void) msync(pgph_base, pgph_mmap_size, flags);
++#else
++	(void) flags;
++	if (pgph_base != NULL && pgph_mmap_size > 0)
++		(void) FlushViewOfFile(pgph_base, pgph_mmap_size);
+ #endif
+ }
+ 
