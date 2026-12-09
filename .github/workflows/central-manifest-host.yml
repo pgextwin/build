@@ -224,6 +224,22 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Upload h3 central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-h3
+          path: evidence/central-manifests/h3/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload duckdb_fdw central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-duckdb_fdw
+          path: evidence/central-manifests/duckdb_fdw/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Upload combined all-central T0-T3 manifest array artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
