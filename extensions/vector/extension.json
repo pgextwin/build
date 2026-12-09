@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "name": "vector",
+  "upstream": {
+    "repository": "pgvector/pgvector",
+    "ref": "v1.0.0",
+    "version": "1.0.0",
+    "commit": "5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "vector.dll",
+        "destination": "lib/vector.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "vector.control",
+        "destination": "share/extension/vector.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "vector--{version}.sql",
+        "destination": "share/extension/vector--{version}.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/vector--*--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 42,
+        "requiredMatches": [
+          "vector--0.1.0--0.1.1.sql",
+          "vector--0.6.2--0.7.0.sql",
+          "vector--0.7.4--0.8.0.sql",
+          "vector--0.8.6--0.8.7.sql",
+          "vector--0.8.7--1.0.0.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.0.0",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "pgvector (vector) Windows package",
+      "=================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pgvector version:    {version}",
+      "SQL default_version: 1.0.0",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64 (/O2 /fp:fast, unpatched upstream source)",
+      "License:             PostgreSQL License; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pgvector/pgvector source.",
+      "Copy lib/vector.dll and share/extension/* into the PostgreSQL installation and run CREATE EXTENSION vector;",
+      "No shared_preload_libraries entry is required."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-tags",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
