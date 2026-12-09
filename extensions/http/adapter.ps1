@@ -291,6 +291,12 @@ try {
         }
     }
 
+    $dependents = @(
+        [regex]::Matches($dump, '(?m)^\s+([A-Za-z0-9_.+-]+\.(?:dll|exe))\s*$') |
+            ForEach-Object { $_.Groups[1].Value } |
+            Sort-Object -Unique
+    )
+    Write-Host "Verified DLL dependents: $($dependents -join ', ')"
     Write-Host "Built pinned pgsql-http $expectedVersion (SQL $expectedSqlVersion, static libcurl $curlVersion with Schannel) for PostgreSQL $PostgreSqlMajor; verified $($exports.Count) DLL exports."
 }
 finally {

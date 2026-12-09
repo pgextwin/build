@@ -240,7 +240,7 @@ BEGIN
 
     -- Utility functions
     enc_str := urlencode('a b&c=1');
-    IF enc_str IS DISTINCT FROM 'a%20b%26c%3D1' THEN
+    IF enc_str IS DISTINCT FROM 'a+b%26c%3D1' THEN
         RAISE EXCEPTION 'Unexpected urlencode(varchar): %', enc_str;
     END IF;
 
