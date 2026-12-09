@@ -36,6 +36,7 @@
     "pldebugger",
     "plpgsql_check",
     "powa",
+    "rum",
     "set_user",
     "system_stats",
     "wal2json"

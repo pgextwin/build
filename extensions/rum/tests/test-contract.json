@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "rum",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "rum-fulltext-addon-and-distance-ordering",
+      "description": "Creates SQL version 1.3 without preloading, builds RUM full-text indexes (rum_tsvector_ops, rum_tsvector_addon_ops, rum_tsvector_hash_ops), and verifies @@ matching, <=> distance ordering, and index scan plans.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "rum-btree-array-inverse-and-vacuum",
+      "description": "Verifies RUM B-tree operator classes (int4, timestamp, text), anyarray similarity/containment (rum_anyarray_ops), inverse tsquery indexing (rum_tsquery_ops), and UPDATE/DELETE/VACUUM lifecycle.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
