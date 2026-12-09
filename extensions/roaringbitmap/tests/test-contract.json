@@ -41,7 +41,7 @@
       ]
     },
     {
-      "id": "upgrade-1.2-to-1.3",
+      "id": "upgrade-1-2-to-1-3",
       "description": "Verifies the 1.2 -> 1.3 extension upgrade path installs operator classes and rb_typanalyze/rb64_typanalyze cleanly.",
       "evidence": [
         "sql-result"
