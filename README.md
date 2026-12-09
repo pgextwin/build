@@ -51,7 +51,7 @@ The latest pgextwin native packages and release notes are published on the [cent
 | `roaringbitmap` | [README](extensions/roaringbitmap/README.md) | — | Roaring Bitmap (`roaringbitmap` and `roaringbitmap64`) data types with fast set operations, aggregates, and GIN/B-tree/Hash indexes (`ChenHuajun/pg_roaringbitmap`, vendored CRoaring `5.2.2`). |
 | `rum` | [README](extensions/rum/README.md) | — | RUM index access method for fast full-text search with distance ordering (`postgrespro/rum`). |
 | `set_user` | [README](extensions/set_user/README.md) | [`v4.3.0-windows.1`](https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1) | Controlled role switching (`SET ROLE`) with enhanced logging and restrictions (`pgaudit/set_user`). |
-| `system_stats` | [README](extensions/system_stats/README.md) | — | Provides OS-level CPU, memory, disk I/O, network, and process statistics via SQL (`EnterpriseDB/system_stats`). |
+| `system_stats` | [README](extensions/system_stats/README.md) | [`v4.1-windows.1`](https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1) | Provides OS-level CPU, memory, disk I/O, network, and process statistics via SQL (`EnterpriseDB/system_stats`). |
 | `wal2json` | [README](extensions/wal2json/README.md) | [`v2.7-windows.1`](https://github.com/pgextwin/build/releases/tag/wal2json/v2.7-windows.1) | Logical decoding output plugin producing JSON from WAL (`eulerto/wal2json`, DLL-only). |
 
 ## Compatibility and installation
