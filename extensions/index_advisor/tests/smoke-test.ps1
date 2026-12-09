@@ -140,7 +140,7 @@ try {
 -- 1. Unversioned CREATE EXTENSION must resolve the full 0.1.0 -> 0.2.1 upgrade chain.
 BEGIN;
     CREATE EXTENSION index_advisor CASCADE;
-    DO $$
+    DO $test$
     DECLARE
         v text;
     BEGIN
@@ -148,7 +148,7 @@ BEGIN;
         IF v IS DISTINCT FROM '0.2.1' THEN
             RAISE EXCEPTION 'Expected default index_advisor version 0.2.1, got %', v;
         END IF;
-    END $$;
+    END $test$;
 ROLLBACK;
 
 -- 2. Upgrade from oldest version (0.1.0 -> 0.1.1 -> 0.1.2 -> 0.2.0 -> 0.2.1) and verify recommendation.
@@ -156,7 +156,7 @@ BEGIN;
     CREATE EXTENSION index_advisor VERSION '0.1.0' CASCADE;
     ALTER EXTENSION index_advisor UPDATE;
     CREATE TABLE public.book(id int);
-    DO $$
+    DO $test$
     DECLARE
         v text;
         rec record;
@@ -175,7 +175,7 @@ BEGIN;
         IF (rec.total_cost_after::text)::numeric >= (rec.total_cost_before::text)::numeric THEN
             RAISE EXCEPTION 'Expected total_cost_after (%) < total_cost_before (%)', rec.total_cost_after, rec.total_cost_before;
         END IF;
-    END $$;
+    END $test$;
 ROLLBACK;
 
 -- 3. hypopg installed outside caller search_path (schema-qualified hypopg_reset() fix in 0.2.1).
@@ -185,7 +185,7 @@ BEGIN;
     CREATE EXTENSION index_advisor VERSION '0.2.1';
     SET LOCAL search_path = public;
     CREATE TABLE public.book(id int);
-    DO $$
+    DO $test$
     DECLARE
         rec record;
     BEGIN
@@ -196,7 +196,7 @@ BEGIN;
         IF NOT ('CREATE INDEX ON public.book USING btree (id)' = ANY(rec.index_statements)) THEN
             RAISE EXCEPTION 'Expected btree(id) with ext.hypopg, got %', rec.index_statements;
         END IF;
-    END $$;
+    END $test$;
 ROLLBACK;
 
 -- 4. Core regression behaviors on 0.2.1: non-btree json column (issue_1), multi-index join,
@@ -207,7 +207,7 @@ BEGIN;
 
     -- 4a. Non-btree json column must not break btree index recommendation (issue_1).
     CREATE TABLE public.book_json(id int, meta json);
-    DO $$
+    DO $test$
     DECLARE
         rec record;
     BEGIN
@@ -218,10 +218,10 @@ BEGIN;
         IF NOT ('CREATE INDEX ON public.book_json USING btree (id)' = ANY(rec.index_statements)) THEN
             RAISE EXCEPTION 'issue_1 json column test missed index: %', rec.index_statements;
         END IF;
-    END $$;
+    END $test$;
 
     -- 4b. Multiple block comments and semicolon in line comment.
-    DO $$
+    DO $test$
     DECLARE
         rec record;
     BEGIN
@@ -239,10 +239,10 @@ BEGIN;
         IF rec.errors <> '{}'::text[] OR NOT ('CREATE INDEX ON public.book_json USING btree (id)' = ANY(rec.index_statements)) THEN
             RAISE EXCEPTION 'semicolon_in_comment_query failed: stmts=%, errors=%', rec.index_statements, rec.errors;
         END IF;
-    END $$;
+    END $test$;
 
     -- 4c. Trailing semicolon allowed; multiple statements rejected.
-    DO $$
+    DO $test$
     DECLARE
         rec record;
     BEGIN
@@ -255,10 +255,10 @@ BEGIN;
         IF rec.errors <> ARRAY['Query must not contain a semicolon'] THEN
             RAISE EXCEPTION 'Expected semicolon rejection error, got %', rec.errors;
         END IF;
-    END $$;
+    END $test$;
 
     -- 4d. Unknown parameter type error reporting.
-    DO $$
+    DO $test$
     DECLARE
         rec record;
     BEGIN
@@ -268,11 +268,11 @@ BEGIN;
         IF array_length(rec.errors, 1) IS DISTINCT FROM 1 OR rec.errors[1] NOT LIKE '%could not determine data type of parameter $1%' THEN
             RAISE EXCEPTION 'Expected unknown parameter type error, got %', rec.errors;
         END IF;
-    END $$;
+    END $test$;
 
     -- 4e. PostgREST CTE query.
     CREATE FUNCTION public.get_info(x int) RETURNS text LANGUAGE sql AS $$ SELECT 'foo' $$;
-    DO $$
+    DO $test$
     DECLARE
         rec record;
     BEGIN
@@ -282,14 +282,14 @@ BEGIN;
         IF rec.errors <> '{}'::text[] THEN
             RAISE EXCEPTION 'postgrest_query failed with errors: %', rec.errors;
         END IF;
-    END $$;
+    END $test$;
 
     -- 4f. Multi-index join recommendation.
     CREATE TABLE public.author(id serial primary key, name text not null);
     CREATE TABLE public.press(id serial primary key, name text not null, corporate_address text);
     CREATE TABLE public.book(id serial primary key, author_id int not null references public.author(id), press_id int not null references public.press(id), title text);
     CREATE TABLE public.review(id serial primary key, book_id int references public.book(id), body text not null);
-    DO $$
+    DO $test$
     DECLARE
         rec record;
     BEGIN
@@ -322,12 +322,12 @@ BEGIN;
         IF (rec.total_cost_after::text)::numeric >= (rec.total_cost_before::text)::numeric THEN
             RAISE EXCEPTION 'multi_index expected total_cost_after (%) < total_cost_before (%)', rec.total_cost_after, rec.total_cost_before;
         END IF;
-    END $$;
+    END $test$;
 
     -- 4g. Unrelated prepared statements are preserved across index_advisor() calls.
     PREPARE unrelated_statement AS SELECT 1;
     SELECT index_advisor($$ select * from book_json where id = $1 $$);
-    DO $$
+    DO $test$
     BEGIN
         IF NOT EXISTS (SELECT 1 FROM pg_prepared_statements WHERE name = 'unrelated_statement') THEN
             RAISE EXCEPTION 'unrelated_statement was unexpectedly deallocated by index_advisor()';
@@ -335,7 +335,7 @@ BEGIN;
         IF EXISTS (SELECT 1 FROM pg_prepared_statements WHERE name = 'index_advisor_working_statement') THEN
             RAISE EXCEPTION 'index_advisor_working_statement leaked after index_advisor()';
         END IF;
-    END $$;
+    END $test$;
 ROLLBACK;
 
 -- 5. Clean install/drop cycle outside a rolled-back transaction.
