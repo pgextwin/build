@@ -42,6 +42,7 @@
     "http",
     "credcheck",
     "roaringbitmap",
-    "pg_tle"
+    "pg_tle",
+    "pg_incremental"
   ]
 }
