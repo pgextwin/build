@@ -353,6 +353,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pg_incremental 1.6.1 (SQL 1.6) own-build registration for PG15 through PG19 pinned at v1.6.1 (commit dfb798d20fe7472a2e3b85fb596d2487ec739ba0) with the exact upstream PostgreSQL License LICENSE and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/vector",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pgvector (vector) 1.0.0 (SQL 1.0.0) own-build registration for PG15 through PG19 pinned at v1.0.0 (commit 5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc) with the exact upstream PostgreSQL License LICENSE and direct MSVC build from unpatched upstream source (unarmed; central publication pending arming)."
     }
   ]
 }

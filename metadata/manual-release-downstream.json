@@ -44,6 +44,7 @@
     "rum",
     "set_user",
     "system_stats",
+    "vector",
     "wal2json"
   ],
   "requiredCatalogWorkflow": "validate.yml",
