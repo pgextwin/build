@@ -4,6 +4,11 @@
 # Backported from upstream postgrespro/rum master commits:
 # - 9362cfd298a64adf383cc68715ec37f96191f3fe
 #     PGPRO-18190; PGPRO-15138: Following vanilla cast Datum to pointer
+# - f32f0d7a1a28ec620da69360f2e96245b1fccfa5
+#     PGPRO-18848; PGPRO-15138: Include htup_details.h to fix build with PG19
+#     (applied directly to src/rumsort.c, which accesses MinimalTupleData->t_len;
+#      upstream master got it transitively via src/rumtidbitmap.h, which does not
+#      exist in 1.3.15)
 # - 38b7b4a2be10fba691ad1ef0ad264d4691574eb1
 #     PGPRO-15770, PGPRO-19398: Remove Item type for PostgreSQL 19+
 # - ae6850dfa511dd4135a5080a53908fac0c2854f8
@@ -341,6 +346,18 @@ index 4e26adc..7a6718c 100644
  	ItemPointerData prev_iptr = {{0, 0}, 0};
  	GenericXLogState *state = NULL;
  
+diff --git a/src/rumsort.c b/src/rumsort.c
+index 0472687..a9cdd81 100644
+--- a/src/rumsort.c
++++ b/src/rumsort.c
+@@ -19,6 +19,7 @@
+ #include "miscadmin.h"
+ #include "rumsort.h"
+ 
++#include "access/htup_details.h"
+ #include "commands/tablespace.h"
+ #include "executor/executor.h"
+ #include "utils/logtape.h"
 diff --git a/src/rumutil.c b/src/rumutil.c
 index 53a8667..ec65c8f 100644
 --- a/src/rumutil.c
