@@ -272,6 +272,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "h3 4.2.3 own-build registration for PG15 through PG19 pinned at commit 04227cb62a7338eb2a655fff875b125de2f043f4 with the exact upstream Apache-2.0 LICENSE (h3 only, excluding h3_postgis; unarmed, central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/duckdb_fdw",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "duckdb_fdw 2.0.2 own-build registration for PG15 through PG19 pinned at v2.0.2 (commit 4c444d19f80eace50bc09fa3ec766e8ca2cf667d) with pinned DuckDB v2.0.1 shared library and MIT licenses (unarmed; central publication pending arming)."
     }
   ]
 }
