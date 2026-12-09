@@ -29,7 +29,8 @@
     "pgextwin/odbc_fdw",
     "pgextwin/pg_textsearch",
     "pgextwin/pgmq",
-    "pgextwin/system_stats"
+    "pgextwin/system_stats",
+    "pgextwin/h3"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

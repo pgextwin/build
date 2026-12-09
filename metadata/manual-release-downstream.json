@@ -6,6 +6,7 @@
   "automaticFormalRelease": true,
   "automaticCatalogMerge": true,
   "allowedExtensions": [
+    "h3",
     "hypopg",
     "odbc_fdw",
     "orafce",
