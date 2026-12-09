@@ -33,6 +33,7 @@
     "pldebugger",
     "plpgsql_check",
     "set_user",
+    "system_stats",
     "wal2json"
   ],
   "requiredCatalogWorkflow": "validate.yml",
