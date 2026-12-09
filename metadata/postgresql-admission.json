@@ -40,6 +40,7 @@
     "index_advisor",
     "rum",
     "http",
-    "credcheck"
+    "credcheck",
+    "roaringbitmap"
   ]
 }

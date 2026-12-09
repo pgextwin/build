@@ -36,7 +36,8 @@
     "pgextwin/index_advisor",
     "pgextwin/rum",
     "pgextwin/http",
-    "pgextwin/credcheck"
+    "pgextwin/credcheck",
+    "pgextwin/roaringbitmap"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

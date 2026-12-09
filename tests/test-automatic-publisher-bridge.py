@@ -17,13 +17,13 @@ spec = importlib.util.spec_from_file_location(
 bridge = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bridge)
 FLEET = manual_policy("automation-fleet.json")
-for extra_repo in ("pgextwin/pg_permissions", "pgextwin/pg_track_settings", "pgextwin/pg_show_plans", "pgextwin/pg_profile", "pgextwin/pldebugger", "pgextwin/pg_wait_sampling", "pgextwin/pg_failover_slots", "pgextwin/pg_squeeze", "pgextwin/odbc_fdw", "pgextwin/pg_textsearch", "pgextwin/pgmq", "pgextwin/system_stats", "pgextwin/h3", "pgextwin/duckdb_fdw", "pgextwin/powa", "pgextwin/index_advisor", "pgextwin/rum", "pgextwin/http", "pgextwin/credcheck"):
+for extra_repo in ("pgextwin/pg_permissions", "pgextwin/pg_track_settings", "pgextwin/pg_show_plans", "pgextwin/pg_profile", "pgextwin/pldebugger", "pgextwin/pg_wait_sampling", "pgextwin/pg_failover_slots", "pgextwin/pg_squeeze", "pgextwin/odbc_fdw", "pgextwin/pg_textsearch", "pgextwin/pgmq", "pgextwin/system_stats", "pgextwin/h3", "pgextwin/duckdb_fdw", "pgextwin/powa", "pgextwin/index_advisor", "pgextwin/rum", "pgextwin/http", "pgextwin/credcheck", "pgextwin/roaringbitmap"):
     FLEET["entries"].append({
         **deepcopy(FLEET["entries"][-1]),
         "repository": extra_repo,
     })
 CENTRAL = manual_policy("release-promotion.json")
-CENTRAL["allowedRepositories"].extend(["pgextwin/pg_permissions", "pgextwin/pg_track_settings", "pgextwin/pg_show_plans", "pgextwin/pg_profile", "pgextwin/pldebugger", "pgextwin/pg_wait_sampling", "pgextwin/pg_failover_slots", "pgextwin/pg_squeeze", "pgextwin/odbc_fdw", "pgextwin/pg_textsearch", "pgextwin/pgmq", "pgextwin/system_stats", "pgextwin/h3", "pgextwin/duckdb_fdw", "pgextwin/powa", "pgextwin/index_advisor", "pgextwin/rum", "pgextwin/http", "pgextwin/credcheck"])
+CENTRAL["allowedRepositories"].extend(["pgextwin/pg_permissions", "pgextwin/pg_track_settings", "pgextwin/pg_show_plans", "pgextwin/pg_profile", "pgextwin/pldebugger", "pgextwin/pg_wait_sampling", "pgextwin/pg_failover_slots", "pgextwin/pg_squeeze", "pgextwin/odbc_fdw", "pgextwin/pg_textsearch", "pgextwin/pgmq", "pgextwin/system_stats", "pgextwin/h3", "pgextwin/duckdb_fdw", "pgextwin/powa", "pgextwin/index_advisor", "pgextwin/rum", "pgextwin/http", "pgextwin/credcheck", "pgextwin/roaringbitmap"])
 UNATTENDED = manual_policy("unattended-publication.json")
 REPO = "pgextwin/pg_ivm"
 SHA = "a" * 40
