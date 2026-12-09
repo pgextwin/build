@@ -41,6 +41,7 @@ SOURCES = {
     "pg_textsearch": ("v1.6.1", "1.6.1", "v1.6.1-windows.1"),
     "pgmq": ("v1.13.2", "1.13.2", "v1.13.2-windows.1"),
     "system_stats": ("v4.1", "4.1", "v4.1-windows.1"),
+    "h3": ("04227cb62a7338eb2a655fff875b125de2f043f4", "4.2.3", "v4.2.3-windows.1"),
 }
 PER_MAJOR = {
     "pgaudit": {
@@ -71,7 +72,7 @@ def manifest(name):
 
 class IdentityTests(unittest.TestCase):
     def test_every_fleet_member_has_an_exact_tag_and_fifteen_assets(self):
-        self.assertEqual(len(lib.UPSTREAMS),29)
+        self.assertEqual(len(lib.UPSTREAMS),30)
         self.assertEqual(set(lib.UPSTREAMS),set(SOURCES)|set(PER_MAJOR))
         for name in lib.UPSTREAMS:
             with self.subTest(extension=name):
@@ -118,6 +119,10 @@ class IdentityTests(unittest.TestCase):
         system_stats = manifest("system_stats")
         system_stats["postgresql"]["majors"] = [15, 16, 17, 18, 19]
         self.assertEqual(lib.maintained_majors(system_stats, data, today), [15, 16, 17, 18, 19])
+
+        h3 = manifest("h3")
+        h3["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(h3, data, today), [15, 16, 17, 18, 19])
 
         ext = manifest("hypopg")
         ext["postgresql"] = {"minMajor": 14, "maxMajor": 19}

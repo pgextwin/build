@@ -1,6 +1,12 @@
 {
   "schemaVersion": 1,
-  "defaultMajors": [14, 15, 16, 17, 18],
+  "defaultMajors": [
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
   "pg19OptIn": [
     "wal2json",
     "pg_permissions",
@@ -27,6 +33,7 @@
     "odbc_fdw",
     "pg_textsearch",
     "pgmq",
-    "system_stats"
+    "system_stats",
+    "h3"
   ]
 }

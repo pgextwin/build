@@ -1,0 +1,37 @@
+{
+  "contractVersion": 2,
+  "extension": "h3",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "h3-indexing-hierarchy-and-grid-traversal",
+      "description": "Creates h3 without preloading, verifies installed extension version and h3_get_extension_version(), and exercises coordinate indexing, cell inspection, hierarchy parent lookup, and grid disk/distance queries.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

@@ -263,6 +263,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "system_stats 4.1 own-build registration for PG15 through PG19 with the exact upstream PostgreSQL License (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/h3",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "h3 4.2.3 own-build registration for PG15 through PG19 pinned at commit 04227cb62a7338eb2a655fff875b125de2f043f4 with the exact upstream Apache-2.0 LICENSE (h3 only, excluding h3_postgis; unarmed, central publication pending arming)."
     }
   ]
 }
