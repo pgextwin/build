@@ -1415,10 +1415,44 @@ def exercise_upstream_sql_version_sync():
     import contextlib
     import io
 
-    # 1. Real plpgsql_check manifest: 2.11 -> 2.12 sync
-    plpgsql_ext = json.loads(
-        (ROOT / "extensions/plpgsql_check/extension.json").read_text(encoding="utf-8")
-    )
+    # 1. Self-contained plpgsql_check 2.11.3 -> 2.12.1 (SQL 2.11 -> 2.12) sync
+    plpgsql_ext = {
+        "schemaVersion": 1,
+        "name": "plpgsql_check",
+        "upstream": {
+            "repository": "okbob/plpgsql_check",
+            "ref": "v2.11.3",
+            "version": "2.11.3",
+            "commit": "e4ac8784f36d9a5730dc014d75e222130c3e2441",
+        },
+        "windows": {"architecture": "x64"},
+        "packaging": {
+            "files": [
+                {"source": "buildOutput", "path": "plpgsql_check.dll",
+                 "destination": "lib/plpgsql_check.dll", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "plpgsql_check.control",
+                 "destination": "share/extension/plpgsql_check.control", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "plpgsql_check--2.11.sql",
+                 "destination": "share/extension/plpgsql_check--2.11.sql", "targets": ["install", "zip"]},
+                {"source": "license", "path": "licenses/LICENSE",
+                 "destination": "LICENSE", "targets": ["zip"]},
+                {"source": "upstream", "path": "README.md",
+                 "destination": "UPSTREAM-README.md", "targets": ["zip"]},
+            ],
+            "sqlVersion": "2.11",
+            "packageInfo": [
+                "plpgsql_check Windows package",
+                "============================",
+                "",
+                "Upstream repository: {upstreamRepository}",
+                "Upstream ref:        {upstreamRef}",
+                "Upstream commit:     {upstreamCommit}",
+                "Upstream version:    {version}",
+                "SQL default_version: 2.11",
+                "PostgreSQL major:    {pgMajor}",
+            ],
+        },
+    }
     new_commit = "12c9e748218eac6c04a5dd57b4a6974826fbbf6d"
     rec = {
         "status": "candidate",
@@ -1426,8 +1460,8 @@ def exercise_upstream_sql_version_sync():
         "repository": "okbob/plpgsql_check",
         "updates": [{
             "major": None,
-            "oldRef": plpgsql_ext["upstream"]["ref"],
-            "oldVersion": plpgsql_ext["upstream"]["version"],
+            "oldRef": "v2.11.3",
+            "oldVersion": "2.11.3",
             "ref": "v2.12.1",
             "version": "2.12.1",
             "commit": new_commit,
@@ -1507,7 +1541,8 @@ def exercise_upstream_sql_version_sync():
                     continue
                 sql_ext = sub.get("sqlExtensionName") or pkg.get("sqlExtensionName") or ext_doc["name"]
                 ctrl = f"{sql_ext}.control"
-                url = f"https://api.github.com/repos/{repo}/contents/{ctrl}?ref={target['commit'].lower()}"
+                commit = (target.get("commit") or "").lower()
+                url = f"https://api.github.com/repos/{repo}/contents/{ctrl}?ref={commit}"
                 expected_responses[url] = _control_contents_response(ctrl, f"default_version = '{sv}'\n")
                 updates.append({
                     "major": int(major), "oldRef": target["ref"], "oldVersion": target["version"],
@@ -1515,16 +1550,18 @@ def exercise_upstream_sql_version_sync():
                     "pinOnly": False, "initialOnly": False,
                 })
             syn_rec = {"status": "candidate", "extension": ext_doc["name"], "repository": repo, "updates": updates}
-            c._sync_upstream_sql_version(
-                modified_doc, syn_rec,
-                lambda u, r=expected_responses: r[u] if u in r else (_ for _ in ()).throw(WatchError("unexpected " + u)),
-            )
+            stderr_buf = io.StringIO()
+            with contextlib.redirect_stderr(stderr_buf):
+                c._sync_upstream_sql_version(
+                    modified_doc, syn_rec,
+                    lambda u, r=expected_responses: r[u] if u in r else (_ for _ in ()).throw(WatchError("unexpected " + u)),
+                )
             assert modified_doc["packaging"] == ext_doc["packaging"], f"unexpected change for {ext_doc['name']}"
         else:
             sv = pkg["sqlVersion"]
             sql_ext = pkg.get("sqlExtensionName") or ext_doc["name"]
             ctrl = f"{sql_ext}.control"
-            commit = ext_doc["upstream"]["commit"].lower()
+            commit = (ext_doc["upstream"].get("commit") or "").lower()
             url = f"https://api.github.com/repos/{repo}/contents/{ctrl}?ref={commit}"
             syn_rec = {
                 "status": "candidate", "extension": ext_doc["name"], "repository": repo,
@@ -1563,8 +1600,30 @@ def exercise_upstream_sql_version_sync():
         assert skipped["packaging"] == plpgsql_ext["packaging"], label
         assert "sqlVersion sync skipped" in stderr_buf.getvalue(), label
 
-    # 5. buildOutput control (pg_repack) is skipped without fetching upstream
-    repack_ext = json.loads((ROOT / "extensions/pg_repack/extension.json").read_text(encoding="utf-8"))
+    # 5. buildOutput control (pg_repack shape) is skipped without fetching upstream
+    repack_ext = {
+        "schemaVersion": 1,
+        "name": "pg_repack",
+        "upstream": {
+            "repository": "reorg/pg_repack",
+            "ref": "ver_1.5.3",
+            "version": "1.5.3",
+            "commit": "ceda969343edc6884cb7e12af157b1e72eace3d5",
+        },
+        "windows": {"architecture": "x64"},
+        "packaging": {
+            "files": [
+                {"source": "buildOutput", "path": "pg_repack.dll",
+                 "destination": "lib/pg_repack.dll", "targets": ["install", "zip"]},
+                {"source": "buildOutput", "path": "pg_repack.control",
+                 "destination": "share/extension/pg_repack.control", "targets": ["install", "zip"]},
+                {"source": "buildOutput", "path": "pg_repack--*.sql",
+                 "destination": "share/extension/{fileName}", "targets": ["install", "zip"],
+                 "expectedCount": 1},
+            ],
+            "sqlVersion": "1.5.3",
+        },
+    }
     repack_rec = {
         "status": "candidate", "extension": "pg_repack",
         "repository": repack_ext["upstream"]["repository"],
@@ -1584,8 +1643,41 @@ def exercise_upstream_sql_version_sync():
     assert repack_out["packaging"] == repack_ext["packaging"]
     assert "sqlVersion sync skipped" in stderr_buf.getvalue()
 
-    # 6. Upgrade scripts (--from--to.sql) are not corrupted when sqlVersion bumps (pldebugger)
-    pldbg_ext = json.loads((ROOT / "extensions/pldebugger/extension.json").read_text(encoding="utf-8"))
+    # 6. Upgrade scripts (--from--to.sql) are not corrupted when sqlVersion bumps (pldebugger shape)
+    pldbg_ext = {
+        "schemaVersion": 1,
+        "name": "pldebugger",
+        "upstream": {
+            "repository": "EnterpriseDB/pldebugger",
+            "ref": "v1.11",
+            "version": "1.11",
+            "commit": "03e01d79e2e96972f543a3209f75ee5aca66957e",
+        },
+        "windows": {"architecture": "x64"},
+        "packaging": {
+            "files": [
+                {"source": "buildOutput", "path": "plugin_debugger.dll",
+                 "destination": "lib/plugin_debugger.dll", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "pldbgapi.control",
+                 "destination": "share/extension/pldbgapi.control", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "pldbgapi--1.1.sql",
+                 "destination": "share/extension/pldbgapi--1.1.sql", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "pldbgapi--1.0--1.1.sql",
+                 "destination": "share/extension/pldbgapi--1.0--1.1.sql", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "pldbgapi--1.1--1.2.sql",
+                 "destination": "share/extension/pldbgapi--1.1--1.2.sql", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "pldbgapi--unpackaged--1.1.sql",
+                 "destination": "share/extension/pldbgapi--unpackaged--1.1.sql", "targets": ["install", "zip"]},
+            ],
+            "sqlExtensionName": "pldbgapi",
+            "sqlVersion": "1.2",
+            "sqlInstallPath": ["1.1", "1.2"],
+            "packageInfo": [
+                "pldebugger Windows package",
+                "SQL default_version: 1.2",
+            ],
+        },
+    }
     pldbg_commit = "b" * 40
     pldbg_rec = {
         "status": "candidate", "extension": "pldebugger",
@@ -1609,8 +1701,29 @@ def exercise_upstream_sql_version_sync():
     assert "SQL default_version: 1.3" in pldbg_out["packaging"]["packageInfo"]
     assert any(r["path"] == "pldbgapi--1.1--1.2.sql" for r in pldbg_out["packaging"]["files"])
 
-    # 7. buildOutput install SQL filename syncs too (pg_variables)
-    pgvar_ext = json.loads((ROOT / "extensions/pg_variables/extension.json").read_text(encoding="utf-8"))
+    # 7. buildOutput install SQL filename syncs too (pg_variables shape)
+    pgvar_ext = {
+        "schemaVersion": 1,
+        "name": "pg_variables",
+        "upstream": {
+            "repository": "postgrespro/pg_variables",
+            "ref": "v1.2.1",
+            "version": "1.2.1",
+            "commit": "1d1bfe26a5e2eec6dda761565e1307d679b1072b",
+        },
+        "windows": {"architecture": "x64"},
+        "packaging": {
+            "files": [
+                {"source": "buildOutput", "path": "pg_variables.dll",
+                 "destination": "lib/pg_variables.dll", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "pg_variables.control",
+                 "destination": "share/extension/pg_variables.control", "targets": ["install", "zip"]},
+                {"source": "buildOutput", "path": "pg_variables--1.2.sql",
+                 "destination": "share/extension/pg_variables--1.2.sql", "targets": ["install", "zip"]},
+            ],
+            "sqlVersion": "1.2",
+        },
+    }
     pgvar_commit = "c" * 40
     pgvar_rec = {
         "status": "candidate", "extension": "pg_variables",
@@ -1634,8 +1747,47 @@ def exercise_upstream_sql_version_sync():
     assert pgvar_out["packaging"]["files"][2]["path"] == "pg_variables--1.3.sql"
     assert pgvar_out["packaging"]["files"][2]["destination"] == "share/extension/pg_variables--1.3.sql"
 
-    # 8. perPostgresql sqlVersion sync updates only the updated major
-    pgaudit_ext = json.loads((ROOT / "extensions/pgaudit/extension.json").read_text(encoding="utf-8"))
+    # 8. perPostgresql sqlVersion sync updates only the updated major (pgaudit shape)
+    pgaudit_ext = {
+        "schemaVersion": 1,
+        "name": "pgaudit",
+        "upstream": {
+            "repository": "pgaudit/pgaudit",
+            "perPostgresql": {
+                "16": {"ref": "16.2", "version": "16.2",
+                       "commit": "25c56a8c778e63f320bb0ff813197dbb7a0eb8fa"},
+                "17": {"ref": "17.2", "version": "17.2",
+                       "commit": "0ba8e31123ee511850c78ab678de7f7706ba79dd"},
+            },
+        },
+        "windows": {"architecture": "x64"},
+        "packaging": {
+            "files": [
+                {"source": "buildOutput", "path": "pgaudit.dll",
+                 "destination": "lib/pgaudit.dll", "targets": ["install", "zip"]},
+                {"source": "upstream", "path": "pgaudit.control",
+                 "destination": "share/extension/pgaudit.control", "targets": ["install", "zip"]},
+            ],
+            "perPostgresql": {
+                "16": {
+                    "sqlVersion": "16.2",
+                    "files": [
+                        {"source": "upstream", "path": "pgaudit--*.sql",
+                         "destination": "share/extension/{fileName}",
+                         "targets": ["install", "zip"], "expectedCount": 3},
+                    ],
+                },
+                "17": {
+                    "sqlVersion": "17.2",
+                    "files": [
+                        {"source": "upstream", "path": "pgaudit--*.sql",
+                         "destination": "share/extension/{fileName}",
+                         "targets": ["install", "zip"], "expectedCount": 3},
+                    ],
+                },
+            },
+        },
+    }
     pg17_commit = "d" * 40
     pgaudit_rec = {
         "status": "candidate", "extension": "pgaudit",
