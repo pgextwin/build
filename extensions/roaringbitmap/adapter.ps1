@@ -69,18 +69,21 @@ foreach ($patchName in @('win32-msvc-compat.patch')) {
 
 # PG16+ expands PG_FUNCTION_INFO_V1(fn) to 'extern PGDLLEXPORT Datum fn(PG_FUNCTION_ARGS);',
 # which triggers MSVC C2375 against upstream's plain 'Datum fn(PG_FUNCTION_ARGS);' prototypes.
-$protoPattern = '(?m)^([ \t]*)(Datum\s+[A-Za-z_][A-Za-z0-9_]*\s*\(\s*PG_FUNCTION_ARGS\s*\)\s*;)'
-$patchedProtoCount = 0
-foreach ($protoFile in @('roaringbitmap.c', 'roaringbitmap64.c')) {
-    $protoPath = Join-Path $UpstreamDir $protoFile
-    $protoText = Get-Content -LiteralPath $protoPath -Raw
-    $matches = [regex]::Matches($protoText, $protoPattern)
-    $patchedProtoCount += $matches.Count
-    $updated = [regex]::Replace($protoText, $protoPattern, '$1extern PGDLLEXPORT $2')
-    [IO.File]::WriteAllText($protoPath, $updated, [Text.Encoding]::UTF8)
-}
-if ($patchedProtoCount -ne 135) {
-    throw "Expected exactly 135 PG_FUNCTION_ARGS prototypes to align with PGDLLEXPORT, found $patchedProtoCount"
+# PG15 does not emit PGDLLEXPORT in PG_FUNCTION_INFO_V1, so gate this alignment to PG16+.
+if ($pgMajor -ge 16) {
+    $protoPattern = '(?m)^([ \t]*)(Datum\s+[A-Za-z_][A-Za-z0-9_]*\s*\(\s*PG_FUNCTION_ARGS\s*\)\s*;)'
+    $patchedProtoCount = 0
+    foreach ($protoFile in @('roaringbitmap.c', 'roaringbitmap64.c')) {
+        $protoPath = Join-Path $UpstreamDir $protoFile
+        $protoText = Get-Content -LiteralPath $protoPath -Raw
+        $matches = [regex]::Matches($protoText, $protoPattern)
+        $patchedProtoCount += $matches.Count
+        $updated = [regex]::Replace($protoText, $protoPattern, '$1extern PGDLLEXPORT $2')
+        [IO.File]::WriteAllText($protoPath, $updated, [Text.Encoding]::UTF8)
+    }
+    if ($patchedProtoCount -ne 135) {
+        throw "Expected exactly 135 PG_FUNCTION_ARGS prototypes to align with PGDLLEXPORT, found $patchedProtoCount"
+    }
 }
 
 $src = @(
