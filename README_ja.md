@@ -51,7 +51,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `roaringbitmap` | [README](extensions/roaringbitmap/README_ja.md) | — | 高速集合演算・集計・GIN/B-tree/Hash インデックスを備えた Roaring Bitmap 型（`roaringbitmap` / `roaringbitmap64`）を提供する拡張機能（`ChenHuajun/pg_roaringbitmap`、CRoaring `5.2.2` 同梱）。 |
 | `rum` | [README](extensions/rum/README_ja.md) | — | 距離順ソート対応の高速全文検索インデックスアクセスメソッド（`postgrespro/rum`）。 |
 | `set_user` | [README](extensions/set_user/README_ja.md) | [`v4.3.0-windows.1`](https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1) | ログ記録と制限を備えた安全なロール切り替え機能を提供する拡張機能（`pgaudit/set_user`）。 |
-| `system_stats` | [README](extensions/system_stats/README_ja.md) | — | SQL 経由で OS の CPU・メモリ・ディスク I/O・ネットワーク・プロセス統計を取得する監視系拡張機能（`EnterpriseDB/system_stats`）。 |
+| `system_stats` | [README](extensions/system_stats/README_ja.md) | [`v4.1-windows.1`](https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1) | SQL 経由で OS の CPU・メモリ・ディスク I/O・ネットワーク・プロセス統計を取得する監視系拡張機能（`EnterpriseDB/system_stats`）。 |
 | `wal2json` | [README](extensions/wal2json/README_ja.md) | [`v2.7-windows.1`](https://github.com/pgextwin/build/releases/tag/wal2json/v2.7-windows.1) | WAL から JSON 形式で変更を出力する論理デコーディング出力プラグイン（`eulerto/wal2json`、DLL のみ）。 |
 
 ## 対応環境とインストール
