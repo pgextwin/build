@@ -1,0 +1,49 @@
+{
+  "contractVersion": 2,
+  "extension": "anon",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "anon"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-and-init-csv",
+      "description": "Preloads anon via shared_preload_libraries, runs CREATE EXTENSION anon verifying SQL version 3.4.0, runs SELECT anon.init() to load bundled share/extension/anon/*.csv datasets, and verifies anon.fake_first_name() and anon.dummy_first_name().",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "static-and-dynamic-masking",
+      "description": "Applies SECURITY LABEL FOR anon masking rules to a test table, verifies static masking via anon.anonymize_table(), verifies dynamic masking for a masked role via anon.start_dynamic_masking(), and cleanly runs DROP EXTENSION anon.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

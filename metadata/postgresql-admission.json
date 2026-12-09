@@ -43,6 +43,7 @@
     "credcheck",
     "roaringbitmap",
     "pg_tle",
-    "pg_incremental"
+    "pg_incremental",
+    "anon"
   ]
 }

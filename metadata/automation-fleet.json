@@ -353,6 +353,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pg_incremental 1.6.1 (SQL 1.6) own-build registration for PG15 through PG19 pinned at v1.6.1 (commit dfb798d20fe7472a2e3b85fb596d2487ec739ba0) with the exact upstream PostgreSQL License LICENSE and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/anon",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "anon (postgresql_anonymizer) 3.4.0 (SQL 3.4.0) own-build registration for PG15 through PG19 pinned at GitLab tag 3.4.0 (commit af44448668924dbe4c9b952ef7cc4ccf8b7091b3, Cargo.toml pgrx 0.19.3 / Cargo.lock pgrx 0.19.5) with exact upstream PostgreSQL License LICENSE.md (unarmed; pending Muse architectural decisions on GitLab upstream support and Rust/cargo-pgrx isolated adapter toolchain)."
     }
   ]
 }

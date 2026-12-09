@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "name": "anon",
+  "upstream": {
+    "repository": "dalibo/postgresql_anonymizer",
+    "ref": "3.4.0",
+    "version": "3.4.0",
+    "commit": "af44448668924dbe4c9b952ef7cc4ccf8b7091b3"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "anon.dll",
+        "destination": "lib/anon.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "anon.control",
+        "destination": "share/extension/anon.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "anon--3.4.0.sql",
+        "destination": "share/extension/anon--3.4.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "data/*.csv",
+        "destination": "share/extension/anon/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 2,
+        "requiredMatches": [
+          "identifier.csv",
+          "identifiers_category.csv"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "data/en_US/fake/*.csv",
+        "destination": "share/extension/anon/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 11,
+        "requiredMatches": [
+          "address.csv",
+          "city.csv",
+          "company.csv",
+          "country.csv",
+          "email.csv",
+          "first_name.csv",
+          "iban.csv",
+          "last_name.csv",
+          "lorem_ipsum.csv",
+          "postcode.csv",
+          "siret.csv"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "3.4.0",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "anon (PostgreSQL Anonymizer) Windows package",
+      "============================================",
+      "",
+      "Upstream repository: https://gitlab.com/{upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "anon version:        {version}",
+      "SQL default_version: 3.4.0",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            Rust / cargo-pgrx + MSVC x64 (pgrx 0.19.5 locked from Cargo.toml ^0.19.3)",
+      "License:             PostgreSQL License; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official GitLab dalibo/postgresql_anonymizer source.",
+      "Requires shared_preload_libraries = 'anon' (or session_preload_libraries = 'anon') before running CREATE EXTENSION anon; and SELECT anon.init();"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE.md"
+      }
+    ]
+  }
+}
