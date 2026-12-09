@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "name": "http",
+  "upstream": {
+    "repository": "pramsey/pgsql-http",
+    "ref": "v1.7.2",
+    "version": "1.7.2",
+    "commit": "ee52345b5929f63a3871685f85974f34b5fa8508"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "http.dll",
+        "destination": "lib/http.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "http.control",
+        "destination": "share/extension/http.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "http--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 8,
+        "requiredMatches": [
+          "http--1.0--1.1.sql",
+          "http--1.6--1.7.sql",
+          "http--1.7.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE-curl",
+        "destination": "LICENSE-curl",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.7",
+    "packageInfo": [
+      "http (pgsql-http) Windows package",
+      "=================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pgsql-http version:  {version}",
+      "SQL default_version: 1.7",
+      "libcurl runtime:     curl/curl 8.24.0 (static MSVC x64 with Windows Schannel TLS, SHA-256 verified)",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            MSVC x64",
+      "License:             MIT (pgsql-http: LICENSE; libcurl: LICENSE-curl)",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pramsey/pgsql-http source.",
+      "Copy lib/http.dll and share/extension/* into the PostgreSQL installation and run CREATE EXTENSION http;"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE.md"
+      },
+      {
+        "repositoryPath": "licenses/LICENSE-curl",
+        "origin": "packaging",
+        "sha256": "82f2f4427d6545ee5aaac4f0b80428da6cc8ba41c2cf5da3a03680ec327b9681"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

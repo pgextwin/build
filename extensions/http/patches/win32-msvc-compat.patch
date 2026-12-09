@@ -1,0 +1,207 @@
+diff --git a/http.c b/http.c
+index a7d7807..4e7b6be 100644
+--- a/http.c
++++ b/http.c
+@@ -33,7 +33,9 @@
+ #define HTTP_VERSION "1.7"
+ 
+ /* System */
++#ifndef _MSC_VER
+ #include <regex.h>
++#endif
+ #include <string.h>
+ #include <stdlib.h>
+ #include <limits.h>	/* INT_MAX */
+@@ -89,6 +91,15 @@
+ #define PG_GETARG_JSONB_P(x) DatumGetJsonb(PG_GETARG_DATUM(x))
+ #endif
+ 
++#ifdef _MSC_VER
++#ifndef strcasecmp
++#define strcasecmp _stricmp
++#endif
++#ifndef strncasecmp
++#define strncasecmp _strnicmp
++#endif
++#endif
++
+ /* CURL */
+ #include <curl/curl.h>
+ 
+@@ -213,8 +224,8 @@ static http_curlopt settable_curlopts[] = {
+ 
+ 
+ /* Function signatures */
+-void _PG_init(void);
+-void _PG_fini(void);
++PGDLLEXPORT void _PG_init(void);
++PGDLLEXPORT void _PG_fini(void);
+ static size_t http_writeback(void *contents, size_t size, size_t nmemb, void *userp);
+ static size_t http_readback(void *buffer, size_t size, size_t nitems, void *instream);
+ 
+@@ -830,18 +841,20 @@ header_string_to_array(StringInfo si)
+ 	/* Header handling */
+ 	TupleDesc header_tuple_desc = NULL;
+ 
++	char rv1[RVSZ];
++	char rv2[RVSZ];
++#ifndef _MSC_VER
+ 	/* Regex support */
+ 	const char *regex_pattern = "^([^ \t\r\n\v\f]+): ?([^ \t\r\n\v\f]+.*)$";
+ 	regex_t regex;
+ 	regmatch_t pmatch[3];
+ 	int reti;
+-	char rv1[RVSZ];
+-	char rv2[RVSZ];
+ 
+ 	/* Compile the regular expression */
+ 	reti = regcomp(&regex, regex_pattern, REG_ICASE | REG_EXTENDED | REG_NEWLINE );
+ 	if ( reti )
+ 		elog(ERROR, "Unable to compile regex pattern '%s'", regex_pattern);
++#endif
+ 
+ 	/* Lookup the tuple defn */
+ 	header_tuple_desc = typname_get_tupledesc("http", "http_header");
+@@ -850,6 +863,62 @@ header_string_to_array(StringInfo si)
+ 	elem_type = header_tuple_desc->tdtypeid;
+ 	get_typlenbyvalalign(elem_type, &elem_len, &elem_byval, &elem_align);
+ 
++#ifdef _MSC_VER
++	/*
++	 * MSVC lacks POSIX <regex.h>. Parse each newline-delimited line using the
++	 * exact grammar of ^([^ \t\r\n\v\f]+): ?([^ \t\r\n\v\f]+.*)$.
++	 */
++	{
++		const char *line = si->data;
++
++		while (line && *line != '\0')
++		{
++			const char *line_end = strchr(line, '\n');
++			const char *p = line;
++
++			if (line_end == NULL)
++				line_end = line + strlen(line);
++
++			while (p < line_end && *p != ':' &&
++				   *p != ' ' && *p != '\t' && *p != '\r' &&
++				   *p != '\n' && *p != '\v' && *p != '\f')
++			{
++				p++;
++			}
++
++			if (p > line && p < line_end && *p == ':')
++			{
++				const char *val = p + 1;
++
++				if (val < line_end && *val == ' ')
++					val++;
++
++				if (val < line_end &&
++					*val != ' ' && *val != '\t' && *val != '\r' &&
++					*val != '\n' && *val != '\v' && *val != '\f')
++				{
++					size_t len1 = Min((size_t)(p - line), (size_t)(RVSZ - 1));
++					size_t len2 = Min((size_t)(line_end - val), (size_t)(RVSZ - 1));
++
++					memcpy(rv1, line, len1);
++					memcpy(rv2, val, len2);
++					rv1[len1] = '\0';
++					rv2[len2] = '\0';
++
++					if ( arr_nelems >= arr_elems_size )
++					{
++						arr_elems_size *= 2;
++						arr_elems = repalloc(arr_elems, arr_elems_size*sizeof(Datum));
++					}
++					arr_elems[arr_nelems] = header_tuple(header_tuple_desc, rv1, rv2);
++					arr_nelems++;
++				}
++			}
++
++			line = (*line_end == '\n') ? (line_end + 1) : line_end;
++		}
++	}
++#else
+ 	/* Loop through string, matching regex pattern */
+ 	si->cursor = 0;
+ 	while ( ! regexec(&regex, si->data+si->cursor, 3, pmatch, 0) )
+@@ -883,6 +952,7 @@ header_string_to_array(StringInfo si)
+ 	}
+ 
+ 	regfree(&regex);
++#endif
+ 	ReleaseTupleDesc(header_tuple_desc);
+ 	return construct_array(arr_elems, arr_nelems, elem_type, elem_len, elem_byval, elem_align);
+ }
+@@ -1016,7 +1086,7 @@ http_get_handle(void)
+ /**
+ * User-defined Curl option reset.
+ */
+-Datum http_reset_curlopt(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum http_reset_curlopt(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(http_reset_curlopt);
+ Datum http_reset_curlopt(PG_FUNCTION_ARGS)
+ {
+@@ -1036,7 +1106,7 @@ Datum http_reset_curlopt(PG_FUNCTION_ARGS)
+ 	PG_RETURN_BOOL(true);
+ }
+ 
+-Datum http_list_curlopt(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum http_list_curlopt(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(http_list_curlopt);
+ Datum http_list_curlopt(PG_FUNCTION_ARGS)
+ {
+@@ -1094,7 +1164,7 @@ Datum http_list_curlopt(PG_FUNCTION_ARGS)
+ /**
+ * User-defined Curl option handling.
+ */
+-Datum http_set_curlopt(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum http_set_curlopt(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(http_set_curlopt);
+ Datum http_set_curlopt(PG_FUNCTION_ARGS)
+ {
+@@ -1139,7 +1209,7 @@ Datum http_set_curlopt(PG_FUNCTION_ARGS)
+ * Master HTTP request function, takes in an http_request tuple and outputs
+ * an http_response tuple.
+ */
+-Datum http_request(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum http_request(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(http_request);
+ Datum http_request(PG_FUNCTION_ARGS)
+ {
+@@ -1636,7 +1706,7 @@ urlencode_cstr(const char* str_in, size_t str_in_len)
+ * Utility function for users building URL encoded requests, applies
+ * standard URL encoding to an input string.
+ */
+-Datum urlencode(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum urlencode(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(urlencode);
+ Datum urlencode(PG_FUNCTION_ARGS)
+ {
+@@ -1654,7 +1724,7 @@ Datum urlencode(PG_FUNCTION_ARGS)
+ * to be fed into urlencode and return a correctly
+ * encoded data string.
+ */
+-Datum urlencode_jsonb(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum urlencode_jsonb(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(urlencode_jsonb);
+ Datum urlencode_jsonb(PG_FUNCTION_ARGS)
+ {
+@@ -1748,7 +1818,7 @@ Datum urlencode_jsonb(PG_FUNCTION_ARGS)
+ 		PG_RETURN_NULL();
+ }
+ 
+-Datum bytea_to_text(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum bytea_to_text(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(bytea_to_text);
+ Datum bytea_to_text(PG_FUNCTION_ARGS)
+ {
+@@ -1758,7 +1828,7 @@ Datum bytea_to_text(PG_FUNCTION_ARGS)
+ 	PG_RETURN_TEXT_P(t);
+ }
+ 
+-Datum text_to_bytea(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum text_to_bytea(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(text_to_bytea);
+ Datum text_to_bytea(PG_FUNCTION_ARGS)
+ {

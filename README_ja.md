@@ -16,6 +16,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | --- | --- | --- | --- |
 | `duckdb_fdw` | [README](extensions/duckdb_fdw/README_ja.md) | — | DuckDB へアクセスする PostgreSQL 外部データラッパー（`alitrack/duckdb_fdw`、ピン留めした DuckDB `v2.0.1` ランタイムを同梱）。 |
 | `h3` | [README](extensions/h3/README_ja.md) | — | Uber H3 六角形階層空間インデックスの PostgreSQL バインディング（`zachasme/h3-pg`、`h3` のみ・`h3_postgis` 対象外）。 |
+| `http` | [README](extensions/http/README_ja.md) | — | SQL 内から Web ページや API へアクセスできる PostgreSQL 向け HTTP クライアント拡張機能（`pramsey/pgsql-http`、Windows Schannel TLS 対応 `libcurl` を静的リンク）。 |
 | `hypopg` | [README](extensions/hypopg/README_ja.md) | [`v1.4.6-windows.1`](https://github.com/pgextwin/build/releases/tag/hypopg/v1.4.6-windows.1) | 仮想インデックス（仮説インデックス）を提供する拡張機能（`HypoPG/hypopg`）。 |
 | `index_advisor` | [README](extensions/index_advisor/README_ja.md) | — | 仮想インデックスを用いてクエリ向けインデックスを推奨する拡張機能（`supabase/index_advisor`、SQL 専用、`hypopg` が必要）。 |
 | `odbc_fdw` | [README](extensions/odbc_fdw/README_ja.md) | [`v0.5.2.3-windows.1`](https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1) | ODBC 経由で外部データソースへアクセスする外部データラッパー（`CartoDB/odbc_fdw`）。 |
