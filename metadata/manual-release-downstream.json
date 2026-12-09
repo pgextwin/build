@@ -6,6 +6,7 @@
   "automaticFormalRelease": true,
   "automaticCatalogMerge": true,
   "allowedExtensions": [
+    "duckdb_fdw",
     "h3",
     "hypopg",
     "odbc_fdw",

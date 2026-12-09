@@ -14,6 +14,7 @@ The latest pgextwin native packages and release notes are published on the [cent
 
 | Extension | README | Latest release | Description |
 | --- | --- | --- | --- |
+| `duckdb_fdw` | [README](extensions/duckdb_fdw/README.md) | — | DuckDB Foreign Data Wrapper for PostgreSQL (`alitrack/duckdb_fdw`, bundled with pinned DuckDB `v2.0.1` runtime). |
 | `h3` | [README](extensions/h3/README.md) | — | Uber H3 hexagonal hierarchical geospatial indexing bindings for PostgreSQL (`zachasme/h3-pg`; `h3` only, excluding `h3_postgis`). |
 | `hypopg` | [README](extensions/hypopg/README.md) | [`v1.4.6-windows.1`](https://github.com/pgextwin/build/releases/tag/hypopg/v1.4.6-windows.1) | Hypothetical indexes for PostgreSQL (`HypoPG/hypopg`). |
 | `odbc_fdw` | [README](extensions/odbc_fdw/README.md) | [`v0.5.2.3-windows.1`](https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1) | Foreign data wrapper for accessing ODBC data sources (`CartoDB/odbc_fdw`). |
