@@ -9,6 +9,7 @@
     "duckdb_fdw",
     "h3",
     "hypopg",
+    "index_advisor",
     "odbc_fdw",
     "orafce",
     "pg_bigm",

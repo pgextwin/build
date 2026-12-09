@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "index_advisor",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "default-install-and-upgrade-chain",
+      "description": "Stages SHA-256-verified hypopg 1.4.6 from pgextwin/build, verifies unversioned CREATE EXTENSION index_advisor CASCADE resolves 0.1.0 -> 0.2.1, and verifies explicit 0.1.0 installation followed by ALTER EXTENSION index_advisor UPDATE reaches 0.2.1.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "index-recommendation-and-regression-suite",
+      "description": "Verifies single-table and multi-index join recommendations with cost reduction, non-btree json column tolerance, schema-qualified hypopg_reset() when hypopg is outside search_path, unrelated prepared statement preservation, comment and semicolon handling, unknown parameter type reporting, and PostgREST CTE queries.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

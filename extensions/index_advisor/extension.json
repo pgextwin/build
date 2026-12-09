@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "name": "index_advisor",
+  "upstream": {
+    "repository": "supabase/index_advisor",
+    "ref": "v0.2.1",
+    "version": "0.2.1",
+    "commit": "b41d1f5f42f8909091edd6752d1f5006d6535db3"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "upstream",
+        "path": "index_advisor.control",
+        "destination": "share/extension/index_advisor.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "index_advisor--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 5,
+        "requiredMatches": [
+          "index_advisor--0.1.0.sql",
+          "index_advisor--0.1.0--0.1.1.sql",
+          "index_advisor--0.1.1--0.1.2.sql",
+          "index_advisor--0.1.2--0.2.0.sql",
+          "index_advisor--0.2.0--0.2.1.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      }
+    ],
+    "sqlVersion": "0.2.1",
+    "sqlInstallPath": [
+      "0.1.0",
+      "0.1.1",
+      "0.1.2",
+      "0.2.0",
+      "0.2.1"
+    ],
+    "packageInfo": [
+      "index_advisor Windows package",
+      "=============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "index_advisor version: {version}",
+      "SQL default_version: 0.2.1",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            not-applicable",
+      "License:             PostgreSQL License; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official supabase/index_advisor source.",
+      "index_advisor is a pure SQL/PLpgSQL extension and does not require a native DLL or preloading.",
+      "Runtime dependency: requires hypopg (install the matching pgextwin hypopg package first, then run CREATE EXTENSION index_advisor CASCADE;)."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

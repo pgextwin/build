@@ -17,6 +17,7 @@ The latest pgextwin native packages and release notes are published on the [cent
 | `duckdb_fdw` | [README](extensions/duckdb_fdw/README.md) | — | DuckDB Foreign Data Wrapper for PostgreSQL (`alitrack/duckdb_fdw`, bundled with pinned DuckDB `v2.0.1` runtime). |
 | `h3` | [README](extensions/h3/README.md) | — | Uber H3 hexagonal hierarchical geospatial indexing bindings for PostgreSQL (`zachasme/h3-pg`; `h3` only, excluding `h3_postgis`). |
 | `hypopg` | [README](extensions/hypopg/README.md) | [`v1.4.6-windows.1`](https://github.com/pgextwin/build/releases/tag/hypopg/v1.4.6-windows.1) | Hypothetical indexes for PostgreSQL (`HypoPG/hypopg`). |
+| `index_advisor` | [README](extensions/index_advisor/README.md) | — | Query index recommendation extension using hypothetical indexes (`supabase/index_advisor`, SQL-only, requires `hypopg`). |
 | `odbc_fdw` | [README](extensions/odbc_fdw/README.md) | [`v0.5.2.3-windows.1`](https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1) | Foreign data wrapper for accessing ODBC data sources (`CartoDB/odbc_fdw`). |
 | `orafce` | [README](extensions/orafce/README.md) | [`v4.17.3-windows.1`](https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1) | Oracle compatibility functions and packages for PostgreSQL (`orafce/orafce`). |
 | `pg_bigm` | [README](extensions/pg_bigm/README.md) | [`v1.2-20261118-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_bigm/v1.2-20261118-windows.1) | 2-gram (bigram) full-text search for PostgreSQL (`pgbigm/pg_bigm`). |
