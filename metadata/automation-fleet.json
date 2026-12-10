@@ -434,6 +434,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pgq 3.5.2 (SQL 3.5.2) own-build registration for PG15 through PG19 pinned at v3.5.2 (commit be3d2cee3fc7279d9e1480b19cfddb8a62c1450d) with the exact upstream ISC LICENSE, direct MSVC build of pgq_lowlevel.dll and pgq_triggers.dll plus generated SQL scripts, and ticker/maintenance separated (pgqd not bundled; external scheduler such as pg_cron assumed) (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/sslutils",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "EnterpriseDB/sslutils (sslutils) 1.4.2 (SQL 1.4.2) own-build registration for PG15 through PG19 pinned at v1.4.2 (commit 33028767557f529f3fdda01009816d04ab7a12de) with the exact upstream PostgreSQL License LICENSE, MSVC build linking PostgreSQL-bundled OpenSSL, and minimal Win32 sys/file.h guard patch (unarmed; central publication pending arming)."
     }
   ]
 }

@@ -48,7 +48,8 @@
     "pgextwin/pg_statviz",
     "pgextwin/pgfaceting",
     "pgextwin/pgbouncer_fdw",
-    "pgextwin/pgq"
+    "pgextwin/pgq",
+    "pgextwin/sslutils"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

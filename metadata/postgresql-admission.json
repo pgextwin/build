@@ -49,6 +49,7 @@
     "pg_statviz",
     "pgfaceting",
     "pgbouncer_fdw",
-    "pgq"
+    "pgq",
+    "sslutils"
   ]
 }
