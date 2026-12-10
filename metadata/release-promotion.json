@@ -42,6 +42,13 @@
     "pgextwin/pg_incremental",
     "pgextwin/vector",
     "pgextwin/timeseries",
+    "pgextwin/pg_dbms_metadata",
+    "pgextwin/pgfr_record",
+    "pgextwin/pgfr_analyze",
+    "pgextwin/pg_statviz",
+    "pgextwin/pgfaceting",
+    "pgextwin/pgbouncer_fdw",
+    "pgextwin/pgq",
     "pgextwin/sslutils"
   ],
   "releasePolicy": "automatic-signed-schedule"

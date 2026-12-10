@@ -1,0 +1,13 @@
+diff --git a/lowlevel/insert_event.c b/lowlevel/insert_event.c
+index 11d3365..eef92ad 100644
+--- a/lowlevel/insert_event.c
++++ b/lowlevel/insert_event.c
+@@ -44,7 +44,7 @@ PG_MODULE_MAGIC;
+ /*
+  * Function tag
+  */
+-Datum pgq_insert_event_raw(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum pgq_insert_event_raw(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(pgq_insert_event_raw);
+ 
+ /*

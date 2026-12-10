@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "name": "pgbouncer_fdw",
+  "upstream": {
+    "repository": "CrunchyData/pgbouncer_fdw",
+    "ref": "v1.4.0",
+    "version": "1.4.0",
+    "commit": "89c876a8396c0f2aaa92589dd9a44151421f8777"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "upstream",
+        "path": "pgbouncer_fdw.control",
+        "destination": "share/extension/pgbouncer_fdw.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pgbouncer_fdw--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 1,
+        "requiredMatches": [
+          "pgbouncer_fdw--{version}.sql"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgbouncer_fdw--*--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 10,
+        "requiredMatches": [
+          "pgbouncer_fdw--0.1--0.2.sql",
+          "pgbouncer_fdw--1.3.0--1.4.0.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.4.0",
+    "packageInfo": [
+      "pgbouncer_fdw Windows package",
+      "=============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pgbouncer_fdw:       {version}",
+      "SQL default_version: 1.4.0",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            not-applicable",
+      "License:             PostgreSQL License; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official CrunchyData/pgbouncer_fdw source.",
+      "pgbouncer_fdw is a pure SQL/PLpgSQL extension and does not require a native DLL or preloading.",
+      "Runtime dependency: requires dblink (bundled in PostgreSQL contrib; run CREATE EXTENSION dblink; followed by CREATE EXTENSION pgbouncer_fdw;, or CREATE EXTENSION pgbouncer_fdw CASCADE;)."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE.txt"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

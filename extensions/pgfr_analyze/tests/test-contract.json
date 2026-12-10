@@ -1,0 +1,61 @@
+{
+  "contractVersion": 2,
+  "extension": "pgfr_analyze",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_cron,pg_stat_statements"
+      },
+      {
+        "name": "cron.database_name",
+        "value": "postgres"
+      },
+      {
+        "name": "cron.use_background_workers",
+        "value": "on"
+      },
+      {
+        "name": "max_worker_processes",
+        "value": "20"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "dependency-staging-and-create-extension",
+      "description": "Stages SHA-256-verified pg_cron 1.6.8 from pgextwin/build and commit-verified pgfr_record 2.32.1 from the pinned upstream checkout, starts PostgreSQL with shared_preload_libraries=pg_cron,pg_stat_statements, creates pg_cron, pg_stat_statements, pgfr_record, and pgfr_analyze, and verifies pg_extension.extversion is 2.32.1.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "reporting-and-analysis-functions",
+      "description": "Takes a snapshot via pgfr_record.snapshot() and exercises pgfr_analyze.preflight_check(), summary_report(), anomaly_report(), and performance_report(), followed by clean DROP EXTENSION teardown.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
