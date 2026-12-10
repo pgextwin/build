@@ -53,6 +53,14 @@ SOURCES = {
     "pg_incremental": ("v1.6.1", "1.6.1", "v1.6.1-windows.1"),
     "vector": ("v1.0.0", "1.0.0", "v1.0.0-windows.1"),
     "timeseries": ("v0.2.1", "0.2.1", "v0.2.1-windows.1"),
+    "pg_dbms_metadata": ("v1.1.0", "1.1.0", "v1.1.0-windows.1"),
+    "pgfr_record": ("v2.32.1", "2.32.1", "v2.32.1-windows.1"),
+    "pgfr_analyze": ("v2.32.1", "2.32.1", "v2.32.1-windows.1"),
+    "pg_statviz": ("v1.2.1", "1.2.1", "v1.2.1-windows.1"),
+    "pgfaceting": ("v0.2.0", "0.2.0", "v0.2.0-windows.1"),
+    "pgbouncer_fdw": ("v1.4.0", "1.4.0", "v1.4.0-windows.1"),
+    "pgq": ("v3.5.2", "3.5.2", "v3.5.2-windows.1"),
+    "sslutils": ("v1.4.2", "1.4.2", "v1.4.2-windows.1"),
     "timescaledb": ("2.32.2", "2.32.2", "v2.32.2-windows.1"),
 }
 PER_MAJOR = {
@@ -84,7 +92,7 @@ def manifest(name):
 
 class IdentityTests(unittest.TestCase):
     def test_every_fleet_member_has_an_exact_tag_and_fifteen_assets(self):
-        self.assertEqual(len(lib.UPSTREAMS),42)
+        self.assertEqual(len(lib.UPSTREAMS),50)
         self.assertEqual(set(lib.UPSTREAMS),set(SOURCES)|set(PER_MAJOR))
         for name in lib.UPSTREAMS:
             with self.subTest(extension=name):
@@ -179,6 +187,32 @@ class IdentityTests(unittest.TestCase):
         timeseries_ext = manifest("timeseries")
         timeseries_ext["postgresql"]["majors"] = [15, 16, 17, 18]
         self.assertEqual(lib.maintained_majors(timeseries_ext, data, today), [15, 16, 17, 18])
+        for pgfr_name in ("pgfr_record", "pgfr_analyze"):
+            pgfr_ext = manifest(pgfr_name)
+            pgfr_ext["postgresql"]["majors"] = [15, 16, 17, 18]
+            self.assertEqual(lib.maintained_majors(pgfr_ext, data, today), [15, 16, 17, 18])
+
+        pg_dbms_metadata_ext = manifest("pg_dbms_metadata")
+        pg_dbms_metadata_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pg_dbms_metadata_ext, data, today), [15, 16, 17, 18, 19])
+        pg_statviz_ext = manifest("pg_statviz")
+        pg_statviz_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pg_statviz_ext, data, today), [15, 16, 17, 18, 19])
+        pgfaceting_ext = manifest("pgfaceting")
+        pgfaceting_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pgfaceting_ext, data, today), [15, 16, 17, 18, 19])
+
+        pgbouncer_fdw_ext = manifest("pgbouncer_fdw")
+        pgbouncer_fdw_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pgbouncer_fdw_ext, data, today), [15, 16, 17, 18, 19])
+
+        pgq_ext = manifest("pgq")
+        pgq_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pgq_ext, data, today), [15, 16, 17, 18, 19])
+
+        sslutils_ext = manifest("sslutils")
+        sslutils_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(sslutils_ext, data, today), [15, 16, 17, 18, 19])
         timescaledb_ext = manifest("timescaledb")
         timescaledb_ext["postgresql"]["majors"] = [15, 16, 17, 18]
         self.assertEqual(lib.maintained_majors(timescaledb_ext, data, today), [15, 16, 17, 18])

@@ -145,9 +145,9 @@ def render_github_group(template, *, event_name, workflow=None, ref=None,
 
 
 class RegistryTests(unittest.TestCase):
-    def test_fleet_registry_has_42_extensions(self):
-        self.assertEqual(len(REGISTERED), 42)
-        for name in ("pg_permissions", "pg_bigm", "pgaudit", "plpgsql_check", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries", "timescaledb"):
+    def test_fleet_registry_has_50_extensions(self):
+        self.assertEqual(len(REGISTERED), 50)
+        for name in ("pg_permissions", "pg_bigm", "pgaudit", "plpgsql_check", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries", "pg_dbms_metadata", "pgfr_record", "pgfr_analyze", "pg_statviz", "pgfaceting", "pgbouncer_fdw", "pgq", "sslutils", "timescaledb"):
             self.assertIn(name, REGISTERED)
 
     def test_smoke_set_is_the_three_pilots(self):
@@ -169,7 +169,7 @@ class RegistryTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = self.make_tree(tmp, ["future_ext", "pg_bigm"])
             names = router.registered_extensions(extensions_root=root)
-        self.assertEqual(len(names), 43)
+        self.assertEqual(len(names), 51)
         self.assertIn("future_ext", names)
         self.assertIn("pg_bigm", names)
 

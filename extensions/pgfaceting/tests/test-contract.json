@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "pgfaceting",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-and-metadata",
+      "description": "Stages the pinned roaringbitmap runtime dependency, creates roaringbitmap and pgfaceting in a fresh PostgreSQL cluster, and verifies extversion is 0.2.0, extnamespace is faceting, and extrelocatable is false.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "faceting-lifecycle-and-queries",
+      "description": "Exercises add_faceting_to_table (plain, datetrunc, array, bucket, and joined facets), populate_facets, add_facets, top_values, count_results with facet_filter, incremental inserts/deletes with merge_deltas, drop_facets, drop_faceting, and DROP EXTENSION cleanup.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
