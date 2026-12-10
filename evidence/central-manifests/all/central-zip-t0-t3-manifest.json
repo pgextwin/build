@@ -9380,7 +9380,20 @@
   {
     "entries": [
       {
-        "cliReceipt": null,
+        "cliReceipt": {
+          "bytes": 30143,
+          "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg15/system_stats-v4.1-pg15-windows-x64.zip",
+          "sha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
         "extension": "system_stats",
         "fileName": "system_stats-v4.1-pg15-windows-x64.zip",
         "handoffs": {
@@ -9433,7 +9446,20 @@
         "size": 30143
       },
       {
-        "cliReceipt": null,
+        "cliReceipt": {
+          "bytes": 30132,
+          "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg16/system_stats-v4.1-pg16-windows-x64.zip",
+          "sha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
         "extension": "system_stats",
         "fileName": "system_stats-v4.1-pg16-windows-x64.zip",
         "handoffs": {
@@ -9486,7 +9512,20 @@
         "size": 30132
       },
       {
-        "cliReceipt": null,
+        "cliReceipt": {
+          "bytes": 30133,
+          "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg17/system_stats-v4.1-pg17-windows-x64.zip",
+          "sha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
         "extension": "system_stats",
         "fileName": "system_stats-v4.1-pg17-windows-x64.zip",
         "handoffs": {
@@ -9539,7 +9578,20 @@
         "size": 30133
       },
       {
-        "cliReceipt": null,
+        "cliReceipt": {
+          "bytes": 30155,
+          "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg18/system_stats-v4.1-pg18-windows-x64.zip",
+          "sha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
         "extension": "system_stats",
         "fileName": "system_stats-v4.1-pg18-windows-x64.zip",
         "handoffs": {
@@ -9592,7 +9644,20 @@
         "size": 30155
       },
       {
-        "cliReceipt": null,
+        "cliReceipt": {
+          "bytes": 30143,
+          "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg19/system_stats-v4.1-pg19-windows-x64.zip",
+          "sha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
         "extension": "system_stats",
         "fileName": "system_stats-v4.1-pg19-windows-x64.zip",
         "handoffs": {
@@ -9652,6 +9717,6 @@
     "schemaVersion": 1,
     "signingRunAttempt": 1,
     "signingRunId": 48327503501,
-    "stageStatus": "RELEASE_PUBLISHED_AWAITING_CLI_RECEIPT"
+    "stageStatus": "COMPLETE_T0_T3"
   }
 ]
