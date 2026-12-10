@@ -134,11 +134,14 @@ BEGIN
         RAISE EXCEPTION 'Expected 2 rows in pgstatviz.buf, got %', buf_cnt;
     END IF;
 
+    -- Upstream snapshot_conf() inserts a conf row only when the
+    -- configuration changed since the previous snapshot, so two
+    -- snapshots without a config change yield exactly one conf row.
     SELECT count(*) INTO conf_cnt
       FROM pgstatviz.conf t
       JOIN pgstatviz.snapshots s USING (snapshot_tstamp);
-    IF conf_cnt <> 2 THEN
-        RAISE EXCEPTION 'Expected 2 rows in pgstatviz.conf, got %', conf_cnt;
+    IF conf_cnt <> 1 THEN
+        RAISE EXCEPTION 'Expected 1 row in pgstatviz.conf, got %', conf_cnt;
     END IF;
 
     SELECT count(*) INTO db_cnt
