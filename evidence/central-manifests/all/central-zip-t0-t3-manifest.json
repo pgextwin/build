@@ -9376,5 +9376,282 @@
     "signingRunAttempt": 1,
     "signingRunId": 48397730197,
     "stageStatus": "COMPLETE_T0_T3"
+  },
+  {
+    "entries": [
+      {
+        "cliReceipt": null,
+        "extension": "pgmq",
+        "fileName": "pgmq-v1.13.2-pg15-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+            "size": 97445,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+            "size": 97445,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+            "size": 97445,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 15,
+        "release": {
+          "assetId": 852700199,
+          "assetName": "pgmq-v1.13.2-pg15-windows-x64.zip",
+          "assetSha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+          "assetSize": 97445,
+          "publishedAt": "2026-12-08T23:03:38Z",
+          "releaseId": 474447633,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1",
+          "tag": "pgmq/v1.13.2-windows.1"
+        },
+        "sha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+        "size": 97445
+      },
+      {
+        "cliReceipt": null,
+        "extension": "pgmq",
+        "fileName": "pgmq-v1.13.2-pg16-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+            "size": 97443,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+            "size": 97443,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+            "size": 97443,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 16,
+        "release": {
+          "assetId": 852700251,
+          "assetName": "pgmq-v1.13.2-pg16-windows-x64.zip",
+          "assetSha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+          "assetSize": 97443,
+          "publishedAt": "2026-12-08T23:03:38Z",
+          "releaseId": 474447633,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1",
+          "tag": "pgmq/v1.13.2-windows.1"
+        },
+        "sha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+        "size": 97443
+      },
+      {
+        "cliReceipt": null,
+        "extension": "pgmq",
+        "fileName": "pgmq-v1.13.2-pg17-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+            "size": 97444,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+            "size": 97444,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+            "size": 97444,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 17,
+        "release": {
+          "assetId": 852700290,
+          "assetName": "pgmq-v1.13.2-pg17-windows-x64.zip",
+          "assetSha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+          "assetSize": 97444,
+          "publishedAt": "2026-12-08T23:03:38Z",
+          "releaseId": 474447633,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1",
+          "tag": "pgmq/v1.13.2-windows.1"
+        },
+        "sha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+        "size": 97444
+      },
+      {
+        "cliReceipt": null,
+        "extension": "pgmq",
+        "fileName": "pgmq-v1.13.2-pg18-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+            "size": 97443,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+            "size": 97443,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+            "size": 97443,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 18,
+        "release": {
+          "assetId": 852700322,
+          "assetName": "pgmq-v1.13.2-pg18-windows-x64.zip",
+          "assetSha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+          "assetSize": 97443,
+          "publishedAt": "2026-12-08T23:03:38Z",
+          "releaseId": 474447633,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1",
+          "tag": "pgmq/v1.13.2-windows.1"
+        },
+        "sha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+        "size": 97443
+      },
+      {
+        "cliReceipt": null,
+        "extension": "pgmq",
+        "fileName": "pgmq-v1.13.2-pg19-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+            "size": 97444,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+            "size": 97444,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "pgmq",
+            "fileName": "pgmq-v1.13.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+            "size": 97444,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 19,
+        "release": {
+          "assetId": 852700365,
+          "assetName": "pgmq-v1.13.2-pg19-windows-x64.zip",
+          "assetSha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+          "assetSize": 97444,
+          "publishedAt": "2026-12-08T23:03:38Z",
+          "releaseId": 474447633,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1",
+          "tag": "pgmq/v1.13.2-windows.1"
+        },
+        "sha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+        "size": 97444
+      }
+    ],
+    "expectedTargetCount": 5,
+    "extension": "pgmq",
+    "od01Tag": "pgmq/v1.13.2-windows.1",
+    "protectedMainSha": "57bdb9165726cdb35ca2cc79deaaeee1c9a7ff57",
+    "schemaVersion": 1,
+    "signingRunAttempt": 1,
+    "signingRunId": 48181020921,
+    "stageStatus": "RELEASE_PUBLISHED_AWAITING_CLI_RECEIPT"
   }
 ]
