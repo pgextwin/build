@@ -41,7 +41,8 @@
     "pgextwin/pg_tle",
     "pgextwin/pg_incremental",
     "pgextwin/vector",
-    "pgextwin/timeseries"
+    "pgextwin/timeseries",
+    "pgextwin/pg_dbms_metadata"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }
