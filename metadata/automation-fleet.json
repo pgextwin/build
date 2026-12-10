@@ -424,7 +424,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "CrunchyData/pgbouncer_fdw (pgbouncer_fdw) 1.4.0 (SQL 1.4.0) own-build registration for PG15 through PG19 pinned at v1.4.0 (commit 89c876a8396c0f2aaa92589dd9a44151421f8777) with the exact upstream PostgreSQL License LICENSE.txt (GitHub API reports NOASSERTION, full text verified), pure SQL packaging assembled from sql/{tables,functions,views} plus updates/*--*.sql, and bundled contrib dblink dependency (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pgq",
