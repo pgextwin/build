@@ -379,7 +379,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_dbms_metadata 1.1.0 (SQL 1.1.0) own-build registration for PG15 through PG19 pinned at v1.1.0 (commit 3f57d15f5df673f6bb9da732962865658ee606f2) with the exact upstream PostgreSQL License LICENSE and pure SQL packaging including the 1.0.0--1.1.0 upgrade script (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pgfr_record",
