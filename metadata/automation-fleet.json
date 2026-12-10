@@ -334,7 +334,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "roaringbitmap (pg_roaringbitmap) 1.3.0 (SQL 1.3) own-build registration for PG15 through PG19 pinned at v1.3.0 (commit 9183dc7eb8a15c06541f10ec8a9039c94b282167) with the exact upstream Apache-2.0 LICENSE, vendored CRoaring 5.2.2 (Apache-2.0/MIT), and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_tle",
