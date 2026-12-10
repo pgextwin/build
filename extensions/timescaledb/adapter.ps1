@@ -98,7 +98,7 @@ $pgRootForward = $PgRoot -replace '\\', '/'
 $commonArgs = @(
     "-S", $UpstreamDir,
     "-B", $cmakeBuildDir,
-    "-DAPACHE_ONLY=1",
+    "-DAPACHE_ONLY:BOOL=ON",
     "-DREGRESS_CHECKS=OFF",
     "-DTAP_CHECKS=OFF",
     "-DASSERTIONS=OFF",
@@ -133,7 +133,7 @@ try {
 
         $cmakeCachePath = Join-Path $cmakeBuildDir "CMakeCache.txt"
         $cmakeCacheText = Get-Content -LiteralPath $cmakeCachePath -Raw -Encoding utf8
-        if ($cmakeCacheText -notmatch '(?m)^APACHE_ONLY:BOOL=(?:ON|1|TRUE)$') {
+        if ($cmakeCacheText -notmatch '(?m)^APACHE_ONLY:(?:BOOL|UNINITIALIZED)=(?:ON|1|TRUE)$') {
             throw "CMakeCache.txt did not confirm APACHE_ONLY=ON; refusing to build."
         }
 
@@ -155,7 +155,7 @@ try {
 
         $cmakeCachePath = Join-Path $cmakeBuildDir "CMakeCache.txt"
         $cmakeCacheText = Get-Content -LiteralPath $cmakeCachePath -Raw -Encoding utf8
-        if ($cmakeCacheText -notmatch '(?m)^APACHE_ONLY:BOOL=(?:ON|1|TRUE)$') {
+        if ($cmakeCacheText -notmatch '(?m)^APACHE_ONLY:(?:BOOL|UNINITIALIZED)=(?:ON|1|TRUE)$') {
             throw "CMakeCache.txt did not confirm APACHE_ONLY=ON; refusing to build."
         }
 
