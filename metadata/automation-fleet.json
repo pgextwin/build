@@ -373,6 +373,15 @@
       "reason": "pg_timeseries (timeseries) 0.2.1 (SQL 0.2.1) own-build registration for PG15 through PG18 pinned at v0.2.1 (commit b2ea4cf7289b39df1874cc13a671eb7e0c7e4f1b) with the exact upstream PostgreSQL License LICENSE (noting META.json incorrectly states mit), pure SQL packaging, and runtime dependencies pg_cron and pg_partman (unarmed; central publication pending arming)."
     },
     {
+      "repository": "pgextwin/pg_dbms_metadata",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_dbms_metadata 1.1.0 (SQL 1.1.0) own-build registration for PG15 through PG19 pinned at v1.1.0 (commit 3f57d15f5df673f6bb9da732962865658ee606f2) with the exact upstream PostgreSQL License LICENSE and pure SQL packaging including the 1.0.0--1.1.0 upgrade script (unarmed; central publication pending arming)."
+    },
+    {
       "repository": "pgextwin/pgfr_record",
       "mode": "BUILD",
       "strategy": "github-releases",

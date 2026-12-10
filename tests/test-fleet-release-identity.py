@@ -53,6 +53,7 @@ SOURCES = {
     "pg_incremental": ("v1.6.1", "1.6.1", "v1.6.1-windows.1"),
     "vector": ("v1.0.0", "1.0.0", "v1.0.0-windows.1"),
     "timeseries": ("v0.2.1", "0.2.1", "v0.2.1-windows.1"),
+    "pg_dbms_metadata": ("v1.1.0", "1.1.0", "v1.1.0-windows.1"),
     "pgfr_record": ("v2.32.1", "2.32.1", "v2.32.1-windows.1"),
     "pgfr_analyze": ("v2.32.1", "2.32.1", "v2.32.1-windows.1"),
 }
@@ -85,7 +86,7 @@ def manifest(name):
 
 class IdentityTests(unittest.TestCase):
     def test_every_fleet_member_has_an_exact_tag_and_fifteen_assets(self):
-        self.assertEqual(len(lib.UPSTREAMS),43)
+        self.assertEqual(len(lib.UPSTREAMS),44)
         self.assertEqual(set(lib.UPSTREAMS),set(SOURCES)|set(PER_MAJOR))
         for name in lib.UPSTREAMS:
             with self.subTest(extension=name):
@@ -184,6 +185,10 @@ class IdentityTests(unittest.TestCase):
             pgfr_ext = manifest(pgfr_name)
             pgfr_ext["postgresql"]["majors"] = [15, 16, 17, 18]
             self.assertEqual(lib.maintained_majors(pgfr_ext, data, today), [15, 16, 17, 18])
+
+        pg_dbms_metadata_ext = manifest("pg_dbms_metadata")
+        pg_dbms_metadata_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pg_dbms_metadata_ext, data, today), [15, 16, 17, 18, 19])
 
         ext = manifest("hypopg")
         ext["postgresql"] = {"minMajor": 14, "maxMajor": 19}
