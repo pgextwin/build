@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "name": "pgfr_analyze",
+  "upstream": {
+    "repository": "neptunestation-com/pg_flight_recorder",
+    "ref": "v2.32.1",
+    "version": "2.32.1",
+    "commit": "9510407846835cf38152fc5abc93485c006aeb9d"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pgfr_analyze.control",
+        "destination": "share/extension/pgfr_analyze.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pgfr_analyze--{version}.sql",
+        "destination": "share/extension/pgfr_analyze--{version}.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/NOTICE",
+        "destination": "NOTICE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "2.32.1",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "pgfr_analyze Windows package",
+      "============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pgfr_analyze version: {version}",
+      "SQL default_version: 2.32.1",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            not-applicable",
+      "License:             Apache-2.0; see LICENSE and NOTICE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official neptunestation-com/pg_flight_recorder source.",
+      "pgfr_analyze is a pure SQL/PLpgSQL reporting and analysis extension (no native DLL) assembled from pgfr_analyze/install.sql and pgfr_analyze/sql/*.sql.",
+      "Runtime dependency: requires pgfr_record (and transitively pg_cron; install the matching pgextwin pg_cron and pgfr_record packages first, then run CREATE EXTENSION pg_cron; CREATE EXTENSION pgfr_record; CREATE EXTENSION pgfr_analyze;)."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE",
+        "upstreamPath": "NOTICE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+(?:\\.[0-9]+)?)$"
+  }
+}
