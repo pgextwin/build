@@ -442,7 +442,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "EnterpriseDB/sslutils (sslutils) 1.4.2 (SQL 1.4.2) own-build registration for PG15 through PG19 pinned at v1.4.2 (commit 33028767557f529f3fdda01009816d04ab7a12de) with the exact upstream PostgreSQL License LICENSE, MSVC build linking PostgreSQL-bundled OpenSSL, and minimal Win32 sys/file.h guard patch (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/timescaledb",
