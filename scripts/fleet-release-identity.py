@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure, fail-closed release identity for the 42 pgextwin Windows extensions.
+"""Pure, fail-closed release identity for the 43 pgextwin Windows extensions.
 
 Not a publisher. This module does NOT authorize, create, or modify Releases.
 The manual main-only gate must separately establish reviewed SHA-pinned sources,
@@ -52,6 +52,7 @@ UPSTREAMS = {
     "pg_tle": "aws/pg_tle",
     "pg_incremental": "CrunchyData/pg_incremental",
     "vector": "pgvector/pgvector",
+    "timeseries": "ChuckHend/pg_timeseries",
     "pgfr_record": "neptunestation-com/pg_flight_recorder",
     "pgfr_analyze": "neptunestation-com/pg_flight_recorder",
 }

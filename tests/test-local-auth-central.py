@@ -312,7 +312,7 @@ class ClassificationAndEnforcementTests(unittest.TestCase):
         # Option A: authorize() passes repositories | {BUILD} to verify_live_binding without polluting registered extensions.
         real_fleet = frozenset(row["repository"] for row in json.loads((ROOT / authority.MANIFEST).read_text(encoding="utf-8"))["entries"])
         self.assertNotIn(central.CENTRAL_REPOSITORY, real_fleet)
-        self.assertEqual(len(real_fleet), 42)
+        self.assertEqual(len(real_fleet), 43)
         binding = self.run_claim_binding()
         inputs_obj = dict(binding["inputs_obj"], plan={"extension": EXTENSION, "candidateId": CANDIDATE_ID, "branch": BRANCH})
         fresh_inputs = central.canonical_json(inputs_obj)

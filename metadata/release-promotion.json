@@ -41,6 +41,7 @@
     "pgextwin/pg_tle",
     "pgextwin/pg_incremental",
     "pgextwin/vector",
+    "pgextwin/timeseries",
     "pgextwin/pgfr_record",
     "pgextwin/pgfr_analyze"
   ],
