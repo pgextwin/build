@@ -108,8 +108,19 @@ BEGIN
     IF ev_id IS NULL OR ev_id <= 0 THEN
         RAISE EXCEPTION 'pgq.insert_event returned invalid id: %', ev_id;
     END IF;
+END $chk_ver$;
 
-    PERFORM pgq.ticker('smoke_q');
+-- pgq ticker only batches events from committed transactions, so the
+-- insert above must commit before ticking (separate statements).
+SELECT pgq.ticker('smoke_q');
+
+DO $chk_batch$
+DECLARE
+    batch_id bigint;
+    ev_cnt integer;
+    ev_rec record;
+    rot_rc integer;
+BEGIN
 
     batch_id := pgq.next_batch('smoke_q', 'smoke_c');
     IF batch_id IS NULL THEN
@@ -141,7 +152,7 @@ BEGIN
     END IF;
     PERFORM pgq.maint_rotate_tables_step2();
     PERFORM pgq.maint_retry_events();
-END $chk_ver$;
+END $chk_batch$;
 
 -- Scenario 2: Trigger functions (pgq_triggers.dll: jsontriga, logutriga, sqltriga)
 CREATE TABLE public.smoke_items (
@@ -160,12 +171,13 @@ INSERT INTO public.smoke_items (name) VALUES ('alpha');
 UPDATE public.smoke_items SET name = 'beta' WHERE id = 1;
 DELETE FROM public.smoke_items WHERE id = 1;
 
+SELECT pgq.ticker('smoke_q');
+
 DO $chk_trig$
 DECLARE
     batch_id bigint;
     ev_cnt integer;
 BEGIN
-    PERFORM pgq.ticker('smoke_q');
     batch_id := pgq.next_batch('smoke_q', 'smoke_c');
     IF batch_id IS NULL THEN
         RAISE EXCEPTION 'Expected trigger batch, got NULL';
