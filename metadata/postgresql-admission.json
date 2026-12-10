@@ -44,6 +44,12 @@
     "roaringbitmap",
     "pg_tle",
     "pg_incremental",
-    "vector"
+    "vector",
+    "pg_dbms_metadata",
+    "pg_statviz",
+    "pgfaceting",
+    "pgbouncer_fdw",
+    "pgq",
+    "sslutils"
   ]
 }

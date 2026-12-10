@@ -1,0 +1,60 @@
+{
+  "contractVersion": 2,
+  "extension": "timescaledb",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": true,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "timescaledb"
+      },
+      {
+        "name": "timescaledb.telemetry_level",
+        "value": "off"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-covered",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "apache-only-artifacts-and-license-guc",
+      "description": "Verifies both timescaledb.dll and timescaledb-2.32.2.dll are installed with zero *tsl* binaries in PgRoot/lib, preloads timescaledb via shared_preload_libraries, runs CREATE EXTENSION timescaledb verifying SQL version 2.32.2, and confirms timescaledb.license defaults to 'apache'.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "hypertable-time-bucket-and-chunks",
+      "description": "Creates a hypertable with create_hypertable(), inserts multi-chunk time-series rows, aggregates with time_bucket(), inspects show_chunks(), and prunes old chunks with drop_chunks().",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "tsl-features-rejected-and-cleanup",
+      "description": "Verifies TSL-only functionality (hypertable compression) raises feature_not_supported under the 'apache' license and confirms clean DROP EXTENSION timescaledb CASCADE.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
