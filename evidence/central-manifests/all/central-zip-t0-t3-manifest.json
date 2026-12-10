@@ -8692,5 +8692,689 @@
     "signingRunAttempt": 1,
     "signingRunId": 47482271412,
     "stageStatus": "COMPLETE_T0_T3"
+  },
+  {
+    "entries": [
+      {
+        "cliReceipt": {
+          "bytes": 124189,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg15/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip",
+          "sha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "h3",
+        "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+            "size": 124189,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+            "size": 124189,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+            "size": 124189,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 15,
+        "release": {
+          "assetId": 856568559,
+          "assetName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip",
+          "assetSha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+          "assetSize": 124189,
+          "publishedAt": "2026-12-09T18:00:46Z",
+          "releaseId": 475607070,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1",
+          "tag": "h3/v4.2.3-windows.1"
+        },
+        "sha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+        "size": 124189
+      },
+      {
+        "cliReceipt": {
+          "bytes": 124620,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg16/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip",
+          "sha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "h3",
+        "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+            "size": 124620,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+            "size": 124620,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+            "size": 124620,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 16,
+        "release": {
+          "assetId": 856568635,
+          "assetName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip",
+          "assetSha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+          "assetSize": 124620,
+          "publishedAt": "2026-12-09T18:00:46Z",
+          "releaseId": 475607070,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1",
+          "tag": "h3/v4.2.3-windows.1"
+        },
+        "sha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+        "size": 124620
+      },
+      {
+        "cliReceipt": {
+          "bytes": 124621,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg17/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip",
+          "sha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "h3",
+        "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+            "size": 124621,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+            "size": 124621,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+            "size": 124621,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 17,
+        "release": {
+          "assetId": 856568711,
+          "assetName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip",
+          "assetSha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+          "assetSize": 124621,
+          "publishedAt": "2026-12-09T18:00:46Z",
+          "releaseId": 475607070,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1",
+          "tag": "h3/v4.2.3-windows.1"
+        },
+        "sha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+        "size": 124621
+      },
+      {
+        "cliReceipt": {
+          "bytes": 124620,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg18/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip",
+          "sha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "h3",
+        "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+            "size": 124620,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+            "size": 124620,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+            "size": 124620,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 18,
+        "release": {
+          "assetId": 856568801,
+          "assetName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip",
+          "assetSha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+          "assetSize": 124620,
+          "publishedAt": "2026-12-09T18:00:46Z",
+          "releaseId": 475607070,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1",
+          "tag": "h3/v4.2.3-windows.1"
+        },
+        "sha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+        "size": 124620
+      },
+      {
+        "cliReceipt": {
+          "bytes": 124655,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg19/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip",
+          "sha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "h3",
+        "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+            "size": 124655,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+            "size": 124655,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "h3",
+            "fileName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+            "size": 124655,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 19,
+        "release": {
+          "assetId": 856568871,
+          "assetName": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip",
+          "assetSha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+          "assetSize": 124655,
+          "publishedAt": "2026-12-09T18:00:46Z",
+          "releaseId": 475607070,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1",
+          "tag": "h3/v4.2.3-windows.1"
+        },
+        "sha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+        "size": 124655
+      }
+    ],
+    "expectedTargetCount": 5,
+    "extension": "h3",
+    "od01Tag": "h3/v4.2.3-windows.1",
+    "protectedMainSha": "d8decdc79c2070418afd67e8146c1c03b8b1c457",
+    "schemaVersion": 1,
+    "signingRunAttempt": 1,
+    "signingRunId": 48366262917,
+    "stageStatus": "COMPLETE_T0_T3"
+  },
+  {
+    "entries": [
+      {
+        "cliReceipt": {
+          "bytes": 20432768,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg15/duckdb_fdw-v2.0.2-pg15-windows-x64.zip",
+          "sha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "duckdb_fdw",
+        "fileName": "duckdb_fdw-v2.0.2-pg15-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+            "size": 20432768,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+            "size": 20432768,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+            "size": 20432768,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 15,
+        "release": {
+          "assetId": 857153622,
+          "assetName": "duckdb_fdw-v2.0.2-pg15-windows-x64.zip",
+          "assetSha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+          "assetSize": 20432768,
+          "publishedAt": "2026-12-09T20:37:33Z",
+          "releaseId": 475790293,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1",
+          "tag": "duckdb_fdw/v2.0.2-windows.1"
+        },
+        "sha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+        "size": 20432768
+      },
+      {
+        "cliReceipt": {
+          "bytes": 20432678,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg16/duckdb_fdw-v2.0.2-pg16-windows-x64.zip",
+          "sha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "duckdb_fdw",
+        "fileName": "duckdb_fdw-v2.0.2-pg16-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+            "size": 20432678,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+            "size": 20432678,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+            "size": 20432678,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 16,
+        "release": {
+          "assetId": 857153688,
+          "assetName": "duckdb_fdw-v2.0.2-pg16-windows-x64.zip",
+          "assetSha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+          "assetSize": 20432678,
+          "publishedAt": "2026-12-09T20:37:33Z",
+          "releaseId": 475790293,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1",
+          "tag": "duckdb_fdw/v2.0.2-windows.1"
+        },
+        "sha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+        "size": 20432678
+      },
+      {
+        "cliReceipt": {
+          "bytes": 20432756,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg17/duckdb_fdw-v2.0.2-pg17-windows-x64.zip",
+          "sha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "duckdb_fdw",
+        "fileName": "duckdb_fdw-v2.0.2-pg17-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+            "size": 20432756,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+            "size": 20432756,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+            "size": 20432756,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 17,
+        "release": {
+          "assetId": 857153729,
+          "assetName": "duckdb_fdw-v2.0.2-pg17-windows-x64.zip",
+          "assetSha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+          "assetSize": 20432756,
+          "publishedAt": "2026-12-09T20:37:33Z",
+          "releaseId": 475790293,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1",
+          "tag": "duckdb_fdw/v2.0.2-windows.1"
+        },
+        "sha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+        "size": 20432756
+      },
+      {
+        "cliReceipt": {
+          "bytes": 20432572,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg18/duckdb_fdw-v2.0.2-pg18-windows-x64.zip",
+          "sha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "duckdb_fdw",
+        "fileName": "duckdb_fdw-v2.0.2-pg18-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+            "size": 20432572,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+            "size": 20432572,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+            "size": 20432572,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 18,
+        "release": {
+          "assetId": 857153772,
+          "assetName": "duckdb_fdw-v2.0.2-pg18-windows-x64.zip",
+          "assetSha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+          "assetSize": 20432572,
+          "publishedAt": "2026-12-09T20:37:33Z",
+          "releaseId": 475790293,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1",
+          "tag": "duckdb_fdw/v2.0.2-windows.1"
+        },
+        "sha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+        "size": 20432572
+      },
+      {
+        "cliReceipt": {
+          "bytes": 20432492,
+          "catalogCommit": "629562bb00d03f989e8f2146c678d13ecd0dc88d",
+          "distributionAuthorized": false,
+          "installAuthorized": false,
+          "provenanceVerified": false,
+          "publicationAuthorized": false,
+          "relativePath": "pg19/duckdb_fdw-v2.0.2-pg19-windows-x64.zip",
+          "sha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+          "signatureVerified": false,
+          "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+          "verificationLevel": "INTEGRITY_ONLY",
+          "zipCount": 5
+        },
+        "extension": "duckdb_fdw",
+        "fileName": "duckdb_fdw-v2.0.2-pg19-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+            "size": 20432492,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+            "size": 20432492,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "duckdb_fdw",
+            "fileName": "duckdb_fdw-v2.0.2-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+            "size": 20432492,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 19,
+        "release": {
+          "assetId": 857153798,
+          "assetName": "duckdb_fdw-v2.0.2-pg19-windows-x64.zip",
+          "assetSha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+          "assetSize": 20432492,
+          "publishedAt": "2026-12-09T20:37:33Z",
+          "releaseId": 475790293,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1",
+          "tag": "duckdb_fdw/v2.0.2-windows.1"
+        },
+        "sha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+        "size": 20432492
+      }
+    ],
+    "expectedTargetCount": 5,
+    "extension": "duckdb_fdw",
+    "od01Tag": "duckdb_fdw/v2.0.2-windows.1",
+    "protectedMainSha": "cc79ff22016e5827bba66ba7bd1080ad34c2295f",
+    "schemaVersion": 1,
+    "signingRunAttempt": 1,
+    "signingRunId": 48397730197,
+    "stageStatus": "COMPLETE_T0_T3"
   }
 ]
