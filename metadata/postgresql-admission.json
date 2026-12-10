@@ -44,6 +44,7 @@
     "roaringbitmap",
     "pg_tle",
     "pg_incremental",
-    "vector"
+    "vector",
+    "pgbouncer_fdw"
   ]
 }

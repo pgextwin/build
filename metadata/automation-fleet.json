@@ -371,6 +371,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pg_timeseries (timeseries) 0.2.1 (SQL 0.2.1) own-build registration for PG15 through PG18 pinned at v0.2.1 (commit b2ea4cf7289b39df1874cc13a671eb7e0c7e4f1b) with the exact upstream PostgreSQL License LICENSE (noting META.json incorrectly states mit), pure SQL packaging, and runtime dependencies pg_cron and pg_partman (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgbouncer_fdw",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "CrunchyData/pgbouncer_fdw (pgbouncer_fdw) 1.4.0 (SQL 1.4.0) own-build registration for PG15 through PG19 pinned at v1.4.0 (commit 89c876a8396c0f2aaa92589dd9a44151421f8777) with the exact upstream PostgreSQL License LICENSE.txt (GitHub API reports NOASSERTION, full text verified), pure SQL packaging assembled from sql/{tables,functions,views} plus updates/*--*.sql, and bundled contrib dblink dependency (unarmed; central publication pending arming)."
     }
   ]
 }
