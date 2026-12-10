@@ -24,6 +24,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `orafce` | [README](extensions/orafce/README_ja.md) | [`v4.17.3-windows.1`](https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1) | Oracle 互換関数・パッケージ群を提供する拡張機能（`orafce/orafce`）。 |
 | `pg_bigm` | [README](extensions/pg_bigm/README_ja.md) | [`v1.2-20261118-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_bigm/v1.2-20261118-windows.1) | 2-gram（バイグラム）方式の全文検索機能を提供する拡張機能（`pgbigm/pg_bigm`）。 |
 | `pg_cron` | [README](extensions/pg_cron/README_ja.md) | [`v1.6.8-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_cron/v1.6.8-windows.1) | データベース内で SQL コマンドを定期実行する cron ベースのジョブスケジューラー（`citusdata/pg_cron`）。 |
+| `pg_dbms_metadata` | [README](extensions/pg_dbms_metadata/README_ja.md) | — | Oracle の `DBMS_METADATA` 互換の DDL 抽出機能を提供する純 SQL 拡張機能（`HexaCluster/pg_dbms_metadata`）。 |
 | `pg_failover_slots` | [README](extensions/pg_failover_slots/README_ja.md) | [`v1.2.1-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_failover_slots/v1.2.1-windows.1) | プライマリとスタンバイ間で論理レプリケーションスロットを同期する事前ロード共有ライブラリ（`EnterpriseDB/pg_failover_slots`、DLL のみ）。 |
 | `pg_hint_plan` | [README](extensions/pg_hint_plan/README_ja.md) | [`v1.9.0-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_hint_plan/v1.9.0-windows.1) | SQL ヒント句によってクエリ実行計画を制御する拡張機能（`ossc-db/pg_hint_plan`）。 |
 | `pg_incremental` | [README](extensions/pg_incremental/README_ja.md) | — | シーケンス・時刻範囲・ファイル一覧による増分バッチ処理パイプラインを提供する拡張機能（`CrunchyData/pg_incremental`）。 |
