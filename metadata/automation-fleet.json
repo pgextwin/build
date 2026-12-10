@@ -371,6 +371,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pg_timeseries (timeseries) 0.2.1 (SQL 0.2.1) own-build registration for PG15 through PG18 pinned at v0.2.1 (commit b2ea4cf7289b39df1874cc13a671eb7e0c7e4f1b) with the exact upstream PostgreSQL License LICENSE (noting META.json incorrectly states mit), pure SQL packaging, and runtime dependencies pg_cron and pg_partman (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/sslutils",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "EnterpriseDB/sslutils (sslutils) 1.4.2 (SQL 1.4.2) own-build registration for PG15 through PG19 pinned at v1.4.2 (commit 33028767557f529f3fdda01009816d04ab7a12de) with the exact upstream PostgreSQL License LICENSE, MSVC build linking PostgreSQL-bundled OpenSSL, and minimal Win32 sys/file.h guard patch (unarmed; central publication pending arming)."
     }
   ]
 }

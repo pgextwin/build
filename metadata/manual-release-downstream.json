@@ -43,6 +43,7 @@
     "roaringbitmap",
     "rum",
     "set_user",
+    "sslutils",
     "system_stats",
     "timeseries",
     "vector",

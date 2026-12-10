@@ -51,6 +51,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `roaringbitmap` | [README](extensions/roaringbitmap/README_ja.md) | — | 高速集合演算・集計・GIN/B-tree/Hash インデックスを備えた Roaring Bitmap 型（`roaringbitmap` / `roaringbitmap64`）を提供する拡張機能（`ChenHuajun/pg_roaringbitmap`、CRoaring `5.2.2` 同梱）。 |
 | `rum` | [README](extensions/rum/README_ja.md) | — | 距離順ソート対応の高速全文検索インデックスアクセスメソッド（`postgrespro/rum`）。 |
 | `set_user` | [README](extensions/set_user/README_ja.md) | [`v4.3.0-windows.1`](https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1) | ログ記録と制限を備えた安全なロール切り替え機能を提供する拡張機能（`pgaudit/set_user`）。 |
+| `sslutils` | [README](extensions/sslutils/README_ja.md) | — | PostgreSQL 向け OpenSSL 証明書・CSR・CRL 生成ユーティリティ拡張機能（`EnterpriseDB/sslutils`）。 |
 | `system_stats` | [README](extensions/system_stats/README_ja.md) | [`v4.1-windows.1`](https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1) | SQL 経由で OS の CPU・メモリ・ディスク I/O・ネットワーク・プロセス統計を取得する監視系拡張機能（`EnterpriseDB/system_stats`）。 |
 | `timeseries` | [README](extensions/timeseries/README_ja.md) | — | 時系列パーティショニング・リテンション・分析用の便利 API を提供する純 SQL 拡張機能（`ChuckHend/pg_timeseries`、`pg_cron`・`pg_partman` 必須、PG 15〜18）。 |
 | `vector` | [README](extensions/vector/README_ja.md) | — | PostgreSQL 向けのベクトル類似検索（vector・halfvec・sparsevec・bit・HNSW・IVFFlat）を提供する拡張機能（`pgvector/pgvector`）。 |
