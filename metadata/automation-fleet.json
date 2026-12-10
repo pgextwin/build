@@ -407,6 +407,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pg_statviz 1.2.1 (SQL 1.2) own-build registration for PG15 through PG19 pinned at v1.2.1 (commit 91d3446fb619db1d33805a7942eb10f4ef75ee50) with the exact upstream PostgreSQL License LICENSE and pure SQL extension packaging excluding the companion Python CLI (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgfaceting",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pgfaceting 0.2.0 own-build registration for PG15 through PG19 pinned at v0.2.0 (commit 753be8ee758c775af4c64e7794f8083a5d3960a5) with the exact upstream BSD-3-Clause LICENSE and pure SQL extension packaging requiring roaringbitmap (unarmed; central publication pending roaringbitmap publication and arming)."
     }
   ]
 }

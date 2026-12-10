@@ -45,7 +45,8 @@
     "pgextwin/pg_dbms_metadata",
     "pgextwin/pgfr_record",
     "pgextwin/pgfr_analyze",
-    "pgextwin/pg_statviz"
+    "pgextwin/pg_statviz",
+    "pgextwin/pgfaceting"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }
