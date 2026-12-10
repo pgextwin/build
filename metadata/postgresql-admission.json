@@ -45,6 +45,7 @@
     "pg_tle",
     "pg_incremental",
     "vector",
+    "pg_dbms_metadata",
     "pg_statviz"
   ]
 }
