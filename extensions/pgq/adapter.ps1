@@ -70,6 +70,17 @@ if ($controlText -cnotmatch "(?m)^schema\s*=\s*'pg_catalog'\s*$") {
     throw "Upstream control schema does not match expected 'pg_catalog'"
 }
 
+foreach ($patchName in @('win32-msvc-compat.patch')) {
+    $patchPath = Join-Path $PSScriptRoot ("patches\$patchName")
+    if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
+        throw "Patch missing: $patchPath"
+    }
+    & git -C $UpstreamDir apply --ignore-space-change $patchPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not apply patch: $patchName"
+    }
+}
+
 $modules = @(
     @{
         Name = 'pgq_lowlevel'
