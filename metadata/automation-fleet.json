@@ -362,6 +362,24 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pgvector (vector) 1.0.0 (SQL 1.0.0) own-build registration for PG15 through PG19 pinned at v1.0.0 (commit 5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc) with the exact upstream PostgreSQL License LICENSE and direct MSVC build from unpatched upstream source (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgfr_record",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_flight_recorder (pgfr_record) 2.32.1 (SQL 2.32.1) own-build registration for PG15 through PG18 pinned at v2.32.1 (commit 9510407846835cf38152fc5abc93485c006aeb9d) with exact upstream Apache-2.0 LICENSE and NOTICE, pure SQL packaging assembled from pgfr_record/install.sql, and runtime dependency pg_cron (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgfr_analyze",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_flight_recorder (pgfr_analyze) 2.32.1 (SQL 2.32.1) own-build registration for PG15 through PG18 pinned at v2.32.1 (commit 9510407846835cf38152fc5abc93485c006aeb9d) with exact upstream Apache-2.0 LICENSE and NOTICE, pure SQL packaging assembled from pgfr_analyze/install.sql, and runtime dependency pgfr_record (unarmed; central publication pending arming)."
     }
   ]
 }
