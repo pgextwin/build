@@ -361,7 +361,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pgvector (vector) 1.0.0 (SQL 1.0.0) own-build registration for PG15 through PG19 pinned at v1.0.0 (commit 5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc) with the exact upstream PostgreSQL License LICENSE and direct MSVC build from unpatched upstream source (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/timeseries",
