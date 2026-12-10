@@ -1,0 +1,277 @@
+{
+  "entries": [
+    {
+      "cliReceipt": null,
+      "extension": "powa",
+      "fileName": "powa-REL_5_3_0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+          "size": 414829,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+          "size": 414829,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+          "size": 414829,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 857500519,
+        "assetName": "powa-REL_5_3_0-pg15-windows-x64.zip",
+        "assetSha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+        "assetSize": 414829,
+        "publishedAt": "2026-12-09T22:15:08Z",
+        "releaseId": 475894852,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/powa/v5.3.0-windows.1",
+        "tag": "powa/v5.3.0-windows.1"
+      },
+      "sha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+      "size": 414829
+    },
+    {
+      "cliReceipt": null,
+      "extension": "powa",
+      "fileName": "powa-REL_5_3_0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+          "size": 414818,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+          "size": 414818,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+          "size": 414818,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 857500554,
+        "assetName": "powa-REL_5_3_0-pg16-windows-x64.zip",
+        "assetSha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+        "assetSize": 414818,
+        "publishedAt": "2026-12-09T22:15:08Z",
+        "releaseId": 475894852,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/powa/v5.3.0-windows.1",
+        "tag": "powa/v5.3.0-windows.1"
+      },
+      "sha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+      "size": 414818
+    },
+    {
+      "cliReceipt": null,
+      "extension": "powa",
+      "fileName": "powa-REL_5_3_0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+          "size": 414826,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+          "size": 414826,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+          "size": 414826,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 857500593,
+        "assetName": "powa-REL_5_3_0-pg17-windows-x64.zip",
+        "assetSha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+        "assetSize": 414826,
+        "publishedAt": "2026-12-09T22:15:08Z",
+        "releaseId": 475894852,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/powa/v5.3.0-windows.1",
+        "tag": "powa/v5.3.0-windows.1"
+      },
+      "sha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+      "size": 414826
+    },
+    {
+      "cliReceipt": null,
+      "extension": "powa",
+      "fileName": "powa-REL_5_3_0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+          "size": 414815,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+          "size": 414815,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+          "size": 414815,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 857500626,
+        "assetName": "powa-REL_5_3_0-pg18-windows-x64.zip",
+        "assetSha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+        "assetSize": 414815,
+        "publishedAt": "2026-12-09T22:15:08Z",
+        "releaseId": 475894852,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/powa/v5.3.0-windows.1",
+        "tag": "powa/v5.3.0-windows.1"
+      },
+      "sha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+      "size": 414815
+    },
+    {
+      "cliReceipt": null,
+      "extension": "powa",
+      "fileName": "powa-REL_5_3_0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+          "size": 414913,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+          "size": 414913,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "powa",
+          "fileName": "powa-REL_5_3_0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+          "size": 414913,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 857500661,
+        "assetName": "powa-REL_5_3_0-pg19-windows-x64.zip",
+        "assetSha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+        "assetSize": 414913,
+        "publishedAt": "2026-12-09T22:15:08Z",
+        "releaseId": 475894852,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/powa/v5.3.0-windows.1",
+        "tag": "powa/v5.3.0-windows.1"
+      },
+      "sha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+      "size": 414913
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "powa",
+  "od01Tag": "powa/v5.3.0-windows.1",
+  "protectedMainSha": "eb700273d839af6a8a159d284cfa3a9dbf0dfa82",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48410807140,
+  "stageStatus": "RELEASE_PUBLISHED_AWAITING_CLI_RECEIPT"
+}
