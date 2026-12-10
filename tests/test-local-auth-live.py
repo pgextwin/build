@@ -1015,7 +1015,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     pol, repos, bindings, raw_inputs, anchor_record = authority.prepare_initial(
                         authority.BUILD, sha, comment_id, fetch=fetch, now=now, extension=ext)
                 self.assertEqual(pol["policyEpoch"], 3)
-                self.assertEqual(len(repos), 42)
+                self.assertEqual(len(repos), 47)
                 self.assertEqual(bindings["repository"], authority.BUILD)
                 self.assertEqual(bindings["manifestBlob"], ext_blob)
                 self.assertEqual(bindings["targetMainSha"], sha)

@@ -1,0 +1,61 @@
+{
+  "contractVersion": 2,
+  "extension": "pgfr_record",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_cron,pg_stat_statements"
+      },
+      {
+        "name": "cron.database_name",
+        "value": "postgres"
+      },
+      {
+        "name": "cron.use_background_workers",
+        "value": "on"
+      },
+      {
+        "name": "max_worker_processes",
+        "value": "20"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "pg-cron-staging-and-create-extension",
+      "description": "Stages SHA-256-verified pg_cron 1.6.8 from pgextwin/build, starts PostgreSQL with shared_preload_libraries=pg_cron,pg_stat_statements, creates pg_cron, pg_stat_statements, and pgfr_record, verifies pg_extension.extversion is 2.32.1, and confirms pgfr_* cron jobs are scheduled.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "snapshot-health-check-and-enable-disable",
+      "description": "Exercises pgfr_record.snapshot(), pgfr_record.health_check(), pgfr_record.disable(), and pgfr_record.enable(), verifies snapshots table rows and cron.job state transitions, followed by clean DROP EXTENSION teardown.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

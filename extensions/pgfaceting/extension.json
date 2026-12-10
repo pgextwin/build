@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "name": "pgfaceting",
+  "upstream": {
+    "repository": "cybertec-postgresql/pgfaceting",
+    "ref": "v0.2.0",
+    "version": "0.2.0",
+    "commit": "753be8ee758c775af4c64e7794f8083a5d3960a5"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "upstream",
+        "path": "pgfaceting.control",
+        "destination": "share/extension/pgfaceting.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgfaceting--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 1,
+        "requiredMatches": [
+          "pgfaceting--0.2.0.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "0.2.0",
+    "packageInfo": [
+      "pgfaceting Windows package",
+      "==========================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pgfaceting version:  {version}",
+      "SQL default_version: 0.2.0",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            not-applicable",
+      "License:             BSD-3-Clause; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official cybertec-postgresql/pgfaceting source.",
+      "pgfaceting is a pure SQL/PLpgSQL extension installed into the fixed faceting schema (relocatable = false, superuser = false) and does not require a native DLL or preloading.",
+      "Runtime dependency: requires roaringbitmap (pg_roaringbitmap, not bundled); install the matching pgextwin roaringbitmap package first, then run CREATE EXTENSION roaringbitmap; CREATE EXTENSION pgfaceting;."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-tags",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
