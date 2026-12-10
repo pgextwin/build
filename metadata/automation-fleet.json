@@ -362,6 +362,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pgvector (vector) 1.0.0 (SQL 1.0.0) own-build registration for PG15 through PG19 pinned at v1.0.0 (commit 5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc) with the exact upstream PostgreSQL License LICENSE and direct MSVC build from unpatched upstream source (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgfaceting",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pgfaceting 0.2.0 own-build registration for PG15 through PG19 pinned at v0.2.0 (commit 753be8ee758c775af4c64e7794f8083a5d3960a5) with the exact upstream BSD-3-Clause LICENSE and pure SQL extension packaging requiring roaringbitmap (unarmed; central publication pending roaringbitmap publication and arming)."
     }
   ]
 }

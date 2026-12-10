@@ -43,6 +43,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `pg_variables` | [README](extensions/pg_variables/README_ja.md) | [`v1.2.1-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1) | セッション変数とパッケージ変数（トランザクション対応可）を提供する拡張機能（`postgrespro/pg_variables`）。 |
 | `pg_wait_sampling` | [README](extensions/pg_wait_sampling/README_ja.md) | [`v1.1.11-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_wait_sampling/v1.1.11-windows.1) | PostgreSQL の待機イベントをサンプリング収集する拡張機能（`postgrespro/pg_wait_sampling`）。 |
 | `pgaudit` | [README](extensions/pgaudit/README_ja.md) | [`v19.0-windows.1`](https://github.com/pgextwin/build/releases/tag/pgaudit/v19.0-windows.1) | 詳細なセッションおよびオブジェクト監査ログを提供する拡張機能（`pgaudit/pgaudit`）。 |
+| `pgfaceting` | [README](extensions/pgfaceting/README_ja.md) | — | Roaring Bitmap 転置インデックスによる高速ファセット集計を提供する純 SQL 拡張機能（`cybertec-postgresql/pgfaceting`、`roaringbitmap` が必要）。 |
 | `pgmq` | [README](extensions/pgmq/README_ja.md) | [`v1.13.2-windows.1`](https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1) | AWS SQS 風の軽量メッセージキューを提供する SQL 専用拡張機能（`pgmq/pgmq`）。 |
 | `pgtap` | [README](extensions/pgtap/README_ja.md) | [`v1.3.4-windows.1`](https://github.com/pgextwin/build/releases/tag/pgtap/v1.3.4-windows.1) | TAP 形式で出力する PostgreSQL 向けユニットテストフレームワーク（`theory/pgtap`、SQL 専用）。 |
 | `pldebugger` | [README](extensions/pldebugger/README_ja.md) | [`v1.11-windows.1`](https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1) | PL/pgSQL 関数向けのサーバーサイドデバッガー（`plugin_debugger` / `pldbgapi`、`EnterpriseDB/pldebugger`）。 |

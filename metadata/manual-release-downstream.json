@@ -35,6 +35,7 @@
     "pg_variables",
     "pg_wait_sampling",
     "pgaudit",
+    "pgfaceting",
     "pgmq",
     "pgtap",
     "pldebugger",
