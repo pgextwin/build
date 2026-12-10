@@ -451,7 +451,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "timescaledb 2.32.2 (Apache-2.0 edition only, -DAPACHE_ONLY=1, SQL 2.32.2) own-build registration for PG15 through PG18 pinned at 2.32.2 (commit 7cd6caa4ba4916c2d22cade9c55fbef3035ee770) with the exact upstream Apache-2.0 LICENSE-APACHE and NOTICE, zero TSL artifacts, and CMake+MSVC build (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     }
   ]
 }
