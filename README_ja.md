@@ -48,6 +48,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `pgfr_analyze` | [README](extensions/pgfr_analyze/README_ja.md) | — | `pgfr_record` 向けの分析・レポート関数を提供する純 SQL 拡張機能（`neptunestation-com/pg_flight_recorder`、`pgfr_record` 必須、PG 15〜18）。 |
 | `pgfr_record` | [README](extensions/pgfr_record/README_ja.md) | — | PostgreSQL のパフォーマンス監視用サーバーサイドフライトレコーダーを提供する純 SQL 拡張機能（`neptunestation-com/pg_flight_recorder`、`pg_cron` 必須、PG 15〜18）。 |
 | `pgfaceting` | [README](extensions/pgfaceting/README_ja.md) | — | Roaring Bitmap 転置インデックスによる高速ファセット集計を提供する純 SQL 拡張機能（`cybertec-postgresql/pgfaceting`、`roaringbitmap` が必要）。 |
+| `pgbouncer_fdw` | [README](extensions/pgbouncer_fdw/README_ja.md) | — | PgBouncer の統計ビュー照会と管理コマンド実行を SQL から行う純 SQL 拡張機能（`CrunchyData/pgbouncer_fdw`、`dblink` 必須）。 |
 | `pgmq` | [README](extensions/pgmq/README_ja.md) | [`v1.13.2-windows.1`](https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1) | AWS SQS 風の軽量メッセージキューを提供する SQL 専用拡張機能（`pgmq/pgmq`）。 |
 | `pgtap` | [README](extensions/pgtap/README_ja.md) | [`v1.3.4-windows.1`](https://github.com/pgextwin/build/releases/tag/pgtap/v1.3.4-windows.1) | TAP 形式で出力する PostgreSQL 向けユニットテストフレームワーク（`theory/pgtap`、SQL 専用）。 |
 | `pldebugger` | [README](extensions/pldebugger/README_ja.md) | [`v1.11-windows.1`](https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1) | PL/pgSQL 関数向けのサーバーサイドデバッガー（`plugin_debugger` / `pldbgapi`、`EnterpriseDB/pldebugger`）。 |

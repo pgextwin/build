@@ -416,6 +416,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pgfaceting 0.2.0 own-build registration for PG15 through PG19 pinned at v0.2.0 (commit 753be8ee758c775af4c64e7794f8083a5d3960a5) with the exact upstream BSD-3-Clause LICENSE and pure SQL extension packaging requiring roaringbitmap (unarmed; central publication pending roaringbitmap publication and arming)."
+    },
+    {
+      "repository": "pgextwin/pgbouncer_fdw",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "CrunchyData/pgbouncer_fdw (pgbouncer_fdw) 1.4.0 (SQL 1.4.0) own-build registration for PG15 through PG19 pinned at v1.4.0 (commit 89c876a8396c0f2aaa92589dd9a44151421f8777) with the exact upstream PostgreSQL License LICENSE.txt (GitHub API reports NOASSERTION, full text verified), pure SQL packaging assembled from sql/{tables,functions,views} plus updates/*--*.sql, and bundled contrib dblink dependency (unarmed; central publication pending arming)."
     }
   ]
 }

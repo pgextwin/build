@@ -47,6 +47,7 @@
     "vector",
     "pg_dbms_metadata",
     "pg_statviz",
-    "pgfaceting"
+    "pgfaceting",
+    "pgbouncer_fdw"
   ]
 }

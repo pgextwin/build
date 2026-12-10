@@ -46,7 +46,8 @@
     "pgextwin/pgfr_record",
     "pgextwin/pgfr_analyze",
     "pgextwin/pg_statviz",
-    "pgextwin/pgfaceting"
+    "pgextwin/pgfaceting",
+    "pgextwin/pgbouncer_fdw"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

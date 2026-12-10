@@ -58,6 +58,7 @@ SOURCES = {
     "pgfr_analyze": ("v2.32.1", "2.32.1", "v2.32.1-windows.1"),
     "pg_statviz": ("v1.2.1", "1.2.1", "v1.2.1-windows.1"),
     "pgfaceting": ("v0.2.0", "0.2.0", "v0.2.0-windows.1"),
+    "pgbouncer_fdw": ("v1.4.0", "1.4.0", "v1.4.0-windows.1"),
 }
 PER_MAJOR = {
     "pgaudit": {
@@ -88,7 +89,7 @@ def manifest(name):
 
 class IdentityTests(unittest.TestCase):
     def test_every_fleet_member_has_an_exact_tag_and_fifteen_assets(self):
-        self.assertEqual(len(lib.UPSTREAMS),46)
+        self.assertEqual(len(lib.UPSTREAMS),47)
         self.assertEqual(set(lib.UPSTREAMS),set(SOURCES)|set(PER_MAJOR))
         for name in lib.UPSTREAMS:
             with self.subTest(extension=name):
@@ -197,6 +198,10 @@ class IdentityTests(unittest.TestCase):
         pgfaceting_ext = manifest("pgfaceting")
         pgfaceting_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
         self.assertEqual(lib.maintained_majors(pgfaceting_ext, data, today), [15, 16, 17, 18, 19])
+
+        pgbouncer_fdw_ext = manifest("pgbouncer_fdw")
+        pgbouncer_fdw_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pgbouncer_fdw_ext, data, today), [15, 16, 17, 18, 19])
 
         ext = manifest("hypopg")
         ext["postgresql"] = {"minMajor": 14, "maxMajor": 19}
