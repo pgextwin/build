@@ -52,6 +52,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `rum` | [README](extensions/rum/README_ja.md) | — | 距離順ソート対応の高速全文検索インデックスアクセスメソッド（`postgrespro/rum`）。 |
 | `set_user` | [README](extensions/set_user/README_ja.md) | [`v4.3.0-windows.1`](https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1) | ログ記録と制限を備えた安全なロール切り替え機能を提供する拡張機能（`pgaudit/set_user`）。 |
 | `system_stats` | [README](extensions/system_stats/README_ja.md) | [`v4.1-windows.1`](https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1) | SQL 経由で OS の CPU・メモリ・ディスク I/O・ネットワーク・プロセス統計を取得する監視系拡張機能（`EnterpriseDB/system_stats`）。 |
+| `timescaledb` | [README](extensions/timescaledb/README_ja.md) | — | ハイパーテーブルや time_bucket を提供する時系列データベース拡張機能（Apache-2.0 版のみ・`-DAPACHE_ONLY=1`・TSL 非同梱、`shared_preload_libraries` 必須、PG 15〜18、`timescale/timescaledb`）。 |
 | `vector` | [README](extensions/vector/README_ja.md) | — | PostgreSQL 向けのベクトル類似検索（vector・halfvec・sparsevec・bit・HNSW・IVFFlat）を提供する拡張機能（`pgvector/pgvector`）。 |
 | `wal2json` | [README](extensions/wal2json/README_ja.md) | [`v2.7-windows.1`](https://github.com/pgextwin/build/releases/tag/wal2json/v2.7-windows.1) | WAL から JSON 形式で変更を出力する論理デコーディング出力プラグイン（`eulerto/wal2json`、DLL のみ）。 |
 

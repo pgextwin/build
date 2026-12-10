@@ -40,7 +40,8 @@
     "pgextwin/roaringbitmap",
     "pgextwin/pg_tle",
     "pgextwin/pg_incremental",
-    "pgextwin/vector"
+    "pgextwin/vector",
+    "pgextwin/timescaledb"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }
