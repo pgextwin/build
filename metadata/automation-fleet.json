@@ -316,7 +316,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "http (pgsql-http) 1.7.2 own-build registration for PG15 through PG19 pinned at v1.7.2 (commit ee52345b5929f63a3871685f85974f34b5fa8508) with the exact upstream MIT License LICENSE.md and pinned static libcurl 8.24.0 (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/credcheck",
