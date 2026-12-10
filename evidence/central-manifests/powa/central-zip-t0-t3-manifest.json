@@ -1,7 +1,20 @@
 {
   "entries": [
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 414829,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/powa-REL_5_3_0-pg15-windows-x64.zip",
+        "sha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "powa",
       "fileName": "powa-REL_5_3_0-pg15-windows-x64.zip",
       "handoffs": {
@@ -54,7 +67,20 @@
       "size": 414829
     },
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 414818,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/powa-REL_5_3_0-pg16-windows-x64.zip",
+        "sha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "powa",
       "fileName": "powa-REL_5_3_0-pg16-windows-x64.zip",
       "handoffs": {
@@ -107,7 +133,20 @@
       "size": 414818
     },
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 414826,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/powa-REL_5_3_0-pg17-windows-x64.zip",
+        "sha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "powa",
       "fileName": "powa-REL_5_3_0-pg17-windows-x64.zip",
       "handoffs": {
@@ -160,7 +199,20 @@
       "size": 414826
     },
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 414815,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/powa-REL_5_3_0-pg18-windows-x64.zip",
+        "sha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "powa",
       "fileName": "powa-REL_5_3_0-pg18-windows-x64.zip",
       "handoffs": {
@@ -213,7 +265,20 @@
       "size": 414815
     },
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 414913,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/powa-REL_5_3_0-pg19-windows-x64.zip",
+        "sha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "powa",
       "fileName": "powa-REL_5_3_0-pg19-windows-x64.zip",
       "handoffs": {
@@ -273,5 +338,5 @@
   "schemaVersion": 1,
   "signingRunAttempt": 1,
   "signingRunId": 48410807140,
-  "stageStatus": "RELEASE_PUBLISHED_AWAITING_CLI_RECEIPT"
+  "stageStatus": "COMPLETE_T0_T3"
 }
