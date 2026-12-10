@@ -343,7 +343,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_tle 1.5.3 (SQL 1.5.3) own-build registration for PG15 through PG19 pinned at v1.5.3 (commit 6340fd2ef19a806dc0f2588d6aec10a0a12f7e8b) with the exact upstream Apache-2.0 LICENSE and NOTICE, win_flex scanner generation, and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_incremental",
