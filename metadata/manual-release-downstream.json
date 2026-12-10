@@ -42,6 +42,7 @@
     "pgfr_analyze",
     "pgfr_record",
     "pgmq",
+    "pgq",
     "pgtap",
     "pldebugger",
     "plpgsql_check",

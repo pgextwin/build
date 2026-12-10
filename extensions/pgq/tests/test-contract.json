@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "pgq",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-queue-lowlevel-and-maintenance",
+      "description": "Runs CREATE EXTENSION pgq as superuser without preloading, verifies SQL version 3.5.2 in pg_catalog, exercises pgq.create_queue, pgq.register_consumer, pgq.insert_event (invoking pgq_lowlevel.dll pgq_insert_event_raw), SQL-driven pgq.ticker(), pgq.next_batch, pgq.get_batch_events, pgq.finish_batch, and pgq.maint_rotate_tables_step1/step2.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "trigger-functions-and-cleanup",
+      "description": "Attaches pgq.jsontriga, pgq.logutriga, and pgq.sqltriga triggers (exercising pgq_triggers.dll) to a test table, executes INSERT/UPDATE/DELETE, verifies all trigger events are queued and consumed in a batch, and cleans up with pgq.unregister_consumer, pgq.drop_queue, and DROP EXTENSION pgq.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

@@ -50,6 +50,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `pgfaceting` | [README](extensions/pgfaceting/README_ja.md) | — | Roaring Bitmap 転置インデックスによる高速ファセット集計を提供する純 SQL 拡張機能（`cybertec-postgresql/pgfaceting`、`roaringbitmap` が必要）。 |
 | `pgbouncer_fdw` | [README](extensions/pgbouncer_fdw/README_ja.md) | — | PgBouncer の統計ビュー照会と管理コマンド実行を SQL から行う純 SQL 拡張機能（`CrunchyData/pgbouncer_fdw`、`dblink` 必須）。 |
 | `pgmq` | [README](extensions/pgmq/README_ja.md) | [`v1.13.2-windows.1`](https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1) | AWS SQS 風の軽量メッセージキューを提供する SQL 専用拡張機能（`pgmq/pgmq`）。 |
+| `pgq` | [README](extensions/pgq/README_ja.md) | — | PostgreSQL 向けの汎用ロックレスキュー拡張機能（`pgq/pgq`、`pgqd` デーモン非同梱・`pg_cron` 等の外部スケジューラ前提）。 |
 | `pgtap` | [README](extensions/pgtap/README_ja.md) | [`v1.3.4-windows.1`](https://github.com/pgextwin/build/releases/tag/pgtap/v1.3.4-windows.1) | TAP 形式で出力する PostgreSQL 向けユニットテストフレームワーク（`theory/pgtap`、SQL 専用）。 |
 | `pldebugger` | [README](extensions/pldebugger/README_ja.md) | [`v1.11-windows.1`](https://github.com/pgextwin/build/releases/tag/pldebugger/v1.11-windows.1) | PL/pgSQL 関数向けのサーバーサイドデバッガー（`plugin_debugger` / `pldbgapi`、`EnterpriseDB/pldebugger`）。 |
 | `plpgsql_check` | [README](extensions/plpgsql_check/README_ja.md) | [`v2.12.1-windows.1`](https://github.com/pgextwin/build/releases/tag/plpgsql_check/v2.12.1-windows.1) | PL/pgSQL 関数の静的解析・プロファイラー・トレーサーを提供する拡張機能（`okbob/plpgsql_check`）。 |

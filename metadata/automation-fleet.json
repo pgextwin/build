@@ -425,6 +425,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "CrunchyData/pgbouncer_fdw (pgbouncer_fdw) 1.4.0 (SQL 1.4.0) own-build registration for PG15 through PG19 pinned at v1.4.0 (commit 89c876a8396c0f2aaa92589dd9a44151421f8777) with the exact upstream PostgreSQL License LICENSE.txt (GitHub API reports NOASSERTION, full text verified), pure SQL packaging assembled from sql/{tables,functions,views} plus updates/*--*.sql, and bundled contrib dblink dependency (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgq",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pgq 3.5.2 (SQL 3.5.2) own-build registration for PG15 through PG19 pinned at v3.5.2 (commit be3d2cee3fc7279d9e1480b19cfddb8a62c1450d) with the exact upstream ISC LICENSE, direct MSVC build of pgq_lowlevel.dll and pgq_triggers.dll plus generated SQL scripts, and ticker/maintenance separated (pgqd not bundled; external scheduler such as pg_cron assumed) (unarmed; central publication pending arming)."
     }
   ]
 }
