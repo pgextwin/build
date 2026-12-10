@@ -36,6 +36,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `pg_show_plans` | [README](extensions/pg_show_plans/README_ja.md) | [`v2.1.8-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_show_plans/v2.1.8-windows.1) | 実行中クエリの実行計画を表示する拡張機能（`cybertec-postgresql/pg_show_plans`）。 |
 | `pg_squeeze` | [README](extensions/pg_squeeze/README_ja.md) | [`v1.9.6-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_squeeze/v1.9.6-windows.1) | 論理デコーディングとバックグラウンドワーカーでテーブルの肥大化をオンライン解消する拡張機能（`cybertec-postgresql/pg_squeeze`）。 |
 | `pg_stat_monitor` | [README](extensions/pg_stat_monitor/README_ja.md) | [`v2.4.1-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_stat_monitor/v2.4.1-windows.1) | バケット単位のクエリ統計・ヒストグラム監視機能を提供する拡張機能（`percona/pg_stat_monitor`）。 |
+| `pg_statviz` | [README](extensions/pg_statviz/README_ja.md) | — | PostgreSQL 内部統計の時系列スナップショットを記録する純 SQL 拡張機能（`vyruss/pg_statviz`、Python 可視化 CLI は非同梱）。 |
 | `pg_store_plans` | [README](extensions/pg_store_plans/README_ja.md) | [`v1.10-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1) | 実行されたクエリの実行計画を収集・記録する拡張機能（`ossc-db/pg_store_plans`）。 |
 | `pg_textsearch` | [README](extensions/pg_textsearch/README_ja.md) | [`v1.6.1-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_textsearch/v1.6.1-windows.1) | BM25 全文検索インデックスを提供する拡張機能（`timescale/pg_textsearch`、PostgreSQL 17〜19 のみ対応）。 |
 | `pg_tle` | [README](extensions/pg_tle/README_ja.md) | — | PostgreSQL 向け Trusted Language Extensions フレームワーク（`aws/pg_tle`、`shared_preload_libraries = 'pg_tle'` が必要）。 |

@@ -52,6 +52,7 @@ SOURCES = {
     "pg_tle": ("v1.5.3", "1.5.3", "v1.5.3-windows.1"),
     "pg_incremental": ("v1.6.1", "1.6.1", "v1.6.1-windows.1"),
     "vector": ("v1.0.0", "1.0.0", "v1.0.0-windows.1"),
+    "pg_statviz": ("v1.2.1", "1.2.1", "v1.2.1-windows.1"),
 }
 PER_MAJOR = {
     "pgaudit": {
@@ -82,7 +83,7 @@ def manifest(name):
 
 class IdentityTests(unittest.TestCase):
     def test_every_fleet_member_has_an_exact_tag_and_fifteen_assets(self):
-        self.assertEqual(len(lib.UPSTREAMS),40)
+        self.assertEqual(len(lib.UPSTREAMS),41)
         self.assertEqual(set(lib.UPSTREAMS),set(SOURCES)|set(PER_MAJOR))
         for name in lib.UPSTREAMS:
             with self.subTest(extension=name):
@@ -173,6 +174,10 @@ class IdentityTests(unittest.TestCase):
         vector_ext = manifest("vector")
         vector_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
         self.assertEqual(lib.maintained_majors(vector_ext, data, today), [15, 16, 17, 18, 19])
+
+        pg_statviz_ext = manifest("pg_statviz")
+        pg_statviz_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pg_statviz_ext, data, today), [15, 16, 17, 18, 19])
 
         ext = manifest("hypopg")
         ext["postgresql"] = {"minMajor": 14, "maxMajor": 19}
