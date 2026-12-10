@@ -34,7 +34,7 @@ $root = Join-Path $temp ('sslutils-smoke-' + [Guid]::NewGuid().ToString('N'))
 $data = Join-Path $root 'data'
 $log = Join-Path $root 'server.log'
 $sqlFile = Join-Path $root 'functional.sql'
-$keyFile = Join-Path $root 'test-ca.key'
+$keyFile = Join-Path $data 'test-ca.key'  # sslutils requires key paths inside PGDATA (PATH_NOT_IN_PGDATA)
 $started = $false
 New-Item -Path $root -ItemType Directory -Force | Out-Null
 
