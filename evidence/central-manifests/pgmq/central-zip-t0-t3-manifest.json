@@ -1,7 +1,20 @@
 {
   "entries": [
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 97445,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pgmq-v1.13.2-pg15-windows-x64.zip",
+        "sha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "pgmq",
       "fileName": "pgmq-v1.13.2-pg15-windows-x64.zip",
       "handoffs": {
@@ -54,7 +67,20 @@
       "size": 97445
     },
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 97443,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pgmq-v1.13.2-pg16-windows-x64.zip",
+        "sha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "pgmq",
       "fileName": "pgmq-v1.13.2-pg16-windows-x64.zip",
       "handoffs": {
@@ -107,7 +133,20 @@
       "size": 97443
     },
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 97444,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pgmq-v1.13.2-pg17-windows-x64.zip",
+        "sha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "pgmq",
       "fileName": "pgmq-v1.13.2-pg17-windows-x64.zip",
       "handoffs": {
@@ -160,7 +199,20 @@
       "size": 97444
     },
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 97443,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pgmq-v1.13.2-pg18-windows-x64.zip",
+        "sha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "pgmq",
       "fileName": "pgmq-v1.13.2-pg18-windows-x64.zip",
       "handoffs": {
@@ -213,7 +265,20 @@
       "size": 97443
     },
     {
-      "cliReceipt": null,
+      "cliReceipt": {
+        "bytes": 97444,
+        "catalogCommit": "2ebd9743f3a9680ca9670f86a003f1522abe28a9",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pgmq-v1.13.2-pg19-windows-x64.zip",
+        "sha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
       "extension": "pgmq",
       "fileName": "pgmq-v1.13.2-pg19-windows-x64.zip",
       "handoffs": {
@@ -273,5 +338,5 @@
   "schemaVersion": 1,
   "signingRunAttempt": 1,
   "signingRunId": 48181020921,
-  "stageStatus": "RELEASE_PUBLISHED_AWAITING_CLI_RECEIPT"
+  "stageStatus": "COMPLETE_T0_T3"
 }
