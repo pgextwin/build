@@ -52,6 +52,7 @@ UPSTREAMS = {
     "pg_tle": "aws/pg_tle",
     "pg_incremental": "CrunchyData/pg_incremental",
     "vector": "pgvector/pgvector",
+    "timeseries": "ChuckHend/pg_timeseries",
     "pg_statviz": "vyruss/pg_statviz",
 }
 TAG_NAME = re.compile(r"^v[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\.[1-9][0-9]*$")
