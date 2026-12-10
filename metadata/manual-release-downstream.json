@@ -36,6 +36,7 @@
     "pg_wait_sampling",
     "pgaudit",
     "pgmq",
+    "pgq",
     "pgtap",
     "pldebugger",
     "plpgsql_check",

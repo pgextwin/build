@@ -53,6 +53,7 @@ SOURCES = {
     "pg_incremental": ("v1.6.1", "1.6.1", "v1.6.1-windows.1"),
     "vector": ("v1.0.0", "1.0.0", "v1.0.0-windows.1"),
     "timeseries": ("v0.2.1", "0.2.1", "v0.2.1-windows.1"),
+    "pgq": ("v3.5.2", "3.5.2", "v3.5.2-windows.1"),
 }
 PER_MAJOR = {
     "pgaudit": {
@@ -83,7 +84,7 @@ def manifest(name):
 
 class IdentityTests(unittest.TestCase):
     def test_every_fleet_member_has_an_exact_tag_and_fifteen_assets(self):
-        self.assertEqual(len(lib.UPSTREAMS),41)
+        self.assertEqual(len(lib.UPSTREAMS),42)
         self.assertEqual(set(lib.UPSTREAMS),set(SOURCES)|set(PER_MAJOR))
         for name in lib.UPSTREAMS:
             with self.subTest(extension=name):
@@ -178,6 +179,10 @@ class IdentityTests(unittest.TestCase):
         timeseries_ext = manifest("timeseries")
         timeseries_ext["postgresql"]["majors"] = [15, 16, 17, 18]
         self.assertEqual(lib.maintained_majors(timeseries_ext, data, today), [15, 16, 17, 18])
+
+        pgq_ext = manifest("pgq")
+        pgq_ext["postgresql"]["majors"] = [15, 16, 17, 18, 19]
+        self.assertEqual(lib.maintained_majors(pgq_ext, data, today), [15, 16, 17, 18, 19])
 
         ext = manifest("hypopg")
         ext["postgresql"] = {"minMajor": 14, "maxMajor": 19}

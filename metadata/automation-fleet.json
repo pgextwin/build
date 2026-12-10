@@ -371,6 +371,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pg_timeseries (timeseries) 0.2.1 (SQL 0.2.1) own-build registration for PG15 through PG18 pinned at v0.2.1 (commit b2ea4cf7289b39df1874cc13a671eb7e0c7e4f1b) with the exact upstream PostgreSQL License LICENSE (noting META.json incorrectly states mit), pure SQL packaging, and runtime dependencies pg_cron and pg_partman (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgq",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pgq 3.5.2 (SQL 3.5.2) own-build registration for PG15 through PG19 pinned at v3.5.2 (commit be3d2cee3fc7279d9e1480b19cfddb8a62c1450d) with the exact upstream ISC LICENSE, direct MSVC build of pgq_lowlevel.dll and pgq_triggers.dll plus generated SQL scripts, and ticker/maintenance separated (pgqd not bundled; external scheduler such as pg_cron assumed) (unarmed; central publication pending arming)."
     }
   ]
 }
