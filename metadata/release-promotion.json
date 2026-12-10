@@ -42,7 +42,9 @@
     "pgextwin/pg_incremental",
     "pgextwin/vector",
     "pgextwin/timeseries",
-    "pgextwin/pg_dbms_metadata"
+    "pgextwin/pg_dbms_metadata",
+    "pgextwin/pgfr_record",
+    "pgextwin/pgfr_analyze"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }
