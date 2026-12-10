@@ -9376,5 +9376,282 @@
     "signingRunAttempt": 1,
     "signingRunId": 48397730197,
     "stageStatus": "COMPLETE_T0_T3"
+  },
+  {
+    "entries": [
+      {
+        "cliReceipt": null,
+        "extension": "system_stats",
+        "fileName": "system_stats-v4.1-pg15-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+            "size": 30143,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+            "size": 30143,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg15-windows-x64.zip",
+            "pgMajor": 15,
+            "previousSha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+            "size": 30143,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 15,
+        "release": {
+          "assetId": 855937840,
+          "assetName": "system_stats-v4.1-pg15-windows-x64.zip",
+          "assetSha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+          "assetSize": 30143,
+          "publishedAt": "2026-12-09T15:18:39Z",
+          "releaseId": 475387767,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1",
+          "tag": "system_stats/v4.1-windows.1"
+        },
+        "sha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+        "size": 30143
+      },
+      {
+        "cliReceipt": null,
+        "extension": "system_stats",
+        "fileName": "system_stats-v4.1-pg16-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+            "size": 30132,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+            "size": 30132,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg16-windows-x64.zip",
+            "pgMajor": 16,
+            "previousSha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+            "size": 30132,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 16,
+        "release": {
+          "assetId": 855937919,
+          "assetName": "system_stats-v4.1-pg16-windows-x64.zip",
+          "assetSha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+          "assetSize": 30132,
+          "publishedAt": "2026-12-09T15:18:39Z",
+          "releaseId": 475387767,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1",
+          "tag": "system_stats/v4.1-windows.1"
+        },
+        "sha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+        "size": 30132
+      },
+      {
+        "cliReceipt": null,
+        "extension": "system_stats",
+        "fileName": "system_stats-v4.1-pg17-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+            "size": 30133,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+            "size": 30133,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg17-windows-x64.zip",
+            "pgMajor": 17,
+            "previousSha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+            "size": 30133,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 17,
+        "release": {
+          "assetId": 855937976,
+          "assetName": "system_stats-v4.1-pg17-windows-x64.zip",
+          "assetSha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+          "assetSize": 30133,
+          "publishedAt": "2026-12-09T15:18:39Z",
+          "releaseId": 475387767,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1",
+          "tag": "system_stats/v4.1-windows.1"
+        },
+        "sha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+        "size": 30133
+      },
+      {
+        "cliReceipt": null,
+        "extension": "system_stats",
+        "fileName": "system_stats-v4.1-pg18-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+            "size": 30155,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+            "size": 30155,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg18-windows-x64.zip",
+            "pgMajor": 18,
+            "previousSha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+            "size": 30155,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 18,
+        "release": {
+          "assetId": 855938017,
+          "assetName": "system_stats-v4.1-pg18-windows-x64.zip",
+          "assetSha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+          "assetSize": 30155,
+          "publishedAt": "2026-12-09T15:18:39Z",
+          "releaseId": 475387767,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1",
+          "tag": "system_stats/v4.1-windows.1"
+        },
+        "sha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+        "size": 30155
+      },
+      {
+        "cliReceipt": null,
+        "extension": "system_stats",
+        "fileName": "system_stats-v4.1-pg19-windows-x64.zip",
+        "handoffs": {
+          "T0": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": null,
+            "previousStage": null,
+            "schemaVersion": 1,
+            "sha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+            "size": 30143,
+            "stage": "T0"
+          },
+          "T1": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+            "previousStage": "T0",
+            "schemaVersion": 1,
+            "sha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+            "size": 30143,
+            "stage": "T1"
+          },
+          "T2": {
+            "extension": "system_stats",
+            "fileName": "system_stats-v4.1-pg19-windows-x64.zip",
+            "pgMajor": 19,
+            "previousSha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+            "previousStage": "T1",
+            "schemaVersion": 1,
+            "sha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+            "size": 30143,
+            "stage": "T2"
+          }
+        },
+        "pgMajor": 19,
+        "release": {
+          "assetId": 855938102,
+          "assetName": "system_stats-v4.1-pg19-windows-x64.zip",
+          "assetSha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+          "assetSize": 30143,
+          "publishedAt": "2026-12-09T15:18:39Z",
+          "releaseId": 475387767,
+          "releaseUrl": "https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1",
+          "tag": "system_stats/v4.1-windows.1"
+        },
+        "sha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+        "size": 30143
+      }
+    ],
+    "expectedTargetCount": 5,
+    "extension": "system_stats",
+    "od01Tag": "system_stats/v4.1-windows.1",
+    "protectedMainSha": "3e395da1c75f6aa1b66cc5306e555db4a25fa74e",
+    "schemaVersion": 1,
+    "signingRunAttempt": 1,
+    "signingRunId": 48327503501,
+    "stageStatus": "RELEASE_PUBLISHED_AWAITING_CLI_RECEIPT"
   }
 ]
