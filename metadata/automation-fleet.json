@@ -298,7 +298,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "index_advisor 0.2.1 own-build registration for PG15 through PG19 pinned at v0.2.1 (commit b41d1f5f42f8909091edd6752d1f5006d6535db3) with the exact upstream PostgreSQL License LICENSE (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/rum",
