@@ -398,6 +398,15 @@
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
       "reason": "pg_flight_recorder (pgfr_analyze) 2.32.1 (SQL 2.32.1) own-build registration for PG15 through PG18 pinned at v2.32.1 (commit 9510407846835cf38152fc5abc93485c006aeb9d) with exact upstream Apache-2.0 LICENSE and NOTICE, pure SQL packaging assembled from pgfr_analyze/install.sql, and runtime dependency pgfr_record (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pg_statviz",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_statviz 1.2.1 (SQL 1.2) own-build registration for PG15 through PG19 pinned at v1.2.1 (commit 91d3446fb619db1d33805a7942eb10f4ef75ee50) with the exact upstream PostgreSQL License LICENSE and pure SQL extension packaging excluding the companion Python CLI (unarmed; central publication pending arming)."
     }
   ]
 }

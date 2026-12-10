@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_statviz",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-and-metadata",
+      "description": "Creates pg_statviz in a fresh PostgreSQL cluster and verifies extversion is 1.2, extnamespace is pgstatviz, and extrelocatable is false.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "snapshot-collection-and-deletion",
+      "description": "Invokes pgstatviz.snapshot() twice, verifies snapshot rows across pgstatviz.snapshots, conn, buf, conf, db, wal (and io on PG16+), clears all snapshots with pgstatviz.delete_snapshots(), and cleans up with DROP EXTENSION pg_statviz.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

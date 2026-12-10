@@ -44,7 +44,8 @@
     "pgextwin/timeseries",
     "pgextwin/pg_dbms_metadata",
     "pgextwin/pgfr_record",
-    "pgextwin/pgfr_analyze"
+    "pgextwin/pgfr_analyze",
+    "pgextwin/pg_statviz"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }
