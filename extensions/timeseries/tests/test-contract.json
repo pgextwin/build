@@ -1,0 +1,61 @@
+{
+  "contractVersion": 2,
+  "extension": "timeseries",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_cron"
+      },
+      {
+        "name": "cron.database_name",
+        "value": "postgres"
+      },
+      {
+        "name": "cron.use_background_workers",
+        "value": "on"
+      },
+      {
+        "name": "max_worker_processes",
+        "value": "20"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "dependency-staging-and-create-extension",
+      "description": "Stages SHA-256-verified pg_cron 1.6.8 and pg_partman 5.5.1 from pgextwin/build, starts PostgreSQL with shared_preload_libraries=pg_cron, creates pg_partman, pg_cron, and timeseries, verifies pg_extension.extversion is 0.2.1, and confirms partman-maintenance and timeseries-compression cron jobs are registered.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "partition-retention-and-query-helpers",
+      "description": "Exercises enable_ts_table(), ts_config, part_config, ts_part_info, set_ts_retention_policy(), clear_ts_retention_policy(), set_ts_lead_time(), run_maintenance(), first(), last(), locf(), and date_bin_table() on range-partitioned time-series tables, followed by clean DROP EXTENSION teardown.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
