@@ -147,7 +147,9 @@ BEGIN
     -- Verify maintenance functions (scheduled externally e.g. via pg_cron)
     UPDATE pgq.queue SET queue_rotation_period = '0 seconds' WHERE queue_name = 'smoke_q';
     rot_rc := pgq.maint_rotate_tables_step1('smoke_q');
-    IF rot_rc <> 1 THEN
+    -- 0 means rotation is not due yet (fresh queue: queue_switch_step2
+    -- is still NULL), 1 means tables were rotated. Both are valid.
+    IF rot_rc NOT IN (0, 1) THEN
         RAISE EXCEPTION 'pgq.maint_rotate_tables_step1 returned %', rot_rc;
     END IF;
     PERFORM pgq.maint_rotate_tables_step2();
