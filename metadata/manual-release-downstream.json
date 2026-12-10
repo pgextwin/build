@@ -45,6 +45,7 @@
     "rum",
     "set_user",
     "system_stats",
+    "timeseries",
     "vector",
     "wal2json"
   ],
