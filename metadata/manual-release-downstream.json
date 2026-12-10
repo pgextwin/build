@@ -52,6 +52,7 @@
     "set_user",
     "sslutils",
     "system_stats",
+    "timescaledb",
     "timeseries",
     "vector",
     "wal2json"

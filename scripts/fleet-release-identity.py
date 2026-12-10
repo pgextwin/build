@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure, fail-closed release identity for the 49 pgextwin Windows extensions.
+"""Pure, fail-closed release identity for the 50 pgextwin Windows extensions.
 
 Not a publisher. This module does NOT authorize, create, or modify Releases.
 The manual main-only gate must separately establish reviewed SHA-pinned sources,
@@ -61,6 +61,7 @@ UPSTREAMS = {
     "pgbouncer_fdw": "CrunchyData/pgbouncer_fdw",
     "pgq": "pgq/pgq",
     "sslutils": "EnterpriseDB/sslutils",
+    "timescaledb": "timescale/timescaledb",
 }
 TAG_NAME = re.compile(r"^v[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\.[1-9][0-9]*$")
 VERSION = re.compile(r"^[0-9]+(?:\.[0-9]+){1,3}$")
