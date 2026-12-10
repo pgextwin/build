@@ -854,7 +854,7 @@ class CentralK3Admission(unittest.TestCase):
         self.assertNotIn(k3.REPOSITORY, {row["repository"] for row in real_fleet["entries"]})
         repositories, registered = k3.resolve_target_set(real_authority, real_fleet, "pg_bigm")
         self.assertIn(k3.REPOSITORY, repositories)
-        self.assertEqual(len(registered), 42)
+        self.assertEqual(len(registered), 46)
         self.assertNotIn("build", registered)
         with self.assertRaises(k3.Denied) as caught:
             k3.resolve_target_set(real_authority, real_fleet, "unregistered_ext")

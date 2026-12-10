@@ -373,6 +373,42 @@
       "reason": "pg_timeseries (timeseries) 0.2.1 (SQL 0.2.1) own-build registration for PG15 through PG18 pinned at v0.2.1 (commit b2ea4cf7289b39df1874cc13a671eb7e0c7e4f1b) with the exact upstream PostgreSQL License LICENSE (noting META.json incorrectly states mit), pure SQL packaging, and runtime dependencies pg_cron and pg_partman (unarmed; central publication pending arming)."
     },
     {
+      "repository": "pgextwin/pg_dbms_metadata",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_dbms_metadata 1.1.0 (SQL 1.1.0) own-build registration for PG15 through PG19 pinned at v1.1.0 (commit 3f57d15f5df673f6bb9da732962865658ee606f2) with the exact upstream PostgreSQL License LICENSE and pure SQL packaging including the 1.0.0--1.1.0 upgrade script (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgfr_record",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_flight_recorder (pgfr_record) 2.32.1 (SQL 2.32.1) own-build registration for PG15 through PG18 pinned at v2.32.1 (commit 9510407846835cf38152fc5abc93485c006aeb9d) with exact upstream Apache-2.0 LICENSE and NOTICE, pure SQL packaging assembled from pgfr_record/install.sql, and runtime dependency pg_cron (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pgfr_analyze",
+      "mode": "BUILD",
+      "strategy": "github-releases",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_flight_recorder (pgfr_analyze) 2.32.1 (SQL 2.32.1) own-build registration for PG15 through PG18 pinned at v2.32.1 (commit 9510407846835cf38152fc5abc93485c006aeb9d) with exact upstream Apache-2.0 LICENSE and NOTICE, pure SQL packaging assembled from pgfr_analyze/install.sql, and runtime dependency pgfr_record (unarmed; central publication pending arming)."
+    },
+    {
+      "repository": "pgextwin/pg_statviz",
+      "mode": "BUILD",
+      "strategy": "github-tags",
+      "scheduleUtc": "0 * * * *",
+      "candidateEnabled": true,
+      "releasePolicy": "automatic-signed-schedule",
+      "reason": "pg_statviz 1.2.1 (SQL 1.2) own-build registration for PG15 through PG19 pinned at v1.2.1 (commit 91d3446fb619db1d33805a7942eb10f4ef75ee50) with the exact upstream PostgreSQL License LICENSE and pure SQL extension packaging excluding the companion Python CLI (unarmed; central publication pending arming)."
+    },
+    {
       "repository": "pgextwin/pgfaceting",
       "mode": "BUILD",
       "strategy": "github-tags",

@@ -24,6 +24,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `orafce` | [README](extensions/orafce/README_ja.md) | [`v4.17.3-windows.1`](https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1) | Oracle 互換関数・パッケージ群を提供する拡張機能（`orafce/orafce`）。 |
 | `pg_bigm` | [README](extensions/pg_bigm/README_ja.md) | [`v1.2-20261118-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_bigm/v1.2-20261118-windows.1) | 2-gram（バイグラム）方式の全文検索機能を提供する拡張機能（`pgbigm/pg_bigm`）。 |
 | `pg_cron` | [README](extensions/pg_cron/README_ja.md) | [`v1.6.8-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_cron/v1.6.8-windows.1) | データベース内で SQL コマンドを定期実行する cron ベースのジョブスケジューラー（`citusdata/pg_cron`）。 |
+| `pg_dbms_metadata` | [README](extensions/pg_dbms_metadata/README_ja.md) | — | Oracle の `DBMS_METADATA` 互換の DDL 抽出機能を提供する純 SQL 拡張機能（`HexaCluster/pg_dbms_metadata`）。 |
 | `pg_failover_slots` | [README](extensions/pg_failover_slots/README_ja.md) | [`v1.2.1-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_failover_slots/v1.2.1-windows.1) | プライマリとスタンバイ間で論理レプリケーションスロットを同期する事前ロード共有ライブラリ（`EnterpriseDB/pg_failover_slots`、DLL のみ）。 |
 | `pg_hint_plan` | [README](extensions/pg_hint_plan/README_ja.md) | [`v1.9.0-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_hint_plan/v1.9.0-windows.1) | SQL ヒント句によってクエリ実行計画を制御する拡張機能（`ossc-db/pg_hint_plan`）。 |
 | `pg_incremental` | [README](extensions/pg_incremental/README_ja.md) | — | シーケンス・時刻範囲・ファイル一覧による増分バッチ処理パイプラインを提供する拡張機能（`CrunchyData/pg_incremental`）。 |
@@ -36,6 +37,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `pg_show_plans` | [README](extensions/pg_show_plans/README_ja.md) | [`v2.1.8-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_show_plans/v2.1.8-windows.1) | 実行中クエリの実行計画を表示する拡張機能（`cybertec-postgresql/pg_show_plans`）。 |
 | `pg_squeeze` | [README](extensions/pg_squeeze/README_ja.md) | [`v1.9.6-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_squeeze/v1.9.6-windows.1) | 論理デコーディングとバックグラウンドワーカーでテーブルの肥大化をオンライン解消する拡張機能（`cybertec-postgresql/pg_squeeze`）。 |
 | `pg_stat_monitor` | [README](extensions/pg_stat_monitor/README_ja.md) | [`v2.4.1-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_stat_monitor/v2.4.1-windows.1) | バケット単位のクエリ統計・ヒストグラム監視機能を提供する拡張機能（`percona/pg_stat_monitor`）。 |
+| `pg_statviz` | [README](extensions/pg_statviz/README_ja.md) | — | PostgreSQL 内部統計の時系列スナップショットを記録する純 SQL 拡張機能（`vyruss/pg_statviz`、Python 可視化 CLI は非同梱）。 |
 | `pg_store_plans` | [README](extensions/pg_store_plans/README_ja.md) | [`v1.10-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1) | 実行されたクエリの実行計画を収集・記録する拡張機能（`ossc-db/pg_store_plans`）。 |
 | `pg_textsearch` | [README](extensions/pg_textsearch/README_ja.md) | [`v1.6.1-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_textsearch/v1.6.1-windows.1) | BM25 全文検索インデックスを提供する拡張機能（`timescale/pg_textsearch`、PostgreSQL 17〜19 のみ対応）。 |
 | `pg_tle` | [README](extensions/pg_tle/README_ja.md) | — | PostgreSQL 向け Trusted Language Extensions フレームワーク（`aws/pg_tle`、`shared_preload_libraries = 'pg_tle'` が必要）。 |
@@ -43,6 +45,8 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `pg_variables` | [README](extensions/pg_variables/README_ja.md) | [`v1.2.1-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1) | セッション変数とパッケージ変数（トランザクション対応可）を提供する拡張機能（`postgrespro/pg_variables`）。 |
 | `pg_wait_sampling` | [README](extensions/pg_wait_sampling/README_ja.md) | [`v1.1.11-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_wait_sampling/v1.1.11-windows.1) | PostgreSQL の待機イベントをサンプリング収集する拡張機能（`postgrespro/pg_wait_sampling`）。 |
 | `pgaudit` | [README](extensions/pgaudit/README_ja.md) | [`v19.0-windows.1`](https://github.com/pgextwin/build/releases/tag/pgaudit/v19.0-windows.1) | 詳細なセッションおよびオブジェクト監査ログを提供する拡張機能（`pgaudit/pgaudit`）。 |
+| `pgfr_analyze` | [README](extensions/pgfr_analyze/README_ja.md) | — | `pgfr_record` 向けの分析・レポート関数を提供する純 SQL 拡張機能（`neptunestation-com/pg_flight_recorder`、`pgfr_record` 必須、PG 15〜18）。 |
+| `pgfr_record` | [README](extensions/pgfr_record/README_ja.md) | — | PostgreSQL のパフォーマンス監視用サーバーサイドフライトレコーダーを提供する純 SQL 拡張機能（`neptunestation-com/pg_flight_recorder`、`pg_cron` 必須、PG 15〜18）。 |
 | `pgfaceting` | [README](extensions/pgfaceting/README_ja.md) | — | Roaring Bitmap 転置インデックスによる高速ファセット集計を提供する純 SQL 拡張機能（`cybertec-postgresql/pgfaceting`、`roaringbitmap` が必要）。 |
 | `pgmq` | [README](extensions/pgmq/README_ja.md) | [`v1.13.2-windows.1`](https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1) | AWS SQS 風の軽量メッセージキューを提供する SQL 専用拡張機能（`pgmq/pgmq`）。 |
 | `pgtap` | [README](extensions/pgtap/README_ja.md) | [`v1.3.4-windows.1`](https://github.com/pgextwin/build/releases/tag/pgtap/v1.3.4-windows.1) | TAP 形式で出力する PostgreSQL 向けユニットテストフレームワーク（`theory/pgtap`、SQL 専用）。 |
