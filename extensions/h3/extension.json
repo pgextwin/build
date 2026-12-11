@@ -78,6 +78,14 @@
         ]
       },
       {
+        "source": "license",
+        "path": "licenses/NOTICE-h3-core",
+        "destination": "NOTICE-h3-core",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
         "source": "upstream",
         "path": "README.md",
         "destination": "UPSTREAM-README.md",
@@ -109,7 +117,7 @@
       "PostgreSQL tested:   {pgTested}",
       "Architecture:        {architecture}",
       "Compiler:            MSVC x64 (CMake)",
-      "License:             Apache-2.0; see LICENSE",
+      "License:             Apache-2.0; see LICENSE and NOTICE-h3-core (Uber H3 core v4.2.0)",
       "",
       "This package includes only the h3 extension (h3_postgis is excluded due to PostGIS dependency).",
       "Copy lib/h3.dll and share/extension/* into the PostgreSQL installation and run CREATE EXTENSION h3;"
@@ -125,6 +133,11 @@
       {
         "repositoryPath": "licenses/LICENSE",
         "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE-h3-core",
+        "origin": "packaging",
+        "sha256": "aa869183968dc0173cd1c218e19ec0249e6a18f3bf3e4b52538365715796f04c"
       }
     ]
   },
