@@ -316,7 +316,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "http (pgsql-http) 1.7.2 own-build registration for PG15 through PG19 pinned at v1.7.2 (commit ee52345b5929f63a3871685f85974f34b5fa8508) with the exact upstream MIT License LICENSE.md and pinned static libcurl 8.24.0 (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/credcheck",
@@ -325,7 +325,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "credcheck 6.0 (SQL 6.0.0) own-build registration for PG15 through PG19 pinned at v6.0 (commit ac9127dfe0892579a42bd2255638f9948074a151) with the exact upstream PostgreSQL License LICENSE and minimal Win32 MSVC/file-mapping compatibility patch (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/roaringbitmap",
@@ -334,7 +334,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "roaringbitmap (pg_roaringbitmap) 1.3.0 (SQL 1.3) own-build registration for PG15 through PG19 pinned at v1.3.0 (commit 9183dc7eb8a15c06541f10ec8a9039c94b282167) with the exact upstream Apache-2.0 LICENSE, vendored CRoaring 5.2.2 (Apache-2.0/MIT), and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_tle",
@@ -343,7 +343,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_tle 1.5.3 (SQL 1.5.3) own-build registration for PG15 through PG19 pinned at v1.5.3 (commit 6340fd2ef19a806dc0f2588d6aec10a0a12f7e8b) with the exact upstream Apache-2.0 LICENSE and NOTICE, win_flex scanner generation, and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_incremental",
@@ -352,7 +352,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_incremental 1.6.1 (SQL 1.6) own-build registration for PG15 through PG19 pinned at v1.6.1 (commit dfb798d20fe7472a2e3b85fb596d2487ec739ba0) with the exact upstream PostgreSQL License LICENSE and minimal Win32 MSVC compatibility patch (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/vector",
@@ -361,7 +361,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pgvector (vector) 1.0.0 (SQL 1.0.0) own-build registration for PG15 through PG19 pinned at v1.0.0 (commit 5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc) with the exact upstream PostgreSQL License LICENSE and direct MSVC build from unpatched upstream source (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/timeseries",
@@ -370,7 +370,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_timeseries (timeseries) 0.2.1 (SQL 0.2.1) own-build registration for PG15 through PG18 pinned at v0.2.1 (commit b2ea4cf7289b39df1874cc13a671eb7e0c7e4f1b) with the exact upstream PostgreSQL License LICENSE (noting META.json incorrectly states mit), pure SQL packaging, and runtime dependencies pg_cron and pg_partman (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_dbms_metadata",
@@ -379,7 +379,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_dbms_metadata 1.1.0 (SQL 1.1.0) own-build registration for PG15 through PG19 pinned at v1.1.0 (commit 3f57d15f5df673f6bb9da732962865658ee606f2) with the exact upstream PostgreSQL License LICENSE and pure SQL packaging including the 1.0.0--1.1.0 upgrade script (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pgfr_record",
@@ -388,7 +388,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_flight_recorder (pgfr_record) 2.32.1 (SQL 2.32.1) own-build registration for PG15 through PG18 pinned at v2.32.1 (commit 9510407846835cf38152fc5abc93485c006aeb9d) with exact upstream Apache-2.0 LICENSE and NOTICE, pure SQL packaging assembled from pgfr_record/install.sql, and runtime dependency pg_cron (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pgfr_analyze",
@@ -397,7 +397,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_flight_recorder (pgfr_analyze) 2.32.1 (SQL 2.32.1) own-build registration for PG15 through PG18 pinned at v2.32.1 (commit 9510407846835cf38152fc5abc93485c006aeb9d) with exact upstream Apache-2.0 LICENSE and NOTICE, pure SQL packaging assembled from pgfr_analyze/install.sql, and runtime dependency pgfr_record (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pg_statviz",
@@ -406,7 +406,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pg_statviz 1.2.1 (SQL 1.2) own-build registration for PG15 through PG19 pinned at v1.2.1 (commit 91d3446fb619db1d33805a7942eb10f4ef75ee50) with the exact upstream PostgreSQL License LICENSE and pure SQL extension packaging excluding the companion Python CLI (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pgfaceting",
@@ -415,7 +415,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pgfaceting 0.2.0 own-build registration for PG15 through PG19 pinned at v0.2.0 (commit 753be8ee758c775af4c64e7794f8083a5d3960a5) with the exact upstream BSD-3-Clause LICENSE and pure SQL extension packaging requiring roaringbitmap (unarmed; central publication pending roaringbitmap publication and arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pgbouncer_fdw",
@@ -424,7 +424,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "CrunchyData/pgbouncer_fdw (pgbouncer_fdw) 1.4.0 (SQL 1.4.0) own-build registration for PG15 through PG19 pinned at v1.4.0 (commit 89c876a8396c0f2aaa92589dd9a44151421f8777) with the exact upstream PostgreSQL License LICENSE.txt (GitHub API reports NOASSERTION, full text verified), pure SQL packaging assembled from sql/{tables,functions,views} plus updates/*--*.sql, and bundled contrib dblink dependency (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/pgq",
@@ -433,7 +433,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pgq 3.5.2 (SQL 3.5.2) own-build registration for PG15 through PG19 pinned at v3.5.2 (commit be3d2cee3fc7279d9e1480b19cfddb8a62c1450d) with the exact upstream ISC LICENSE, direct MSVC build of pgq_lowlevel.dll and pgq_triggers.dll plus generated SQL scripts, and ticker/maintenance separated (pgqd not bundled; external scheduler such as pg_cron assumed) (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/sslutils",
@@ -442,7 +442,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "EnterpriseDB/sslutils (sslutils) 1.4.2 (SQL 1.4.2) own-build registration for PG15 through PG19 pinned at v1.4.2 (commit 33028767557f529f3fdda01009816d04ab7a12de) with the exact upstream PostgreSQL License LICENSE, MSVC build linking PostgreSQL-bundled OpenSSL, and minimal Win32 sys/file.h guard patch (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     },
     {
       "repository": "pgextwin/timescaledb",
@@ -451,7 +451,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "timescaledb 2.32.2 (Apache-2.0 edition only, -DAPACHE_ONLY=1, SQL 2.32.2) own-build registration for PG15 through PG18 pinned at 2.32.2 (commit 7cd6caa4ba4916c2d22cade9c55fbef3035ee770) with the exact upstream Apache-2.0 LICENSE-APACHE and NOTICE, zero TSL artifacts, and CMake+MSVC build (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     }
   ]
 }
