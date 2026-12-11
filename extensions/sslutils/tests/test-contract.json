@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "sslutils",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-and-version",
+      "description": "Runs CREATE EXTENSION sslutils, verifies pg_extension.extversion is 1.4.2, checks sslutils_version(), and confirms the sslutils_owner role is created.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "rsa-key-csr-and-self-signed-crt",
+      "description": "Generates a 2048-bit RSA private key via openssl_rsa_generate_key(2048), builds a CSR via openssl_rsa_key_to_csr(), issues a self-signed certificate via openssl_csr_to_crt(), and verifies PEM output and expiry checks before DROP EXTENSION sslutils.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
