@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "name": "timeseries",
+  "upstream": {
+    "repository": "ChuckHend/pg_timeseries",
+    "ref": "v0.2.1",
+    "version": "0.2.1",
+    "commit": "b2ea4cf7289b39df1874cc13a671eb7e0c7e4f1b"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "upstream",
+        "path": "timeseries.control",
+        "destination": "share/extension/timeseries.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/timeseries.sql",
+        "destination": "share/extension/timeseries--{version}.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/timeseries--*--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 9,
+        "requiredMatches": [
+          "timeseries--0.1.0--0.1.1.sql",
+          "timeseries--0.1.8--0.2.0.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "doc/timeseries.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ],
+        "optional": true
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "0.2.1",
+    "packageInfo": [
+      "timeseries (pg_timeseries) Windows package",
+      "==========================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_timeseries:       {version}",
+      "SQL default_version: 0.2.1",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            not-applicable",
+      "License:             PostgreSQL License; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official ChuckHend/pg_timeseries source.",
+      "timeseries is a pure SQL/PLpgSQL extension and does not require a native DLL.",
+      "Runtime dependencies: requires pg_cron (with shared_preload_libraries = 'pg_cron') and pg_partman (install the matching pgextwin pg_cron and pg_partman packages first, run CREATE EXTENSION pg_partman; CREATE EXTENSION pg_cron; and then CREATE EXTENSION timeseries;)."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

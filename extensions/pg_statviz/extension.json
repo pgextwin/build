@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_statviz",
+  "upstream": {
+    "repository": "vyruss/pg_statviz",
+    "ref": "v1.2.1",
+    "version": "1.2.1",
+    "commit": "91d3446fb619db1d33805a7942eb10f4ef75ee50"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "sql-only"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "upstream",
+        "path": "pg_statviz.control",
+        "destination": "share/extension/pg_statviz.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_statviz--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 18,
+        "requiredMatches": [
+          "pg_statviz--1.2.sql",
+          "pg_statviz--0.1.sql",
+          "pg_statviz--0.1--0.3.sql",
+          "pg_statviz--1.1--1.2.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.2",
+    "packageInfo": [
+      "pg_statviz Windows package",
+      "==========================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_statviz version:  {version}",
+      "SQL default_version: 1.2",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            not-applicable",
+      "License:             PostgreSQL License; see LICENSE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official vyruss/pg_statviz source.",
+      "pg_statviz is a pure SQL/PLpgSQL extension installed into the fixed pgstatviz schema (relocatable = false) and does not require a native DLL or preloading.",
+      "Note: Only the PostgreSQL SQL extension is packaged here; the companion Python visualization/AI CLI (src/pg_statviz) is not bundled and can be installed separately via Python/pip."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-tags",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+(?:\\.[0-9]+)?)$"
+  }
+}
