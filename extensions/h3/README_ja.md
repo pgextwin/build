@@ -6,4 +6,4 @@
 
 - 対象 PostgreSQL メジャーバージョン: `15`、`16`、`17`、`18`、`19`
 - 導入手順: `lib/h3.dll` と `share/extension/*` を PostgreSQL の各ディレクトリに配置し、`CREATE EXTENSION h3;` を実行してください（`shared_preload_libraries` は不要です）
-- ライセンス: Apache-2.0。詳細は [licenses/LICENSE](licenses/LICENSE) を参照してください。
+- ライセンス: Apache-2.0。詳細は [licenses/LICENSE](licenses/LICENSE)（`h3-pg`）を参照してください。Uber H3 core `v4.2.0` の NOTICE は [licenses/NOTICE-h3-core](licenses/NOTICE-h3-core) として同梱しています。
