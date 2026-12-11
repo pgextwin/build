@@ -372,6 +372,30 @@
               "$ref": "#/$defs/digest"
             }
           }
+        },
+        "issuerRepackagingAnchorRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "ref",
+            "commitSha"
+          ],
+          "properties": {
+            "repository": {
+              "const": "pgextwin/local-auth-issuer"
+            },
+            "ref": {
+              "type": "string",
+              "pattern": "^refs/repackaging-anchors/[1-9][0-9]*$"
+            },
+            "commitSha": {
+              "$ref": "#/$defs/sha"
+            }
+          }
+        },
+        "issuerRepackagingAnchorFile": {
+          "$ref": "#/properties/canonicalReferences/properties/issuerInitialAnchorFile"
         }
       },
       "dependentRequired": {
@@ -589,7 +613,6 @@
             "operation",
             "publication",
             "issuanceMode",
-            "initialAnchor",
             "requestId",
             "ticketSha256",
             "inputsSha256",
@@ -668,7 +691,10 @@
               "$ref": "#/$defs/majors"
             },
             "issuanceMode": {
-              "const": "initial-central"
+              "enum": [
+                "initial-central",
+                "central-repackaging"
+              ]
             },
             "initialAnchor": {
               "type": "object",
@@ -710,8 +736,115 @@
                   "$ref": "#/$defs/sha"
                 }
               }
+            },
+            "repackagingAnchor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "issueNumber",
+                "commentId",
+                "actorLogin",
+                "actorId",
+                "createdAt",
+                "command",
+                "anchorCommitSha"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "owner_issue_comment"
+                },
+                "issueNumber": {
+                  "const": 311
+                },
+                "commentId": {
+                  "$ref": "#/$defs/positiveInteger"
+                },
+                "actorLogin": {
+                  "const": "ShutenOishi"
+                },
+                "actorId": {
+                  "const": 27071164
+                },
+                "createdAt": {
+                  "$ref": "#/$defs/utcTimestamp"
+                },
+                "command": {
+                  "type": "string",
+                  "pattern": "^/pgextwin authorize-repackaging ext=[a-z][a-z0-9_]{0,63} sha=[0-9a-f]{40} prior=[a-z][a-z0-9_]{0,63}/v[0-9]+(?:\\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\\.[1-9][0-9]* new=[a-z][a-z0-9_]{0,63}/v[0-9]+(?:\\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\\.[1-9][0-9]*$"
+                },
+                "anchorCommitSha": {
+                  "$ref": "#/$defs/sha"
+                }
+              }
+            },
+            "repackaging": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "priorTag",
+                "newTag",
+                "priorReleaseId",
+                "priorCommitSha"
+              ],
+              "properties": {
+                "priorTag": {
+                  "$ref": "#/$defs/centralReleaseTag"
+                },
+                "newTag": {
+                  "$ref": "#/$defs/centralReleaseTag"
+                },
+                "priorReleaseId": {
+                  "$ref": "#/$defs/positiveInteger"
+                },
+                "priorCommitSha": {
+                  "$ref": "#/$defs/sha"
+                }
+              }
             }
-          }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "issuanceMode": {
+                  "const": "initial-central"
+                }
+              },
+              "required": [
+                "initialAnchor"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "repackagingAnchor"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "repackaging"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "properties": {
+                "issuanceMode": {
+                  "const": "central-repackaging"
+                }
+              },
+              "required": [
+                "repackagingAnchor",
+                "repackaging"
+              ],
+              "not": {
+                "required": [
+                  "initialAnchor"
+                ]
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -1086,6 +1219,56 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "admission"
+        ],
+        "properties": {
+          "admission": {
+            "type": "object",
+            "required": [
+              "issuanceMode"
+            ],
+            "properties": {
+              "issuanceMode": {
+                "const": "central-repackaging"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "canonicalReferences": {
+            "required": [
+              "issuerRepackagingAnchorRef",
+              "issuerRepackagingAnchorFile"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "canonicalReferences": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "issuerRepackagingAnchorRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "issuerRepackagingAnchorFile"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -1345,6 +1528,10 @@
           }
         }
       }
+    },
+    "centralReleaseTag": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}/v[0-9]+(?:\\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\\.[1-9][0-9]*$"
     }
   }
 }

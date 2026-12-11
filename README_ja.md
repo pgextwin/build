@@ -16,10 +16,10 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | --- | --- | --- | --- |
 | `credcheck` | [README](extensions/credcheck/README_ja.md) | — | ユーザー名・パスワードポリシー強制、パスワード再利用履歴、認証失敗追跡、任意のログイン履歴を提供する拡張機能（`HexaCluster/credcheck`、`shared_preload_libraries = 'credcheck'` が必要）。 |
 | `duckdb_fdw` | [README](extensions/duckdb_fdw/README_ja.md) | [`v2.0.2-windows.1`](https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1) | DuckDB へアクセスする PostgreSQL 外部データラッパー（`alitrack/duckdb_fdw`、ピン留めした DuckDB `v2.0.1` ランタイムを同梱）。 |
-| `h3` | [README](extensions/h3/README_ja.md) | [`v4.2.3-windows.1`](https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1) | Uber H3 六角形階層空間インデックスの PostgreSQL バインディング（`zachasme/h3-pg`、`h3` のみ・`h3_postgis` 対象外）。 |
+| `h3` | [README](extensions/h3/README_ja.md) | [`v4.2.3-windows.2`](https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.2) | Uber H3 六角形階層空間インデックスの PostgreSQL バインディング（`zachasme/h3-pg`、`h3` のみ・`h3_postgis` 対象外）。 |
 | `http` | [README](extensions/http/README_ja.md) | — | SQL 内から Web ページや API へアクセスできる PostgreSQL 向け HTTP クライアント拡張機能（`pramsey/pgsql-http`、Windows Schannel TLS 対応 `libcurl` を静的リンク）。 |
 | `hypopg` | [README](extensions/hypopg/README_ja.md) | [`v1.4.6-windows.1`](https://github.com/pgextwin/build/releases/tag/hypopg/v1.4.6-windows.1) | 仮想インデックス（仮説インデックス）を提供する拡張機能（`HypoPG/hypopg`）。 |
-| `index_advisor` | [README](extensions/index_advisor/README_ja.md) | — | 仮想インデックスを用いてクエリ向けインデックスを推奨する拡張機能（`supabase/index_advisor`、SQL 専用、`hypopg` が必要）。 |
+| `index_advisor` | [README](extensions/index_advisor/README_ja.md) | [`v0.2.1-windows.1`](https://github.com/pgextwin/build/releases/tag/index_advisor/v0.2.1-windows.1) | 仮想インデックスを用いてクエリ向けインデックスを推奨する拡張機能（`supabase/index_advisor`、SQL 専用、`hypopg` が必要）。 |
 | `odbc_fdw` | [README](extensions/odbc_fdw/README_ja.md) | [`v0.5.2.3-windows.1`](https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1) | ODBC 経由で外部データソースへアクセスする外部データラッパー（`CartoDB/odbc_fdw`）。 |
 | `orafce` | [README](extensions/orafce/README_ja.md) | [`v4.17.3-windows.1`](https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1) | Oracle 互換関数・パッケージ群を提供する拡張機能（`orafce/orafce`）。 |
 | `pg_bigm` | [README](extensions/pg_bigm/README_ja.md) | [`v1.2-20261118-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_bigm/v1.2-20261118-windows.1) | 2-gram（バイグラム）方式の全文検索機能を提供する拡張機能（`pgbigm/pg_bigm`）。 |
@@ -56,7 +56,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `plpgsql_check` | [README](extensions/plpgsql_check/README_ja.md) | [`v2.12.1-windows.1`](https://github.com/pgextwin/build/releases/tag/plpgsql_check/v2.12.1-windows.1) | PL/pgSQL 関数の静的解析・プロファイラー・トレーサーを提供する拡張機能（`okbob/plpgsql_check`）。 |
 | `powa` | [README](extensions/powa/README_ja.md) | [`v5.3.0-windows.1`](https://github.com/pgextwin/build/releases/tag/powa/v5.3.0-windows.1) | PostgreSQL のワークロード統計を収集・保持する PoWA コア拡張機能（`powa-team/powa-archivist`、`shared_preload_libraries = 'pg_stat_statements,powa'` が必要）。 |
 | `roaringbitmap` | [README](extensions/roaringbitmap/README_ja.md) | — | 高速集合演算・集計・GIN/B-tree/Hash インデックスを備えた Roaring Bitmap 型（`roaringbitmap` / `roaringbitmap64`）を提供する拡張機能（`ChenHuajun/pg_roaringbitmap`、CRoaring `5.2.2` 同梱）。 |
-| `rum` | [README](extensions/rum/README_ja.md) | — | 距離順ソート対応の高速全文検索インデックスアクセスメソッド（`postgrespro/rum`）。 |
+| `rum` | [README](extensions/rum/README_ja.md) | [`v1.3.15-windows.1`](https://github.com/pgextwin/build/releases/tag/rum/v1.3.15-windows.1) | 距離順ソート対応の高速全文検索インデックスアクセスメソッド（`postgrespro/rum`）。 |
 | `set_user` | [README](extensions/set_user/README_ja.md) | [`v4.3.0-windows.1`](https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1) | ログ記録と制限を備えた安全なロール切り替え機能を提供する拡張機能（`pgaudit/set_user`）。 |
 | `sslutils` | [README](extensions/sslutils/README_ja.md) | — | PostgreSQL 向け OpenSSL 証明書・CSR・CRL 生成ユーティリティ拡張機能（`EnterpriseDB/sslutils`）。 |
 | `system_stats` | [README](extensions/system_stats/README_ja.md) | [`v4.1-windows.1`](https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1) | SQL 経由で OS の CPU・メモリ・ディスク I/O・ネットワーク・プロセス統計を取得する監視系拡張機能（`EnterpriseDB/system_stats`）。 |

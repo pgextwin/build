@@ -8,8 +8,10 @@ import hashlib
 from importlib import import_module
 from pathlib import Path
 import re
+from urllib.parse import quote
 
 from candidate_branch import CENTRAL_REPOSITORY, format_branch, parse_branch, validate_extension_name
+import github_contents
 
 live_verifier = import_module("local-auth-live")
 verifier = live_verifier.verifier
@@ -52,6 +54,7 @@ PATH_DENIAL_ORDER = ("P5", "P7", "P4", "P3", "P6")
 BINDING_MISMATCH = "RUN_CLAIM_CHANGE_BINDING_MISMATCH"
 CENTRAL_SCOPE_UNIT = "extension"
 INITIAL_ISSUANCE_MODE = "initial-central"
+REPACKAGING_ISSUANCE_MODE = "central-repackaging"
 MERGED_CANDIDATE_ISSUANCE_MODE = "merged-candidate"
 INITIAL_ANCHOR_KIND = "owner_issue_comment"
 INITIAL_ANCHOR_ISSUE = 311
@@ -244,6 +247,10 @@ def central_initial_scope(extension):
 
 
 def validate_initial_anchor(anchor, *, extension, target_sha, code="INVALID_INITIAL_ANCHOR"):
+    return validate_owner_anchor(anchor, initial_command(extension, target_sha), code)
+
+
+def validate_owner_anchor(anchor, command, code):
     need(type(anchor) is dict and set(anchor) == INITIAL_ANCHOR_FIELDS, code)
     need(anchor["kind"] == INITIAL_ANCHOR_KIND, code)
     need(type(anchor["issueNumber"]) is int and anchor["issueNumber"] == INITIAL_ANCHOR_ISSUE, code)
@@ -251,8 +258,62 @@ def validate_initial_anchor(anchor, *, extension, target_sha, code="INVALID_INIT
     need(anchor["actorLogin"] == INITIAL_ANCHOR_OWNER
          and type(anchor["actorId"]) is int and anchor["actorId"] == INITIAL_ANCHOR_OWNER_ID, code)
     verifier._timestamp(anchor["createdAt"], code)
-    need(anchor["command"] == initial_command(extension, target_sha), code)
+    need(anchor["command"] == command, code)
     return anchor
+
+
+def repackaging_command(extension, target_sha, prior_tag, new_tag):
+    code = "INVALID_REPACKAGING_TAGS"
+    identity = import_module("fleet-release-identity")
+    need(valid_extension_name(extension), "INVALID_EXTENSION_NAME")
+    verifier._hex(target_sha, 40, "INVALID_MAIN_SHA")
+    for tag in (prior_tag, new_tag):
+        need(type(tag) is str and tag.startswith(extension + "/")
+             and identity.TAG_NAME.fullmatch(tag.split("/", 1)[1]), code)
+    prior_stem, prior_revision = prior_tag.rsplit(".", 1)
+    new_stem, new_revision = new_tag.rsplit(".", 1)
+    need(prior_stem == new_stem
+         and (len(prior_revision), prior_revision) < (len(new_revision), new_revision), code)
+    return f"/pgextwin authorize-repackaging ext={extension} sha={target_sha} prior={prior_tag} new={new_tag}"
+
+
+def central_repackaging_scope(extension):
+    return dict(central_initial_scope(extension), issuanceMode=REPACKAGING_ISSUANCE_MODE)
+
+
+def repackaging_tag_paths(tag):
+    encoded = quote(tag, safe="")
+    prefix = f"repos/{CENTRAL_REPOSITORY}"
+    return f"{prefix}/releases/tags/{encoded}", f"{prefix}/git/ref/tags/{encoded}"
+
+
+def verify_repackaging_prior(api, declaration, prior_tag, new_tag, *, admission=None):
+    """Resolve the published tag to the declaration used for that release."""
+    identity = import_module("fleet-release-identity")
+    extension = declaration["name"]
+    for tag in (prior_tag, new_tag):
+        identity.validate_release_tag(declaration, tag.split("/", 1)[1])
+    release_path, ref_path = repackaging_tag_paths(prior_tag)
+    release = api(release_path)
+    code = "INVALID_REPACKAGING_PRIOR_RELEASE"
+    need(type(release) is dict and release.get("tag_name") == prior_tag
+         and release.get("draft") is False and release.get("prerelease") is False, code)
+    verifier._positive_integer(release.get("id"), code)
+    verifier._timestamp(release.get("published_at"), code)
+    commit = release.get("target_commitish")
+    verifier._hex(commit, 40, code)
+    ref = api(ref_path)
+    need(type(ref) is dict and ref.get("ref") == f"refs/tags/{prior_tag}"
+         and type(ref.get("object")) is dict and ref["object"].get("type") == "commit"
+         and ref["object"].get("sha") == commit, code)
+    manifest = f"extensions/{extension}/extension.json"
+    prior = github_contents.decode_json_file(
+        api(f"repos/{CENTRAL_REPOSITORY}/contents/{manifest}?ref={commit}"), manifest)
+    need(prior.get("name") == extension
+         and identity.sources(prior, admission=admission)
+         == identity.sources(declaration, admission=admission), "REPACKAGING_UPSTREAM_PINS_CHANGED")
+    return {"priorTag": prior_tag, "newTag": new_tag,
+            "priorReleaseId": release["id"], "priorCommitSha": commit}
 
 
 def merged_candidate_command(extension, pr_number, target_sha):

@@ -922,6 +922,43 @@ class Boundary(unittest.TestCase):
         self.denied(c.K3, lambda: intake.intake(f.args, f, SimpleNamespace(get=f.k3.issuer_api), f.env,
                                                 now=NOW, attestation_check=f.attest))
 
+    def bind_repackaging(self, fixture, tag):
+        fixture.k3.enable_repackaging(tag)
+        fixture.args.ticket.write_bytes(fixture.k3.raw_ticket)
+        fixture.args.inputs.write_bytes(fixture.k3.raw_inputs)
+        write(fixture.args.issuance_policy, fixture.k3.issuance)
+
+    def test_repackaging_exact_tag_checked_at_intake_prepare_and_publish(self):
+        f = self.fixture()
+        self.bind_repackaging(f, f.tag)
+        self.assertEqual(f.prepare()["request"]["tag"], f.tag)
+        different = c.release_tag(f.k3.declaration, 4)
+        self.bind_repackaging(f, different)
+        f.args.phase = "prepare"
+        self.denied(c.K3, lambda: f.issue(runner.run_phase))
+        f.args.phase = "publish"
+        self.denied(c.K3, f.publish)
+        self.denied(c.K3, f.issue)
+        self.assertEqual(f.token_log, [])
+        self.assertEqual(f.writes, [])
+
+    def test_repackaging_draft_collision_denied_before_writer(self):
+        f = self.fixture()
+        self.bind_repackaging(f, f.tag)
+        f.prepare()
+        draft = f.make_release({}, draft=True)
+
+        def with_draft(endpoint, *, missing=False):
+            if endpoint == f"{c.REPO}/{f.inventory}":
+                return [draft]
+            return f.get(endpoint, missing=missing)
+
+        with patch.object(c, "GitHub", return_value=SimpleNamespace(get=with_draft)) as client:
+            self.denied(f"CPUB_{c.PREWRITE}", f.publish)
+        client.assert_called_once_with("fixture-token")
+        self.assertEqual(f.token_log, ["mint", "revoke"])
+        self.assertEqual(f.writes, [])
+
     def test_TC_27_path_a_v2_merged_candidate_ticket_passes_central_publisher_intake(self):
         f = self.fixture()
         fco = c.k3.fleet_candidate_origin
