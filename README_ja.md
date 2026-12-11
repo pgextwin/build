@@ -19,7 +19,7 @@ pgextwin独自ビルドの最新パッケージとリリースノートは、拡
 | `h3` | [README](extensions/h3/README_ja.md) | [`v4.2.3-windows.1`](https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1) | Uber H3 六角形階層空間インデックスの PostgreSQL バインディング（`zachasme/h3-pg`、`h3` のみ・`h3_postgis` 対象外）。 |
 | `http` | [README](extensions/http/README_ja.md) | — | SQL 内から Web ページや API へアクセスできる PostgreSQL 向け HTTP クライアント拡張機能（`pramsey/pgsql-http`、Windows Schannel TLS 対応 `libcurl` を静的リンク）。 |
 | `hypopg` | [README](extensions/hypopg/README_ja.md) | [`v1.4.6-windows.1`](https://github.com/pgextwin/build/releases/tag/hypopg/v1.4.6-windows.1) | 仮想インデックス（仮説インデックス）を提供する拡張機能（`HypoPG/hypopg`）。 |
-| `index_advisor` | [README](extensions/index_advisor/README_ja.md) | — | 仮想インデックスを用いてクエリ向けインデックスを推奨する拡張機能（`supabase/index_advisor`、SQL 専用、`hypopg` が必要）。 |
+| `index_advisor` | [README](extensions/index_advisor/README_ja.md) | [`v0.2.1-windows.1`](https://github.com/pgextwin/build/releases/tag/index_advisor/v0.2.1-windows.1) | 仮想インデックスを用いてクエリ向けインデックスを推奨する拡張機能（`supabase/index_advisor`、SQL 専用、`hypopg` が必要）。 |
 | `odbc_fdw` | [README](extensions/odbc_fdw/README_ja.md) | [`v0.5.2.3-windows.1`](https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1) | ODBC 経由で外部データソースへアクセスする外部データラッパー（`CartoDB/odbc_fdw`）。 |
 | `orafce` | [README](extensions/orafce/README_ja.md) | [`v4.17.3-windows.1`](https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1) | Oracle 互換関数・パッケージ群を提供する拡張機能（`orafce/orafce`）。 |
 | `pg_bigm` | [README](extensions/pg_bigm/README_ja.md) | [`v1.2-20261118-windows.1`](https://github.com/pgextwin/build/releases/tag/pg_bigm/v1.2-20261118-windows.1) | 2-gram（バイグラム）方式の全文検索機能を提供する拡張機能（`pgbigm/pg_bigm`）。 |
