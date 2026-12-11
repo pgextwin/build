@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
     Builds the TimescaleDB (Apache-2.0 edition) PostgreSQL extension DLLs and
-    generated SQL/control files for one PostgreSQL major (15-18).
+    generated SQL/control files for one PostgreSQL major (16-18).
 
 .DESCRIPTION
     Builds timescale/timescaledb pinned at tag 2.32.2
@@ -38,8 +38,8 @@ $script:PinnedUpstreamCommit = "7cd6caa4ba4916c2d22cade9c55fbef3035ee770"
 $script:PinnedSqlVersion = "2.32.2"
 $script:ExpectedSqlFileCount = 79
 
-if ($PostgreSqlMajor -notin @(15, 16, 17, 18)) {
-    throw "Unsupported PostgreSQL major for central timescaledb build: $PostgreSqlMajor (expected 15-18)."
+if ($PostgreSqlMajor -notin @(16, 17, 18)) {
+    throw "Unsupported PostgreSQL major for central timescaledb build: $PostgreSqlMajor (expected 16-18)."
 }
 
 $declarationPath = Join-Path $PSScriptRoot "extension.json"
