@@ -58,6 +58,15 @@ RATE_LIMITS = local_auth_central.CENTRAL_RATE_LIMITS
 INPUT_FIELDS = {"operation", "consumerRunId", "repository", "plan", "sources", "centralScope"}
 INITIAL_INPUT_FIELDS = {"operation", "issuanceMode", "repository", "extension",
                         "targetMainSha", "initialAnchor", "sources", "centralScope"}
+REPACKAGING_INPUT_FIELDS = (INITIAL_INPUT_FIELDS - {"initialAnchor"}
+                            | {"repackagingAnchor", "repackaging"})
+REPACKAGING_FIELDS = {"priorTag", "newTag", "priorReleaseId", "priorCommitSha"}
+REPACKAGING_GET_ENDPOINTS = re.compile(
+    rf"{re.escape(CENTRAL_API)}/(?:issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}"
+    r"|issues/comments/[1-9][0-9]*"
+    r"|(?:releases/tags|git/ref/tags)/[a-z][a-z0-9_]{0,63}%2F"
+    r"v[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\.[1-9][0-9]*)"
+)
 MERGED_CANDIDATE_INPUT_FIELDS = {"operation", "issuanceMode", "repository", "extension",
                                  "targetMainSha", "mergedAnchor", "mergedCandidate",
                                  "sources", "centralScope"}
@@ -113,14 +122,15 @@ def positive_integer(value):
 
 
 def github_get(endpoint):
-    """Read only the protected-main anchor and the six pinned content paths."""
+    """Read protected snapshots and the allowlisted repackaging evidence."""
     allowed = False
     if isinstance(endpoint, str) and endpoint.startswith(f"{CENTRAL_API}/contents/"):
         path, separator, ref = endpoint.removeprefix(f"{CENTRAL_API}/contents/").partition("?ref=")
         manifest = MANIFEST_PATH.fullmatch(path)
         allowed = separator and auth.matches(auth.SHA, ref) and (
             path in FIXED_CONTENTS or manifest and local_auth_central.valid_extension_name(manifest[1]))
-    require(endpoint == MAIN_ENDPOINT or allowed, "K3_ENDPOINT_DENIED")
+    require(endpoint == MAIN_ENDPOINT or allowed or auth.matches(REPACKAGING_GET_ENDPOINTS, endpoint),
+            "K3_ENDPOINT_DENIED")
     env = dict(os.environ, GH_PROMPT_DISABLED="1")
     env.pop("GH_DEBUG", None)
     try:
@@ -299,14 +309,22 @@ def verify_claim(ticket, inputs_bytes, authority, repositories, now, issuance_po
 
 
 def verify_initial_anchor_claim(issuer_api, anchor, extension, ticket_base_sha, ticket,
-                                authority, evidence, references):
+                                authority, evidence, references, *, repackaging=None):
     comment_id = anchor["commentId"]
     prefix = f"repos/{live.ISSUER_REPOSITORY}"
+    if repackaging is None:
+        ref_path = f"initial-anchors/{comment_id}"
+        reference_key = "issuerInitialAnchor"
+        mode = local_auth_central.INITIAL_ISSUANCE_MODE
+    else:
+        ref_path = f"repackaging-anchors/{comment_id}"
+        reference_key = "issuerRepackagingAnchor"
+        mode = local_auth_central.REPACKAGING_ISSUANCE_MODE
     with reject_as("K3_CLAIM_INVALID"):
-        ref = auth.object_or_empty(issuer_api(f"{prefix}/git/ref/initial-anchors/{comment_id}"))
+        ref = auth.object_or_empty(issuer_api(f"{prefix}/git/ref/{ref_path}"))
         obj = auth.object_or_empty(ref.get("object"))
         anchor_commit = obj.get("sha")
-        require(ref.get("ref") == f"refs/initial-anchors/{comment_id}"
+        require(ref.get("ref") == f"refs/{ref_path}"
                 and obj.get("type") == "commit"
                 and auth.matches(auth.SHA, anchor_commit), "K3_CLAIM_INVALID")
         anchor_file = auth.object_or_empty(
@@ -317,7 +335,7 @@ def verify_initial_anchor_claim(issuer_api, anchor, extension, ticket_base_sha, 
         anchor_doc = json_object(raw_anchor)
         require(ticket_verifier.canonical_json(anchor_doc) == raw_anchor, "K3_CLAIM_INVALID")
         expected_anchor = {
-            "mode": local_auth_central.INITIAL_ISSUANCE_MODE,
+            "mode": mode,
             "repository": REPOSITORY,
             "extension": extension,
             "targetMainSha": ticket_base_sha,
@@ -328,9 +346,15 @@ def verify_initial_anchor_claim(issuer_api, anchor, extension, ticket_base_sha, 
             "issuerRunId": str(evidence["issuerRunId"]),
             "issuerRunAttempt": "1",
         }
-        require(set(anchor_doc) == set(expected_anchor) | {"recordedAt"}
-                and all(anchor_doc.get(key) == value for key, value in expected_anchor.items()),
-                "K3_CLAIM_INVALID")
+        if repackaging is not None:
+            expected_anchor.update(repackaging, command=anchor["command"])
+        require(set(anchor_doc) == set(expected_anchor) | {"recordedAt"}, "K3_CLAIM_INVALID")
+        if repackaging is None:
+            require(all(anchor_doc[key] == value for key, value in expected_anchor.items()),
+                    "K3_CLAIM_INVALID")
+        else:
+            require(ticket_verifier.canonical_json({key: anchor_doc[key] for key in expected_anchor})
+                    == ticket_verifier.canonical_json(expected_anchor), "K3_CLAIM_INVALID")
         recorded = ticket_verifier._timestamp(anchor_doc["recordedAt"])
         comment_created = ticket_verifier._timestamp(anchor["createdAt"])
         issued = ticket_verifier._timestamp(ticket["issuedAt"])
@@ -340,12 +364,14 @@ def verify_initial_anchor_claim(issuer_api, anchor, extension, ticket_base_sha, 
         require(-skew <= (issued - comment_created) <= max_age
                 and comment_created - skew <= recorded <= issued + skew
                 and recorded < expires, "K3_CLAIM_INVALID")
-    references["issuerInitialAnchorRef"] = {
+        if repackaging is not None:
+            require(expires - issued <= timedelta(minutes=10), "K3_CLAIM_INVALID")
+    references[reference_key + "Ref"] = {
         "repository": live.ISSUER_REPOSITORY,
-        "ref": f"refs/initial-anchors/{comment_id}",
+        "ref": f"refs/{ref_path}",
         "commitSha": anchor_commit,
     }
-    references["issuerInitialAnchorFile"] = file_reference(
+    references[reference_key + "File"] = file_reference(
         live.ISSUER_REPOSITORY, anchor_commit, "anchor.json", anchor_file["sha"], raw_anchor)
     return anchor_commit
 
@@ -416,18 +442,17 @@ def verify_merged_candidate_anchor_claim(issuer_api, anchor, descriptor, extensi
     return anchor_commit
 
 
-def verify_merged_candidate_live(merged_api, anchor, descriptor, extension,
-                                 central_main_sha, manifest_blob, registered):
+def verify_owner_comment_live(api, anchor):
     comment_id = anchor["commentId"]
     with reject_as("K3_CLAIM_INVALID"):
         issue = auth.object_or_empty(
-            merged_api(f"{CENTRAL_API}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}"))
+            api(f"{CENTRAL_API}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}"))
         require(type(issue.get("number")) is int
                 and issue["number"] == local_auth_central.INITIAL_ANCHOR_ISSUE
                 and issue.get("state") == "open"
                 and "pull_request" not in issue, "K3_CLAIM_INVALID")
         comment = auth.object_or_empty(
-            merged_api(f"{CENTRAL_API}/issues/comments/{comment_id}"))
+            api(f"{CENTRAL_API}/issues/comments/{comment_id}"))
         user = auth.object_or_empty(comment.get("user"))
         expected_issue_url = (
             f"https://api.github.com/{CENTRAL_API}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}"
@@ -441,6 +466,12 @@ def verify_merged_candidate_live(merged_api, anchor, descriptor, extension,
                 and comment.get("created_at") == anchor["createdAt"]
                 and comment.get("updated_at") == anchor["createdAt"]
                 and comment.get("body") == anchor["command"], "K3_CLAIM_INVALID")
+
+
+def verify_merged_candidate_live(merged_api, anchor, descriptor, extension,
+                                 central_main_sha, manifest_blob, registered):
+    verify_owner_comment_live(merged_api, anchor)
+    with reject_as("K3_CLAIM_INVALID"):
         verified_descriptor = fleet_candidate_origin.verify_central_merged_candidate(
             merged_api,
             extension=extension,
@@ -462,6 +493,31 @@ def verify_scope(ticket, inputs, extension, manifest, ticket_base_sha, manifest_
             and ticket["manifestBlob"] == manifest_blob, "K3_SHA_MISMATCH")
     require(not has_j05(inputs), "K3_J05_FORBIDDEN")
     require(inputs.get("operation") == "candidate", "K3_OPERATION_NOT_ALLOWED")
+    if inputs.get("issuanceMode") == local_auth_central.REPACKAGING_ISSUANCE_MODE:
+        require(ticket_base_sha == central_main_sha, "K3_SHA_MISMATCH")
+        require(inputs.keys() == REPACKAGING_INPUT_FIELDS and inputs["repository"] == REPOSITORY
+                and inputs["extension"] == extension and extension in registered, code)
+        require(inputs["targetMainSha"] == ticket_base_sha, "K3_SHA_MISMATCH")
+        scope = auth.object_or_empty(inputs["centralScope"])
+        require(scope.get("publication") is False, "K3_PUBLICATION_FORBIDDEN")
+        require(scope == local_auth_central.central_repackaging_scope(extension), code)
+        release = inputs["repackaging"]
+        require(type(release) is dict and release.keys() == REPACKAGING_FIELDS
+                and positive_integer(release["priorReleaseId"])
+                and auth.matches(auth.SHA, release["priorCommitSha"]), code)
+        with reject_as(code):
+            command = local_auth_central.repackaging_command(
+                extension, ticket_base_sha, release["priorTag"], release["newTag"])
+            anchor = local_auth_central.validate_owner_anchor(inputs["repackagingAnchor"], command, code)
+        require(sha256(ticket_verifier.canonical_json(inputs["sources"])) == ticket["upstreamSourcesSha256"],
+                "K3_SHA_MISMATCH")
+        require(issuer_api is not None and references is not None, "K3_CLAIM_INVALID")
+        anchor_commit = verify_initial_anchor_claim(
+            issuer_api, anchor, extension, ticket_base_sha, ticket, authority, evidence, references,
+            repackaging=release)
+        return {"mode": local_auth_central.REPACKAGING_ISSUANCE_MODE, "extension": extension,
+                "anchor": anchor, "anchorCommitSha": anchor_commit, "repackaging": release}
+
     if inputs.get("issuanceMode") == local_auth_central.INITIAL_ISSUANCE_MODE:
         require(central_main_sha is None or ticket_base_sha == central_main_sha, "K3_SHA_MISMATCH")
         require(inputs.keys() == INITIAL_INPUT_FIELDS and inputs["repository"] == REPOSITORY
@@ -780,6 +836,10 @@ def build_result(*, now, references, authority, ticket, ticket_base_sha, inputs,
                 "mergedAnchor": {**scope_info["anchor"], "anchorCommitSha": scope_info["anchorCommitSha"]},
                 "mergedCandidate": scope_info["descriptor"],
             } if scope_info["mode"] == local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE else {
+                "issuanceMode": local_auth_central.REPACKAGING_ISSUANCE_MODE,
+                "repackagingAnchor": {**scope_info["anchor"], "anchorCommitSha": scope_info["anchorCommitSha"]},
+                "repackaging": scope_info["repackaging"],
+            } if scope_info["mode"] == local_auth_central.REPACKAGING_ISSUANCE_MODE else {
                 "branch": scope_info["branch"].branch,
                 "candidateId": scope_info["branch"].candidate_id,
                 "consumerRunId": inputs["consumerRunId"],
@@ -881,6 +941,14 @@ def verify_central_k3_admission(*, extension, central_main_sha, reusable_pin_sha
     lifecycle = fetch_central_protected_snapshot(central_api, central_main_sha, LIFECYCLE_PATH,
                                                  references, "postgresqlLifecycle", "K3_PG_SERIES_NOT_ADMITTED")
     sources = verify_series(declaration, admission, lifecycle, inputs, extension, now)
+    if scope_info["mode"] == local_auth_central.REPACKAGING_ISSUANCE_MODE:
+        verify_owner_comment_live(central_api, scope_info["anchor"])
+        release = scope_info["repackaging"]
+        code = "K3_REPACKAGING_PRIOR_INVALID"
+        with reject_as(code):
+            prior = local_auth_central.verify_repackaging_prior(
+                central_api, declaration, release["priorTag"], release["newTag"], admission=admission)
+            require(prior == release, code)
 
     # 6. Bind the protected caller pin, PR-B5 intents and claims audits.
     workflow = fetch_central_protected_snapshot(central_api, central_main_sha, auth.CALLER,

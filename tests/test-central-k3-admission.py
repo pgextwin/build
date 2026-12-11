@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 import zipfile
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
@@ -158,6 +159,60 @@ class Fixture:
         if endpoint not in self.central:
             raise OSError("fixture 404")
         return deepcopy(self.central[endpoint])
+
+    def enable_repackaging(self, new_tag=None):
+        central = k3.local_auth_central
+        stem = f"{self.extension}/{identity.tag_stem(self.declaration)}-windows."
+        prior_tag, new_tag = stem + "1", new_tag or stem + "3"
+        prior_commit = "7" * 40
+        release = {"priorTag": prior_tag, "newTag": new_tag,
+                   "priorReleaseId": 475607070, "priorCommitSha": prior_commit}
+        created = "2026-12-06T15:25:00Z"
+        comment_id = 555123
+        command = central.repackaging_command(self.extension, self.ticket_base, prior_tag, new_tag)
+        anchor = {"kind": central.INITIAL_ANCHOR_KIND, "issueNumber": central.INITIAL_ANCHOR_ISSUE,
+                  "commentId": comment_id, "actorLogin": central.INITIAL_ANCHOR_OWNER,
+                  "actorId": central.INITIAL_ANCHOR_OWNER_ID, "createdAt": created, "command": command}
+        mode = central.REPACKAGING_ISSUANCE_MODE
+        self.inputs = {"operation": "candidate", "issuanceMode": mode, "repository": k3.REPOSITORY,
+                       "extension": self.extension, "targetMainSha": self.ticket_base,
+                       "repackagingAnchor": anchor, "repackaging": release,
+                       "centralScope": central.central_repackaging_scope(self.extension),
+                       "sources": list(self.sources.values())}
+        self.anchor_doc = {
+            "mode": mode, "repository": k3.REPOSITORY, "extension": self.extension,
+            "targetMainSha": self.ticket_base, "ownerCommentId": comment_id, "commentCreatedAt": created,
+            "policyEpoch": self.authority["policyEpoch"], "issuerRepository": k3.live.ISSUER_REPOSITORY,
+            "issuerRunId": str(self.issuance["runId"]), "issuerRunAttempt": "1",
+            "recordedAt": "2026-12-06T15:29:55Z", "command": command, **release,
+        }
+        ref = f"repackaging-anchors/{comment_id}"
+        commit = "9" * 40
+        self.anchor_ref = f"{ISSUER_PREFIX}/git/ref/{ref}"
+        self.anchor_endpoint = f"{ISSUER_PREFIX}/contents/anchor.json?ref={commit}"
+        self.issuer[self.anchor_ref] = {"ref": f"refs/{ref}", "object": {"type": "commit", "sha": commit}}
+        self.issuer[self.anchor_endpoint] = contents("anchor.json", canonical(self.anchor_doc))
+        self.comment_endpoint = f"{k3.CENTRAL_API}/issues/comments/{comment_id}"
+        self.central[f"{k3.CENTRAL_API}/issues/311"] = {"number": 311, "state": "open"}
+        self.central[self.comment_endpoint] = {
+            "id": comment_id, "issue_url": f"https://api.github.com/{k3.CENTRAL_API}/issues/311",
+            "user": {"login": anchor["actorLogin"], "id": anchor["actorId"], "type": "User"},
+            "created_at": created, "updated_at": created, "body": command,
+        }
+        self.prior_release_endpoint, self.prior_ref_endpoint = central.repackaging_tag_paths(prior_tag)
+        self.central[self.prior_release_endpoint] = {
+            "id": release["priorReleaseId"], "tag_name": prior_tag, "draft": False, "prerelease": False,
+            "published_at": created, "target_commitish": prior_commit,
+        }
+        self.central[self.prior_ref_endpoint] = {
+            "ref": f"refs/tags/{prior_tag}", "object": {"type": "commit", "sha": prior_commit},
+        }
+        self.set_central(self.manifest, self.declaration, sha=prior_commit)
+        self.resign(issuedAt="2026-12-06T15:31:00Z", notBefore="2026-12-06T15:31:00Z",
+                    expiresAt="2026-12-06T15:41:00Z")
+        # The anchor is recorded before ticket issuance and the claim after it.
+        self.claim["recordedAt"] = "2026-12-06T15:31:01Z"
+        self.set_claim()
 
     def issuer_api(self, endpoint):
         self.issuer_calls.append(endpoint)
@@ -1103,6 +1158,120 @@ class CentralK3Admission(unittest.TestCase):
         # F23-26 / PB-M1: Path B (initial-central) must require ticket_base_sha == central_main_sha.
         fixture = self.make_path_b_fixture(ticket_base=BASE)
         self.reject(fixture, "K3_SHA_MISMATCH")
+
+    def test_repackaging_owner_anchor_prior_release_and_schema(self):
+        fixture = self.fixture()
+        fixture.enable_repackaging()
+        result = fixture.verify()
+        self.assert_schema(result)
+        self.assertEqual(result["admission"]["repackaging"], fixture.inputs["repackaging"])
+        self.assertEqual(result["admission"]["issuanceMode"], "central-repackaging")
+        self.assertFalse(result["publicationAuthorized"])
+        for key in ("issuerRepackagingAnchorRef", "issuerRepackagingAnchorFile"):
+            incomplete = deepcopy(result)
+            del incomplete["canonicalReferences"][key]
+            with self.assertRaises(ValidationError):
+                self.assert_schema(incomplete)
+        extra = deepcopy(result)
+        extra["admission"]["initialAnchor"] = result["admission"]["repackagingAnchor"]
+        with self.assertRaises(ValidationError):
+            self.assert_schema(extra)
+
+        cli_output = fixture.root / "repackaging-k3.json"
+        completed = fixture.cli(cli_output)
+        self.assertEqual((completed.returncode, completed.stderr), (0, ""))
+        self.assertEqual(load(cli_output), result)
+
+    def test_repackaging_issuance_derives_bindings_and_rejects_ambiguous_absence(self):
+        candidate = import_module("local-auth-candidate")
+        fixture = self.fixture()
+        fixture.enable_repackaging()
+        release = fixture.inputs["repackaging"]
+        marker = "https://api.github.com/"
+        fixture.central[k3.CENTRAL_API] = {"id": 123, "full_name": k3.REPOSITORY,
+                                          "default_branch": "main", "private": False}
+        tags = f"{k3.CENTRAL_API}/git/matching-refs/tags/{fixture.extension}/"
+        fixture.central[tags] = [fixture.central[fixture.prior_ref_endpoint]]
+        release_path, ref_path = k3.local_auth_central.repackaging_tag_paths(release["newTag"])
+        target = {release_path: 404, ref_path: 404}
+
+        def fetch(url):
+            self.assertTrue(url.startswith(marker))
+            path = url.removeprefix(marker)
+            if path in target:
+                status = target[path]
+                if status == 200:
+                    return {"exists": True}
+                raise candidate.candidate.WatchError("query refused") from HTTPError(url, status, "", {}, None)
+            return fixture.central_api(path)
+
+        arguments = (k3.REPOSITORY, MAIN, 555123, release["priorTag"], release["newTag"])
+        options = {"extension": fixture.extension, "now": NOW, "fetch": fetch}
+        with patch.object(candidate.candidate, "execute", return_value=MAIN), \
+                patch.object(candidate, "versioned_sources", return_value=list(fixture.sources.values())) as sources:
+            _, _, bindings, inputs, anchor = candidate.prepare_repackaging(*arguments, **options)
+            self.assertEqual(json.loads(inputs), fixture.inputs)
+            self.assertEqual(bindings["manifestBlob"], fixture.ticket["manifestBlob"])
+            self.assertEqual(bindings["upstreamSourcesSha256"], fixture.ticket["upstreamSourcesSha256"])
+            self.assertEqual({key: anchor[key] for key in release}, release)
+            self.assertEqual(anchor["command"], fixture.inputs["repackagingAnchor"]["command"])
+            sources.assert_called_once()
+            with self.assertRaisesRegex(candidate.verifier.TicketRejected, "INITIAL_RELEASE_ALREADY_EXISTS"):
+                candidate.prepare_initial(*arguments[:3], **options)
+            for endpoint in target:
+                with self.subTest(endpoint=endpoint):
+                    target[endpoint] = 200
+                    with self.assertRaisesRegex(candidate.verifier.TicketRejected, "REPACKAGING_TARGET_ALREADY_EXISTS"):
+                        candidate.prepare_repackaging(*arguments, **options)
+                    target[endpoint] = 403
+                    with self.assertRaises(candidate.candidate.WatchError):
+                        candidate.prepare_repackaging(*arguments, **options)
+                    target[endpoint] = 404
+            with self.assertRaisesRegex(candidate.verifier.TicketRejected, "REPACKAGING_ANCHOR_STALE"):
+                candidate.prepare_repackaging(*arguments, **(options | {"now": NOW + timedelta(seconds=1)}))
+
+    def test_repackaging_rejects_changed_binding_comment_or_prior(self):
+        def change_anchor(fixture, **updates):
+            fixture.issuer[fixture.anchor_endpoint] = contents(
+                "anchor.json", canonical(fixture.anchor_doc | updates))
+
+        def change_pin(fixture):
+            prior = deepcopy(fixture.declaration)
+            upstream = prior["upstream"]
+            next(iter(upstream.get("perPostgresql", {"all": upstream}).values()))["commit"] = "0" * 40
+            fixture.set_central(fixture.manifest, prior, sha=fixture.inputs["repackaging"]["priorCommitSha"])
+
+        for description, mutate, code in (
+            ("missing anchor", lambda f: f.issuer.pop(f.anchor_ref), "K3_CLAIM_INVALID"),
+            ("cross-mode anchor", lambda f: change_anchor(f, mode="initial-central"), "K3_CLAIM_INVALID"),
+            ("anchor tag", lambda f: change_anchor(f, newTag="other/v1.2-windows.3"), "K3_CLAIM_INVALID"),
+            ("stale comment", lambda f: change_anchor(f, recordedAt="2026-12-06T15:59:00Z"), "K3_CLAIM_INVALID"),
+            ("edited comment", lambda f: f.central[f.comment_endpoint].update(updated_at=TIMESTAMP),
+             "K3_CLAIM_INVALID"),
+            ("owner mismatch", lambda f: f.central[f.comment_endpoint]["user"].update(id=1), "K3_CLAIM_INVALID"),
+            ("prior release missing", lambda f: f.central.pop(f.prior_release_endpoint), "K3_REPACKAGING_PRIOR_INVALID"),
+            ("draft prior", lambda f: f.central[f.prior_release_endpoint].update(draft=True),
+             "K3_REPACKAGING_PRIOR_INVALID"),
+            ("prior id", lambda f: f.central[f.prior_release_endpoint].update(id=123), "K3_REPACKAGING_PRIOR_INVALID"),
+            ("moved ref", lambda f: f.central[f.prior_ref_endpoint]["object"].update(sha=BASE),
+             "K3_REPACKAGING_PRIOR_INVALID"),
+            ("upstream pin", change_pin, "K3_REPACKAGING_PRIOR_INVALID"),
+        ):
+            with self.subTest(description=description):
+                fixture = self.fixture()
+                fixture.enable_repackaging()
+                mutate(fixture)
+                self.reject(fixture, code)
+
+        fixture = self.fixture(ticket_base=BASE)
+        fixture.enable_repackaging()
+        self.reject(fixture, "K3_SHA_MISMATCH")
+
+        fixture = self.fixture()
+        fixture.enable_repackaging()
+        fixture.inputs["repackaging"]["newTag"] = fixture.inputs["repackaging"]["priorTag"]
+        fixture.resign()
+        self.reject(fixture, "K3_TARGET_EXTENSION_MISMATCH")
 
     def make_merged_candidate_fixture(self, *, extension="pg_permissions", event="schedule",
                                       comment_id=555777, pr_number=868, ticket_base=MAIN,

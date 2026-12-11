@@ -90,6 +90,10 @@ def publish(args, api, request, admitted, expected, before, env, key, now, mint)
     receipt = {"releaseTag": request["tag"], "majors": [row["pgMajor"] for row in entries]}
     notes = contract.MARKER + json.dumps(contract.provenance(request, entries), sort_keys=True, separators=(",", ":"))
     with mint(admitted["fleet"], key, env) as token:
+        if "repackaging" in admitted:
+            # The issuer's public lookup cannot see draft Releases without a tag ref.
+            current = contract.snapshot(contract.GitHub(token), request, entries)
+            require(not any(current.values()), f"CPUB_{contract.PREWRITE}")
         try:
             with writer_credentials(token):
                 writer.publish_preverified(
