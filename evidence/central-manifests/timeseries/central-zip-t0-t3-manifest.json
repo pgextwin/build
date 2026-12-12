@@ -1,0 +1,276 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 16261,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/timeseries-v0.2.1-pg15-windows-x64.zip",
+        "sha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "timeseries",
+      "fileName": "timeseries-v0.2.1-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+          "size": 16261,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+          "size": 16261,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+          "size": 16261,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 868066326,
+        "assetName": "timeseries-v0.2.1-pg15-windows-x64.zip",
+        "assetSha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+        "assetSize": 16261,
+        "publishedAt": "2026-12-12T01:20:59Z",
+        "releaseId": 479052487,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/timeseries/v0.2.1-windows.1",
+        "tag": "timeseries/v0.2.1-windows.1"
+      },
+      "sha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+      "size": 16261
+    },
+    {
+      "cliReceipt": {
+        "bytes": 16259,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/timeseries-v0.2.1-pg16-windows-x64.zip",
+        "sha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "timeseries",
+      "fileName": "timeseries-v0.2.1-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+          "size": 16259,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+          "size": 16259,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+          "size": 16259,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 868066376,
+        "assetName": "timeseries-v0.2.1-pg16-windows-x64.zip",
+        "assetSha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+        "assetSize": 16259,
+        "publishedAt": "2026-12-12T01:20:59Z",
+        "releaseId": 479052487,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/timeseries/v0.2.1-windows.1",
+        "tag": "timeseries/v0.2.1-windows.1"
+      },
+      "sha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+      "size": 16259
+    },
+    {
+      "cliReceipt": {
+        "bytes": 16261,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/timeseries-v0.2.1-pg17-windows-x64.zip",
+        "sha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "timeseries",
+      "fileName": "timeseries-v0.2.1-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+          "size": 16261,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+          "size": 16261,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+          "size": 16261,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 868066418,
+        "assetName": "timeseries-v0.2.1-pg17-windows-x64.zip",
+        "assetSha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+        "assetSize": 16261,
+        "publishedAt": "2026-12-12T01:20:59Z",
+        "releaseId": 479052487,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/timeseries/v0.2.1-windows.1",
+        "tag": "timeseries/v0.2.1-windows.1"
+      },
+      "sha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+      "size": 16261
+    },
+    {
+      "cliReceipt": {
+        "bytes": 16258,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/timeseries-v0.2.1-pg18-windows-x64.zip",
+        "sha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "timeseries",
+      "fileName": "timeseries-v0.2.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+          "size": 16258,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+          "size": 16258,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "timeseries",
+          "fileName": "timeseries-v0.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+          "size": 16258,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 868066456,
+        "assetName": "timeseries-v0.2.1-pg18-windows-x64.zip",
+        "assetSha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+        "assetSize": 16258,
+        "publishedAt": "2026-12-12T01:20:59Z",
+        "releaseId": 479052487,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/timeseries/v0.2.1-windows.1",
+        "tag": "timeseries/v0.2.1-windows.1"
+      },
+      "sha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+      "size": 16258
+    }
+  ],
+  "expectedTargetCount": 4,
+  "extension": "timeseries",
+  "od01Tag": "timeseries/v0.2.1-windows.1",
+  "protectedMainSha": "97d3834b65c38b624d882bc8d57f95ba01f5d9e5",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48906980208,
+  "stageStatus": "COMPLETE_T0_T3"
+}

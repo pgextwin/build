@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 36639,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pg_incremental-v1.6.1-pg15-windows-x64.zip",
+        "sha256": "11d154de3e7cfdbaeea60e212481f623da27cbe2652f73039888e2bd3cdb37b9",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_incremental",
+      "fileName": "pg_incremental-v1.6.1-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "11d154de3e7cfdbaeea60e212481f623da27cbe2652f73039888e2bd3cdb37b9",
+          "size": 36639,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "11d154de3e7cfdbaeea60e212481f623da27cbe2652f73039888e2bd3cdb37b9",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "11d154de3e7cfdbaeea60e212481f623da27cbe2652f73039888e2bd3cdb37b9",
+          "size": 36639,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "11d154de3e7cfdbaeea60e212481f623da27cbe2652f73039888e2bd3cdb37b9",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "11d154de3e7cfdbaeea60e212481f623da27cbe2652f73039888e2bd3cdb37b9",
+          "size": 36639,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 867645079,
+        "assetName": "pg_incremental-v1.6.1-pg15-windows-x64.zip",
+        "assetSha256": "11d154de3e7cfdbaeea60e212481f623da27cbe2652f73039888e2bd3cdb37b9",
+        "assetSize": 36639,
+        "publishedAt": "2026-12-11T23:03:07Z",
+        "releaseId": 478962024,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_incremental/v1.6.1-windows.1",
+        "tag": "pg_incremental/v1.6.1-windows.1"
+      },
+      "sha256": "11d154de3e7cfdbaeea60e212481f623da27cbe2652f73039888e2bd3cdb37b9",
+      "size": 36639
+    },
+    {
+      "cliReceipt": {
+        "bytes": 36633,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pg_incremental-v1.6.1-pg16-windows-x64.zip",
+        "sha256": "2d5a4ac295f44ee1c50bff79860238154db42766aaafe384f6d323bc3f090ea2",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_incremental",
+      "fileName": "pg_incremental-v1.6.1-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "2d5a4ac295f44ee1c50bff79860238154db42766aaafe384f6d323bc3f090ea2",
+          "size": 36633,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "2d5a4ac295f44ee1c50bff79860238154db42766aaafe384f6d323bc3f090ea2",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "2d5a4ac295f44ee1c50bff79860238154db42766aaafe384f6d323bc3f090ea2",
+          "size": 36633,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "2d5a4ac295f44ee1c50bff79860238154db42766aaafe384f6d323bc3f090ea2",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "2d5a4ac295f44ee1c50bff79860238154db42766aaafe384f6d323bc3f090ea2",
+          "size": 36633,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 867645118,
+        "assetName": "pg_incremental-v1.6.1-pg16-windows-x64.zip",
+        "assetSha256": "2d5a4ac295f44ee1c50bff79860238154db42766aaafe384f6d323bc3f090ea2",
+        "assetSize": 36633,
+        "publishedAt": "2026-12-11T23:03:07Z",
+        "releaseId": 478962024,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_incremental/v1.6.1-windows.1",
+        "tag": "pg_incremental/v1.6.1-windows.1"
+      },
+      "sha256": "2d5a4ac295f44ee1c50bff79860238154db42766aaafe384f6d323bc3f090ea2",
+      "size": 36633
+    },
+    {
+      "cliReceipt": {
+        "bytes": 36635,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_incremental-v1.6.1-pg17-windows-x64.zip",
+        "sha256": "987c025eba19f2a56502f2a4b546fd477a06eb83c17c47b4ed9cbc495fafb8d5",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_incremental",
+      "fileName": "pg_incremental-v1.6.1-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "987c025eba19f2a56502f2a4b546fd477a06eb83c17c47b4ed9cbc495fafb8d5",
+          "size": 36635,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "987c025eba19f2a56502f2a4b546fd477a06eb83c17c47b4ed9cbc495fafb8d5",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "987c025eba19f2a56502f2a4b546fd477a06eb83c17c47b4ed9cbc495fafb8d5",
+          "size": 36635,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "987c025eba19f2a56502f2a4b546fd477a06eb83c17c47b4ed9cbc495fafb8d5",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "987c025eba19f2a56502f2a4b546fd477a06eb83c17c47b4ed9cbc495fafb8d5",
+          "size": 36635,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 867645199,
+        "assetName": "pg_incremental-v1.6.1-pg17-windows-x64.zip",
+        "assetSha256": "987c025eba19f2a56502f2a4b546fd477a06eb83c17c47b4ed9cbc495fafb8d5",
+        "assetSize": 36635,
+        "publishedAt": "2026-12-11T23:03:07Z",
+        "releaseId": 478962024,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_incremental/v1.6.1-windows.1",
+        "tag": "pg_incremental/v1.6.1-windows.1"
+      },
+      "sha256": "987c025eba19f2a56502f2a4b546fd477a06eb83c17c47b4ed9cbc495fafb8d5",
+      "size": 36635
+    },
+    {
+      "cliReceipt": {
+        "bytes": 36642,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_incremental-v1.6.1-pg18-windows-x64.zip",
+        "sha256": "653dd3f3dbeec91e8387f2821b5a5a8f727ea2202e4aa4c5fd0a7ca6dd791a56",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_incremental",
+      "fileName": "pg_incremental-v1.6.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "653dd3f3dbeec91e8387f2821b5a5a8f727ea2202e4aa4c5fd0a7ca6dd791a56",
+          "size": 36642,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "653dd3f3dbeec91e8387f2821b5a5a8f727ea2202e4aa4c5fd0a7ca6dd791a56",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "653dd3f3dbeec91e8387f2821b5a5a8f727ea2202e4aa4c5fd0a7ca6dd791a56",
+          "size": 36642,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "653dd3f3dbeec91e8387f2821b5a5a8f727ea2202e4aa4c5fd0a7ca6dd791a56",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "653dd3f3dbeec91e8387f2821b5a5a8f727ea2202e4aa4c5fd0a7ca6dd791a56",
+          "size": 36642,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 867645248,
+        "assetName": "pg_incremental-v1.6.1-pg18-windows-x64.zip",
+        "assetSha256": "653dd3f3dbeec91e8387f2821b5a5a8f727ea2202e4aa4c5fd0a7ca6dd791a56",
+        "assetSize": 36642,
+        "publishedAt": "2026-12-11T23:03:07Z",
+        "releaseId": 478962024,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_incremental/v1.6.1-windows.1",
+        "tag": "pg_incremental/v1.6.1-windows.1"
+      },
+      "sha256": "653dd3f3dbeec91e8387f2821b5a5a8f727ea2202e4aa4c5fd0a7ca6dd791a56",
+      "size": 36642
+    },
+    {
+      "cliReceipt": {
+        "bytes": 36626,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pg_incremental-v1.6.1-pg19-windows-x64.zip",
+        "sha256": "8a82f02ad265e320c92783c76087a3a12126fd8c6f5e9b65f2310d8fe79ded85",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_incremental",
+      "fileName": "pg_incremental-v1.6.1-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8a82f02ad265e320c92783c76087a3a12126fd8c6f5e9b65f2310d8fe79ded85",
+          "size": 36626,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "8a82f02ad265e320c92783c76087a3a12126fd8c6f5e9b65f2310d8fe79ded85",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8a82f02ad265e320c92783c76087a3a12126fd8c6f5e9b65f2310d8fe79ded85",
+          "size": 36626,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_incremental",
+          "fileName": "pg_incremental-v1.6.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "8a82f02ad265e320c92783c76087a3a12126fd8c6f5e9b65f2310d8fe79ded85",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "8a82f02ad265e320c92783c76087a3a12126fd8c6f5e9b65f2310d8fe79ded85",
+          "size": 36626,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 867645294,
+        "assetName": "pg_incremental-v1.6.1-pg19-windows-x64.zip",
+        "assetSha256": "8a82f02ad265e320c92783c76087a3a12126fd8c6f5e9b65f2310d8fe79ded85",
+        "assetSize": 36626,
+        "publishedAt": "2026-12-11T23:03:07Z",
+        "releaseId": 478962024,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_incremental/v1.6.1-windows.1",
+        "tag": "pg_incremental/v1.6.1-windows.1"
+      },
+      "sha256": "8a82f02ad265e320c92783c76087a3a12126fd8c6f5e9b65f2310d8fe79ded85",
+      "size": 36626
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pg_incremental",
+  "od01Tag": "pg_incremental/v1.6.1-windows.1",
+  "protectedMainSha": "8a68665994cbd219e2aacb7b22ce4978e7935dc7",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48887519734,
+  "stageStatus": "COMPLETE_T0_T3"
+}
