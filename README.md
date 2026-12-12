@@ -62,7 +62,7 @@ The latest pgextwin native packages and release notes are published on the [cent
 | `system_stats` | [README](extensions/system_stats/README.md) | [`v4.1-windows.1`](https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1) | Provides OS-level CPU, memory, disk I/O, network, and process statistics via SQL (`EnterpriseDB/system_stats`). |
 | `timeseries` | [README](extensions/timeseries/README.md) | — | Convenience API for time-series partitioning, retention, and analytics (`ChuckHend/pg_timeseries`, pure SQL; requires `pg_cron` and `pg_partman`, PG 15–18). |
 | `timescaledb` | [README](extensions/timescaledb/README.md) | — | Time-series database extension with hypertables and time_bucket (Apache-2.0 edition only, `-DAPACHE_ONLY=1`, no TSL; requires `shared_preload_libraries`, PG 16–18, `timescale/timescaledb`). |
-| `vector` | [README](extensions/vector/README.md) | — | Open-source vector similarity search for PostgreSQL with vector, halfvec, sparsevec, bit, HNSW, and IVFFlat (`pgvector/pgvector`). |
+| `vector` | [README](extensions/vector/README.md) | [`v1.0.0-windows.1`](https://github.com/pgextwin/build/releases/tag/vector/v1.0.0-windows.1) | Open-source vector similarity search for PostgreSQL with vector, halfvec, sparsevec, bit, HNSW, and IVFFlat (`pgvector/pgvector`). |
 | `wal2json` | [README](extensions/wal2json/README.md) | [`v2.7-windows.1`](https://github.com/pgextwin/build/releases/tag/wal2json/v2.7-windows.1) | Logical decoding output plugin producing JSON from WAL (`eulerto/wal2json`, DLL-only). |
 
 ## Compatibility and installation
