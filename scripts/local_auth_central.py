@@ -39,7 +39,7 @@ P5_WORKFLOWS = frozenset({
     "publisher-candidate-intake.yml", "publisher-app-proof.yml", "promote-verified-release.yml",
     "promote-legacy-verified-release.yml", "requalify-merged-candidate-signed.yml",
     "verified-pin-automerge.yml", "verify-signed-candidate-readonly.yml",
-    "external-direct-get-issuer.yml", "publication-policy-projection.yml",
+    "publication-policy-projection.yml",
     "central-postmerge-candidate-audit.yml", "automatic-postmerge-audit-readonly.yml",
 })
 P5_SCRIPT_PATTERNS = (
