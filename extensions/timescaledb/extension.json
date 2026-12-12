@@ -3,9 +3,9 @@
   "name": "timescaledb",
   "upstream": {
     "repository": "timescale/timescaledb",
-    "ref": "2.32.2",
-    "version": "2.32.2",
-    "commit": "7cd6caa4ba4916c2d22cade9c55fbef3035ee770"
+    "ref": "2.32.3",
+    "version": "2.32.3",
+    "commit": "f2bbceb0e54830c7927f1f904e95bb5c15200538"
   },
   "postgresql": {
     "majors": [
