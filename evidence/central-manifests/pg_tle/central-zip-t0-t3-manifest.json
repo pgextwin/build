@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 81897,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pg_tle-v1.5.3-pg15-windows-x64.zip",
+        "sha256": "e45fc1fb77be38b8d8bf699c2bca929f9b562aae3b941d11812f2bccd6151402",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_tle",
+      "fileName": "pg_tle-v1.5.3-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "e45fc1fb77be38b8d8bf699c2bca929f9b562aae3b941d11812f2bccd6151402",
+          "size": 81897,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "e45fc1fb77be38b8d8bf699c2bca929f9b562aae3b941d11812f2bccd6151402",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "e45fc1fb77be38b8d8bf699c2bca929f9b562aae3b941d11812f2bccd6151402",
+          "size": 81897,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "e45fc1fb77be38b8d8bf699c2bca929f9b562aae3b941d11812f2bccd6151402",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "e45fc1fb77be38b8d8bf699c2bca929f9b562aae3b941d11812f2bccd6151402",
+          "size": 81897,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 867373113,
+        "assetName": "pg_tle-v1.5.3-pg15-windows-x64.zip",
+        "assetSha256": "e45fc1fb77be38b8d8bf699c2bca929f9b562aae3b941d11812f2bccd6151402",
+        "assetSize": 81897,
+        "publishedAt": "2026-12-11T21:40:34Z",
+        "releaseId": 478868593,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_tle/v1.5.3-windows.1",
+        "tag": "pg_tle/v1.5.3-windows.1"
+      },
+      "sha256": "e45fc1fb77be38b8d8bf699c2bca929f9b562aae3b941d11812f2bccd6151402",
+      "size": 81897
+    },
+    {
+      "cliReceipt": {
+        "bytes": 82023,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pg_tle-v1.5.3-pg16-windows-x64.zip",
+        "sha256": "a32f3525bc6e97c4a7e72031212fea791b1ea09b63b324259af6ff4815fa623e",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_tle",
+      "fileName": "pg_tle-v1.5.3-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a32f3525bc6e97c4a7e72031212fea791b1ea09b63b324259af6ff4815fa623e",
+          "size": 82023,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a32f3525bc6e97c4a7e72031212fea791b1ea09b63b324259af6ff4815fa623e",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a32f3525bc6e97c4a7e72031212fea791b1ea09b63b324259af6ff4815fa623e",
+          "size": 82023,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a32f3525bc6e97c4a7e72031212fea791b1ea09b63b324259af6ff4815fa623e",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "a32f3525bc6e97c4a7e72031212fea791b1ea09b63b324259af6ff4815fa623e",
+          "size": 82023,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 867373208,
+        "assetName": "pg_tle-v1.5.3-pg16-windows-x64.zip",
+        "assetSha256": "a32f3525bc6e97c4a7e72031212fea791b1ea09b63b324259af6ff4815fa623e",
+        "assetSize": 82023,
+        "publishedAt": "2026-12-11T21:40:34Z",
+        "releaseId": 478868593,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_tle/v1.5.3-windows.1",
+        "tag": "pg_tle/v1.5.3-windows.1"
+      },
+      "sha256": "a32f3525bc6e97c4a7e72031212fea791b1ea09b63b324259af6ff4815fa623e",
+      "size": 82023
+    },
+    {
+      "cliReceipt": {
+        "bytes": 82013,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_tle-v1.5.3-pg17-windows-x64.zip",
+        "sha256": "be5fb966d363718c06beb0deaf7ee5cf809291babec00359246ae56cc7bd512d",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_tle",
+      "fileName": "pg_tle-v1.5.3-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "be5fb966d363718c06beb0deaf7ee5cf809291babec00359246ae56cc7bd512d",
+          "size": 82013,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "be5fb966d363718c06beb0deaf7ee5cf809291babec00359246ae56cc7bd512d",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "be5fb966d363718c06beb0deaf7ee5cf809291babec00359246ae56cc7bd512d",
+          "size": 82013,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "be5fb966d363718c06beb0deaf7ee5cf809291babec00359246ae56cc7bd512d",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "be5fb966d363718c06beb0deaf7ee5cf809291babec00359246ae56cc7bd512d",
+          "size": 82013,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 867373272,
+        "assetName": "pg_tle-v1.5.3-pg17-windows-x64.zip",
+        "assetSha256": "be5fb966d363718c06beb0deaf7ee5cf809291babec00359246ae56cc7bd512d",
+        "assetSize": 82013,
+        "publishedAt": "2026-12-11T21:40:34Z",
+        "releaseId": 478868593,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_tle/v1.5.3-windows.1",
+        "tag": "pg_tle/v1.5.3-windows.1"
+      },
+      "sha256": "be5fb966d363718c06beb0deaf7ee5cf809291babec00359246ae56cc7bd512d",
+      "size": 82013
+    },
+    {
+      "cliReceipt": {
+        "bytes": 82039,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_tle-v1.5.3-pg18-windows-x64.zip",
+        "sha256": "4b27b520e99270dfea72641ce706e38d4576fd9a2df0344e49837721252d5dc5",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_tle",
+      "fileName": "pg_tle-v1.5.3-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "4b27b520e99270dfea72641ce706e38d4576fd9a2df0344e49837721252d5dc5",
+          "size": 82039,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "4b27b520e99270dfea72641ce706e38d4576fd9a2df0344e49837721252d5dc5",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "4b27b520e99270dfea72641ce706e38d4576fd9a2df0344e49837721252d5dc5",
+          "size": 82039,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "4b27b520e99270dfea72641ce706e38d4576fd9a2df0344e49837721252d5dc5",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "4b27b520e99270dfea72641ce706e38d4576fd9a2df0344e49837721252d5dc5",
+          "size": 82039,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 867373310,
+        "assetName": "pg_tle-v1.5.3-pg18-windows-x64.zip",
+        "assetSha256": "4b27b520e99270dfea72641ce706e38d4576fd9a2df0344e49837721252d5dc5",
+        "assetSize": 82039,
+        "publishedAt": "2026-12-11T21:40:34Z",
+        "releaseId": 478868593,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_tle/v1.5.3-windows.1",
+        "tag": "pg_tle/v1.5.3-windows.1"
+      },
+      "sha256": "4b27b520e99270dfea72641ce706e38d4576fd9a2df0344e49837721252d5dc5",
+      "size": 82039
+    },
+    {
+      "cliReceipt": {
+        "bytes": 82055,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pg_tle-v1.5.3-pg19-windows-x64.zip",
+        "sha256": "689e94ca753688b9738526dfc879a968561ff7d2eba6f9a29924cb0ecd5f6a2c",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_tle",
+      "fileName": "pg_tle-v1.5.3-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "689e94ca753688b9738526dfc879a968561ff7d2eba6f9a29924cb0ecd5f6a2c",
+          "size": 82055,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "689e94ca753688b9738526dfc879a968561ff7d2eba6f9a29924cb0ecd5f6a2c",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "689e94ca753688b9738526dfc879a968561ff7d2eba6f9a29924cb0ecd5f6a2c",
+          "size": 82055,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_tle",
+          "fileName": "pg_tle-v1.5.3-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "689e94ca753688b9738526dfc879a968561ff7d2eba6f9a29924cb0ecd5f6a2c",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "689e94ca753688b9738526dfc879a968561ff7d2eba6f9a29924cb0ecd5f6a2c",
+          "size": 82055,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 867373369,
+        "assetName": "pg_tle-v1.5.3-pg19-windows-x64.zip",
+        "assetSha256": "689e94ca753688b9738526dfc879a968561ff7d2eba6f9a29924cb0ecd5f6a2c",
+        "assetSize": 82055,
+        "publishedAt": "2026-12-11T21:40:34Z",
+        "releaseId": 478868593,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_tle/v1.5.3-windows.1",
+        "tag": "pg_tle/v1.5.3-windows.1"
+      },
+      "sha256": "689e94ca753688b9738526dfc879a968561ff7d2eba6f9a29924cb0ecd5f6a2c",
+      "size": 82055
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pg_tle",
+  "od01Tag": "pg_tle/v1.5.3-windows.1",
+  "protectedMainSha": "c486f16234f37bcf9f3349239597dcc83ea51310",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48875766617,
+  "stageStatus": "COMPLETE_T0_T3"
+}

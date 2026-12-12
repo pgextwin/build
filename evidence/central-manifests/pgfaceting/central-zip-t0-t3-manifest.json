@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 11386,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pgfaceting-v0.2.0-pg15-windows-x64.zip",
+        "sha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgfaceting",
+      "fileName": "pgfaceting-v0.2.0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+          "size": 11386,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+          "size": 11386,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+          "size": 11386,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 869211965,
+        "assetName": "pgfaceting-v0.2.0-pg15-windows-x64.zip",
+        "assetSha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+        "assetSize": 11386,
+        "publishedAt": "2026-12-12T08:11:58Z",
+        "releaseId": 479279584,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfaceting/v0.2.0-windows.1",
+        "tag": "pgfaceting/v0.2.0-windows.1"
+      },
+      "sha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+      "size": 11386
+    },
+    {
+      "cliReceipt": {
+        "bytes": 11385,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pgfaceting-v0.2.0-pg16-windows-x64.zip",
+        "sha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgfaceting",
+      "fileName": "pgfaceting-v0.2.0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+          "size": 11385,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+          "size": 11385,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+          "size": 11385,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 869212017,
+        "assetName": "pgfaceting-v0.2.0-pg16-windows-x64.zip",
+        "assetSha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+        "assetSize": 11385,
+        "publishedAt": "2026-12-12T08:11:58Z",
+        "releaseId": 479279584,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfaceting/v0.2.0-windows.1",
+        "tag": "pgfaceting/v0.2.0-windows.1"
+      },
+      "sha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+      "size": 11385
+    },
+    {
+      "cliReceipt": {
+        "bytes": 11385,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pgfaceting-v0.2.0-pg17-windows-x64.zip",
+        "sha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgfaceting",
+      "fileName": "pgfaceting-v0.2.0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+          "size": 11385,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+          "size": 11385,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+          "size": 11385,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 869212053,
+        "assetName": "pgfaceting-v0.2.0-pg17-windows-x64.zip",
+        "assetSha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+        "assetSize": 11385,
+        "publishedAt": "2026-12-12T08:11:58Z",
+        "releaseId": 479279584,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfaceting/v0.2.0-windows.1",
+        "tag": "pgfaceting/v0.2.0-windows.1"
+      },
+      "sha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+      "size": 11385
+    },
+    {
+      "cliReceipt": {
+        "bytes": 11385,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pgfaceting-v0.2.0-pg18-windows-x64.zip",
+        "sha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgfaceting",
+      "fileName": "pgfaceting-v0.2.0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+          "size": 11385,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+          "size": 11385,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+          "size": 11385,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 869212099,
+        "assetName": "pgfaceting-v0.2.0-pg18-windows-x64.zip",
+        "assetSha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+        "assetSize": 11385,
+        "publishedAt": "2026-12-12T08:11:58Z",
+        "releaseId": 479279584,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfaceting/v0.2.0-windows.1",
+        "tag": "pgfaceting/v0.2.0-windows.1"
+      },
+      "sha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+      "size": 11385
+    },
+    {
+      "cliReceipt": {
+        "bytes": 11381,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pgfaceting-v0.2.0-pg19-windows-x64.zip",
+        "sha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgfaceting",
+      "fileName": "pgfaceting-v0.2.0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+          "size": 11381,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+          "size": 11381,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfaceting",
+          "fileName": "pgfaceting-v0.2.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+          "size": 11381,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 869212120,
+        "assetName": "pgfaceting-v0.2.0-pg19-windows-x64.zip",
+        "assetSha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+        "assetSize": 11381,
+        "publishedAt": "2026-12-12T08:11:58Z",
+        "releaseId": 479279584,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfaceting/v0.2.0-windows.1",
+        "tag": "pgfaceting/v0.2.0-windows.1"
+      },
+      "sha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+      "size": 11381
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pgfaceting",
+  "od01Tag": "pgfaceting/v0.2.0-windows.1",
+  "protectedMainSha": "42574aa54b86dcad10256d9b85bf8cd18ffc28b6",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48948782144,
+  "stageStatus": "COMPLETE_T0_T3"
+}

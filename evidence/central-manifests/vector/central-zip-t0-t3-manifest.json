@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 123095,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/vector-v1.0.0-pg15-windows-x64.zip",
+        "sha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "vector",
+      "fileName": "vector-v1.0.0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+          "size": 123095,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+          "size": 123095,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+          "size": 123095,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 867856007,
+        "assetName": "vector-v1.0.0-pg15-windows-x64.zip",
+        "assetSha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+        "assetSize": 123095,
+        "publishedAt": "2026-12-12T00:10:24Z",
+        "releaseId": 479008654,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/vector/v1.0.0-windows.1",
+        "tag": "vector/v1.0.0-windows.1"
+      },
+      "sha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+      "size": 123095
+    },
+    {
+      "cliReceipt": {
+        "bytes": 123158,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/vector-v1.0.0-pg16-windows-x64.zip",
+        "sha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "vector",
+      "fileName": "vector-v1.0.0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+          "size": 123158,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+          "size": 123158,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+          "size": 123158,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 867856051,
+        "assetName": "vector-v1.0.0-pg16-windows-x64.zip",
+        "assetSha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+        "assetSize": 123158,
+        "publishedAt": "2026-12-12T00:10:24Z",
+        "releaseId": 479008654,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/vector/v1.0.0-windows.1",
+        "tag": "vector/v1.0.0-windows.1"
+      },
+      "sha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+      "size": 123158
+    },
+    {
+      "cliReceipt": {
+        "bytes": 123574,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/vector-v1.0.0-pg17-windows-x64.zip",
+        "sha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "vector",
+      "fileName": "vector-v1.0.0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+          "size": 123574,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+          "size": 123574,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+          "size": 123574,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 867856082,
+        "assetName": "vector-v1.0.0-pg17-windows-x64.zip",
+        "assetSha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+        "assetSize": 123574,
+        "publishedAt": "2026-12-12T00:10:24Z",
+        "releaseId": 479008654,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/vector/v1.0.0-windows.1",
+        "tag": "vector/v1.0.0-windows.1"
+      },
+      "sha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+      "size": 123574
+    },
+    {
+      "cliReceipt": {
+        "bytes": 123436,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/vector-v1.0.0-pg18-windows-x64.zip",
+        "sha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "vector",
+      "fileName": "vector-v1.0.0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+          "size": 123436,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+          "size": 123436,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+          "size": 123436,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 867856124,
+        "assetName": "vector-v1.0.0-pg18-windows-x64.zip",
+        "assetSha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+        "assetSize": 123436,
+        "publishedAt": "2026-12-12T00:10:24Z",
+        "releaseId": 479008654,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/vector/v1.0.0-windows.1",
+        "tag": "vector/v1.0.0-windows.1"
+      },
+      "sha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+      "size": 123436
+    },
+    {
+      "cliReceipt": {
+        "bytes": 124079,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/vector-v1.0.0-pg19-windows-x64.zip",
+        "sha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "vector",
+      "fileName": "vector-v1.0.0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+          "size": 124079,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+          "size": 124079,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "vector",
+          "fileName": "vector-v1.0.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+          "size": 124079,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 867856164,
+        "assetName": "vector-v1.0.0-pg19-windows-x64.zip",
+        "assetSha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+        "assetSize": 124079,
+        "publishedAt": "2026-12-12T00:10:24Z",
+        "releaseId": 479008654,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/vector/v1.0.0-windows.1",
+        "tag": "vector/v1.0.0-windows.1"
+      },
+      "sha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+      "size": 124079
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "vector",
+  "od01Tag": "vector/v1.0.0-windows.1",
+  "protectedMainSha": "9a63032e150828d4acbcc17a01650bcd2890a48e",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48897970921,
+  "stageStatus": "COMPLETE_T0_T3"
+}

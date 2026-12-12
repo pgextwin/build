@@ -261,6 +261,142 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Upload index_advisor central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-index_advisor
+          path: evidence/central-manifests/index_advisor/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload rum central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-rum
+          path: evidence/central-manifests/rum/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload http central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-http
+          path: evidence/central-manifests/http/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload credcheck central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-credcheck
+          path: evidence/central-manifests/credcheck/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload roaringbitmap central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-roaringbitmap
+          path: evidence/central-manifests/roaringbitmap/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pg_tle central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_tle
+          path: evidence/central-manifests/pg_tle/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pg_incremental central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_incremental
+          path: evidence/central-manifests/pg_incremental/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload vector central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-vector
+          path: evidence/central-manifests/vector/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload timeseries central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-timeseries
+          path: evidence/central-manifests/timeseries/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pg_dbms_metadata central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_dbms_metadata
+          path: evidence/central-manifests/pg_dbms_metadata/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pgfr_record central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pgfr_record
+          path: evidence/central-manifests/pgfr_record/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pgfr_analyze central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pgfr_analyze
+          path: evidence/central-manifests/pgfr_analyze/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pg_statviz central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pg_statviz
+          path: evidence/central-manifests/pg_statviz/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pgfaceting central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pgfaceting
+          path: evidence/central-manifests/pgfaceting/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pgbouncer_fdw central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pgbouncer_fdw
+          path: evidence/central-manifests/pgbouncer_fdw/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pgq central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pgq
+          path: evidence/central-manifests/pgq/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload sslutils central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-sslutils
+          path: evidence/central-manifests/sslutils/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Upload combined all-central T0-T3 manifest array artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 307046,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/http-v1.7.2-pg15-windows-x64.zip",
+        "sha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "http",
+      "fileName": "http-v1.7.2-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+          "size": 307046,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+          "size": 307046,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+          "size": 307046,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 866299535,
+        "assetName": "http-v1.7.2-pg15-windows-x64.zip",
+        "assetSha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+        "assetSize": 307046,
+        "publishedAt": "2026-12-11T16:51:23Z",
+        "releaseId": 478522061,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/http/v1.7.2-windows.1",
+        "tag": "http/v1.7.2-windows.1"
+      },
+      "sha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+      "size": 307046
+    },
+    {
+      "cliReceipt": {
+        "bytes": 306794,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/http-v1.7.2-pg16-windows-x64.zip",
+        "sha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "http",
+      "fileName": "http-v1.7.2-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+          "size": 306794,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+          "size": 306794,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+          "size": 306794,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 866299571,
+        "assetName": "http-v1.7.2-pg16-windows-x64.zip",
+        "assetSha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+        "assetSize": 306794,
+        "publishedAt": "2026-12-11T16:51:23Z",
+        "releaseId": 478522061,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/http/v1.7.2-windows.1",
+        "tag": "http/v1.7.2-windows.1"
+      },
+      "sha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+      "size": 306794
+    },
+    {
+      "cliReceipt": {
+        "bytes": 306834,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/http-v1.7.2-pg17-windows-x64.zip",
+        "sha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "http",
+      "fileName": "http-v1.7.2-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+          "size": 306834,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+          "size": 306834,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+          "size": 306834,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 866299598,
+        "assetName": "http-v1.7.2-pg17-windows-x64.zip",
+        "assetSha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+        "assetSize": 306834,
+        "publishedAt": "2026-12-11T16:51:23Z",
+        "releaseId": 478522061,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/http/v1.7.2-windows.1",
+        "tag": "http/v1.7.2-windows.1"
+      },
+      "sha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+      "size": 306834
+    },
+    {
+      "cliReceipt": {
+        "bytes": 306842,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/http-v1.7.2-pg18-windows-x64.zip",
+        "sha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "http",
+      "fileName": "http-v1.7.2-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+          "size": 306842,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+          "size": 306842,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+          "size": 306842,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 866299640,
+        "assetName": "http-v1.7.2-pg18-windows-x64.zip",
+        "assetSha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+        "assetSize": 306842,
+        "publishedAt": "2026-12-11T16:51:23Z",
+        "releaseId": 478522061,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/http/v1.7.2-windows.1",
+        "tag": "http/v1.7.2-windows.1"
+      },
+      "sha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+      "size": 306842
+    },
+    {
+      "cliReceipt": {
+        "bytes": 306891,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/http-v1.7.2-pg19-windows-x64.zip",
+        "sha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "http",
+      "fileName": "http-v1.7.2-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+          "size": 306891,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+          "size": 306891,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "http",
+          "fileName": "http-v1.7.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+          "size": 306891,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 866299705,
+        "assetName": "http-v1.7.2-pg19-windows-x64.zip",
+        "assetSha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+        "assetSize": 306891,
+        "publishedAt": "2026-12-11T16:51:23Z",
+        "releaseId": 478522061,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/http/v1.7.2-windows.1",
+        "tag": "http/v1.7.2-windows.1"
+      },
+      "sha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+      "size": 306891
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "http",
+  "od01Tag": "http/v1.7.2-windows.1",
+  "protectedMainSha": "08c30615cadbc43cbaa384593d051887bbd39e2a",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48815423391,
+  "stageStatus": "COMPLETE_T0_T3"
+}

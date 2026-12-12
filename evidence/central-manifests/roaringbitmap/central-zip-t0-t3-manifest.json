@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 148157,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/roaringbitmap-v1.3.0-pg15-windows-x64.zip",
+        "sha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "roaringbitmap",
+      "fileName": "roaringbitmap-v1.3.0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+          "size": 148157,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+          "size": 148157,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+          "size": 148157,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 866986420,
+        "assetName": "roaringbitmap-v1.3.0-pg15-windows-x64.zip",
+        "assetSha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+        "assetSize": 148157,
+        "publishedAt": "2026-12-11T19:51:40Z",
+        "releaseId": 478762997,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/roaringbitmap/v1.3.0-windows.1",
+        "tag": "roaringbitmap/v1.3.0-windows.1"
+      },
+      "sha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+      "size": 148157
+    },
+    {
+      "cliReceipt": {
+        "bytes": 148092,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/roaringbitmap-v1.3.0-pg16-windows-x64.zip",
+        "sha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "roaringbitmap",
+      "fileName": "roaringbitmap-v1.3.0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+          "size": 148092,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+          "size": 148092,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+          "size": 148092,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 866986510,
+        "assetName": "roaringbitmap-v1.3.0-pg16-windows-x64.zip",
+        "assetSha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+        "assetSize": 148092,
+        "publishedAt": "2026-12-11T19:51:40Z",
+        "releaseId": 478762997,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/roaringbitmap/v1.3.0-windows.1",
+        "tag": "roaringbitmap/v1.3.0-windows.1"
+      },
+      "sha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+      "size": 148092
+    },
+    {
+      "cliReceipt": {
+        "bytes": 148129,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/roaringbitmap-v1.3.0-pg17-windows-x64.zip",
+        "sha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "roaringbitmap",
+      "fileName": "roaringbitmap-v1.3.0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+          "size": 148129,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+          "size": 148129,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+          "size": 148129,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 866986558,
+        "assetName": "roaringbitmap-v1.3.0-pg17-windows-x64.zip",
+        "assetSha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+        "assetSize": 148129,
+        "publishedAt": "2026-12-11T19:51:40Z",
+        "releaseId": 478762997,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/roaringbitmap/v1.3.0-windows.1",
+        "tag": "roaringbitmap/v1.3.0-windows.1"
+      },
+      "sha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+      "size": 148129
+    },
+    {
+      "cliReceipt": {
+        "bytes": 148154,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/roaringbitmap-v1.3.0-pg18-windows-x64.zip",
+        "sha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "roaringbitmap",
+      "fileName": "roaringbitmap-v1.3.0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+          "size": 148154,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+          "size": 148154,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+          "size": 148154,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 866986598,
+        "assetName": "roaringbitmap-v1.3.0-pg18-windows-x64.zip",
+        "assetSha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+        "assetSize": 148154,
+        "publishedAt": "2026-12-11T19:51:40Z",
+        "releaseId": 478762997,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/roaringbitmap/v1.3.0-windows.1",
+        "tag": "roaringbitmap/v1.3.0-windows.1"
+      },
+      "sha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+      "size": 148154
+    },
+    {
+      "cliReceipt": {
+        "bytes": 148099,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/roaringbitmap-v1.3.0-pg19-windows-x64.zip",
+        "sha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "roaringbitmap",
+      "fileName": "roaringbitmap-v1.3.0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+          "size": 148099,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+          "size": 148099,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "roaringbitmap",
+          "fileName": "roaringbitmap-v1.3.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+          "size": 148099,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 866986646,
+        "assetName": "roaringbitmap-v1.3.0-pg19-windows-x64.zip",
+        "assetSha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+        "assetSize": 148099,
+        "publishedAt": "2026-12-11T19:51:40Z",
+        "releaseId": 478762997,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/roaringbitmap/v1.3.0-windows.1",
+        "tag": "roaringbitmap/v1.3.0-windows.1"
+      },
+      "sha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+      "size": 148099
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "roaringbitmap",
+  "od01Tag": "roaringbitmap/v1.3.0-windows.1",
+  "protectedMainSha": "7aea0ecf601b2cd7025555b2c4ed735dd9e82ffe",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48856392089,
+  "stageStatus": "COMPLETE_T0_T3"
+}

@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 33845,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pgbouncer_fdw-v1.4.0-pg15-windows-x64.zip",
+        "sha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgbouncer_fdw",
+      "fileName": "pgbouncer_fdw-v1.4.0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+          "size": 33845,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+          "size": 33845,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+          "size": 33845,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 869353022,
+        "assetName": "pgbouncer_fdw-v1.4.0-pg15-windows-x64.zip",
+        "assetSha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+        "assetSize": 33845,
+        "publishedAt": "2026-12-12T09:00:28Z",
+        "releaseId": 479320830,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgbouncer_fdw/v1.4.0-windows.1",
+        "tag": "pgbouncer_fdw/v1.4.0-windows.1"
+      },
+      "sha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+      "size": 33845
+    },
+    {
+      "cliReceipt": {
+        "bytes": 33845,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pgbouncer_fdw-v1.4.0-pg16-windows-x64.zip",
+        "sha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgbouncer_fdw",
+      "fileName": "pgbouncer_fdw-v1.4.0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+          "size": 33845,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+          "size": 33845,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+          "size": 33845,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 869353070,
+        "assetName": "pgbouncer_fdw-v1.4.0-pg16-windows-x64.zip",
+        "assetSha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+        "assetSize": 33845,
+        "publishedAt": "2026-12-12T09:00:28Z",
+        "releaseId": 479320830,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgbouncer_fdw/v1.4.0-windows.1",
+        "tag": "pgbouncer_fdw/v1.4.0-windows.1"
+      },
+      "sha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+      "size": 33845
+    },
+    {
+      "cliReceipt": {
+        "bytes": 33847,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pgbouncer_fdw-v1.4.0-pg17-windows-x64.zip",
+        "sha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgbouncer_fdw",
+      "fileName": "pgbouncer_fdw-v1.4.0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+          "size": 33847,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+          "size": 33847,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+          "size": 33847,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 869353108,
+        "assetName": "pgbouncer_fdw-v1.4.0-pg17-windows-x64.zip",
+        "assetSha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+        "assetSize": 33847,
+        "publishedAt": "2026-12-12T09:00:28Z",
+        "releaseId": 479320830,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgbouncer_fdw/v1.4.0-windows.1",
+        "tag": "pgbouncer_fdw/v1.4.0-windows.1"
+      },
+      "sha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+      "size": 33847
+    },
+    {
+      "cliReceipt": {
+        "bytes": 33846,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pgbouncer_fdw-v1.4.0-pg18-windows-x64.zip",
+        "sha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgbouncer_fdw",
+      "fileName": "pgbouncer_fdw-v1.4.0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+          "size": 33846,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+          "size": 33846,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+          "size": 33846,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 869353130,
+        "assetName": "pgbouncer_fdw-v1.4.0-pg18-windows-x64.zip",
+        "assetSha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+        "assetSize": 33846,
+        "publishedAt": "2026-12-12T09:00:28Z",
+        "releaseId": 479320830,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgbouncer_fdw/v1.4.0-windows.1",
+        "tag": "pgbouncer_fdw/v1.4.0-windows.1"
+      },
+      "sha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+      "size": 33846
+    },
+    {
+      "cliReceipt": {
+        "bytes": 33843,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pgbouncer_fdw-v1.4.0-pg19-windows-x64.zip",
+        "sha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgbouncer_fdw",
+      "fileName": "pgbouncer_fdw-v1.4.0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+          "size": 33843,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+          "size": 33843,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgbouncer_fdw",
+          "fileName": "pgbouncer_fdw-v1.4.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+          "size": 33843,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 869353152,
+        "assetName": "pgbouncer_fdw-v1.4.0-pg19-windows-x64.zip",
+        "assetSha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+        "assetSize": 33843,
+        "publishedAt": "2026-12-12T09:00:28Z",
+        "releaseId": 479320830,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgbouncer_fdw/v1.4.0-windows.1",
+        "tag": "pgbouncer_fdw/v1.4.0-windows.1"
+      },
+      "sha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+      "size": 33843
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pgbouncer_fdw",
+  "od01Tag": "pgbouncer_fdw/v1.4.0-windows.1",
+  "protectedMainSha": "65a5baeed6bd4bc3e4e368cbbc0c323a6f4d09c4",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48953123386,
+  "stageStatus": "COMPLETE_T0_T3"
+}

@@ -1,0 +1,276 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 101266,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pgfr_analyze-v2.32.1-pg15-windows-x64.zip",
+        "sha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pgfr_analyze",
+      "fileName": "pgfr_analyze-v2.32.1-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+          "size": 101266,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+          "size": 101266,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+          "size": 101266,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 868690629,
+        "assetName": "pgfr_analyze-v2.32.1-pg15-windows-x64.zip",
+        "assetSha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+        "assetSize": 101266,
+        "publishedAt": "2026-12-12T05:10:16Z",
+        "releaseId": 479180396,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfr_analyze/v2.32.1-windows.1",
+        "tag": "pgfr_analyze/v2.32.1-windows.1"
+      },
+      "sha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+      "size": 101266
+    },
+    {
+      "cliReceipt": {
+        "bytes": 101264,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pgfr_analyze-v2.32.1-pg16-windows-x64.zip",
+        "sha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pgfr_analyze",
+      "fileName": "pgfr_analyze-v2.32.1-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+          "size": 101264,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+          "size": 101264,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+          "size": 101264,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 868690684,
+        "assetName": "pgfr_analyze-v2.32.1-pg16-windows-x64.zip",
+        "assetSha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+        "assetSize": 101264,
+        "publishedAt": "2026-12-12T05:10:16Z",
+        "releaseId": 479180396,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfr_analyze/v2.32.1-windows.1",
+        "tag": "pgfr_analyze/v2.32.1-windows.1"
+      },
+      "sha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+      "size": 101264
+    },
+    {
+      "cliReceipt": {
+        "bytes": 101263,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pgfr_analyze-v2.32.1-pg17-windows-x64.zip",
+        "sha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pgfr_analyze",
+      "fileName": "pgfr_analyze-v2.32.1-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+          "size": 101263,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+          "size": 101263,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+          "size": 101263,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 868690726,
+        "assetName": "pgfr_analyze-v2.32.1-pg17-windows-x64.zip",
+        "assetSha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+        "assetSize": 101263,
+        "publishedAt": "2026-12-12T05:10:16Z",
+        "releaseId": 479180396,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfr_analyze/v2.32.1-windows.1",
+        "tag": "pgfr_analyze/v2.32.1-windows.1"
+      },
+      "sha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+      "size": 101263
+    },
+    {
+      "cliReceipt": {
+        "bytes": 101264,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pgfr_analyze-v2.32.1-pg18-windows-x64.zip",
+        "sha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 4
+      },
+      "extension": "pgfr_analyze",
+      "fileName": "pgfr_analyze-v2.32.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+          "size": 101264,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+          "size": 101264,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgfr_analyze",
+          "fileName": "pgfr_analyze-v2.32.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+          "size": 101264,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 868690756,
+        "assetName": "pgfr_analyze-v2.32.1-pg18-windows-x64.zip",
+        "assetSha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+        "assetSize": 101264,
+        "publishedAt": "2026-12-12T05:10:16Z",
+        "releaseId": 479180396,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgfr_analyze/v2.32.1-windows.1",
+        "tag": "pgfr_analyze/v2.32.1-windows.1"
+      },
+      "sha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+      "size": 101264
+    }
+  ],
+  "expectedTargetCount": 4,
+  "extension": "pgfr_analyze",
+  "od01Tag": "pgfr_analyze/v2.32.1-windows.1",
+  "protectedMainSha": "4b928eabc54a6d1da779e8fe09960b3d1f5e5d8c",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48931684663,
+  "stageStatus": "COMPLETE_T0_T3"
+}

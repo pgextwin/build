@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 102065,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/rum-1.3.15-pg15-windows-x64.zip",
+        "sha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "rum",
+      "fileName": "rum-1.3.15-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+          "size": 102065,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+          "size": 102065,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+          "size": 102065,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 863623101,
+        "assetName": "rum-1.3.15-pg15-windows-x64.zip",
+        "assetSha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+        "assetSize": 102065,
+        "publishedAt": "2026-12-11T04:00:13Z",
+        "releaseId": 477655387,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/rum/v1.3.15-windows.1",
+        "tag": "rum/v1.3.15-windows.1"
+      },
+      "sha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+      "size": 102065
+    },
+    {
+      "cliReceipt": {
+        "bytes": 92418,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/rum-1.3.15-pg16-windows-x64.zip",
+        "sha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "rum",
+      "fileName": "rum-1.3.15-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+          "size": 92418,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+          "size": 92418,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+          "size": 92418,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 863623146,
+        "assetName": "rum-1.3.15-pg16-windows-x64.zip",
+        "assetSha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+        "assetSize": 92418,
+        "publishedAt": "2026-12-11T04:00:13Z",
+        "releaseId": 477655387,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/rum/v1.3.15-windows.1",
+        "tag": "rum/v1.3.15-windows.1"
+      },
+      "sha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+      "size": 92418
+    },
+    {
+      "cliReceipt": {
+        "bytes": 92402,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/rum-1.3.15-pg17-windows-x64.zip",
+        "sha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "rum",
+      "fileName": "rum-1.3.15-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+          "size": 92402,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+          "size": 92402,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+          "size": 92402,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 863623177,
+        "assetName": "rum-1.3.15-pg17-windows-x64.zip",
+        "assetSha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+        "assetSize": 92402,
+        "publishedAt": "2026-12-11T04:00:13Z",
+        "releaseId": 477655387,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/rum/v1.3.15-windows.1",
+        "tag": "rum/v1.3.15-windows.1"
+      },
+      "sha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+      "size": 92402
+    },
+    {
+      "cliReceipt": {
+        "bytes": 92355,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/rum-1.3.15-pg18-windows-x64.zip",
+        "sha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "rum",
+      "fileName": "rum-1.3.15-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+          "size": 92355,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+          "size": 92355,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+          "size": 92355,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 863623224,
+        "assetName": "rum-1.3.15-pg18-windows-x64.zip",
+        "assetSha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+        "assetSize": 92355,
+        "publishedAt": "2026-12-11T04:00:13Z",
+        "releaseId": 477655387,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/rum/v1.3.15-windows.1",
+        "tag": "rum/v1.3.15-windows.1"
+      },
+      "sha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+      "size": 92355
+    },
+    {
+      "cliReceipt": {
+        "bytes": 92428,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/rum-1.3.15-pg19-windows-x64.zip",
+        "sha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "rum",
+      "fileName": "rum-1.3.15-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+          "size": 92428,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+          "size": 92428,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "rum",
+          "fileName": "rum-1.3.15-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+          "size": 92428,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 863623251,
+        "assetName": "rum-1.3.15-pg19-windows-x64.zip",
+        "assetSha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+        "assetSize": 92428,
+        "publishedAt": "2026-12-11T04:00:13Z",
+        "releaseId": 477655387,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/rum/v1.3.15-windows.1",
+        "tag": "rum/v1.3.15-windows.1"
+      },
+      "sha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+      "size": 92428
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "rum",
+  "od01Tag": "rum/v1.3.15-windows.1",
+  "protectedMainSha": "b67a0b7b556735f2d91c514bf9e735bb827a1302",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48706413756,
+  "stageStatus": "COMPLETE_T0_T3"
+}
