@@ -1,0 +1,197 @@
+#Requires -Version 7.0
+<#
+.SYNOPSIS
+    Unified central Windows build, isolated adapter/smoke-test, and finalization entry point.
+
+.DESCRIPTION
+    Shared by both `.github/workflows/build-extension.yml` (central route) and
+    `.github/workflows/central-extension-attested.yml` so both workflows enforce
+    the exact same license verification, optional declared toolchain provisioning,
+    credential-free isolated adapter execution (`central-package.py`), smoke test,
+    staging, and finalization sequence.
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$BuildInfraDir,
+
+    [Parameter(Mandatory = $true)]
+    [string]$SourceDir,
+
+    [Parameter(Mandatory = $true)]
+    [string]$UpstreamDir,
+
+    [Parameter(Mandatory = $true)]
+    [string]$ExtensionPath,
+
+    [Parameter(Mandatory = $true)]
+    [string]$ExtensionConfigPath,
+
+    [Parameter(Mandatory = $true)]
+    [string]$ExtensionName,
+
+    [Parameter(Mandatory = $true)]
+    [string]$UpstreamRepository,
+
+    [Parameter(Mandatory = $true)]
+    [string]$MatrixJson,
+
+    [Parameter(Mandatory = $true)]
+    [string]$PackagingRepository,
+
+    [Parameter(Mandatory = $true)]
+    [string]$BuildRepository,
+
+    [Parameter(Mandatory = $true)]
+    [string]$BuildCommit,
+
+    [Parameter(Mandatory = $true)]
+    [ValidateSet("normal", "release-attested")]
+    [string]$BuildMode,
+
+    [Parameter(Mandatory = $true)]
+    [string]$ReusableWorkflow,
+
+    [Parameter(Mandatory = $false)]
+    [bool]$VerifyLicense = $true,
+
+    [Parameter(Mandatory = $false)]
+    [string]$ExpectedUpstreamCommit = "",
+
+    [Parameter(Mandatory = $false)]
+    [string]$EmbedIntentPath = "",
+
+    [Parameter(Mandatory = $false)]
+    [switch]$ValidateMetadata,
+
+    [Parameter(Mandatory = $false)]
+    [string]$VersionOutputFile = ""
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$infraRoot = (Resolve-Path -LiteralPath $BuildInfraDir).Path
+$infraScripts = Join-Path $infraRoot "scripts"
+. (Join-Path $infraScripts "windows-package.ps1")
+
+$row = ConvertFrom-Json -InputObject $MatrixJson
+if (-not $VerifyLicense -or [string]::IsNullOrWhiteSpace([string]$row.upstreamCommit)) {
+    throw "Central package route requires a pinned upstream commit and upstream license verification."
+}
+if (-not [string]::IsNullOrWhiteSpace($ExpectedUpstreamCommit) -and
+    $row.upstreamCommit -cne $ExpectedUpstreamCommit) {
+    throw "Upstream pin changed: expected '$ExpectedUpstreamCommit', got '$($row.upstreamCommit)'."
+}
+
+$normExtPath = $ExtensionPath.Trim().Replace('\', '/').TrimEnd('/')
+if ($normExtPath.StartsWith('./')) { $normExtPath = $normExtPath.Substring(2) }
+$extension = Join-Path $SourceDir $normExtPath
+$build = Join-Path $extension "build"
+$configFile = if ([IO.Path]::IsPathRooted($ExtensionConfigPath)) {
+    $ExtensionConfigPath
+} else {
+    Join-Path $SourceDir $ExtensionConfigPath
+}
+$declaration = Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json -AsHashtable
+$tokens = Get-PackageTokens $ExtensionName $UpstreamRepository $row $UpstreamDir
+$work = [IO.Directory]::CreateTempSubdirectory('pgextwin-central-package-').FullName
+
+# License paths in the declaration are extension-relative. Git reads use
+# repository-relative paths, then the placement map consumes verified bytes
+# under the extension's license root.
+foreach ($entry in $row.licenseFiles) { $entry.repositoryPath = "$normExtPath/$($entry.repositoryPath)" }
+$licenses = Invoke-PackageLicenseVerification $row $SourceDir $UpstreamDir $work
+foreach ($entry in $licenses.verified.licenses) {
+    $entry.repositoryPath = $entry.repositoryPath.Substring($normExtPath.Length + 1)
+}
+
+# Provision declared build toolchain on the trusted host (outside the isolated
+# adapter boundary) and collect explicit non-secret extra_values for adapter.ps1.
+$adapterExtraEnvFile = ""
+if ($declaration["build"] -and $declaration["build"].ContainsKey("toolchain")) {
+    $toolchain = $declaration["build"]["toolchain"]
+    if ($toolchain["kind"] -ceq "pgrx") {
+        . (Join-Path $infraScripts "pgrx-build.ps1")
+        $rustToolchain = if ($toolchain.ContainsKey("rustToolchain")) { [string]$toolchain["rustToolchain"] } else { "" }
+        $toolchainEnv = Initialize-PgrxToolchain -PgrxVersion ([string]$toolchain["pgrxVersion"]) -RustToolchain $rustToolchain
+        $adapterExtraEnvFile = Join-Path $work "adapter-extra-env.json"
+        $toolchainEnv | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $adapterExtraEnvFile -Encoding utf8NoBOM
+    } else {
+        throw "Unsupported declared build.toolchain.kind: '$($toolchain["kind"])'"
+    }
+}
+
+$runScript = @'
+import importlib
+import json
+import sys
+from pathlib import Path
+
+infra_scripts, extra_env_file, script, root, *args = sys.argv[1:]
+sys.path.insert(0, str(Path(infra_scripts).resolve()))
+package = importlib.import_module("central-package")
+extra_values = None
+if extra_env_file:
+    extra_values = json.loads(Path(extra_env_file).read_text(encoding="utf-8"))
+result = package.run_adapter_script(
+    script,
+    args,
+    extension_root=root,
+    extra_values=extra_values,
+    timeout=1800,
+)
+sys.stdout.write(result.stdout)
+sys.stderr.write(result.stderr)
+sys.exit(result.returncode)
+'@
+$scriptFile = Join-Path $work "run-script.py"
+Set-Content -LiteralPath $scriptFile -Value $runScript -Encoding utf8NoBOM
+
+if ($declaration["adapter"]) {
+    [void][IO.Directory]::CreateDirectory($build)
+    python $scriptFile $infraScripts $adapterExtraEnvFile (Join-Path $extension $declaration["adapter"]["path"]) $extension `
+        -PgRoot $env:PGROOT -UpstreamDir $UpstreamDir -BuildOutputDir $build -PostgreSqlMajor $row.major
+    if ($LASTEXITCODE -ne 0) { throw "Central Windows adapter failed." }
+}
+
+$map = Join-Path $work "package.json"
+$declaration["packaging"]["schemaVersion"] = 1
+$declaration["packaging"]["distribution"] = $declaration["build"]["distribution"]
+$declaration["packaging"] | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath $map -Encoding utf8NoBOM
+$licensesRoot = Join-Path $licenses.stage $normExtPath
+$plan = Resolve-WindowsPackage $map $extension $UpstreamDir $build $licensesRoot $licenses.verified $tokens `
+    -LicenseSourceStage $licenses.sourceStage
+Copy-PackageFiles $plan $env:PGROOT install
+
+if (-not $declaration["tests"]) { throw "Central packages require a declared smoke test." }
+# Smoke tests never receive build-toolchain extras.
+python $scriptFile $infraScripts "" (Join-Path $extension $declaration["tests"]["smokeTest"]) $extension `
+    -PgRoot $env:PGROOT -PgPort $env:PGPORT -PostgreSqlMajor $row.major
+if ($LASTEXITCODE -ne 0) { throw "Central smoke test failed." }
+
+$stage = Join-Path $work "stage"
+$licenseList = Join-Path $work "licenses.json"
+Write-WindowsPackageStage $plan $stage $licenseList
+
+if (-not [string]::IsNullOrWhiteSpace($EmbedIntentPath)) {
+    $embeddedIntent = Join-Path $stage "central-signed-main-intent.json"
+    if (Test-Path -LiteralPath $embeddedIntent) { throw "Package map used the reserved intent filename." }
+    Copy-Item -LiteralPath $EmbedIntentPath -Destination $embeddedIntent
+}
+
+$finalizer = Get-PackageFinalizerInputs $tokens $SourceDir $UpstreamDir $PackagingRepository `
+    $BuildRepository $BuildCommit $BuildMode $ReusableWorkflow
+$asset = Get-WindowsPackageAssetName $tokens
+& (Join-Path $infraScripts "finalize-package.ps1") @finalizer -StageDir $stage -AssetName $asset -VerifiedLicenseList $licenseList
+
+if ($ValidateMetadata) {
+    python (Join-Path $infraScripts "validate-package-metadata.py") `
+        --schema (Join-Path $infraRoot "schema/package-info.schema.json") `
+        --zip "dist/$asset"
+    if ($LASTEXITCODE -ne 0) { throw "Invalid central package metadata." }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($VersionOutputFile)) {
+    "version=$($tokens.version)" >> $VersionOutputFile
+}

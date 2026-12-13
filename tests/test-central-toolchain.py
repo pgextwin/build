@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Tests for build.toolchain declaration, invoke-central-build.ps1, and isolation boundary."""
+from __future__ import annotations
+
+import copy
+import importlib
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+central_ext = importlib.import_module("central-extension")
+central_pkg = importlib.import_module("central-package")
+
+
+def _sample_declaration():
+    decl = json.loads((ROOT / "extensions" / "pg_bigm" / "extension.json").read_text(encoding="utf-8"))
+    return copy.deepcopy(decl)
+
+
+class BuildToolchainAndIsolationTests(unittest.TestCase):
+    def test_toolchain_schema_accepts_valid_pgrx_and_rejects_invalid(self):
+        validator = central_ext.load_validator()
+
+        valid = _sample_declaration()
+        valid["build"]["toolchain"] = {"kind": "pgrx", "pgrxVersion": "0.19.5"}
+        self.assertEqual(central_ext.validate_declaration(valid, "pg_bigm", validator), [])
+
+        valid_with_rust = _sample_declaration()
+        valid_with_rust["build"]["toolchain"] = {
+            "kind": "pgrx",
+            "pgrxVersion": "0.19.5",
+            "rustToolchain": "1.86.0",
+        }
+        self.assertEqual(central_ext.validate_declaration(valid_with_rust, "pg_bigm", validator), [])
+
+        for label, bad_tc in [
+            ("unknown kind", {"kind": "cmake", "pgrxVersion": "0.19.5"}),
+            ("missing pgrxVersion", {"kind": "pgrx"}),
+            ("bad semver", {"kind": "pgrx", "pgrxVersion": "0.19"}),
+            ("extra property", {"kind": "pgrx", "pgrxVersion": "0.19.5", "extra": "x"}),
+        ]:
+            with self.subTest(label=label):
+                bad = _sample_declaration()
+                bad["build"]["toolchain"] = bad_tc
+                self.assertTrue(central_ext.validate_declaration(bad, "pg_bigm", validator))
+
+    def test_isolation_boundary_preserved_for_toolchain_extras(self):
+        # Toolchain vars must NOT be in the ambient base allowlist.
+        for var in ("CARGO_HOME", "RUSTUP_HOME", "LIBCLANG_PATH", "RUSTUP_TOOLCHAIN"):
+            self.assertNotIn(var, central_pkg.ADAPTER_ENV_ALLOWLIST)
+
+        base_env = {
+            "PATH": "C:\\Windows\\System32",
+            "GITHUB_TOKEN": "ghs_must_not_leak",
+            "PUBLISHER_PRIVATE_KEY": "pem_must_not_leak",
+            "CARGO_HOME": "C:\\ambient\\should_not_copy",
+        }
+        # Without explicit extra_values, CARGO_HOME is not pulled from parent env.
+        env_plain = central_pkg.build_adapter_environment(base_env)
+        self.assertNotIn("CARGO_HOME", env_plain)
+        self.assertNotIn("GITHUB_TOKEN", env_plain)
+        self.assertNotIn("PUBLISHER_PRIVATE_KEY", env_plain)
+
+        # With explicit extra_values from trusted host, non-secret toolchain paths pass.
+        extras = {
+            "CARGO_HOME": "C:\\Users\\runneradmin\\.cargo",
+            "RUSTUP_HOME": "C:\\Users\\runneradmin\\.rustup",
+            "LIBCLANG_PATH": "C:\\Program Files\\LLVM\\bin",
+        }
+        env_tc = central_pkg.build_adapter_environment(base_env, extra_values=extras)
+        self.assertEqual(env_tc["CARGO_HOME"], extras["CARGO_HOME"])
+        self.assertEqual(env_tc["RUSTUP_HOME"], extras["RUSTUP_HOME"])
+        self.assertEqual(env_tc["LIBCLANG_PATH"], extras["LIBCLANG_PATH"])
+        self.assertNotIn("GITHUB_TOKEN", env_tc)
+
+        # Credential-shaped or managed-home extras remain rejected fail-closed.
+        for forbidden_key in ("GITHUB_TOKEN", "CARGO_REGISTRY_TOKEN", "USERPROFILE", "HOME"):
+            with self.subTest(key=forbidden_key):
+                with self.assertRaises(ValueError):
+                    central_pkg.build_adapter_environment(base_env, extra_values={forbidden_key: "x"})
+
+    def test_workflows_share_invoke_central_build_and_order(self):
+        normal = (ROOT / ".github/workflows/build-extension.yml").read_text(encoding="utf-8")
+        attested = (ROOT / ".github/workflows/central-extension-attested.yml").read_text(encoding="utf-8")
+        self.assertIn("scripts/invoke-central-build.ps1", normal)
+        self.assertIn("scripts/invoke-central-build.ps1", attested)
+
+        entry = (ROOT / "scripts/invoke-central-build.ps1").read_text(encoding="utf-8")
+        markers = [
+            "Invoke-PackageLicenseVerification",
+            "Initialize-PgrxToolchain",
+            "run_adapter_script",
+            "Resolve-WindowsPackage",
+            "Copy-PackageFiles",
+            "smokeTest",
+            "Write-WindowsPackageStage",
+            "finalize-package.ps1",
+        ]
+        positions = [entry.find(m) for m in markers]
+        self.assertNotIn(-1, positions)
+        self.assertEqual(positions, sorted(positions))
+
+
+if __name__ == "__main__":
+    unittest.main()

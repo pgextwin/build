@@ -351,73 +351,21 @@ jobs:
           REPOSITORY_ROOT: ${{ inputs.repository_root }}
           EXTENSION_CONFIG_PATH: ${{ inputs.extension_config_path }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          . ./.pgextwin-build/scripts/windows-package.ps1
-          $row = ConvertFrom-Json -InputObject $env:MATRIX_ROW
-          if ($env:VERIFY_LICENSE -cne 'true' -or !$row.upstreamCommit) {
-            throw "Central package route requires a pinned upstream commit and upstream license verification."
-          }
-          $source = $PWD.Path
-          $extensionPath = $env:REPOSITORY_ROOT.Trim().Replace('\', '/').TrimEnd('/')
-          if ($extensionPath.StartsWith('./')) { $extensionPath = $extensionPath.Substring(2) }
-          $extension = Join-Path $source $extensionPath
-          $upstream = Join-Path $source "upstream"
-          $build = Join-Path $extension "build"
-          $declaration = Get-Content -LiteralPath (Join-Path $source $env:EXTENSION_CONFIG_PATH) -Raw | ConvertFrom-Json -AsHashtable
-          $tokens = Get-PackageTokens $env:EXTENSION_NAME $env:UPSTREAM_REPOSITORY $row $upstream
-          $work = [IO.Directory]::CreateTempSubdirectory('pgextwin-central-package-').FullName
-
-          # License paths in the declaration are extension-relative. Git
-          # reads use repository-relative paths, then the placement map
-          # consumes the verified bytes under the extension's license root.
-          foreach ($entry in $row.licenseFiles) { $entry.repositoryPath = "$extensionPath/$($entry.repositoryPath)" }
-          $licenses = Invoke-PackageLicenseVerification $row $source $upstream $work
-          foreach ($entry in $licenses.verified.licenses) {
-            $entry.repositoryPath = $entry.repositoryPath.Substring($extensionPath.Length + 1)
-          }
-
-          $runScript = @'
-          import importlib
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path(".pgextwin-build/scripts").resolve()))
-          package = importlib.import_module("central-package")
-          script, root, *args = sys.argv[1:]
-          result = package.run_adapter_script(script, args, extension_root=root, timeout=1800)
-          sys.stdout.write(result.stdout)
-          sys.stderr.write(result.stderr)
-          sys.exit(result.returncode)
-          '@
-          $scriptFile = Join-Path $work "run-script.py"
-          Set-Content -LiteralPath $scriptFile -Value $runScript -Encoding utf8NoBOM
-          if ($declaration["adapter"]) {
-            [void][IO.Directory]::CreateDirectory($build)
-            python $scriptFile (Join-Path $extension $declaration["adapter"]["path"]) $extension `
-              -PgRoot $env:PGROOT -UpstreamDir $upstream -BuildOutputDir $build -PostgreSqlMajor $row.major
-            if ($LASTEXITCODE -ne 0) { throw "Central Windows adapter failed." }
-          }
-
-          $map = Join-Path $work "package.json"
-          $declaration["packaging"]["schemaVersion"] = 1
-          $declaration["packaging"]["distribution"] = $declaration["build"]["distribution"]
-          $declaration["packaging"] | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath $map -Encoding utf8NoBOM
-          $licensesRoot = Join-Path $licenses.stage $extensionPath
-          $plan = Resolve-WindowsPackage $map $extension $upstream $build $licensesRoot $licenses.verified $tokens `
-            -LicenseSourceStage $licenses.sourceStage
-          Copy-PackageFiles $plan $env:PGROOT install
-          if (!$declaration["tests"]) { throw "Central packages require a declared smoke test." }
-          python $scriptFile (Join-Path $extension $declaration["tests"]["smokeTest"]) $extension `
-            -PgRoot $env:PGROOT -PgPort $env:PGPORT -PostgreSqlMajor $row.major
-          if ($LASTEXITCODE -ne 0) { throw "Central smoke test failed." }
-
-          $stage = Join-Path $work "stage"
-          $licenseList = Join-Path $work "licenses.json"
-          Write-WindowsPackageStage $plan $stage $licenseList
-
-          $finalizer = Get-PackageFinalizerInputs $tokens $source $upstream $env:GITHUB_REPOSITORY `
-            $env:BUILD_REPOSITORY $env:BUILD_SHA "normal" ".github/workflows/build-extension.yml"
-          $asset = Get-WindowsPackageAssetName $tokens
-          & .pgextwin-build/scripts/finalize-package.ps1 @finalizer -StageDir $stage -AssetName $asset -VerifiedLicenseList $licenseList
+          & ".pgextwin-build/scripts/invoke-central-build.ps1" `
+            -BuildInfraDir ".pgextwin-build" `
+            -SourceDir $PWD.Path `
+            -UpstreamDir (Join-Path $PWD "upstream") `
+            -ExtensionPath $env:REPOSITORY_ROOT `
+            -ExtensionConfigPath $env:EXTENSION_CONFIG_PATH `
+            -ExtensionName $env:EXTENSION_NAME `
+            -UpstreamRepository $env:UPSTREAM_REPOSITORY `
+            -MatrixJson $env:MATRIX_ROW `
+            -PackagingRepository $env:GITHUB_REPOSITORY `
+            -BuildRepository $env:BUILD_REPOSITORY `
+            -BuildCommit $env:BUILD_SHA `
+            -BuildMode "normal" `
+            -ReusableWorkflow ".github/workflows/build-extension.yml" `
+            -VerifyLicense:($env:VERIFY_LICENSE -ceq 'true')
 
       - name: Validate final package metadata
         shell: pwsh
