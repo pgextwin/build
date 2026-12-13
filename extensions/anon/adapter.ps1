@@ -38,6 +38,28 @@ if ($LASTEXITCODE -ne 0 -or $actualCommit -cne $expectedCommit) {
     throw "Upstream commit mismatch: expected $expectedCommit, got $actualCommit"
 }
 
+foreach ($patchName in @('win32-msvc-compat.patch')) {
+    $patchPath = Join-Path $PSScriptRoot ("patches\$patchName")
+    if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
+        throw "Patch missing: $patchPath"
+    }
+    & git -C $UpstreamDir apply --ignore-space-change $patchPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not apply patch: $patchName"
+    }
+}
+
+# EDB Windows PostgreSQL 15 packages omit include/server/parser/gram.h, while
+# pgrx-pg-sys 0.19.5's include/pg15.h still includes parser/gramparse.h (removed in pg16.h+).
+# Guard GRAMPARSE_H for bindgen when parser/gram.h is absent so PG15 bindings match PG16+.
+if ($PostgreSqlMajor -eq 15 -and -not (Test-Path -LiteralPath (Join-Path $PgRoot 'include\server\parser\gram.h'))) {
+    if ([string]::IsNullOrWhiteSpace($env:BINDGEN_EXTRA_CLANG_ARGS)) {
+        $env:BINDGEN_EXTRA_CLANG_ARGS = '-DGRAMPARSE_H'
+    } elseif ($env:BINDGEN_EXTRA_CLANG_ARGS -notmatch '(^|\s)-DGRAMPARSE_H(\s|$)') {
+        $env:BINDGEN_EXTRA_CLANG_ARGS = "$($env:BINDGEN_EXTRA_CLANG_ARGS) -DGRAMPARSE_H"
+    }
+}
+
 Invoke-PgrxBuild `
     -ExtensionName 'anon' `
     -PgRoot $PgRoot `
