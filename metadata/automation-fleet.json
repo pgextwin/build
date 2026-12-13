@@ -469,7 +469,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "pglogical 2.4.8 (SQL 2.4.8) own-build registration for PG15 through PG19 pinned at upstream 2ndQuadrant/pglogical tag REL2_4_8 (commit 9a0e182745885ad0152ea387988c95a483396a81) with exact upstream PostgreSQL License COPYRIGHT (unarmed; replacing unofficial third-party semihkiroglu/pglogical-windows direct-get pending arming)."
+      "reason": "Central publication enabled"
     }
   ]
 }
