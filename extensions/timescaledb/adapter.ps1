@@ -5,8 +5,8 @@
     generated SQL/control files for one PostgreSQL major (16-18).
 
 .DESCRIPTION
-    Builds timescale/timescaledb pinned at tag 2.32.2
-    (commit 7cd6caa4ba4916c2d22cade9c55fbef3035ee770) using CMake + MSVC with
+    Builds timescale/timescaledb pinned at tag 2.32.3
+    (commit f2bbceb0e54830c7927f1f904e95bb5c15200538) using CMake + MSVC with
     -DAPACHE_ONLY=1 permanently enforced so that no Timescale License (TSL)
     source code or binaries (timescaledb-tsl-*.dll) are ever compiled or staged.
 #>
@@ -32,11 +32,11 @@ $ErrorActionPreference = "Stop"
 
 $script:PinnedName = "timescaledb"
 $script:PinnedUpstreamRepository = "timescale/timescaledb"
-$script:PinnedUpstreamRef = "2.32.2"
-$script:PinnedUpstreamVersion = "2.32.2"
-$script:PinnedUpstreamCommit = "7cd6caa4ba4916c2d22cade9c55fbef3035ee770"
-$script:PinnedSqlVersion = "2.32.2"
-$script:ExpectedSqlFileCount = 79
+$script:PinnedUpstreamRef = "2.32.3"
+$script:PinnedUpstreamVersion = "2.32.3"
+$script:PinnedUpstreamCommit = "f2bbceb0e54830c7927f1f904e95bb5c15200538"
+$script:PinnedSqlVersion = "2.32.3"
+$script:ExpectedSqlFileCount = 80
 
 if ($PostgreSqlMajor -notin @(16, 17, 18)) {
     throw "Unsupported PostgreSQL major for central timescaledb build: $PostgreSqlMajor (expected 16-18)."
@@ -53,7 +53,7 @@ if ($declaration.name -cne $script:PinnedName -or
     $declaration.upstream.version -cne $script:PinnedUpstreamVersion -or
     $declaration.upstream.commit -cne $script:PinnedUpstreamCommit -or
     [string]$declaration.packaging.sqlVersion -cne $script:PinnedSqlVersion) {
-    throw "extension.json identity does not match the pinned timescaledb 2.32.2 Apache-only build ($script:PinnedUpstreamCommit)."
+    throw "extension.json identity does not match the pinned timescaledb $($script:PinnedUpstreamVersion) Apache-only build ($script:PinnedUpstreamCommit)."
 }
 
 $actualUpstreamCommit = (& git.exe -C $UpstreamDir rev-parse HEAD).Trim()
