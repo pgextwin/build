@@ -460,7 +460,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "anon (postgresql_anonymizer) 3.4.0 (SQL 3.4.0) own-build registration for PG15 through PG19 pinned at GitLab tag 3.4.0 (commit af44448668924dbe4c9b952ef7cc4ccf8b7091b3, cargo-pgrx 0.19.5) with exact upstream PostgreSQL License LICENSE.md (unarmed; central publication pending arming)."
+      "reason": "Central publication enabled"
     }
   ]
 }
