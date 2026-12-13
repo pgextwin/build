@@ -89,7 +89,7 @@ try {
         Remove-Item -LiteralPath $gitMeta -Recurse -Force
     }
 
-    & git.exe -C $srcCopy apply --whitespace=nowarn $patchPath
+    & git.exe -C $srcCopy apply --ignore-space-change --ignore-whitespace --whitespace=nowarn $patchPath
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to apply Windows compatibility patch '$patchPath' to upstream pglogical checkout."
     }
