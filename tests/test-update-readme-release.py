@@ -44,25 +44,64 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
     def test_all_52_fleet_extensions_exist_and_match_in_live_readmes(self):
         known = updater.load_known_extensions(FLEET)
         self.assertEqual(len(known), 52)
-        unpublished = frozenset({"anon", "pglogical"})
         en_text = README_EN.read_text(encoding="utf-8")
         ja_text = README_JA.read_text(encoding="utf-8")
         for ext in sorted(known):
             with self.subTest(extension=ext):
-                is_unpublished = ext in unpublished
                 en_cell, en_disp, en_url = updater.extract_release_cell(
-                    en_text, ext, path_label="README.md", allow_unpublished=is_unpublished
+                    en_text, ext, path_label="README.md", allow_unpublished=True
                 )
                 ja_cell, ja_disp, ja_url = updater.extract_release_cell(
-                    ja_text, ext, path_label="README_ja.md", allow_unpublished=is_unpublished
+                    ja_text, ext, path_label="README_ja.md", allow_unpublished=True
                 )
                 self.assertEqual(en_cell, ja_cell)
                 self.assertEqual(en_disp, en_url)
                 self.assertEqual(ja_disp, ja_url)
-                if is_unpublished:
-                    self.assertEqual(en_cell, updater.UNPUBLISHED_CELL)
+                if en_cell == updater.UNPUBLISHED_CELL:
+                    self.assertEqual(en_disp, "")
+                    self.assertEqual(ja_disp, "")
                 else:
                     self.assertIsNotNone(updater.parse_release_tag(f"{ext}/{en_disp}", known))
+                    self.assertEqual(en_cell, updater.format_release_cell(ext, en_disp))
+
+    def test_transitions_unpublished_cell_to_published_release(self):
+        with TemporaryDirectory() as tmpdir:
+            en, ja = copy_readmes(Path(tmpdir))
+            for path in (en, ja):
+                text = path.read_text(encoding="utf-8")
+                old_cell, _, _ = updater.extract_release_cell(
+                    text, "anon", path_label=path.name, allow_unpublished=True
+                )
+                if old_cell != updater.UNPUBLISHED_CELL:
+                    path.write_text(
+                        text.replace(old_cell, updater.UNPUBLISHED_CELL, 1),
+                        encoding="utf-8",
+                        newline="\n",
+                    )
+
+            with self.assertRaises(updater.ReadmeUpdateError):
+                updater.extract_release_cell(en.read_text(encoding="utf-8"), "anon")
+
+            result = updater.update_readme_files(
+                "anon/v3.4.0-windows.1", readme_en=en, readme_ja=ja, fleet_path=FLEET
+            )
+            self.assertEqual(result["status"], "updated")
+            self.assertTrue(result["changed"])
+            self.assertEqual(result["changed_files"], ["README.md", "README_ja.md"])
+            self.assertEqual(
+                result["previous"],
+                {"en": updater.UNPUBLISHED_CELL, "ja": updater.UNPUBLISHED_CELL},
+            )
+            expected_cell = updater.format_release_cell("anon", "v3.4.0-windows.1")
+            self.assertEqual(result["cell"], expected_cell)
+            self.assertEqual(
+                updater.extract_release_cell(en.read_text(encoding="utf-8"), "anon")[0],
+                expected_cell,
+            )
+            self.assertEqual(
+                updater.extract_release_cell(ja.read_text(encoding="utf-8"), "anon")[0],
+                expected_cell,
+            )
 
     def test_updates_only_target_cell_in_both_readmes(self):
         cases = [
