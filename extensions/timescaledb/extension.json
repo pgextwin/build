@@ -60,10 +60,10 @@
           "install",
           "zip"
         ],
-        "expectedCount": 79,
+        "expectedCount": 80,
         "requiredMatches": [
           "timescaledb--{version}.sql",
-          "timescaledb--2.32.1--{version}.sql",
+          "timescaledb--2.32.2--{version}.sql",
           "timescaledb--2.9.0--{version}.sql"
         ]
       },
@@ -100,7 +100,7 @@
         ]
       }
     ],
-    "sqlVersion": "2.32.2",
+    "sqlVersion": "2.32.3",
     "packageInfoFinalNewline": true,
     "packageInfo": [
       "timescaledb (Apache-2.0 edition) Windows package",
@@ -110,7 +110,7 @@
       "Upstream ref:        {upstreamRef}",
       "Upstream commit:     {upstreamCommit}",
       "timescaledb version: {version}",
-      "SQL default_version: 2.32.2",
+      "SQL default_version: 2.32.3",
       "PostgreSQL major:    {pgMajor}",
       "PostgreSQL tested:   {pgTested}",
       "Architecture:        Windows x64",
