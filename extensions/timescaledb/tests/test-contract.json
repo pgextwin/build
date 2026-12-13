@@ -37,7 +37,7 @@
   "functionalScenarios": [
     {
       "id": "apache-only-artifacts-and-license-guc",
-      "description": "Verifies both timescaledb.dll and timescaledb-2.32.2.dll are installed with zero *tsl* binaries in PgRoot/lib, preloads timescaledb via shared_preload_libraries, runs CREATE EXTENSION timescaledb verifying SQL version 2.32.2, and confirms timescaledb.license defaults to 'apache'.",
+      "description": "Verifies both timescaledb.dll and timescaledb-2.32.3.dll are installed with zero *tsl* binaries in PgRoot/lib, preloads timescaledb via shared_preload_libraries, runs CREATE EXTENSION timescaledb verifying SQL version 2.32.3, and confirms timescaledb.license defaults to 'apache'.",
       "evidence": [
         "sql-result"
       ]
