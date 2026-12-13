@@ -34,6 +34,7 @@ $root = Join-Path $temp ('powa-smoke-' + [Guid]::NewGuid().ToString('N'))
 $data = Join-Path $root 'data'
 $log = Join-Path $root 'server.log'
 $setupSqlFile = Join-Path $root 'setup.sql'
+$snapshotSqlFile = Join-Path $root 'snapshot.sql'
 $verifySqlFile = Join-Path $root 'verify.sql'
 $cleanupSqlFile = Join-Path $root 'cleanup.sql'
 $started = $false
@@ -100,10 +101,57 @@ SELECT pg_reload_conf();
         throw 'PoWA background worker did not connect within timeout'
     }
 
-    $verifyBody = @'
+    # Pause the background worker now that connection is verified so no new
+    # scheduled snapshots race with the explicit snapshot or cleanup.
+    & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d powa -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET powa.frequency = -1;" -c "SELECT pg_reload_conf();"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to pause PoWA background worker' }
+
+    $snapshotBody = @'
 \set ON_ERROR_STOP on
 SET statement_timeout = 30000;
 SELECT powa_take_snapshot();
+'@
+    $snapshotBody | Set-Content -Path $snapshotSqlFile -Encoding utf8
+
+    # An initial background snapshot may already be in flight when the worker connects,
+    # holding the powa_snapshot_metas row lock. Retry boundedly on that specific lock race.
+    $snapshotTaken = $false
+    $maxSnapshotAttempts = 10
+    for ($attempt = 1; $attempt -le $maxSnapshotAttempts; $attempt++) {
+        $prevErrorAction = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            $snapshotOutput = @(& (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d powa -v ON_ERROR_STOP=1 -f $snapshotSqlFile 2>&1)
+            $snapshotExitCode = $LASTEXITCODE
+        }
+        finally {
+            $ErrorActionPreference = $prevErrorAction
+        }
+
+        if ($snapshotExitCode -eq 0) {
+            $snapshotOutput | ForEach-Object { Write-Host $_ }
+            $snapshotTaken = $true
+            break
+        }
+
+        $snapshotText = ($snapshotOutput | Out-String)
+        if ($snapshotText -match 'Could not lock the powa_snapshot_metas record' -and $attempt -lt $maxSnapshotAttempts) {
+            $delaySeconds = [Math]::Min($attempt, 3)
+            Write-Host "PoWA concurrent snapshot lock detected (attempt $attempt/$maxSnapshotAttempts); retrying in ${delaySeconds}s..."
+            Start-Sleep -Seconds $delaySeconds
+            continue
+        }
+
+        $snapshotOutput | ForEach-Object { Write-Host $_ }
+        throw "powa_take_snapshot() failed (exit code $snapshotExitCode)"
+    }
+    if (-not $snapshotTaken) {
+        throw "powa_take_snapshot() did not succeed after $maxSnapshotAttempts attempts"
+    }
+
+    $verifyBody = @'
+\set ON_ERROR_STOP on
+SET statement_timeout = 30000;
 DO $$
 DECLARE
     fn_count integer;
