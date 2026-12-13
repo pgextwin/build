@@ -113,12 +113,27 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Central signing intent rejected." }
 
       - name: Check out the declared upstream commit
+        if: steps.target.outputs.upstream_host == 'github.com'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.target.outputs.upstream_repository }}
           ref: ${{ steps.target.outputs.upstream_commit }}
           path: upstream
           persist-credentials: false
+
+      - name: Check out the declared non-GitHub upstream commit
+        if: steps.target.outputs.upstream_host != 'github.com'
+        env:
+          UPSTREAM_HOST: ${{ steps.target.outputs.upstream_host }}
+          UPSTREAM_REPOSITORY: ${{ steps.target.outputs.upstream_repository }}
+          UPSTREAM_COMMIT: ${{ steps.target.outputs.upstream_commit }}
+        run: |
+          python signer/scripts/upstream_source.py checkout `
+            --host $env:UPSTREAM_HOST `
+            --repository $env:UPSTREAM_REPOSITORY `
+            --commit $env:UPSTREAM_COMMIT `
+            --dest upstream
+          if ($LASTEXITCODE -ne 0) { throw "Upstream checkout failed." }
 
       - name: Select and install the admitted PostgreSQL series
         id: postgres

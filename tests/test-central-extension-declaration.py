@@ -69,7 +69,7 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(central.validate_declaration(decl, "pgaudit"), [])
         self.assertEqual(sorted(decl["upstream"]["perPostgresql"]), ["15", "16", "17", "18", "19"])
         self.assertEqual(sorted(decl["packaging"]["perPostgresql"]), ["15", "16", "17", "18", "19"])
-        self.assertEqual(decl["watch"]["strategy"], "github-releases-per-postgresql")
+        self.assertEqual(decl["watch"]["strategy"], "releases-per-postgresql")
 
     def test_adapter_designation(self):
         decl = convert("pg_bigm", adapter=True)
@@ -252,11 +252,11 @@ class DeclarationSchemaTests(unittest.TestCase):
     def test_watch_strategy_exclusivity(self):
         decl = copy.deepcopy(self.base)
         decl["watch"]["perPostgresql"] = {"17": {"tagPattern": "^v17"}}
-        self.assert_rejected(decl, "github-releases watch must not carry perPostgresql")
+        self.assert_rejected(decl, "releases watch must not carry perPostgresql")
         decl = convert("pgaudit")
-        decl["watch"]["strategy"] = "github-releases"
+        decl["watch"]["strategy"] = "releases"
         errors = central.validate_declaration(decl, "pgaudit")
-        self.assertTrue(errors, "github-releases watch requires stableTagPattern only")
+        self.assertTrue(errors, "releases watch requires stableTagPattern only")
 
 
 def write_file(root, rel, content):

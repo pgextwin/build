@@ -48,8 +48,7 @@
     "upstreamPath": "LICENSE"
   },
   "watch": {
-    "source": "github",
-    "strategy": "github-releases-per-postgresql",
+    "strategy": "releases-per-postgresql",
     "prereleases": false,
     "perPostgresql": {
       "14": {

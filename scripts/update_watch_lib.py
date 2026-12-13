@@ -4,17 +4,15 @@ import hashlib
 import html
 import json
 import re
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
-from urllib.parse import quote
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError, URLError
+
+import upstream_source
 
 PRE_RELEASE_WORDS = re.compile(r"(?:^|[._-])(alpha|beta|rc|preview|pre)(?:[0-9._-]|$)", re.I)
 VERSION_BITS = re.compile(r"\d+")
-WATCH_SECTION_FIELDS = {"source", "strategy", "prereleases", "stableTagPattern", "perPostgresql"}
+WATCH_SECTION_FIELDS = {"strategy", "prereleases", "stableTagPattern", "perPostgresql"}
 
 
 class WatchError(RuntimeError):
@@ -38,22 +36,10 @@ def natural_key(value: str) -> tuple[int, ...]:
 
 
 def github_get_json(url: str, token: str | None = None, timeout: int = 30) -> Any:
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "pgextwin-update-watch/1",
-    }
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
     try:
-        with urlopen(Request(url, headers=headers), timeout=timeout) as response:
-            raw = response.read().decode("utf-8")
-    except (HTTPError, URLError, TimeoutError, OSError) as exc:
-        raise WatchError(f"upstream query failed: {exc}") from exc
-    try:
-        return json.loads(raw)
-    except json.JSONDecodeError as exc:
-        raise WatchError(f"upstream returned malformed JSON: {exc}") from exc
+        return upstream_source.fetch_json(url, token=token, timeout=timeout)
+    except upstream_source.UpstreamSourceError as exc:
+        raise WatchError(str(exc)) from exc.__cause__ or exc
 
 
 def resolve_watch(extension: dict[str, Any], legacy_watch: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -84,13 +70,18 @@ def load_watch(extension: dict[str, Any], path: str | Path) -> dict[str, Any]:
 
 
 def validate_watch_semantics(extension: dict[str, Any], watch: dict[str, Any]) -> None:
-    if extension.get("upstream", {}).get("repository") != watch.get("repository"):
+    upstream = extension.get("upstream", {})
+    if upstream.get("repository") != watch.get("repository"):
         raise WatchError("update-watch repository must match config/extension.json upstream.repository")
-    if watch.get("source") != "github" or watch.get("prereleases") is not False:
-        raise WatchError("only GitHub stable-only update watches are supported in schemaVersion 1")
+    try:
+        upstream_source.upstream_host(upstream)
+    except upstream_source.UpstreamSourceError as exc:
+        raise WatchError(str(exc)) from exc
+    if "source" in watch or watch.get("prereleases") is not False:
+        raise WatchError("only stable-only update watches without watch.source are supported in schemaVersion 1")
     strategy = watch.get("strategy")
-    if strategy == "github-releases-per-postgresql":
-        current = extension.get("upstream", {}).get("perPostgresql")
+    if strategy == "releases-per-postgresql":
+        current = upstream.get("perPostgresql")
         if not isinstance(current, dict) or not current:
             raise WatchError("per-PostgreSQL watch requires upstream.perPostgresql in extension config")
         rules = watch.get("perPostgresql")
@@ -99,8 +90,7 @@ def validate_watch_semantics(extension: dict[str, Any], watch: dict[str, Any]) -
         for major in current:
             if str(major) not in rules:
                 raise WatchError(f"missing update-watch rule for PostgreSQL {major}")
-    elif strategy in {"github-releases", "github-tags"}:
-        upstream = extension.get("upstream", {})
+    elif strategy in {"releases", "tags"}:
         if not upstream.get("ref") or not upstream.get("version"):
             raise WatchError("single-version watch requires upstream.ref and upstream.version")
         if not watch.get("stableTagPattern"):
@@ -109,29 +99,37 @@ def validate_watch_semantics(extension: dict[str, Any], watch: dict[str, Any]) -
         raise WatchError(f"unsupported strategy: {strategy}")
 
 
-def _candidate_from_release(release: dict[str, Any], pattern: re.Pattern[str]) -> dict[str, Any] | None:
-    if release.get("draft") or release.get("prerelease"):
+def _candidate_from_release(
+    host: str, repository: str, release: dict[str, Any], pattern: re.Pattern[str]
+) -> dict[str, Any] | None:
+    parsed = upstream_source.parse_release_item(host, repository, release)
+    if parsed is None:
         return None
-    tag = release.get("tag_name")
-    if not isinstance(tag, str) or PRE_RELEASE_WORDS.search(tag) or not pattern.fullmatch(tag):
+    tag = parsed["tag"]
+    if PRE_RELEASE_WORDS.search(tag) or not pattern.fullmatch(tag):
         return None
     return {
         "ref": tag,
         "version": _version_from_match(pattern.fullmatch(tag), tag),
-        "url": str(release.get("html_url") or ""),
-        "publishedAt": release.get("published_at"),
+        "url": parsed["url"],
+        "publishedAt": parsed["publishedAt"],
         "source": "release",
     }
 
 
-def _candidate_from_tag(item: dict[str, Any], pattern: re.Pattern[str], repository: str) -> dict[str, Any] | None:
-    tag = item.get("name")
-    if not isinstance(tag, str) or PRE_RELEASE_WORDS.search(tag) or not pattern.fullmatch(tag):
+def _candidate_from_tag(
+    host: str, repository: str, item: dict[str, Any], pattern: re.Pattern[str]
+) -> dict[str, Any] | None:
+    parsed = upstream_source.parse_tag_item(host, repository, item)
+    if parsed is None:
+        return None
+    tag = parsed["tag"]
+    if PRE_RELEASE_WORDS.search(tag) or not pattern.fullmatch(tag):
         return None
     return {
         "ref": tag,
         "version": _version_from_match(pattern.fullmatch(tag), tag),
-        "url": f"https://github.com/{repository}/tree/{quote(tag, safe='')}",
+        "url": parsed["url"],
         "publishedAt": None,
         "source": "tag",
     }
@@ -159,10 +157,10 @@ def detect_extension_update(
     watcher_sha: str,
 ) -> dict[str, Any]:
     validate_watch_semantics(extension, watch)
+    host = upstream_source.upstream_host(extension.get("upstream"))
     repository = watch["repository"]
     strategy = watch["strategy"]
-    endpoint = "releases?per_page=100" if strategy != "github-tags" else "tags?per_page=100"
-    payload = fetch_json(f"https://api.github.com/repos/{repository}/{endpoint}")
+    payload = fetch_json(upstream_source.list_url(host, repository, strategy))
     if not isinstance(payload, list):
         raise WatchError("upstream response must be a JSON array")
 
@@ -181,12 +179,15 @@ def detect_extension_update(
         "watcher": {"repository": watcher_repository, "sha": watcher_sha},
     }
 
-    if strategy == "github-releases-per-postgresql":
+    if strategy == "releases-per-postgresql":
         currents = extension["upstream"]["perPostgresql"]
         result["current"] = {str(k): v for k, v in currents.items()}
         for major, rule in watch["perPostgresql"].items():
             pattern = re.compile(rule["tagPattern"])
-            candidates = [_candidate_from_release(x, pattern) for x in payload if isinstance(x, dict)]
+            candidates = [
+                _candidate_from_release(host, repository, x, pattern)
+                for x in payload if isinstance(x, dict)
+            ]
             best = _best(x for x in candidates if x)
             if major not in currents:
                 if best and rule.get("informational", False):
@@ -208,10 +209,16 @@ def detect_extension_update(
         return result
 
     pattern = re.compile(watch["stableTagPattern"])
-    if strategy == "github-releases":
-        candidates = [_candidate_from_release(x, pattern) for x in payload if isinstance(x, dict)]
+    if strategy == "releases":
+        candidates = [
+            _candidate_from_release(host, repository, x, pattern)
+            for x in payload if isinstance(x, dict)
+        ]
     else:
-        candidates = [_candidate_from_tag(x, pattern, repository) for x in payload if isinstance(x, dict)]
+        candidates = [
+            _candidate_from_tag(host, repository, x, pattern)
+            for x in payload if isinstance(x, dict)
+        ]
     best = _best(x for x in candidates if x)
     current = extension["upstream"]
     result["current"] = {"ref": current["ref"], "version": current["version"]}

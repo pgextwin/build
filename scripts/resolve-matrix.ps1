@@ -31,6 +31,15 @@ if (-not $extension.upstream.PSObject.Properties.Name.Contains("repository") -or
     throw "Extension config upstream section is missing 'repository'."
 }
 
+$upstreamHost = "github.com"
+if ($extension.upstream.PSObject.Properties.Name.Contains("host") -and
+    -not [string]::IsNullOrWhiteSpace([string]$extension.upstream.host)) {
+    $upstreamHost = [string]$extension.upstream.host
+}
+if ($upstreamHost -cnotin @("github.com", "gitlab.com")) {
+    throw "Unsupported upstream host '$upstreamHost'. Supported hosts: github.com, gitlab.com."
+}
+
 $hasUniformRef = $extension.upstream.PSObject.Properties.Name.Contains("ref")
 $hasUniformVersion = $extension.upstream.PSObject.Properties.Name.Contains("version")
 $hasPerPostgresql = $extension.upstream.PSObject.Properties.Name.Contains("perPostgresql")
@@ -387,6 +396,7 @@ if ($upstreamMode -eq "uniform") {
 $outputs = [ordered]@{
     matrix                  = $matrix
     extension_name          = [string]$extension.name
+    upstream_host           = $upstreamHost
     upstream_repository     = [string]$extension.upstream.repository
     upstream_mode           = $upstreamMode
     upstream_ref            = $uniformRef

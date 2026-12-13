@@ -17,6 +17,7 @@ from urllib.parse import quote
 import candidate_branch
 import github_contents
 import local_auth_central
+import upstream_source
 from update_watch_lib import (
     WatchError, detect_extension_update, github_get_json, load_watch, natural_key,
     resolve_watch, utc_now, validate_watch_semantics,
@@ -87,29 +88,11 @@ def api(url):
     return github_get_json(url, os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
 
 
-def peel_tag(repository, tag, fetch=api):
-    if not re.fullmatch(r"[A-Za-z0-9._/-]{1,128}", tag) or tag.startswith("-") or ".." in tag:
-        raise WatchError("invalid upstream tag")
-    prefix = "https://api.github.com/repos/" + repository
-    ref_object = fetch(prefix + "/git/ref/tags/" + quote(tag, safe="/"))
-    if not isinstance(ref_object, dict):
-        raise WatchError("Git tag reference must be an object")
-    target = ref_object.get("object")
-    for i in range(5):
-        if not isinstance(target, dict) or target.get("type") not in {"commit", "tag"}:
-            raise WatchError("unsupported or missing Git tag object")
-        sha = target.get("sha")
-        if not isinstance(sha, str) or not HEX_SHA.fullmatch(sha):
-            raise WatchError("invalid object SHA")
-        if target["type"] == "commit":
-            return sha.lower()
-        tag_object = fetch(prefix + "/git/tags/" + sha)
-        if not isinstance(tag_object, dict):
-            raise WatchError("annotated tag response must be an object")
-        if i == 0 and tag_object.get("tag") != tag:
-            raise WatchError("annotated tag name does not match")
-        target = tag_object.get("object")
-    raise WatchError("annotated tag nesting too deep")
+def peel_tag(repository, tag, fetch=api, *, host=None):
+    try:
+        return upstream_source.peel_tag(host, repository, tag, fetch)
+    except upstream_source.UpstreamSourceError as exc:
+        raise WatchError(str(exc)) from exc
 
 
 def plan(extension, watch, policy, fetch=api, lifecycle=None, *, branch_style="legacy"):
@@ -121,6 +104,9 @@ def plan(extension, watch, policy, fetch=api, lifecycle=None, *, branch_style="l
               "status": "disabled" if not policy["enabled"] else "no-op", "updates": []}
     if not policy["enabled"]:
         return result
+    host = upstream_source.upstream_host(extension.get("upstream"))
+    if host != upstream_source.DEFAULT_HOST:
+        result["host"] = host
     observation = detect_extension_update(extension, watch, fetch, result["detectedAt"], "pgextwin/build", "step19")
     # A legacy manifest without full SHA pins may never get an upstream
     # version bump. Generate a candidate that pins the *current* stable tag
@@ -143,7 +129,7 @@ def plan(extension, watch, policy, fetch=api, lifecycle=None, *, branch_style="l
             if "perPostgresql" in extension["upstream"]:
                 raise WatchError("initial candidate requires uniform pinned upstream")
             value = extension["upstream"]
-            if peel_tag(watch["repository"], value["ref"], fetch) != value["commit"]:
+            if peel_tag(watch["repository"], value["ref"], fetch, host=host) != value["commit"]:
                 raise WatchError("initial upstream pin/tag mismatch")
             initial = True
             missing = [(None, value)]
@@ -156,7 +142,7 @@ def plan(extension, watch, policy, fetch=api, lifecycle=None, *, branch_style="l
             "postgresqlMajor": m,
             "current": {"ref": value["ref"], "version": value["version"]},
             "candidate": {"ref": value["ref"], "version": value["version"],
-                          "url": "https://github.com/" + watch["repository"] + "/tree/" + value["ref"]}
+                          "url": upstream_source.tag_web_url(host, watch["repository"], value["ref"])}
         } for m,value in missing]
         baseline = True
     elif observation["status"] == "update-available" and observation["updates"]:
@@ -191,7 +177,7 @@ def plan(extension, watch, policy, fetch=api, lifecycle=None, *, branch_style="l
             "major": one.get("postgresqlMajor"),
             "oldRef": old["ref"], "oldVersion": str(old["version"]),
             "ref": c["ref"], "version": str(c["version"]),
-            "commit": peel_tag(watch["repository"], c["ref"], fetch),
+            "commit": peel_tag(watch["repository"], c["ref"], fetch, host=host),
             "notes": c.get("url", ""),
             "pinOnly": baseline and not initial,
             "initialOnly": initial,
@@ -348,12 +334,10 @@ def _sync_upstream_sql_version(modified, record, fetch):
                 file=sys.stderr,
             )
             return
-        url = f"https://api.github.com/repos/{repo}/contents/{quote(control_path, safe='/')}?ref={commit.lower()}"
+        host = upstream_source.upstream_host(upstream)
         try:
-            obj = fetch(url)
-            raw = github_contents.decode_file(obj, control_path)
-            control_text = raw.decode("utf-8")
-        except (WatchError, ValueError, TypeError, OSError, UnicodeDecodeError) as exc:
+            control_text = upstream_source.fetch_file_text(host, repo, control_path, commit, fetch)
+        except (WatchError, upstream_source.UpstreamSourceError, ValueError, TypeError, OSError, UnicodeDecodeError) as exc:
             print(
                 f"sqlVersion sync skipped for {label}: could not read upstream control "
                 f"{control_path!r} ({exc})",
@@ -437,13 +421,14 @@ def _sync_upstream_expected_counts(modified, record, fetch):
     architecture = (modified.get("windows") or {}).get("architecture", "x64")
     tree_cache = {}
 
+    host = upstream_source.upstream_host(upstream)
+
     def fetch_tree(sha):
         if sha not in tree_cache:
-            obj = fetch(f"https://api.github.com/repos/{repo}/git/trees/{sha}")
-            if (not isinstance(obj, dict) or obj.get("truncated") is not False
-                    or not isinstance(obj.get("tree"), list)):
-                raise WatchError("upstream Git tree is missing, malformed or truncated")
-            tree_cache[sha] = obj["tree"]
+            try:
+                tree_cache[sha] = upstream_source.fetch_tree(host, repo, sha, fetch)
+            except upstream_source.UpstreamSourceError as exc:
+                raise WatchError(str(exc)) from exc
         return tree_cache[sha]
 
     def count_row(target, row, major=None):
@@ -562,7 +547,7 @@ def apply(extension, record, pin_remaining=False, fetch=api):
         for major, target in modified["upstream"]["perPostgresql"].items():
             if not isinstance(target, dict) or not target.get("ref"):
                 raise WatchError("missing series ref")
-            pinned = peel_tag(record["repository"], target["ref"], fetch)
+            pinned = peel_tag(record["repository"], target["ref"], fetch, host=record.get("host"))
             existing = target.get("commit")
             if existing and existing.lower() != pinned:
                 raise WatchError("existing PostgreSQL series tag moved")
@@ -1298,7 +1283,7 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
         proposal_file = FIRST_FILE
         proposal = initial_intent(config, record)
     for update in record["updates"]:
-        if peel_tag(record["repository"], update["ref"], fetch) != update["commit"]:
+        if peel_tag(record["repository"], update["ref"], fetch, host=record.get("host")) != update["commit"]:
             raise WatchError("upstream tag moved after plan")
 
     # Rebuild from the initial deterministic ID immediately before writes, then

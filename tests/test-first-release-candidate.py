@@ -21,7 +21,7 @@ SHA="a"*40
 REF="v1.3.4"
 EXT={"name":"pgtap","upstream":{"repository":"theory/pgtap","ref":REF,"version":"1.3.4","commit":SHA},
      "postgresql":{"majors":[14,15,16,17,18]}}
-WATCH={"schemaVersion":1,"source":"github","repository":"theory/pgtap","strategy":"github-releases",
+WATCH={"schemaVersion":1,"repository":"theory/pgtap","strategy":"releases",
        "prereleases":False,"stableTagPattern":r"^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$"}
 POLICY={"schemaVersion":1,"enabled":True,"releasePolicy":"manual-only","workflow":"windows.yml"}
 

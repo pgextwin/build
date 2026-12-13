@@ -20,7 +20,7 @@ assert all(items[r]["mode"]=="BUILD" and items[r]["candidateEnabled"] and items[
 assert all(items[r]["mode"]=="BUILD" and items[r]["candidateEnabled"] is True and items[r]["releasePolicy"]=="manual-only" for r in staged|third), "enable centrally bounded candidate-only BUILD lanes; local opt-in remains separate"
 local={"schemaVersion":1,"enabled":True,"releasePolicy":"manual-only","workflow":"windows.yml"}
 ext={"name":"plpgsql_check","upstream":{"repository":"okbob/plpgsql_check"}}
-watch={"repository":"okbob/plpgsql_check","strategy":"github-releases"}
+watch={"repository":"okbob/plpgsql_check","strategy":"releases"}
 assert c.decide(policy,"pgextwin/plpgsql_check",ext,watch,"candidate",local)==(True,"BUILD")
 assert c.decide(policy,"pgextwin/plpgsql_check",ext,watch,"watch")== (True,"BUILD")
 def fails(fn):
@@ -29,7 +29,7 @@ def fails(fn):
     raise AssertionError("expected fail closed")
 fails(lambda:c.decide(policy,"pgextwin/unknown",ext,watch,"watch"))
 fails(lambda:c.decide(policy,"pgextwin/plpgsql_check",ext,watch,"candidate",None))
-fails(lambda:c.decide(policy,"pgextwin/plpgsql_check",ext,{"repository":watch["repository"],"strategy":"github-tags"},"watch"))
+fails(lambda:c.decide(policy,"pgextwin/plpgsql_check",ext,{"repository":watch["repository"],"strategy":"tags"},"watch"))
 for mode in ("WATCH","OFF"):
     obj=json.loads(json.dumps(policy))
     e=next(x for x in obj["entries"] if x["repository"]=="pgextwin/plpgsql_check")

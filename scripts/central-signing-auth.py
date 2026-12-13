@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
+import upstream_source
 
 REPOSITORY = "pgextwin/build"
 REPO_URI = f"https://github.com/{REPOSITORY}"
@@ -256,12 +256,11 @@ def extension_dir(root, name):
     return path
 
 
-def upstream_digest(repository, commit):
-    require(matches(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)
-            and all(part not in {".", ".."} for part in repository.split("/"))
-            and matches(SHA, commit), BAD_TARGET)
-    with urlopen(f"https://codeload.github.com/{repository}/tar.gz/{commit}", timeout=60) as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+def upstream_digest(repository, commit, host=None):
+    try:
+        return upstream_source.archive_sha256(host, repository, commit, timeout=60)
+    except upstream_source.UpstreamSourceError as exc:
+        raise AuthError(BAD_TARGET, str(exc)) from exc
 
 
 def matrix_rows(root, manifest):
@@ -299,12 +298,13 @@ def emit_intents(root, directory, env):
         ext = extension_dir(root, name)
         source = extension_source(root, name)
         declaration = read_json(ext / "extension.json", BAD_TARGET)
+        host = upstream_source.upstream_host(declaration["upstream"])
         upstream = declaration["upstream"]["repository"]
         for row in matrix_rows(root, ext / "extension.json"):
             major = row["major"]
-            key = upstream, row["upstreamCommit"]
+            key = host, upstream, row["upstreamCommit"]
             if key not in digests:
-                digests[key] = upstream_digest(*key)
+                digests[key] = upstream_digest(upstream, row["upstreamCommit"], host=host)
             intent = validate_intent({
                 **FIXED_FIELDS, **run, "reusable_pin_sha": pin, "extension_name": name,
                 "extension_source_sha": source, "upstream_tarball_sha256": digests[key],
@@ -337,10 +337,11 @@ def verify_build_source(root, intent, major):
     require(object_or_empty(declaration).get("name") == intent["extension_name"], BAD_TARGET)
     package = importlib.import_module("central-package")
     commit = package.declared_upstream_commit(declaration, major)
+    host = upstream_source.upstream_host(declaration["upstream"])
     repo = declaration["upstream"]["repository"]
-    require(upstream_digest(repo, commit) == intent["upstream_tarball_sha256"], BAD_SHA,
+    require(upstream_digest(repo, commit, host=host) == intent["upstream_tarball_sha256"], BAD_SHA,
             "Pinned upstream archive SHA-256 differs from the intent")
-    return {"upstream_repository": repo, "upstream_commit": commit}
+    return {"upstream_host": host, "upstream_repository": repo, "upstream_commit": commit}
 
 
 def verify_finalizer(args, intent, env):
