@@ -62,6 +62,7 @@ SOURCES = {
     "pgq": ("v3.5.2", "3.5.2", "v3.5.2-windows.1"),
     "sslutils": ("v1.4.2", "1.4.2", "v1.4.2-windows.1"),
     "timescaledb": ("2.32.2", "2.32.2", "v2.32.2-windows.1"),
+    "anon": ("3.4.0", "3.4.0", "v3.4.0-windows.1"),
 }
 PER_MAJOR = {
     "pgaudit": {
@@ -92,7 +93,7 @@ def manifest(name):
 
 class IdentityTests(unittest.TestCase):
     def test_every_fleet_member_has_an_exact_tag_and_fifteen_assets(self):
-        self.assertEqual(len(lib.UPSTREAMS),50)
+        self.assertEqual(len(lib.UPSTREAMS),51)
         self.assertEqual(set(lib.UPSTREAMS),set(SOURCES)|set(PER_MAJOR))
         for name in lib.UPSTREAMS:
             with self.subTest(extension=name):

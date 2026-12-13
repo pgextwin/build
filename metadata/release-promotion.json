@@ -50,7 +50,8 @@
     "pgextwin/pgbouncer_fdw",
     "pgextwin/pgq",
     "pgextwin/sslutils",
-    "pgextwin/timescaledb"
+    "pgextwin/timescaledb",
+    "pgextwin/anon"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

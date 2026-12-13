@@ -50,6 +50,7 @@
     "pgfaceting",
     "pgbouncer_fdw",
     "pgq",
-    "sslutils"
+    "sslutils",
+    "anon"
   ]
 }

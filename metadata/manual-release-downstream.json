@@ -6,6 +6,7 @@
   "automaticFormalRelease": true,
   "automaticCatalogMerge": true,
   "allowedExtensions": [
+    "anon",
     "credcheck",
     "duckdb_fdw",
     "h3",
