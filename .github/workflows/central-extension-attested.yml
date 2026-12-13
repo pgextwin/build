@@ -167,75 +167,25 @@ jobs:
           UPSTREAM_COMMIT: ${{ steps.target.outputs.upstream_commit }}
           MATRIX_ROW: ${{ steps.postgres.outputs.matrix }}
         run: |
-          . ./signer/scripts/windows-package.ps1
-          $row = ConvertFrom-Json -InputObject $env:MATRIX_ROW
-          if ($row.upstreamCommit -cne $env:UPSTREAM_COMMIT) { throw "Upstream pin changed." }
-          $source = Join-Path $PWD "source"
-          $extensionPath = "extensions/$env:M1_EXTENSION"
-          $extension = Join-Path $source $extensionPath
-          $upstream = Join-Path $PWD "upstream"
-          $build = Join-Path $extension "build"
-          $declaration = Get-Content -LiteralPath (Join-Path $extension "extension.json") -Raw | ConvertFrom-Json -AsHashtable
-          $tokens = Get-PackageTokens $env:M1_EXTENSION $env:UPSTREAM_REPOSITORY $row $upstream
-          $work = [IO.Directory]::CreateTempSubdirectory('pgextwin-central-package-').FullName
-
-          # License paths in the declaration are extension-relative. Git
-          # reads use repository-relative paths, then the placement map
-          # consumes the verified bytes under the extension's license root.
-          foreach ($entry in $row.licenseFiles) { $entry.repositoryPath = "$extensionPath/$($entry.repositoryPath)" }
-          $licenses = Invoke-PackageLicenseVerification $row $source $upstream $work
-          foreach ($entry in $licenses.verified.licenses) {
-            $entry.repositoryPath = $entry.repositoryPath.Substring($extensionPath.Length + 1)
-          }
-
-          $runScript = @'
-          import importlib
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path("signer/scripts").resolve()))
-          package = importlib.import_module("central-package")
-          script, root, *args = sys.argv[1:]
-          result = package.run_adapter_script(script, args, extension_root=root, timeout=1800)
-          sys.stdout.write(result.stdout)
-          sys.stderr.write(result.stderr)
-          sys.exit(result.returncode)
-          '@
-          $scriptFile = Join-Path $work "run-script.py"
-          Set-Content -LiteralPath $scriptFile -Value $runScript -Encoding utf8NoBOM
-          if ($declaration["adapter"]) {
-            [void][IO.Directory]::CreateDirectory($build)
-            python $scriptFile (Join-Path $extension $declaration["adapter"]["path"]) $extension `
-              -PgRoot $env:PGROOT -UpstreamDir $upstream -BuildOutputDir $build -PostgreSqlMajor $row.major
-            if ($LASTEXITCODE -ne 0) { throw "Central Windows adapter failed." }
-          }
-
-          $map = Join-Path $work "package.json"
-          $declaration["packaging"]["schemaVersion"] = 1
-          $declaration["packaging"]["distribution"] = $declaration["build"]["distribution"]
-          $declaration["packaging"] | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath $map -Encoding utf8NoBOM
-          $licensesRoot = Join-Path $licenses.stage $extensionPath
-          $plan = Resolve-WindowsPackage $map $extension $upstream $build $licensesRoot $licenses.verified $tokens `
-            -LicenseSourceStage $licenses.sourceStage
-          Copy-PackageFiles $plan $env:PGROOT install
-          if (!$declaration["tests"]) { throw "Central attested packages require a declared smoke test." }
-          python $scriptFile (Join-Path $extension $declaration["tests"]["smokeTest"]) $extension `
-            -PgRoot $env:PGROOT -PgPort $env:PGPORT -PostgreSqlMajor $row.major
-          if ($LASTEXITCODE -ne 0) { throw "Central smoke test failed." }
-
-          $stage = Join-Path $work "stage"
-          $licenseList = Join-Path $work "licenses.json"
-          Write-WindowsPackageStage $plan $stage $licenseList
-          $embeddedIntent = Join-Path $stage "central-signed-main-intent.json"
-          if (Test-Path -LiteralPath $embeddedIntent) { throw "Package map used the reserved intent filename." }
-          Copy-Item -LiteralPath $env:M1_INTENT -Destination $embeddedIntent
-
-          $finalizer = Get-PackageFinalizerInputs $tokens $source $upstream "pgextwin/build" `
-            $env:M1_JOB_WORKFLOW_REPOSITORY $env:M1_JOB_WORKFLOW_SHA "release-attested" ".github/workflows/central-extension-attested.yml"
-          $asset = Get-WindowsPackageAssetName $tokens
-          & signer/scripts/finalize-package.ps1 @finalizer -StageDir $stage -AssetName $asset -VerifiedLicenseList $licenseList
-          python signer/scripts/validate-package-metadata.py --schema signer/schema/package-info.schema.json --zip "dist/$asset"
-          if ($LASTEXITCODE -ne 0) { throw "Invalid central package metadata." }
-          "version=$($tokens.version)" >> $env:GITHUB_OUTPUT
+          & "signer/scripts/invoke-central-build.ps1" `
+            -BuildInfraDir "signer" `
+            -SourceDir (Join-Path $PWD "source") `
+            -UpstreamDir (Join-Path $PWD "upstream") `
+            -ExtensionPath "extensions/$env:M1_EXTENSION" `
+            -ExtensionConfigPath "extensions/$env:M1_EXTENSION/extension.json" `
+            -ExtensionName $env:M1_EXTENSION `
+            -UpstreamRepository $env:UPSTREAM_REPOSITORY `
+            -MatrixJson $env:MATRIX_ROW `
+            -PackagingRepository "pgextwin/build" `
+            -BuildRepository $env:M1_JOB_WORKFLOW_REPOSITORY `
+            -BuildCommit $env:M1_JOB_WORKFLOW_SHA `
+            -BuildMode "release-attested" `
+            -ReusableWorkflow ".github/workflows/central-extension-attested.yml" `
+            -VerifyLicense $true `
+            -ExpectedUpstreamCommit $env:UPSTREAM_COMMIT `
+            -EmbedIntentPath $env:M1_INTENT `
+            -ValidateMetadata `
+            -VersionOutputFile $env:GITHUB_OUTPUT
 
       - name: Generate the Syft SPDX 2.3 SBOM
         env:
