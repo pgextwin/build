@@ -16,7 +16,7 @@ pgextwin の拡張機能名は、上流リポジトリ名ではなく PostgreSQL
 
 | 拡張機能 | README | 最新リリース | 概要 |
 | --- | --- | --- | --- |
-| `anon` | [README](extensions/anon/README_ja.md) | — | PostgreSQL 向けデータ匿名化・マスキング拡張機能（GitLab `dalibo/postgresql_anonymizer`、Rust/`pgrx` 製、`shared_preload_libraries = 'anon'` または `session_preload_libraries = 'anon'` が必要）。 |
+| `anon` | [README](extensions/anon/README_ja.md) | [`v3.4.0-windows.1`](https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1) | PostgreSQL 向けデータ匿名化・マスキング拡張機能（GitLab `dalibo/postgresql_anonymizer`、Rust/`pgrx` 製、`shared_preload_libraries = 'anon'` または `session_preload_libraries = 'anon'` が必要）。 |
 | `credcheck` | [README](extensions/credcheck/README_ja.md) | [`v6.0-windows.1`](https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1) | ユーザー名・パスワードポリシー、パスワード再利用履歴、認証失敗によるロックアウト、任意のログイン監査を強制する拡張機能です。shared_preload_libraries = 'credcheck' の設定が必要です。 |
 | `duckdb_fdw` | [README](extensions/duckdb_fdw/README_ja.md) | [`v2.0.2-windows.1`](https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1) | PostgreSQL から DuckDB データベースや分析用ファイルへ直接アクセスできる外部データラッパーです。事前ロード不要で、ピン留めされた DuckDB v2.0.1 Windows x64 ランタイムを同梱します。 |
 | `h3` | [README](extensions/h3/README_ja.md) | [`v4.2.3-windows.2`](https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.2) | （上流: `h3-pg`）Uber H3 の六角形階層空間インデックスを PostgreSQL で扱う拡張機能で、セル変換・近傍探索・階層操作関数を提供します。事前ロード不要で、h3 のみを収録しています（PostGIS 依存の h3_postgis は対象外）。 |

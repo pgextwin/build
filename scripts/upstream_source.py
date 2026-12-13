@@ -251,13 +251,13 @@ def peel_tag(
     raise UpstreamSourceError("annotated tag nesting too deep")
 
 
-def fetch_file_text(
+def fetch_file_bytes(
     host: str | None,
     repository: str,
     path: str,
     commit: str,
     fetch: Callable[[str], Any],
-) -> str:
+) -> bytes:
     h = normalize_host(host)
     r = validate_repository(repository)
     sha = validate_commit(commit)
@@ -268,12 +268,21 @@ def fetch_file_text(
         obj = fetch(url)
         if not isinstance(obj, dict) or obj.get("encoding") != "base64" or not isinstance(obj.get("content"), str):
             raise UpstreamSourceError(f"invalid GitLab file payload for {path!r}")
-        return base64.b64decode(obj["content"], validate=False).decode("utf-8")
+        return base64.b64decode(obj["content"], validate=False)
 
     url = f"https://api.github.com/repos/{r}/contents/{quote(path, safe='/')}?ref={sha}"
     obj = fetch(url)
-    raw = github_contents.decode_file(obj, path)
-    return raw.decode("utf-8")
+    return github_contents.decode_file(obj, path)
+
+
+def fetch_file_text(
+    host: str | None,
+    repository: str,
+    path: str,
+    commit: str,
+    fetch: Callable[[str], Any],
+) -> str:
+    return fetch_file_bytes(host, repository, path, commit, fetch).decode("utf-8")
 
 
 def fetch_tree(
