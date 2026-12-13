@@ -48,7 +48,7 @@ def stub_fetch(repository, strategy, *tags):
     prefix = f"https://api.github.com/repos/{repository}"
     listing = (
         {prefix + "/tags?per_page=100": [{"name": tag} for tag in tags]}
-        if strategy == "github-tags"
+        if strategy == "tags"
         else {prefix + "/releases?per_page=100": [
             {"tag_name": tag, "draft": False, "prerelease": False,
              "html_url": f"https://github.com/{repository}/releases/tag/{tag}"}
@@ -148,7 +148,7 @@ class WatchSectionTests(unittest.TestCase):
         entry = entries[repo]
         policy = fleet.publication_policy.load_candidate_policy(ROOT)
         self.assertEqual(fleet.decide(registry, repo, embedded, watch, "candidate", policy), (True, "BUILD"))
-        different_strategy = {**legacy, "strategy": "github-tags"}
+        different_strategy = {**legacy, "strategy": "tags"}
         with self.assertRaisesRegex(WatchError, "strategy or upstream identity"):
             fleet.decide(registry, repo, embedded, different_strategy, "watch")
 

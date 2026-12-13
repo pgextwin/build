@@ -680,7 +680,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
         self.config = {
             "name": self.extension, "postgresql": {"majors": [17, 18]},
             "upstream": {"repository": "sraoss/pg_ivm", "ref": "v1.17", "version": "1.17", "commit": "e" * 40},
-            "watch": {"source": "github", "strategy": "github-releases", "prereleases": False,
+            "watch": {"strategy": "releases", "prereleases": False,
                       "stableTagPattern": r"^v(?P<version>\d+\.\d+)$"},
         }
         self.registry = json.loads((ROOT / authority.MANIFEST).read_text(encoding="utf-8"))
@@ -959,7 +959,6 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     "upstream": {"repository": upstream_repo},
                     "license": {"verifyAgainstUpstream": True},
                     "watch": {
-                        "source": "github",
                         "strategy": fleet_strategy,
                         "prereleases": False,
                     },
@@ -1160,7 +1159,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 "commit": upstream_commit,
             },
             "license": {"verifyAgainstUpstream": True},
-            "watch": {"source": "github", "strategy": fleet_strategy, "prereleases": False},
+            "watch": {"strategy": fleet_strategy, "prereleases": False},
         }
         ext_raw = json.dumps(ext_doc).encode("utf-8")
         ext_blob = hashlib.sha1(f"blob {len(ext_raw)}\0".encode() + ext_raw).hexdigest()
@@ -1508,7 +1507,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     ]
                 },
                 "license": {"verifyAgainstUpstream": True},
-                "watch": {"source": "github", "strategy": fleet_strategy, "prereleases": False},
+                "watch": {"strategy": fleet_strategy, "prereleases": False},
             }
             doc.update(overrides)
             return doc

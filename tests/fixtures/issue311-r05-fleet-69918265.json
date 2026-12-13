@@ -6,7 +6,7 @@
     {
       "repository": "pgextwin/pg_bigm",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -15,7 +15,7 @@
     {
       "repository": "pgextwin/pg_cron",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -24,7 +24,7 @@
     {
       "repository": "pgextwin/pg_hint_plan",
       "mode": "BUILD",
-      "strategy": "github-releases-per-postgresql",
+      "strategy": "releases-per-postgresql",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -33,7 +33,7 @@
     {
       "repository": "pgextwin/pgaudit",
       "mode": "BUILD",
-      "strategy": "github-releases-per-postgresql",
+      "strategy": "releases-per-postgresql",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -42,7 +42,7 @@
     {
       "repository": "pgextwin/set_user",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -51,7 +51,7 @@
     {
       "repository": "pgextwin/pg_repack",
       "mode": "BUILD",
-      "strategy": "github-tags",
+      "strategy": "tags",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -60,7 +60,7 @@
     {
       "repository": "pgextwin/pg_ivm",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -69,7 +69,7 @@
     {
       "repository": "pgextwin/pg_qualstats",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -78,7 +78,7 @@
     {
       "repository": "pgextwin/plpgsql_check",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -87,7 +87,7 @@
     {
       "repository": "pgextwin/hypopg",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -96,7 +96,7 @@
     {
       "repository": "pgextwin/wal2json",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -105,7 +105,7 @@
     {
       "repository": "pgextwin/pg_partman",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -114,7 +114,7 @@
     {
       "repository": "pgextwin/pg_stat_monitor",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -123,7 +123,7 @@
     {
       "repository": "pgextwin/orafce",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -132,7 +132,7 @@
     {
       "repository": "pgextwin/pgtap",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -141,7 +141,7 @@
     {
       "repository": "pgextwin/pg_variables",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
@@ -150,7 +150,7 @@
     {
       "repository": "pgextwin/pg_store_plans",
       "mode": "BUILD",
-      "strategy": "github-releases",
+      "strategy": "releases",
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",

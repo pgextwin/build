@@ -13,9 +13,9 @@ def assert_eq(a,b,msg):
 
 def single(current="1.6.9"):
     return {"schemaVersion":1,"name":"x","upstream":{"repository":"example/ext","ref":f"v{current}","version":current},"postgresql":{"minMajor":14,"maxMajor":18}}
-def swatch():return {"schemaVersion":1,"source":"github","repository":"example/ext","strategy":"github-releases","prereleases":False,"stableTagPattern":r"^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$"}
+def swatch():return {"schemaVersion":1,"repository":"example/ext","strategy":"releases","prereleases":False,"stableTagPattern":r"^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$"}
 def pp_ext():return {"schemaVersion":1,"name":"h","upstream":{"repository":"example/h","perPostgresql":{"14":{"ref":"REL14_1_4_4","version":"1.4.4"},"15":{"ref":"REL15_1_5_3","version":"1.5.3"},"18":{"ref":"REL18_1_8_0","version":"1.8.0"}}},"postgresql":{"majors":[14,15,18]}}
-def pp_watch():return {"schemaVersion":1,"source":"github","repository":"example/h","strategy":"github-releases-per-postgresql","prereleases":False,"perPostgresql":{"14":{"tagPattern":r"^REL14_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"},"15":{"tagPattern":r"^REL15_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"},"18":{"tagPattern":r"^REL18_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"},"19":{"tagPattern":r"^REL19_(?P<version>[0-9]+_[0-9]+_[0-9]+)$","informational":True}}}
+def pp_watch():return {"schemaVersion":1,"repository":"example/h","strategy":"releases-per-postgresql","prereleases":False,"perPostgresql":{"14":{"tagPattern":r"^REL14_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"},"15":{"tagPattern":r"^REL15_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"},"18":{"tagPattern":r"^REL18_(?P<version>[0-9]+_[0-9]+_[0-9]+)$"},"19":{"tagPattern":r"^REL19_(?P<version>[0-9]+_[0-9]+_[0-9]+)$","informational":True}}}
 
 def main():
     schema=json.loads((ROOT/"schema/update-watch.schema.json").read_text()); Draft202012Validator.check_schema(schema); Draft202012Validator(schema).validate(swatch()); Draft202012Validator(schema).validate(pp_watch())

@@ -1,8 +1,7 @@
 {
   "schemaVersion": 1,
-  "source": "github",
   "repository": "ossc-db/pg_hint_plan",
-  "strategy": "github-releases-per-postgresql",
+  "strategy": "releases-per-postgresql",
   "prereleases": false,
   "perPostgresql": {
     "15": {

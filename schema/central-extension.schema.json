@@ -293,6 +293,12 @@
           "pattern": "^[0-9a-f]{40}$",
           "type": "string"
         },
+        "host": {
+          "enum": [
+            "github.com",
+            "gitlab.com"
+          ]
+        },
         "perPostgresql": {
           "additionalProperties": {
             "additionalProperties": false,
@@ -549,7 +555,7 @@
           "if": {
             "properties": {
               "strategy": {
-                "const": "github-releases-per-postgresql"
+                "const": "releases-per-postgresql"
               }
             },
             "required": [
@@ -596,23 +602,19 @@
           "const": false,
           "type": "boolean"
         },
-        "source": {
-          "const": "github"
-        },
         "stableTagPattern": {
           "minLength": 1,
           "type": "string"
         },
         "strategy": {
           "enum": [
-            "github-releases",
-            "github-tags",
-            "github-releases-per-postgresql"
+            "releases",
+            "tags",
+            "releases-per-postgresql"
           ]
         }
       },
       "required": [
-        "source",
         "strategy",
         "prereleases"
       ],

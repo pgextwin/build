@@ -36,7 +36,7 @@ CHECKED_IN_REGISTRY = json.loads((ROOT / "metadata/automation-fleet.json").read_
 SYNTHETIC_ENTRY = {
     "repository": REPO,
     "mode": "BUILD",
-    "strategy": "github-tags",
+    "strategy": "tags",
     "scheduleUtc": CHECKED_IN_REGISTRY["scheduleUtc"],
     "candidateEnabled": True,
     "releasePolicy": CHECKED_IN_REGISTRY["releasePolicy"],
@@ -46,7 +46,7 @@ REGISTRY = {**CHECKED_IN_REGISTRY, "entries": [*CHECKED_IN_REGISTRY["entries"], 
 AUTHORITY_POLICY = dict(direct.local_auth_central.load_policy(ROOT), delegationEndsAt="2099-01-01T00:00:00Z")
 MANIFEST = {"name": EXTENSION, "postgresql": {"majors": [17, 18]},
             "upstream": {"repository": UPSTREAM, "ref": "ver_1.5.3", "version": "1.5.3", "commit": "e" * 40},
-            "watch": {"source": "github", "strategy": "github-tags", "prereleases": False,
+            "watch": {"strategy": "tags", "prereleases": False,
                       "stableTagPattern": r"^ver_(?P<version>\d+\.\d+\.\d+)$"}}
 UPDATE = {"current": {"ref": "ver_1.5.3", "version": "1.5.3"},
           "candidate": {"ref": "ver_1.5.4", "version": "1.5.4"}}

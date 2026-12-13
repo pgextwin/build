@@ -4,6 +4,7 @@ import argparse, json, re, sys
 from jsonschema import Draft202012Validator
 from pathlib import Path
 from update_watch_lib import WatchError, load_watch, validate_watch_semantics
+import upstream_source
 
 def main() -> int:
     p=argparse.ArgumentParser()
@@ -20,7 +21,7 @@ def main() -> int:
         Draft202012Validator(schema).validate(watch)
         if watch.get("schemaVersion") != 1:
             raise WatchError("schemaVersion must be 1")
-        if watch.get("strategy") not in {"github-releases","github-tags","github-releases-per-postgresql"}:
+        if watch.get("strategy") not in upstream_source.STRATEGIES:
             raise WatchError("unsupported strategy")
         if "stableTagPattern" in watch:
             re.compile(watch["stableTagPattern"])

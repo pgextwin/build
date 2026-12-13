@@ -104,8 +104,7 @@
     ]
   },
   "watch": {
-    "source": "github",
-    "strategy": "github-releases",
+    "strategy": "releases",
     "prereleases": false,
     "stableTagPattern": "^(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
   }

@@ -41,8 +41,8 @@ def fixture(url):
                            "ref":"v1.3.4","version":"1.3.4","commit":"b"*40},
                         "postgresql":{"majors":[14,15,16,17,18]}})
     if url.endswith("/contents/config/update-watch.json?ref=" + sha):
-        return encoded({"schemaVersion":1,"source":"github","repository":"theory/pgtap",
-                        "strategy":"github-releases","prereleases":False,
+        return encoded({"schemaVersion":1,"repository":"theory/pgtap",
+                        "strategy":"releases","prereleases":False,
                         "stableTagPattern":r"^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$"})
     if url.endswith("/releases?per_page=100"):
         return [{"tag_name":"v1.3.4","draft":False,"prerelease":False}]
@@ -58,7 +58,7 @@ class ReadonlyFleet(TestCase):
         self.assertTrue(all("pgextwin/" in n and names[n]["mode"]=="BUILD" for n in names))
 
     def test_no_update_or_publication(self):
-        row=w.snapshot("pgextwin/pgtap", {"mode":"BUILD","strategy":"github-releases"},fixture)
+        row=w.snapshot("pgextwin/pgtap", {"mode":"BUILD","strategy":"releases"},fixture)
         self.assertEqual(row["mainSha"],sha)
         self.assertEqual(row["status"],"up-to-date")
         self.assertEqual(row["updates"],[])
@@ -108,7 +108,7 @@ class ReadonlyFleet(TestCase):
 
     def test_pinned_watch_fallback_in_scan_and_replay(self):
         repository = "pgextwin/pgtap"
-        entry = {"mode": "BUILD", "strategy": "github-releases"}
+        entry = {"mode": "BUILD", "strategy": "releases"}
         extension_url = w.BASE + repository + "/contents/config/extension.json?ref=" + sha
         legacy_url = w.BASE + repository + "/contents/config/update-watch.json?ref=" + sha
         extension = json.loads(base64.b64decode(fixture(extension_url)["content"]))
@@ -137,7 +137,7 @@ class ReadonlyFleet(TestCase):
             (503, None, section, False),
         ):
             with self.subTest(status=status, payload=legacy_payload):
-                with patch("update_watch_lib.urlopen", side_effect=open_response), \
+                with patch("upstream_source.urlopen", side_effect=open_response), \
                      patch.object(replay, "build_opener") as opener:
                     opener.return_value.open.side_effect = open_response
                     for fetch in (w.github_get_json, lambda url: replay.api(url, "fixture")):
@@ -154,7 +154,7 @@ class ReadonlyFleet(TestCase):
                 return {"protected":False,"commit":{"sha":sha}}
             return fixture(url)
         with self.assertRaises(WatchError):
-            w.snapshot("pgextwin/pgtap",{"mode":"BUILD","strategy":"github-releases"},bad)
+            w.snapshot("pgextwin/pgtap",{"mode":"BUILD","strategy":"releases"},bad)
         with self.assertRaises(WatchError):
             w.scan({"schemaVersion":1,"entries":[]},fixture)
 
@@ -210,13 +210,13 @@ class ReadonlyFleet(TestCase):
                     return {"protected":True,"commit":{"sha":"c"*40}}
             return fixture(url)
         with self.assertRaises(WatchError):
-            w.snapshot("pgextwin/pgtap",{"mode":"BUILD","strategy":"github-releases"},moved)
+            w.snapshot("pgextwin/pgtap",{"mode":"BUILD","strategy":"releases"},moved)
         def invalid(url):
             if "config/extension.json" in url:
                 return {"encoding":"utf-8","content":"{}"}
             return fixture(url)
         with self.assertRaises(WatchError):
-            w.snapshot("pgextwin/pgtap",{"mode":"BUILD","strategy":"github-releases"},invalid)
+            w.snapshot("pgextwin/pgtap",{"mode":"BUILD","strategy":"releases"},invalid)
 
     def test_transient_upstream_failure_bounded_recovery(self):
         error = WatchError("upstream query failed: HTTP Error 503: Service Unavailable")
@@ -240,7 +240,7 @@ class ReadonlyFleet(TestCase):
                     raise error
             return fixture(url)
         row = w.bounded_snapshot("pgextwin/pgtap",
-                                 {"mode":"BUILD","strategy":"github-releases"},
+                                 {"mode":"BUILD","strategy":"releases"},
                                  once, pause=lambda seconds: sleeps.append(seconds))
         self.assertEqual(row["status"], "up-to-date")
         self.assertEqual(seen, [2])
@@ -255,7 +255,7 @@ class ReadonlyFleet(TestCase):
             return fixture(url)
         with self.assertRaises(WatchError):
             w.bounded_snapshot("pgextwin/pgtap",
-                               {"mode":"BUILD","strategy":"github-releases"},
+                               {"mode":"BUILD","strategy":"releases"},
                                persistent, pause=lambda seconds: None)
         self.assertEqual(attempts, [2])
         self.assertEqual(w.safe_failure_code(
@@ -269,7 +269,7 @@ class ReadonlyFleet(TestCase):
             return fixture(url)
         with self.assertRaises(WatchError):
             w.bounded_snapshot("pgextwin/pgtap",
-                               {"mode":"BUILD","strategy":"github-releases"},
+                               {"mode":"BUILD","strategy":"releases"},
                                no_retry, pause=lambda seconds: None)
         self.assertEqual(attempts, [1])
         # Reject trust or source drift without retry: retries must never

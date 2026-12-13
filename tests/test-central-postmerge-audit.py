@@ -106,8 +106,7 @@ def _single_upstream_manifest(name: str = "pg_permissions") -> dict:
             "upstreamPath": "LICENSE",
         },
         "watch": {
-            "source": "github",
-            "strategy": "github-releases",
+            "strategy": "releases",
             "prereleases": False,
             "stableTagPattern": "^REL_[0-9]+_[0-9]+$",
         },
@@ -151,8 +150,7 @@ def _per_pg_manifest(name: str = "pgaudit") -> dict:
             "upstreamPath": "LICENSE",
         },
         "watch": {
-            "source": "github",
-            "strategy": "github-releases-per-postgresql",
+            "strategy": "releases-per-postgresql",
             "prereleases": False,
             "perPostgresql": per_pg_watch,
         },

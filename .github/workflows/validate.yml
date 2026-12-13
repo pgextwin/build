@@ -140,6 +140,9 @@ jobs:
       - name: Validate update watch fixtures
         run: python tests/test-update-watch.py
 
+      - name: Validate unified multi-host upstream source
+        run: python tests/test-upstream-source.py
+
       - name: Validate shared 17-extension operator UPDATE and read-only security gate
         run: python tests/test-operator-update-readonly.py
 

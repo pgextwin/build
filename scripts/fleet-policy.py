@@ -17,7 +17,7 @@ AUTOMATIC="automatic-signed-schedule"
 # This is not a publication allowlist and does not grant new repo rights.
 MAX_REGISTERED_FLEET = 128
 REPO=re.compile(r"^pgextwin/[a-z][a-z0-9_]*$")
-WATCH_STRATEGIES = ("github-releases", "github-tags", "github-releases-per-postgresql")
+WATCH_STRATEGIES = ("releases", "tags", "releases-per-postgresql")
 ENTRY_FIELDS = {"repository", "mode", "candidateEnabled", "releasePolicy", "reason"}
 OPTIONAL_ENTRY_FIELDS = {"strategy", "scheduleUtc", "ownerSource"}
 
