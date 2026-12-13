@@ -51,6 +51,7 @@
     "pgbouncer_fdw",
     "pgq",
     "sslutils",
-    "anon"
+    "anon",
+    "pglogical"
   ]
 }

@@ -51,7 +51,8 @@
     "pgextwin/pgq",
     "pgextwin/sslutils",
     "pgextwin/timescaledb",
-    "pgextwin/anon"
+    "pgextwin/anon",
+    "pgextwin/pglogical"
   ],
   "releasePolicy": "automatic-signed-schedule"
 }

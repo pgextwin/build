@@ -41,10 +41,10 @@ def copy_readmes(tmp: Path) -> tuple[Path, Path]:
 
 
 class UpdateReadmeReleaseTests(unittest.TestCase):
-    def test_all_51_fleet_extensions_exist_and_match_in_live_readmes(self):
+    def test_all_52_fleet_extensions_exist_and_match_in_live_readmes(self):
         known = updater.load_known_extensions(FLEET)
-        self.assertEqual(len(known), 51)
-        unpublished = frozenset({"anon"})
+        self.assertEqual(len(known), 52)
+        unpublished = frozenset({"anon", "pglogical"})
         en_text = README_EN.read_text(encoding="utf-8")
         ja_text = README_JA.read_text(encoding="utf-8")
         for ext in sorted(known):
