@@ -104,6 +104,7 @@ INSERT INTO public.smoke_people VALUES (1, 'Alice Original');
 SECURITY LABEL FOR anon ON COLUMN public.smoke_people.full_name
     IS 'MASKED WITH VALUE ''CONFIDENTIAL''';
 
+SET anon.nosuperuser = off;
 SELECT anon.anonymize_table('public.smoke_people');
 
 DO $static_check$
