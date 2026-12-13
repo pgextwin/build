@@ -127,7 +127,7 @@
       "anon (PostgreSQL Anonymizer) Windows package",
       "============================================",
       "",
-      "Upstream repository: https://gitlab.com/{upstreamRepository}",
+      "Upstream repository: {upstreamRepository}",
       "Upstream ref:        {upstreamRef}",
       "Upstream commit:     {upstreamCommit}",
       "anon version:        {version}",
