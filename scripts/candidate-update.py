@@ -1395,16 +1395,27 @@ def propose_candidate(record, manifest_path, repository, watch_path, policy_path
             repair_exact_bot_candidate_base_sync(
                 record, repository, proposal_file, proposal, marker, branch)
             return
+        diff_base = "HEAD"
+        if style == "central" or writer is not None:
+            parent = execute("git", "log", "-1", "--format=%P", remote_ref)
+            head_sha = execute("git", "rev-parse", "HEAD")
+            if parent != head_sha:
+                if not prs or not HEX_SHA.fullmatch(parent):
+                    raise WatchError("central writer cannot reuse a branch with a changed base or extra files")
+                try:
+                    execute("git", "merge-base", "--is-ancestor", parent, "HEAD")
+                except WatchError as exc:
+                    raise WatchError("central writer cannot reuse a branch with a changed base or extra files") from exc
+                diff_base = parent
         if style == "central":
             parsed_remote = candidate_branch.parse_branch(branch)
-            check_diff("HEAD", remote_ref, branch, candidate_id,
+            check_diff(diff_base, remote_ref, branch, candidate_id,
                        allow_legacy_reuse=(bool(prs) and parsed_remote.style == "legacy"))
         actual = json.loads(execute("git", "show", remote_ref + ":" + proposal_file))
         if actual != proposal:
             raise WatchError("existing branch differs from immutable candidate")
-        if writer is not None and (
-                execute("git", "log", "-1", "--format=%P", remote_ref) != execute("git", "rev-parse", "HEAD")
-                or style == "legacy" and execute("git", "diff", "--name-only", "HEAD", remote_ref) != proposal_file):
+        if (writer is not None and style == "legacy"
+                and execute("git", "diff", "--name-only", diff_base, remote_ref) != proposal_file):
             raise WatchError("central writer cannot reuse a branch with a changed base or extra files")
     elif prs:
         raise WatchError("open candidate PR has no existing remote branch")

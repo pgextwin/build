@@ -533,6 +533,10 @@ def rerun_k3(request, ticket, inputs, policy, intent_dir, audit_dir, dist, live_
         schema = read_json(k3.RESULT_SCHEMA, K3)
         require(Draft202012Validator(schema).is_valid(result) and result.get("verified") is True
                 and result.get("status") == k3.STATUS, K3)
+        admission = result["admission"]
+        if admission.get("issuanceMode") == k3.local_auth_central.REPACKAGING_ISSUANCE_MODE:
+            require(admission["repackaging"]["newTag"] == request["tag"], K3,
+                    "request tag differs from the repackaging ticket")
         return result
 
 
@@ -566,7 +570,10 @@ def admit(args, request, api, issuer_api, env, scratch, *, now, attestation_chec
     require(len(verified) == len(entries) == len(result["zipResults"])
             and verified == {comparison_key(row) for row in entries}, K3)
     check_run(api.get(f"{REPO}/actions/runs/{request['run']}"), request, completed=True)
-    return {"fleet": fleet, "entries": entries, "dist": dist}
+    admitted = {"fleet": fleet, "entries": entries, "dist": dist}
+    if result["admission"].get("issuanceMode") == k3.local_auth_central.REPACKAGING_ISSUANCE_MODE:
+        admitted["repackaging"] = result["admission"]["repackaging"]
+    return admitted
 
 
 def provenance(request, entries):

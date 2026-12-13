@@ -13,8 +13,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if ($PostgreSqlMajor -notin @(15, 16, 17, 18)) {
-    throw 'Only PG15-18 are allowed for timescaledb'
+if ($PostgreSqlMajor -notin @(16, 17, 18)) {
+    throw 'Only PG16-18 are allowed for timescaledb'
 }
 
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../extension.json') -Raw | ConvertFrom-Json

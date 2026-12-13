@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 14675,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/index_advisor-v0.2.1-pg15-windows-x64.zip",
+        "sha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "index_advisor",
+      "fileName": "index_advisor-v0.2.1-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+          "size": 14675,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+          "size": 14675,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+          "size": 14675,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 863523791,
+        "assetName": "index_advisor-v0.2.1-pg15-windows-x64.zip",
+        "assetSha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+        "assetSize": 14675,
+        "publishedAt": "2026-12-11T03:25:41Z",
+        "releaseId": 477631975,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/index_advisor/v0.2.1-windows.1",
+        "tag": "index_advisor/v0.2.1-windows.1"
+      },
+      "sha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+      "size": 14675
+    },
+    {
+      "cliReceipt": {
+        "bytes": 14673,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/index_advisor-v0.2.1-pg16-windows-x64.zip",
+        "sha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "index_advisor",
+      "fileName": "index_advisor-v0.2.1-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+          "size": 14673,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+          "size": 14673,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+          "size": 14673,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 863523827,
+        "assetName": "index_advisor-v0.2.1-pg16-windows-x64.zip",
+        "assetSha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+        "assetSize": 14673,
+        "publishedAt": "2026-12-11T03:25:41Z",
+        "releaseId": 477631975,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/index_advisor/v0.2.1-windows.1",
+        "tag": "index_advisor/v0.2.1-windows.1"
+      },
+      "sha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+      "size": 14673
+    },
+    {
+      "cliReceipt": {
+        "bytes": 14675,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/index_advisor-v0.2.1-pg17-windows-x64.zip",
+        "sha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "index_advisor",
+      "fileName": "index_advisor-v0.2.1-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+          "size": 14675,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+          "size": 14675,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+          "size": 14675,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 863523850,
+        "assetName": "index_advisor-v0.2.1-pg17-windows-x64.zip",
+        "assetSha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+        "assetSize": 14675,
+        "publishedAt": "2026-12-11T03:25:41Z",
+        "releaseId": 477631975,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/index_advisor/v0.2.1-windows.1",
+        "tag": "index_advisor/v0.2.1-windows.1"
+      },
+      "sha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+      "size": 14675
+    },
+    {
+      "cliReceipt": {
+        "bytes": 14672,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/index_advisor-v0.2.1-pg18-windows-x64.zip",
+        "sha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "index_advisor",
+      "fileName": "index_advisor-v0.2.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+          "size": 14672,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+          "size": 14672,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+          "size": 14672,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 863523880,
+        "assetName": "index_advisor-v0.2.1-pg18-windows-x64.zip",
+        "assetSha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+        "assetSize": 14672,
+        "publishedAt": "2026-12-11T03:25:41Z",
+        "releaseId": 477631975,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/index_advisor/v0.2.1-windows.1",
+        "tag": "index_advisor/v0.2.1-windows.1"
+      },
+      "sha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+      "size": 14672
+    },
+    {
+      "cliReceipt": {
+        "bytes": 14672,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/index_advisor-v0.2.1-pg19-windows-x64.zip",
+        "sha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "index_advisor",
+      "fileName": "index_advisor-v0.2.1-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+          "size": 14672,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+          "size": 14672,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "index_advisor",
+          "fileName": "index_advisor-v0.2.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+          "size": 14672,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 863523910,
+        "assetName": "index_advisor-v0.2.1-pg19-windows-x64.zip",
+        "assetSha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+        "assetSize": 14672,
+        "publishedAt": "2026-12-11T03:25:41Z",
+        "releaseId": 477631975,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/index_advisor/v0.2.1-windows.1",
+        "tag": "index_advisor/v0.2.1-windows.1"
+      },
+      "sha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+      "size": 14672
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "index_advisor",
+  "od01Tag": "index_advisor/v0.2.1-windows.1",
+  "protectedMainSha": "b67a0b7b556735f2d91c514bf9e735bb827a1302",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48700100981,
+  "stageStatus": "COMPLETE_T0_T3"
+}

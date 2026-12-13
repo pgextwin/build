@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 237632,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pgq-v3.5.2-pg15-windows-x64.zip",
+        "sha256": "c53a5932eb2f112f6a574c40b4852083364cf5e6441e517c5a8f20d8be02795b",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgq",
+      "fileName": "pgq-v3.5.2-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "c53a5932eb2f112f6a574c40b4852083364cf5e6441e517c5a8f20d8be02795b",
+          "size": 237632,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "c53a5932eb2f112f6a574c40b4852083364cf5e6441e517c5a8f20d8be02795b",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "c53a5932eb2f112f6a574c40b4852083364cf5e6441e517c5a8f20d8be02795b",
+          "size": 237632,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "c53a5932eb2f112f6a574c40b4852083364cf5e6441e517c5a8f20d8be02795b",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "c53a5932eb2f112f6a574c40b4852083364cf5e6441e517c5a8f20d8be02795b",
+          "size": 237632,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 869513925,
+        "assetName": "pgq-v3.5.2-pg15-windows-x64.zip",
+        "assetSha256": "c53a5932eb2f112f6a574c40b4852083364cf5e6441e517c5a8f20d8be02795b",
+        "assetSize": 237632,
+        "publishedAt": "2026-12-12T09:53:46Z",
+        "releaseId": 479353523,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgq/v3.5.2-windows.1",
+        "tag": "pgq/v3.5.2-windows.1"
+      },
+      "sha256": "c53a5932eb2f112f6a574c40b4852083364cf5e6441e517c5a8f20d8be02795b",
+      "size": 237632
+    },
+    {
+      "cliReceipt": {
+        "bytes": 237612,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pgq-v3.5.2-pg16-windows-x64.zip",
+        "sha256": "94b8c230d6916efe75556129ee6a3fdd0e2b89249c4745bb0103bb1edcdf0cf2",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgq",
+      "fileName": "pgq-v3.5.2-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "94b8c230d6916efe75556129ee6a3fdd0e2b89249c4745bb0103bb1edcdf0cf2",
+          "size": 237612,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "94b8c230d6916efe75556129ee6a3fdd0e2b89249c4745bb0103bb1edcdf0cf2",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "94b8c230d6916efe75556129ee6a3fdd0e2b89249c4745bb0103bb1edcdf0cf2",
+          "size": 237612,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "94b8c230d6916efe75556129ee6a3fdd0e2b89249c4745bb0103bb1edcdf0cf2",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "94b8c230d6916efe75556129ee6a3fdd0e2b89249c4745bb0103bb1edcdf0cf2",
+          "size": 237612,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 869513967,
+        "assetName": "pgq-v3.5.2-pg16-windows-x64.zip",
+        "assetSha256": "94b8c230d6916efe75556129ee6a3fdd0e2b89249c4745bb0103bb1edcdf0cf2",
+        "assetSize": 237612,
+        "publishedAt": "2026-12-12T09:53:46Z",
+        "releaseId": 479353523,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgq/v3.5.2-windows.1",
+        "tag": "pgq/v3.5.2-windows.1"
+      },
+      "sha256": "94b8c230d6916efe75556129ee6a3fdd0e2b89249c4745bb0103bb1edcdf0cf2",
+      "size": 237612
+    },
+    {
+      "cliReceipt": {
+        "bytes": 237615,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pgq-v3.5.2-pg17-windows-x64.zip",
+        "sha256": "6ba659c68cb704ca300a5021028559e7055d6c978b174153325985c56ec8ab59",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgq",
+      "fileName": "pgq-v3.5.2-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "6ba659c68cb704ca300a5021028559e7055d6c978b174153325985c56ec8ab59",
+          "size": 237615,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "6ba659c68cb704ca300a5021028559e7055d6c978b174153325985c56ec8ab59",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "6ba659c68cb704ca300a5021028559e7055d6c978b174153325985c56ec8ab59",
+          "size": 237615,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "6ba659c68cb704ca300a5021028559e7055d6c978b174153325985c56ec8ab59",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "6ba659c68cb704ca300a5021028559e7055d6c978b174153325985c56ec8ab59",
+          "size": 237615,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 869514041,
+        "assetName": "pgq-v3.5.2-pg17-windows-x64.zip",
+        "assetSha256": "6ba659c68cb704ca300a5021028559e7055d6c978b174153325985c56ec8ab59",
+        "assetSize": 237615,
+        "publishedAt": "2026-12-12T09:53:46Z",
+        "releaseId": 479353523,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgq/v3.5.2-windows.1",
+        "tag": "pgq/v3.5.2-windows.1"
+      },
+      "sha256": "6ba659c68cb704ca300a5021028559e7055d6c978b174153325985c56ec8ab59",
+      "size": 237615
+    },
+    {
+      "cliReceipt": {
+        "bytes": 238068,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pgq-v3.5.2-pg18-windows-x64.zip",
+        "sha256": "d7f57b3537503ed06aca83bca44f8a248b4dccd59eba9dbc9933b43954f1b20e",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgq",
+      "fileName": "pgq-v3.5.2-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d7f57b3537503ed06aca83bca44f8a248b4dccd59eba9dbc9933b43954f1b20e",
+          "size": 238068,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "d7f57b3537503ed06aca83bca44f8a248b4dccd59eba9dbc9933b43954f1b20e",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d7f57b3537503ed06aca83bca44f8a248b4dccd59eba9dbc9933b43954f1b20e",
+          "size": 238068,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "d7f57b3537503ed06aca83bca44f8a248b4dccd59eba9dbc9933b43954f1b20e",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d7f57b3537503ed06aca83bca44f8a248b4dccd59eba9dbc9933b43954f1b20e",
+          "size": 238068,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 869514079,
+        "assetName": "pgq-v3.5.2-pg18-windows-x64.zip",
+        "assetSha256": "d7f57b3537503ed06aca83bca44f8a248b4dccd59eba9dbc9933b43954f1b20e",
+        "assetSize": 238068,
+        "publishedAt": "2026-12-12T09:53:46Z",
+        "releaseId": 479353523,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgq/v3.5.2-windows.1",
+        "tag": "pgq/v3.5.2-windows.1"
+      },
+      "sha256": "d7f57b3537503ed06aca83bca44f8a248b4dccd59eba9dbc9933b43954f1b20e",
+      "size": 238068
+    },
+    {
+      "cliReceipt": {
+        "bytes": 238046,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pgq-v3.5.2-pg19-windows-x64.zip",
+        "sha256": "03d1f99d1cdfd6a2adf421adf70aa82351caf1ab4f8d232804b4ce6c8d7117bc",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pgq",
+      "fileName": "pgq-v3.5.2-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "03d1f99d1cdfd6a2adf421adf70aa82351caf1ab4f8d232804b4ce6c8d7117bc",
+          "size": 238046,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "03d1f99d1cdfd6a2adf421adf70aa82351caf1ab4f8d232804b4ce6c8d7117bc",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "03d1f99d1cdfd6a2adf421adf70aa82351caf1ab4f8d232804b4ce6c8d7117bc",
+          "size": 238046,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pgq",
+          "fileName": "pgq-v3.5.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "03d1f99d1cdfd6a2adf421adf70aa82351caf1ab4f8d232804b4ce6c8d7117bc",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "03d1f99d1cdfd6a2adf421adf70aa82351caf1ab4f8d232804b4ce6c8d7117bc",
+          "size": 238046,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 869514140,
+        "assetName": "pgq-v3.5.2-pg19-windows-x64.zip",
+        "assetSha256": "03d1f99d1cdfd6a2adf421adf70aa82351caf1ab4f8d232804b4ce6c8d7117bc",
+        "assetSize": 238046,
+        "publishedAt": "2026-12-12T09:53:46Z",
+        "releaseId": 479353523,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pgq/v3.5.2-windows.1",
+        "tag": "pgq/v3.5.2-windows.1"
+      },
+      "sha256": "03d1f99d1cdfd6a2adf421adf70aa82351caf1ab4f8d232804b4ce6c8d7117bc",
+      "size": 238046
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pgq",
+  "od01Tag": "pgq/v3.5.2-windows.1",
+  "protectedMainSha": "5595688f812882d1622498520cc6ca4e6b3c73c2",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48958572660,
+  "stageStatus": "COMPLETE_T0_T3"
+}

@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 55083,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/credcheck-v6.0-pg15-windows-x64.zip",
+        "sha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "credcheck",
+      "fileName": "credcheck-v6.0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+          "size": 55083,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+          "size": 55083,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+          "size": 55083,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 866756889,
+        "assetName": "credcheck-v6.0-pg15-windows-x64.zip",
+        "assetSha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+        "assetSize": 55083,
+        "publishedAt": "2026-12-11T18:50:52Z",
+        "releaseId": 478690141,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1",
+        "tag": "credcheck/v6.0-windows.1"
+      },
+      "sha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+      "size": 55083
+    },
+    {
+      "cliReceipt": {
+        "bytes": 55196,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/credcheck-v6.0-pg16-windows-x64.zip",
+        "sha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "credcheck",
+      "fileName": "credcheck-v6.0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+          "size": 55196,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+          "size": 55196,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+          "size": 55196,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 866756964,
+        "assetName": "credcheck-v6.0-pg16-windows-x64.zip",
+        "assetSha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+        "assetSize": 55196,
+        "publishedAt": "2026-12-11T18:50:52Z",
+        "releaseId": 478690141,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1",
+        "tag": "credcheck/v6.0-windows.1"
+      },
+      "sha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+      "size": 55196
+    },
+    {
+      "cliReceipt": {
+        "bytes": 55122,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/credcheck-v6.0-pg17-windows-x64.zip",
+        "sha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "credcheck",
+      "fileName": "credcheck-v6.0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+          "size": 55122,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+          "size": 55122,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+          "size": 55122,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 866757023,
+        "assetName": "credcheck-v6.0-pg17-windows-x64.zip",
+        "assetSha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+        "assetSize": 55122,
+        "publishedAt": "2026-12-11T18:50:52Z",
+        "releaseId": 478690141,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1",
+        "tag": "credcheck/v6.0-windows.1"
+      },
+      "sha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+      "size": 55122
+    },
+    {
+      "cliReceipt": {
+        "bytes": 55090,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/credcheck-v6.0-pg18-windows-x64.zip",
+        "sha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "credcheck",
+      "fileName": "credcheck-v6.0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+          "size": 55090,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+          "size": 55090,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+          "size": 55090,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 866757080,
+        "assetName": "credcheck-v6.0-pg18-windows-x64.zip",
+        "assetSha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+        "assetSize": 55090,
+        "publishedAt": "2026-12-11T18:50:52Z",
+        "releaseId": 478690141,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1",
+        "tag": "credcheck/v6.0-windows.1"
+      },
+      "sha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+      "size": 55090
+    },
+    {
+      "cliReceipt": {
+        "bytes": 55098,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/credcheck-v6.0-pg19-windows-x64.zip",
+        "sha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "credcheck",
+      "fileName": "credcheck-v6.0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+          "size": 55098,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+          "size": 55098,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "credcheck",
+          "fileName": "credcheck-v6.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+          "size": 55098,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 866757125,
+        "assetName": "credcheck-v6.0-pg19-windows-x64.zip",
+        "assetSha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+        "assetSize": 55098,
+        "publishedAt": "2026-12-11T18:50:52Z",
+        "releaseId": 478690141,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1",
+        "tag": "credcheck/v6.0-windows.1"
+      },
+      "sha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+      "size": 55098
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "credcheck",
+  "od01Tag": "credcheck/v6.0-windows.1",
+  "protectedMainSha": "4477aa0fdc9679d7711799879020b73113185dc8",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48838159581,
+  "stageStatus": "COMPLETE_T0_T3"
+}

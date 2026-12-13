@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 32401,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/sslutils-v1.4.2-pg15-windows-x64.zip",
+        "sha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "sslutils",
+      "fileName": "sslutils-v1.4.2-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+          "size": 32401,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+          "size": 32401,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+          "size": 32401,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 869635644,
+        "assetName": "sslutils-v1.4.2-pg15-windows-x64.zip",
+        "assetSha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+        "assetSize": 32401,
+        "publishedAt": "2026-12-12T10:32:51Z",
+        "releaseId": 479378461,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/sslutils/v1.4.2-windows.1",
+        "tag": "sslutils/v1.4.2-windows.1"
+      },
+      "sha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+      "size": 32401
+    },
+    {
+      "cliReceipt": {
+        "bytes": 32383,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/sslutils-v1.4.2-pg16-windows-x64.zip",
+        "sha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "sslutils",
+      "fileName": "sslutils-v1.4.2-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+          "size": 32383,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+          "size": 32383,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+          "size": 32383,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 869635713,
+        "assetName": "sslutils-v1.4.2-pg16-windows-x64.zip",
+        "assetSha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+        "assetSize": 32383,
+        "publishedAt": "2026-12-12T10:32:51Z",
+        "releaseId": 479378461,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/sslutils/v1.4.2-windows.1",
+        "tag": "sslutils/v1.4.2-windows.1"
+      },
+      "sha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+      "size": 32383
+    },
+    {
+      "cliReceipt": {
+        "bytes": 32383,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/sslutils-v1.4.2-pg17-windows-x64.zip",
+        "sha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "sslutils",
+      "fileName": "sslutils-v1.4.2-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+          "size": 32383,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+          "size": 32383,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+          "size": 32383,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 869635737,
+        "assetName": "sslutils-v1.4.2-pg17-windows-x64.zip",
+        "assetSha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+        "assetSize": 32383,
+        "publishedAt": "2026-12-12T10:32:51Z",
+        "releaseId": 479378461,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/sslutils/v1.4.2-windows.1",
+        "tag": "sslutils/v1.4.2-windows.1"
+      },
+      "sha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+      "size": 32383
+    },
+    {
+      "cliReceipt": {
+        "bytes": 32375,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/sslutils-v1.4.2-pg18-windows-x64.zip",
+        "sha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "sslutils",
+      "fileName": "sslutils-v1.4.2-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+          "size": 32375,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+          "size": 32375,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+          "size": 32375,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 869635775,
+        "assetName": "sslutils-v1.4.2-pg18-windows-x64.zip",
+        "assetSha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+        "assetSize": 32375,
+        "publishedAt": "2026-12-12T10:32:51Z",
+        "releaseId": 479378461,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/sslutils/v1.4.2-windows.1",
+        "tag": "sslutils/v1.4.2-windows.1"
+      },
+      "sha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+      "size": 32375
+    },
+    {
+      "cliReceipt": {
+        "bytes": 32220,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/sslutils-v1.4.2-pg19-windows-x64.zip",
+        "sha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "sslutils",
+      "fileName": "sslutils-v1.4.2-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+          "size": 32220,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+          "size": 32220,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "sslutils",
+          "fileName": "sslutils-v1.4.2-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+          "size": 32220,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 869635842,
+        "assetName": "sslutils-v1.4.2-pg19-windows-x64.zip",
+        "assetSha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+        "assetSize": 32220,
+        "publishedAt": "2026-12-12T10:32:51Z",
+        "releaseId": 479378461,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/sslutils/v1.4.2-windows.1",
+        "tag": "sslutils/v1.4.2-windows.1"
+      },
+      "sha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+      "size": 32220
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "sslutils",
+  "od01Tag": "sslutils/v1.4.2-windows.1",
+  "protectedMainSha": "7cabf6a4bfca6519f6efec34acd9b97dfd0ee1ea",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48962489971,
+  "stageStatus": "COMPLETE_T0_T3"
+}

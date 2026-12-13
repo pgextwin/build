@@ -1230,6 +1230,10 @@ def exercise_central_enforcement_diff(*, reuse):
                 return ""
             if args == ("git", "rev-parse", remote_ref):
                 return PR_HEAD
+            if args == ("git", "rev-parse", "HEAD"):
+                return "a" * 40
+            if args == ("git", "log", "-1", "--format=%P", remote_ref):
+                return "a" * 40
             if args == ("git", "log", "-1", "--format=%B", remote_ref):
                 return candidate_marker(legacy_branch)
         elif args[:2] in {("git", "checkout"), ("git", "config"), ("git", "add"), ("git", "commit")}:
@@ -1256,6 +1260,120 @@ def exercise_central_enforcement_diff(*, reuse):
                 assert calls[-2][:2] == ("git", "commit")
                 assert not any(args[:2] == ("git", "push") or
                                args[:3] in {("gh", "pr", "create"), ("gh", "workflow", "run")} for args in calls)
+
+
+
+
+def exercise_central_open_pr_advanced_main():
+    """Allow reusing an existing open central PR whose single parent is an ancestor of HEAD."""
+    record = c.plan(EXT, WATCH, POLICY, fixture, branch_style="central")
+    branch = record["branch"]
+    listed = list_pr(CENTRAL_REPO, branch)
+    remote_ref = f"refs/remotes/origin/{branch}"
+    own = str(CENTRAL_MANIFEST)
+    policy = "metadata/local-candidate-authority.json"
+    parent_sha = "a" * 40
+    head_sha = "b" * 40
+    other_sha = "c" * 40
+
+    def make_fetch(has_pr):
+        def resolver_fetch(url):
+            if "/pulls?state=all&" in url:
+                if not has_pr:
+                    return []
+                return [{"number": 114, "state": "open", "body": listed["body"],
+                         "head": {"ref": branch, "sha": PR_HEAD,
+                                  "repo": {"full_name": CENTRAL_REPO, "id": BUILD_REPO_ID}},
+                         "base": {"ref": "main", "sha": parent_sha,
+                                  "repo": {"full_name": CENTRAL_REPO, "id": BUILD_REPO_ID}}}]
+            if url.endswith("/pulls/114"):
+                return rest_pr(CENTRAL_REPO, listed, APP_WRITER)
+            return REGISTRY_RESPONSE
+        return resolver_fetch
+
+    with tempfile.TemporaryDirectory() as temp, chdir(temp), patch.object(c, "peel_tag", return_value=SHA):
+        CENTRAL_MANIFEST.parent.mkdir(parents=True)
+        Path("watch.json").write_text(json.dumps(WATCH), encoding="utf-8")
+        CENTRAL_MANIFEST.write_text(json.dumps(EXT), encoding="utf-8")
+        expected_proposal = json.dumps(c.apply(EXT, record))
+
+        # 1. Open PR branched from an ancestor main commit: diff is taken against parent_sha, not HEAD.
+        calls = []
+
+        def ok_execute(*args):
+            calls.append(args)
+            if args[:2] == ("git", "ls-remote"):
+                return f"{PR_HEAD} refs/heads/{branch}"
+            if args[:2] == ("git", "fetch"):
+                return ""
+            if args == ("git", "rev-parse", remote_ref):
+                return PR_HEAD
+            if args == ("git", "rev-parse", "HEAD"):
+                return head_sha
+            if args == ("git", "log", "-1", "--format=%B", remote_ref):
+                return candidate_marker(branch)
+            if args == ("git", "log", "-1", "--format=%P", remote_ref):
+                return parent_sha
+            if args == ("git", "merge-base", "--is-ancestor", parent_sha, "HEAD"):
+                return ""
+            if args == ("git", "diff", "--name-status", "-z", "-M", "-C", parent_sha, remote_ref):
+                return f"M\0{own}\0"
+            if args == ("git", "show", f"{remote_ref}:{own}"):
+                return expected_proposal
+            raise AssertionError(args)
+
+        with patch.object(c, "execute", ok_execute):
+            c.propose_candidate(
+                record, own, CENTRAL_REPO, "watch.json", writer=APP_WRITER,
+                fetch=make_fetch(True), now=CENTRAL_TIME, auth_binding=central_auth_binding(record))
+        assert ("git", "merge-base", "--is-ancestor", parent_sha, "HEAD") in calls
+        assert ("git", "diff", "--name-status", "-z", "-M", "-C", parent_sha, remote_ref) in calls
+        assert_no_writes_or_dispatch(calls)
+
+        # 2. Open PR branched from an ancestor commit that itself touched a P5 path is still rejected.
+        def p5_execute(*args):
+            if args == ("git", "diff", "--name-status", "-z", "-M", "-C", parent_sha, remote_ref):
+                return f"M\0{own}\0M\0{policy}\0"
+            return ok_execute(*args)
+
+        with patch.object(c, "execute", p5_execute):
+            expect_fail(lambda: c.propose_candidate(
+                record, own, CENTRAL_REPO, "watch.json", writer=APP_WRITER,
+                fetch=make_fetch(True), now=CENTRAL_TIME, auth_binding=central_auth_binding(record)),
+                "PATH_CLASS_P5_DENIED")
+
+        # 3. Open PR whose parent is NOT an ancestor of HEAD is rejected.
+        def non_ancestor_execute(*args):
+            if args == ("git", "merge-base", "--is-ancestor", parent_sha, "HEAD"):
+                raise WatchError("git exited 1: ")
+            return ok_execute(*args)
+
+        with patch.object(c, "execute", non_ancestor_execute):
+            expect_fail(lambda: c.propose_candidate(
+                record, own, CENTRAL_REPO, "watch.json", writer=APP_WRITER,
+                fetch=make_fetch(True), now=CENTRAL_TIME, auth_binding=central_auth_binding(record)),
+                "central writer cannot reuse a branch with a changed base or extra files")
+
+        # 4. Open PR with multiple parents (merge commit) is rejected.
+        def merge_parent_execute(*args):
+            if args == ("git", "log", "-1", "--format=%P", remote_ref):
+                return f"{parent_sha} {other_sha}"
+            return ok_execute(*args)
+
+        with patch.object(c, "execute", merge_parent_execute):
+            expect_fail(lambda: c.propose_candidate(
+                record, own, CENTRAL_REPO, "watch.json", writer=APP_WRITER,
+                fetch=make_fetch(True), now=CENTRAL_TIME, auth_binding=central_auth_binding(record)),
+                "central writer cannot reuse a branch with a changed base or extra files")
+
+        # 5. Orphan remote branch (no open PR yet) with an older ancestor parent is still rejected.
+        with patch.object(c, "execute", ok_execute):
+            expect_fail(lambda: c.propose_candidate(
+                record, own, CENTRAL_REPO, "watch.json", writer=APP_WRITER,
+                fetch=make_fetch(False), now=CENTRAL_TIME, auth_binding=central_auth_binding(record)),
+                "central writer cannot reuse a branch with a changed base or extra files")
+
+        print("TC-17 open central PR reuse across advanced main: PASS")
 
 
 def exercise_upstream_expected_count_sync():
@@ -1936,6 +2054,7 @@ def main():
     exercise_central_enforcement_before_write()
     exercise_central_enforcement_diff(reuse=True)
     exercise_central_enforcement_diff(reuse=False)
+    exercise_central_open_pr_advanced_main()
     exercise_upstream_expected_count_sync()
     exercise_upstream_sql_version_sync()
     print("Step 19/20 candidate and proposer-safety fixture tests passed")

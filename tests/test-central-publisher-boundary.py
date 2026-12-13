@@ -751,9 +751,9 @@ class Boundary(unittest.TestCase):
         self.assertEqual(f.token_log, [])
         self.assertEqual(f.writes, [])
         self.assertFalse(f.args.recovery_file.exists())
-        # Armed extensions (pg_permissions, pg_bigm, pgaudit, pg_track_settings, pgtap, pg_profile, hypopg, pg_wait_sampling, pg_failover_slots, wal2json, set_user, pg_qualstats, pg_show_plans, odbc_fdw, pg_squeeze, pg_partman, pg_variables, pg_store_plans, pg_cron, plpgsql_check, pg_ivm, orafce, pg_stat_monitor, pldebugger, pg_hint_plan, pg_repack, pg_textsearch, pgmq, system_stats, h3, duckdb_fdw, powa, index_advisor, rum) pass check_policy via checked-in
-        # 40-extension fleet (34 armed) and P5-protected metadata/central-publisher.json.
-        for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum"):
+        # Armed extensions (pg_permissions, pg_bigm, pgaudit, pg_track_settings, pgtap, pg_profile, hypopg, pg_wait_sampling, pg_failover_slots, wal2json, set_user, pg_qualstats, pg_show_plans, odbc_fdw, pg_squeeze, pg_partman, pg_variables, pg_store_plans, pg_cron, plpgsql_check, pg_ivm, orafce, pg_stat_monitor, pldebugger, pg_hint_plan, pg_repack, pg_textsearch, pgmq, system_stats, h3, duckdb_fdw, powa, index_advisor, rum, http, credcheck, roaringbitmap, pg_tle, pg_incremental, vector, timeseries, pg_dbms_metadata, pgfr_record, pgfr_analyze, pg_statviz, pgfaceting, pgbouncer_fdw, pgq, sslutils, timescaledb) pass check_policy via checked-in
+        # 50-extension fleet (50 armed) and P5-protected metadata/central-publisher.json.
+        for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries", "pg_dbms_metadata", "pgfr_record", "pgfr_analyze", "pg_statviz", "pgfaceting", "pgbouncer_fdw", "pgq", "sslutils", "timescaledb"):
             with self.subTest(case="armed-pilot", extension=ext):
                 armed = c.check_policy(ROOT / c.k3.FLEET_PATH, ext,
                                        ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
@@ -771,7 +771,7 @@ class Boundary(unittest.TestCase):
                              "reason": "Central Publisher enabled", "extra": 1}),
         ):
             bad_path = write(f.directory / f"central-policy-{label}.json", bad_policy)
-            for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum"):
+            for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries", "pg_dbms_metadata", "pgfr_record", "pgfr_analyze", "pg_statviz", "pgfaceting", "pgbouncer_fdw", "pgq", "sslutils", "timescaledb"):
                 with self.subTest(case="NP-31-central-policy", label=label, extension=ext):
                     self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, ext, bad_path)
 
@@ -921,6 +921,43 @@ class Boundary(unittest.TestCase):
         del f.k3.issuer[f"{prefix}/git/ref/initial-anchors/{comment_id}"]
         self.denied(c.K3, lambda: intake.intake(f.args, f, SimpleNamespace(get=f.k3.issuer_api), f.env,
                                                 now=NOW, attestation_check=f.attest))
+
+    def bind_repackaging(self, fixture, tag):
+        fixture.k3.enable_repackaging(tag)
+        fixture.args.ticket.write_bytes(fixture.k3.raw_ticket)
+        fixture.args.inputs.write_bytes(fixture.k3.raw_inputs)
+        write(fixture.args.issuance_policy, fixture.k3.issuance)
+
+    def test_repackaging_exact_tag_checked_at_intake_prepare_and_publish(self):
+        f = self.fixture()
+        self.bind_repackaging(f, f.tag)
+        self.assertEqual(f.prepare()["request"]["tag"], f.tag)
+        different = c.release_tag(f.k3.declaration, 4)
+        self.bind_repackaging(f, different)
+        f.args.phase = "prepare"
+        self.denied(c.K3, lambda: f.issue(runner.run_phase))
+        f.args.phase = "publish"
+        self.denied(c.K3, f.publish)
+        self.denied(c.K3, f.issue)
+        self.assertEqual(f.token_log, [])
+        self.assertEqual(f.writes, [])
+
+    def test_repackaging_draft_collision_denied_before_writer(self):
+        f = self.fixture()
+        self.bind_repackaging(f, f.tag)
+        f.prepare()
+        draft = f.make_release({}, draft=True)
+
+        def with_draft(endpoint, *, missing=False):
+            if endpoint == f"{c.REPO}/{f.inventory}":
+                return [draft]
+            return f.get(endpoint, missing=missing)
+
+        with patch.object(c, "GitHub", return_value=SimpleNamespace(get=with_draft)) as client:
+            self.denied(f"CPUB_{c.PREWRITE}", f.publish)
+        client.assert_called_once_with("fixture-token")
+        self.assertEqual(f.token_log, ["mint", "revoke"])
+        self.assertEqual(f.writes, [])
 
     def test_TC_27_path_a_v2_merged_candidate_ticket_passes_central_publisher_intake(self):
         f = self.fixture()

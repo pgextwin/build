@@ -6,4 +6,4 @@ Central pgextwin Windows x64 declaration for [zachasme/h3-pg](https://github.com
 
 - Target PostgreSQL majors: `15`, `16`, `17`, `18`, `19`
 - Installation: copy `lib/h3.dll` and `share/extension/*` to the respective PostgreSQL directories and run `CREATE EXTENSION h3;` (no `shared_preload_libraries` required)
-- License: Apache-2.0; see [licenses/LICENSE](licenses/LICENSE)
+- License: Apache-2.0; see [licenses/LICENSE](licenses/LICENSE) (`h3-pg`) and [licenses/NOTICE-h3-core](licenses/NOTICE-h3-core) (bundled Uber H3 core `v4.2.0` NOTICE)

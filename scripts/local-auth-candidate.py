@@ -325,31 +325,36 @@ def authorize(ticket, inputs, issuance, prepared, *, now, api=live.github_get, c
 
 
 def _verify_owner_initial_comment(fetch, extension, target_sha, owner_comment_id, now):
-    verifier._positive_integer(owner_comment_id, "INVALID_INITIAL_ANCHOR")
+    return _verify_owner_comment(fetch, owner_comment_id, now,
+                                 local_auth_central.initial_command(extension, target_sha), "INITIAL")
+
+
+def _verify_owner_comment(fetch, owner_comment_id, now, expected_command, kind):
+    invalid = f"INVALID_{kind}_ANCHOR"
+    verifier._positive_integer(owner_comment_id, invalid)
     issue = fetch(f"{API}{BUILD}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}")
     need(isinstance(issue, dict)
          and type(issue.get("number")) is int
          and issue["number"] == local_auth_central.INITIAL_ANCHOR_ISSUE
          and issue.get("state") == "open"
-         and "pull_request" not in issue, "INVALID_INITIAL_ANCHOR")
+         and "pull_request" not in issue, invalid)
     comment = fetch(f"{API}{BUILD}/issues/comments/{owner_comment_id}")
     need(isinstance(comment, dict)
          and type(comment.get("id")) is int and comment["id"] == owner_comment_id
          and comment.get("issue_url") == f"{API}{BUILD}/issues/{local_auth_central.INITIAL_ANCHOR_ISSUE}",
-         "INVALID_INITIAL_ANCHOR")
+         invalid)
     user = comment.get("user")
     need(isinstance(user, dict)
          and user.get("login") == local_auth_central.INITIAL_ANCHOR_OWNER
          and type(user.get("id")) is int and user["id"] == local_auth_central.INITIAL_ANCHOR_OWNER_ID
-         and user.get("type") == "User", "INITIAL_ANCHOR_UNAUTHORIZED")
+         and user.get("type") == "User", f"{kind}_ANCHOR_UNAUTHORIZED")
     created_at, updated_at = comment.get("created_at"), comment.get("updated_at")
-    need(isinstance(created_at, str) and created_at == updated_at, "INITIAL_ANCHOR_EDITED")
-    created = verifier._timestamp(created_at, "INVALID_INITIAL_ANCHOR")
+    need(isinstance(created_at, str) and created_at == updated_at, f"{kind}_ANCHOR_EDITED")
+    created = verifier._timestamp(created_at, invalid)
     age = now - created
     need(-local_auth_central.INITIAL_ANCHOR_FUTURE_SKEW <= age <= local_auth_central.INITIAL_ANCHOR_MAX_AGE,
-         "INITIAL_ANCHOR_STALE")
-    expected_command = local_auth_central.initial_command(extension, target_sha)
-    need(comment.get("body") == expected_command, "INVALID_INITIAL_ANCHOR")
+         f"{kind}_ANCHOR_STALE")
+    need(comment.get("body") == expected_command, invalid)
     return {
         "kind": local_auth_central.INITIAL_ANCHOR_KIND,
         "issueNumber": local_auth_central.INITIAL_ANCHOR_ISSUE,
@@ -364,6 +369,32 @@ def _verify_owner_initial_comment(fetch, extension, target_sha, owner_comment_id
 def prepare_initial(repository, target_sha, owner_comment_id, *, fetch=candidate.api, now=None,
                     extension=None, registered_extensions=None):
     """Prepare Path B (initial-central) ticket bindings anchored by an owner Issue #311 command."""
+    return _prepare_central_owner(repository, target_sha, owner_comment_id, fetch=fetch, now=now,
+                                  extension=extension, registered_extensions=registered_extensions)
+
+
+def prepare_repackaging(repository, target_sha, owner_comment_id, prior_tag, new_tag, *,
+                        fetch=candidate.api, now=None, extension=None):
+    """Derive central repackaging bindings from the owner comment and the prior release."""
+    command = local_auth_central.repackaging_command(extension, target_sha, prior_tag, new_tag)
+    return _prepare_central_owner(repository, target_sha, owner_comment_id, fetch=fetch, now=now,
+                                  extension=extension, repackaging=(command, prior_tag, new_tag))
+
+
+def _require_repackaging_tag_absent(fetch, tag):
+    for path in local_auth_central.repackaging_tag_paths(tag):
+        try:
+            fetch("https://api.github.com/" + path)
+        except (HTTPError, candidate.WatchError) as exc:
+            error = exc.__cause__ if isinstance(exc, candidate.WatchError) else exc
+            if isinstance(error, HTTPError) and error.code == 404:
+                continue
+            raise
+        raise verifier.TicketRejected("REPACKAGING_TARGET_ALREADY_EXISTS")
+
+
+def _prepare_central_owner(repository, target_sha, owner_comment_id, *, fetch, now,
+                           extension, registered_extensions=None, repackaging=None):
     if now is None:
         now = datetime.now(timezone.utc)
     need(repository == BUILD, "CENTRAL_REPOSITORY_MISMATCH")
@@ -388,12 +419,22 @@ def prepare_initial(repository, target_sha, owner_comment_id, *, fetch=candidate
          "TARGET_REPOSITORY_MISMATCH")
     verifier._positive_integer(repo["id"], "TARGET_REPOSITORY_MISMATCH")
 
-    # Path B is strictly for initial central publication before any central release tag exists.
-    existing_tags = fetch(f"{API}{BUILD}/git/matching-refs/tags/{quote(extension, safe='')}/")
-    need(isinstance(existing_tags, list), "INITIAL_TAG_CHECK_FAILED")
-    need(len(existing_tags) == 0, "INITIAL_RELEASE_ALREADY_EXISTS")
-
-    anchor = _verify_owner_initial_comment(fetch, extension, target_sha, owner_comment_id, now)
+    if repackaging is None:
+        # Initial publication requires that the extension has no central release tags.
+        existing_tags = fetch(f"{API}{BUILD}/git/matching-refs/tags/{quote(extension, safe='')}/")
+        need(isinstance(existing_tags, list), "INITIAL_TAG_CHECK_FAILED")
+        need(len(existing_tags) == 0, "INITIAL_RELEASE_ALREADY_EXISTS")
+        anchor = _verify_owner_initial_comment(fetch, extension, target_sha, owner_comment_id, now)
+        mode = local_auth_central.INITIAL_ISSUANCE_MODE
+        anchor_key = "initialAnchor"
+        scope = local_auth_central.central_initial_scope(extension)
+    else:
+        need(repo.get("private") is False, "TARGET_REPOSITORY_MISMATCH")
+        command, prior_tag, new_tag = repackaging
+        anchor = _verify_owner_comment(fetch, owner_comment_id, now, command, "REPACKAGING")
+        mode = local_auth_central.REPACKAGING_ISSUANCE_MODE
+        anchor_key = "repackagingAnchor"
+        scope = local_auth_central.central_repackaging_scope(extension)
     manifest_path = f"extensions/{extension}/extension.json"
     manifest_file = file_at(fetch, BUILD, manifest_path, target_sha)
     extension_obj = github_contents.decode_json_file(manifest_file, manifest_path)
@@ -403,21 +444,28 @@ def prepare_initial(repository, target_sha, owner_comment_id, *, fetch=candidate
     need(isinstance(extension_obj.get("license"), dict)
          and extension_obj["license"].get("verifyAgainstUpstream") is True,
          "LICENSE_VERIFICATION_REQUIRED")
-    local_auth_central.enforce_central_initial(
-        policy=policy, repository=BUILD, extension=extension,
-        registered_extensions=registered, target_sha=target_sha, now=now)
+    if repackaging is None:
+        local_auth_central.enforce_central_initial(
+            policy=policy, repository=BUILD, extension=extension,
+            registered_extensions=registered, target_sha=target_sha, now=now)
+        release = {}
+    else:
+        release = local_auth_central.verify_repackaging_prior(
+            lambda path: fetch("https://api.github.com/" + path), extension_obj, prior_tag, new_tag)
     sources = versioned_sources(extension_obj, BUILD, target_sha, fetch, now,
                                 extension_name=extension)
+    if repackaging is not None:
+        _require_repackaging_tag_absent(fetch, new_tag)
     need(protected_sha(fetch, BUILD) == central, "PROTECTED_MAIN_CHANGED")
     inputs = {
         "operation": "candidate",
-        "issuanceMode": local_auth_central.INITIAL_ISSUANCE_MODE,
+        "issuanceMode": mode,
         "repository": BUILD,
         "extension": extension,
         "targetMainSha": target_sha,
-        "initialAnchor": anchor,
+        anchor_key: anchor,
         "sources": sources,
-        "centralScope": local_auth_central.central_initial_scope(extension),
+        "centralScope": scope,
     }
     bindings = {
         "operation": "candidate", "repository": BUILD, "repositoryId": repo["id"],
@@ -427,7 +475,7 @@ def prepare_initial(repository, target_sha, owner_comment_id, *, fetch=candidate
         "issuerKeyId": policy["issuerKeyId"], "policyEpoch": policy["policyEpoch"],
     }
     anchor_record = {
-        "mode": local_auth_central.INITIAL_ISSUANCE_MODE,
+        "mode": mode,
         "repository": BUILD,
         "extension": extension,
         "targetMainSha": target_sha,
@@ -435,6 +483,9 @@ def prepare_initial(repository, target_sha, owner_comment_id, *, fetch=candidate
         "commentCreatedAt": anchor["createdAt"],
         "policyEpoch": policy["policyEpoch"],
     }
+    if repackaging is not None:
+        inputs["repackaging"] = release
+        anchor_record.update(release, command=anchor["command"])
     return policy, frozenset(entries), bindings, verifier.canonical_json(inputs), anchor_record
 
 
@@ -604,6 +655,7 @@ if __name__ == "__main__":
             "fleet-candidate",
             local_auth_central.INITIAL_ISSUANCE_MODE,
             local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE,
+            local_auth_central.REPACKAGING_ISSUANCE_MODE,
         ),
         default="fleet-candidate",
     )
@@ -612,21 +664,34 @@ if __name__ == "__main__":
     parser.add_argument("--consumer-run", type=int)
     parser.add_argument("--owner-comment-id", type=int)
     parser.add_argument("--candidate-pr-number", type=int)
+    parser.add_argument("--prior-tag")
+    parser.add_argument("--new-tag")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--extension")
     args = parser.parse_args()
     try:
-        if args.mode == local_auth_central.INITIAL_ISSUANCE_MODE:
+        if args.mode != local_auth_central.REPACKAGING_ISSUANCE_MODE:
+            need(args.prior_tag is None and args.new_tag is None, "INVALID_ISSUANCE_MODE_INPUTS")
+        if args.mode in (local_auth_central.INITIAL_ISSUANCE_MODE,
+                         local_auth_central.REPACKAGING_ISSUANCE_MODE):
             need(args.consumer_run is None and args.candidate_pr_number is None,
                  "INVALID_ISSUANCE_MODE_INPUTS")
-            need(args.owner_comment_id is not None, "INVALID_INITIAL_ANCHOR")
-            policy, _, bindings, inputs, anchor_record = prepare_initial(
-                args.repository, args.target, args.owner_comment_id, extension=args.extension)
+            if args.mode == local_auth_central.REPACKAGING_ISSUANCE_MODE:
+                need(args.owner_comment_id is not None, "INVALID_REPACKAGING_ANCHOR")
+                policy, _, bindings, inputs, anchor_record = prepare_repackaging(
+                    args.repository, args.target, args.owner_comment_id, args.prior_tag,
+                    args.new_tag, extension=args.extension)
+                anchor_path = "repackaging-anchor.json"
+            else:
+                need(args.owner_comment_id is not None, "INVALID_INITIAL_ANCHOR")
+                policy, _, bindings, inputs, anchor_record = prepare_initial(
+                    args.repository, args.target, args.owner_comment_id, extension=args.extension)
+                anchor_path = "initial-anchor.json"
             args.output.mkdir(exist_ok=True)
             (args.output / "inputs.json").write_bytes(inputs)
             (args.output / "bindings.json").write_bytes(verifier.canonical_json(bindings))
             (args.output / "issuer-public-key.txt").write_text(policy["issuerPublicKey"] + "\n")
-            (args.output / "initial-anchor.json").write_bytes(verifier.canonical_json(anchor_record))
+            (args.output / anchor_path).write_bytes(verifier.canonical_json(anchor_record))
         elif args.mode == local_auth_central.MERGED_CANDIDATE_ISSUANCE_MODE:
             need(args.consumer_run is None, "INVALID_ISSUANCE_MODE_INPUTS")
             need(args.owner_comment_id is not None, "INVALID_MERGED_CANDIDATE_ANCHOR")
@@ -650,6 +715,6 @@ if __name__ == "__main__":
             (args.output / "inputs.json").write_bytes(inputs)
             (args.output / "bindings.json").write_bytes(verifier.canonical_json(bindings))
             (args.output / "issuer-public-key.txt").write_text(policy["issuerPublicKey"] + "\n")
-    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError, candidate.WatchError) as exc:
         print("Local authorization candidate refused: " + str(exc), file=sys.stderr)
         sys.exit(1)

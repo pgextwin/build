@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 24304,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pg_dbms_metadata-v1.1.0-pg15-windows-x64.zip",
+        "sha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_dbms_metadata",
+      "fileName": "pg_dbms_metadata-v1.1.0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+          "size": 24304,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+          "size": 24304,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+          "size": 24304,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 868339762,
+        "assetName": "pg_dbms_metadata-v1.1.0-pg15-windows-x64.zip",
+        "assetSha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+        "assetSize": 24304,
+        "publishedAt": "2026-12-12T03:01:09Z",
+        "releaseId": 479109032,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_dbms_metadata/v1.1.0-windows.1",
+        "tag": "pg_dbms_metadata/v1.1.0-windows.1"
+      },
+      "sha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+      "size": 24304
+    },
+    {
+      "cliReceipt": {
+        "bytes": 24302,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pg_dbms_metadata-v1.1.0-pg16-windows-x64.zip",
+        "sha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_dbms_metadata",
+      "fileName": "pg_dbms_metadata-v1.1.0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+          "size": 24302,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+          "size": 24302,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+          "size": 24302,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 868339788,
+        "assetName": "pg_dbms_metadata-v1.1.0-pg16-windows-x64.zip",
+        "assetSha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+        "assetSize": 24302,
+        "publishedAt": "2026-12-12T03:01:09Z",
+        "releaseId": 479109032,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_dbms_metadata/v1.1.0-windows.1",
+        "tag": "pg_dbms_metadata/v1.1.0-windows.1"
+      },
+      "sha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+      "size": 24302
+    },
+    {
+      "cliReceipt": {
+        "bytes": 24304,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_dbms_metadata-v1.1.0-pg17-windows-x64.zip",
+        "sha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_dbms_metadata",
+      "fileName": "pg_dbms_metadata-v1.1.0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+          "size": 24304,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+          "size": 24304,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+          "size": 24304,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 868339818,
+        "assetName": "pg_dbms_metadata-v1.1.0-pg17-windows-x64.zip",
+        "assetSha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+        "assetSize": 24304,
+        "publishedAt": "2026-12-12T03:01:09Z",
+        "releaseId": 479109032,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_dbms_metadata/v1.1.0-windows.1",
+        "tag": "pg_dbms_metadata/v1.1.0-windows.1"
+      },
+      "sha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+      "size": 24304
+    },
+    {
+      "cliReceipt": {
+        "bytes": 24302,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_dbms_metadata-v1.1.0-pg18-windows-x64.zip",
+        "sha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_dbms_metadata",
+      "fileName": "pg_dbms_metadata-v1.1.0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+          "size": 24302,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+          "size": 24302,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+          "size": 24302,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 868339837,
+        "assetName": "pg_dbms_metadata-v1.1.0-pg18-windows-x64.zip",
+        "assetSha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+        "assetSize": 24302,
+        "publishedAt": "2026-12-12T03:01:09Z",
+        "releaseId": 479109032,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_dbms_metadata/v1.1.0-windows.1",
+        "tag": "pg_dbms_metadata/v1.1.0-windows.1"
+      },
+      "sha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+      "size": 24302
+    },
+    {
+      "cliReceipt": {
+        "bytes": 24299,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pg_dbms_metadata-v1.1.0-pg19-windows-x64.zip",
+        "sha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_dbms_metadata",
+      "fileName": "pg_dbms_metadata-v1.1.0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+          "size": 24299,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+          "size": 24299,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_dbms_metadata",
+          "fileName": "pg_dbms_metadata-v1.1.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+          "size": 24299,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 868339865,
+        "assetName": "pg_dbms_metadata-v1.1.0-pg19-windows-x64.zip",
+        "assetSha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+        "assetSize": 24299,
+        "publishedAt": "2026-12-12T03:01:09Z",
+        "releaseId": 479109032,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_dbms_metadata/v1.1.0-windows.1",
+        "tag": "pg_dbms_metadata/v1.1.0-windows.1"
+      },
+      "sha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+      "size": 24299
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pg_dbms_metadata",
+  "od01Tag": "pg_dbms_metadata/v1.1.0-windows.1",
+  "protectedMainSha": "7a53d7a9d39f536ac3b7a91a8fa4a8c6b7b5ccbf",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48919179610,
+  "stageStatus": "COMPLETE_T0_T3"
+}

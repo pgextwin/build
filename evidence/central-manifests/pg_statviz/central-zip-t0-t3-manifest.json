@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 46761,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pg_statviz-v1.2.1-pg15-windows-x64.zip",
+        "sha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_statviz",
+      "fileName": "pg_statviz-v1.2.1-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+          "size": 46761,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+          "size": 46761,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+          "size": 46761,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 869036521,
+        "assetName": "pg_statviz-v1.2.1-pg15-windows-x64.zip",
+        "assetSha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+        "assetSize": 46761,
+        "publishedAt": "2026-12-12T07:10:35Z",
+        "releaseId": 479245353,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_statviz/v1.2.1-windows.1",
+        "tag": "pg_statviz/v1.2.1-windows.1"
+      },
+      "sha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+      "size": 46761
+    },
+    {
+      "cliReceipt": {
+        "bytes": 46760,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pg_statviz-v1.2.1-pg16-windows-x64.zip",
+        "sha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_statviz",
+      "fileName": "pg_statviz-v1.2.1-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+          "size": 46760,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+          "size": 46760,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+          "size": 46760,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 869036555,
+        "assetName": "pg_statviz-v1.2.1-pg16-windows-x64.zip",
+        "assetSha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+        "assetSize": 46760,
+        "publishedAt": "2026-12-12T07:10:35Z",
+        "releaseId": 479245353,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_statviz/v1.2.1-windows.1",
+        "tag": "pg_statviz/v1.2.1-windows.1"
+      },
+      "sha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+      "size": 46760
+    },
+    {
+      "cliReceipt": {
+        "bytes": 46761,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_statviz-v1.2.1-pg17-windows-x64.zip",
+        "sha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_statviz",
+      "fileName": "pg_statviz-v1.2.1-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+          "size": 46761,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+          "size": 46761,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+          "size": 46761,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 869036581,
+        "assetName": "pg_statviz-v1.2.1-pg17-windows-x64.zip",
+        "assetSha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+        "assetSize": 46761,
+        "publishedAt": "2026-12-12T07:10:35Z",
+        "releaseId": 479245353,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_statviz/v1.2.1-windows.1",
+        "tag": "pg_statviz/v1.2.1-windows.1"
+      },
+      "sha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+      "size": 46761
+    },
+    {
+      "cliReceipt": {
+        "bytes": 46761,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_statviz-v1.2.1-pg18-windows-x64.zip",
+        "sha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_statviz",
+      "fileName": "pg_statviz-v1.2.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+          "size": 46761,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+          "size": 46761,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+          "size": 46761,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 869036611,
+        "assetName": "pg_statviz-v1.2.1-pg18-windows-x64.zip",
+        "assetSha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+        "assetSize": 46761,
+        "publishedAt": "2026-12-12T07:10:35Z",
+        "releaseId": 479245353,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_statviz/v1.2.1-windows.1",
+        "tag": "pg_statviz/v1.2.1-windows.1"
+      },
+      "sha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+      "size": 46761
+    },
+    {
+      "cliReceipt": {
+        "bytes": 46760,
+        "catalogCommit": "58a19649efb6d9508ab6763bed60a5b2170d1ded",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pg_statviz-v1.2.1-pg19-windows-x64.zip",
+        "sha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pg_statviz",
+      "fileName": "pg_statviz-v1.2.1-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+          "size": 46760,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+          "size": 46760,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_statviz",
+          "fileName": "pg_statviz-v1.2.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+          "size": 46760,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 869036650,
+        "assetName": "pg_statviz-v1.2.1-pg19-windows-x64.zip",
+        "assetSha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+        "assetSize": 46760,
+        "publishedAt": "2026-12-12T07:10:35Z",
+        "releaseId": 479245353,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_statviz/v1.2.1-windows.1",
+        "tag": "pg_statviz/v1.2.1-windows.1"
+      },
+      "sha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+      "size": 46760
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pg_statviz",
+  "od01Tag": "pg_statviz/v1.2.1-windows.1",
+  "protectedMainSha": "dd048ec9fc81eb56db7bc9f12c4f5b18d30bcd03",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48937973013,
+  "stageStatus": "COMPLETE_T0_T3"
+}
