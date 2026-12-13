@@ -397,6 +397,22 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Upload anon central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-anon
+          path: evidence/central-manifests/anon/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload pglogical central T0-T3 manifest artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-zip-t0-t3-manifest-pglogical
+          path: evidence/central-manifests/pglogical/central-zip-t0-t3-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Upload combined all-central T0-T3 manifest array artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
