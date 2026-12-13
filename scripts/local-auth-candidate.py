@@ -16,6 +16,7 @@ from urllib.parse import quote
 import candidate_branch
 import fleet_candidate_origin
 import github_contents
+import upstream_source
 
 
 def load_script(name):
@@ -103,15 +104,22 @@ def versioned_sources(extension, repository, target_sha, fetch, now, *, extensio
     else:
         need(extension_name is None, "INVALID_CENTRAL_EXTENSION")
         ext_name = None
+    upstream_host = upstream_source.upstream_host(extension["upstream"])
     upstream = extension["upstream"]["repository"]
     need(REPOSITORY.fullmatch(upstream), "INVALID_UPSTREAM_REPOSITORY")
     # Uniform licenses and common unchanged source pins often share blobs.
     blobs = {}
 
-    def license_at(repo, path, sha):
-        identity = (repo, path, sha)
+    def license_at(repo, path, sha, *, repo_host=upstream_source.DEFAULT_HOST):
+        identity = (repo_host, repo, path, sha)
         if identity not in blobs:
-            blobs[identity] = github_contents.decode_file(file_at(fetch, *identity), path)
+            if repo_host == upstream_source.DEFAULT_HOST:
+                blobs[identity] = github_contents.decode_file(file_at(fetch, repo, path, sha), path)
+            else:
+                need(type(path) is str and path and all(
+                    part not in ("", ".", "..") for part in path.split("/"))
+                    and not PurePosixPath(path).is_absolute(), "INVALID_REPOSITORY_PATH")
+                blobs[identity] = upstream_source.fetch_file_bytes(repo_host, repo, path, sha, fetch)
         return blobs[identity]
 
     def repo_license_path(local):
@@ -132,7 +140,7 @@ def versioned_sources(extension, repository, target_sha, fetch, now, *, extensio
             origin = mapping.get("origin")
             if origin is None:
                 local, original = mapping["repositoryPath"], mapping["upstreamPath"]
-                raw = license_at(upstream, original, commit)
+                raw = license_at(upstream, original, commit, repo_host=upstream_host)
                 if pgtap_readme_license:
                     need((local, original) == ("LICENSE", "README.md"), "INVALID_PGTAP_LICENSE_MAPPING")
                     sections = PGTAP_LICENSE_HEADING.split(raw)
@@ -715,6 +723,6 @@ if __name__ == "__main__":
             (args.output / "inputs.json").write_bytes(inputs)
             (args.output / "bindings.json").write_bytes(verifier.canonical_json(bindings))
             (args.output / "issuer-public-key.txt").write_text(policy["issuerPublicKey"] + "\n")
-    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError, candidate.WatchError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError, candidate.WatchError, upstream_source.UpstreamSourceError) as exc:
         print("Local authorization candidate refused: " + str(exc), file=sys.stderr)
         sys.exit(1)
