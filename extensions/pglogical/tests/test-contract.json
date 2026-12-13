@@ -1,0 +1,74 @@
+{
+  "contractVersion": 2,
+  "extension": "pglogical",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": true,
+      "packagePaths": [
+        "bin/pglogical_create_subscriber.exe"
+      ]
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": true,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pglogical"
+      },
+      {
+        "name": "wal_level",
+        "value": "logical"
+      },
+      {
+        "name": "max_worker_processes",
+        "value": "10"
+      },
+      {
+        "name": "max_replication_slots",
+        "value": "10"
+      },
+      {
+        "name": "max_wal_senders",
+        "value": "10"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "covered",
+    "clientExecutable": "covered",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-and-background-worker",
+      "description": "Preloads pglogical via shared_preload_libraries with wal_level=logical, runs CREATE EXTENSION pglogical verifying SQL version 2.4.8 and pglogical.pglogical_version(), and confirms the pglogical supervisor background worker is running in pg_stat_activity.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "logical-output-slot-and-node-lifecycle",
+      "description": "Configures output_plugin_libraries when supported by the PostgreSQL minor, creates and drops a pglogical_output logical replication slot, creates and drops a pglogical node, and cleanly runs DROP EXTENSION pglogical.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "client-executable-startup",
+      "description": "Executes installed bin/pglogical_create_subscriber.exe --help and verifies exit code 0 and usage output without missing DLL or access-violation failures.",
+      "evidence": [
+        "client-executable"
+      ]
+    }
+  ]
+}

@@ -42,6 +42,7 @@
     "pgfaceting",
     "pgfr_analyze",
     "pgfr_record",
+    "pglogical",
     "pgmq",
     "pgq",
     "pgtap",
