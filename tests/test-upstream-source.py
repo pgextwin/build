@@ -175,5 +175,55 @@ class UpstreamSourceHostAndTokenTests(unittest.TestCase):
         )
 
 
+    def test_local_auth_candidate_versioned_sources_gitlab_license(self):
+        from datetime import datetime, timezone
+        import hashlib
+        lac = importlib.import_module("local-auth-candidate")
+        sha = "af44448668924dbe4c9b952ef7cc4ccf8b7091b3"
+        target_sha = "429b4038115d30f2d750d7b942535694b5b803c5"
+        lic_bytes = b"PostgreSQL License\n"
+        encoded = base64.b64encode(lic_bytes).decode("ascii")
+        seen = []
+
+        def fake_fetch(url):
+            seen.append(url)
+            if url == f"https://gitlab.com/api/v4/projects/dalibo%2Fpostgresql_anonymizer/repository/files/LICENSE.md?ref={sha}":
+                return {"encoding": "base64", "content": encoded}
+            if url == f"https://api.github.com/repos/pgextwin/build/contents/extensions/anon/licenses/LICENSE?ref={target_sha}":
+                return {"type": "file", "name": "LICENSE", "path": "extensions/anon/licenses/LICENSE", "sha": hashlib.sha1(f"blob {len(lic_bytes)}\0".encode("ascii") + lic_bytes).hexdigest(), "size": len(lic_bytes), "encoding": "base64", "content": encoded}
+            raise AssertionError(f"unexpected url: {url}")
+
+        extension = {
+            "name": "anon",
+            "upstream": {
+                "host": "gitlab.com",
+                "repository": "dalibo/postgresql_anonymizer",
+                "ref": "3.4.0",
+                "version": "3.4.0",
+                "commit": sha,
+            },
+        }
+        matrix = [{
+            "major": 19,
+            "upstreamRef": "3.4.0",
+            "upstreamVersion": "3.4.0",
+            "upstreamCommit": sha,
+            "licenseFiles": [{"repositoryPath": "licenses/LICENSE", "upstreamPath": "LICENSE.md"}],
+        }]
+        with patch.object(lac, "build_matrix", return_value=("true", matrix)):
+            sources = lac.versioned_sources(
+                extension, "pgextwin/build", target_sha, fake_fetch,
+                datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc), extension_name="anon",
+            )
+        self.assertEqual(len(sources), 1)
+        self.assertEqual(sources[0]["licenses"][0]["sha256"], hashlib.sha256(lic_bytes).hexdigest())
+        self.assertEqual(
+            seen,
+            [
+                f"https://gitlab.com/api/v4/projects/dalibo%2Fpostgresql_anonymizer/repository/files/LICENSE.md?ref={sha}",
+                f"https://api.github.com/repos/pgextwin/build/contents/extensions/anon/licenses/LICENSE?ref={target_sha}",
+            ],
+        )
+
 if __name__ == "__main__":
     unittest.main()
