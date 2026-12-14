@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 188423,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/pglogical-REL2_4_8-pg15-windows-x64.zip",
+        "sha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pglogical",
+      "fileName": "pglogical-REL2_4_8-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+          "size": 188423,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+          "size": 188423,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+          "size": 188423,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 875171770,
+        "assetName": "pglogical-REL2_4_8-pg15-windows-x64.zip",
+        "assetSha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+        "assetSize": 188423,
+        "publishedAt": "2026-12-13T15:30:05Z",
+        "releaseId": 480544414,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pglogical/v2.4.8-windows.1",
+        "tag": "pglogical/v2.4.8-windows.1"
+      },
+      "sha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+      "size": 188423
+    },
+    {
+      "cliReceipt": {
+        "bytes": 188095,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/pglogical-REL2_4_8-pg16-windows-x64.zip",
+        "sha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pglogical",
+      "fileName": "pglogical-REL2_4_8-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+          "size": 188095,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+          "size": 188095,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+          "size": 188095,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 875171819,
+        "assetName": "pglogical-REL2_4_8-pg16-windows-x64.zip",
+        "assetSha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+        "assetSize": 188095,
+        "publishedAt": "2026-12-13T15:30:05Z",
+        "releaseId": 480544414,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pglogical/v2.4.8-windows.1",
+        "tag": "pglogical/v2.4.8-windows.1"
+      },
+      "sha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+      "size": 188095
+    },
+    {
+      "cliReceipt": {
+        "bytes": 187936,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pglogical-REL2_4_8-pg17-windows-x64.zip",
+        "sha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pglogical",
+      "fileName": "pglogical-REL2_4_8-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+          "size": 187936,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+          "size": 187936,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+          "size": 187936,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 875171878,
+        "assetName": "pglogical-REL2_4_8-pg17-windows-x64.zip",
+        "assetSha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+        "assetSize": 187936,
+        "publishedAt": "2026-12-13T15:30:05Z",
+        "releaseId": 480544414,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pglogical/v2.4.8-windows.1",
+        "tag": "pglogical/v2.4.8-windows.1"
+      },
+      "sha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+      "size": 187936
+    },
+    {
+      "cliReceipt": {
+        "bytes": 188324,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pglogical-REL2_4_8-pg18-windows-x64.zip",
+        "sha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pglogical",
+      "fileName": "pglogical-REL2_4_8-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+          "size": 188324,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+          "size": 188324,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+          "size": 188324,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 875171909,
+        "assetName": "pglogical-REL2_4_8-pg18-windows-x64.zip",
+        "assetSha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+        "assetSize": 188324,
+        "publishedAt": "2026-12-13T15:30:05Z",
+        "releaseId": 480544414,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pglogical/v2.4.8-windows.1",
+        "tag": "pglogical/v2.4.8-windows.1"
+      },
+      "sha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+      "size": 188324
+    },
+    {
+      "cliReceipt": {
+        "bytes": 189381,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pglogical-REL2_4_8-pg19-windows-x64.zip",
+        "sha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "pglogical",
+      "fileName": "pglogical-REL2_4_8-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+          "size": 189381,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+          "size": 189381,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pglogical",
+          "fileName": "pglogical-REL2_4_8-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+          "size": 189381,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 875171955,
+        "assetName": "pglogical-REL2_4_8-pg19-windows-x64.zip",
+        "assetSha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+        "assetSize": 189381,
+        "publishedAt": "2026-12-13T15:30:05Z",
+        "releaseId": 480544414,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pglogical/v2.4.8-windows.1",
+        "tag": "pglogical/v2.4.8-windows.1"
+      },
+      "sha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+      "size": 189381
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "pglogical",
+  "od01Tag": "pglogical/v2.4.8-windows.1",
+  "protectedMainSha": "cf5aeb0ee37d2fafaefd29d91f9032a4c31e52bc",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 49126610240,
+  "stageStatus": "COMPLETE_T0_T3"
+}

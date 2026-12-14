@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 4444397,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/anon-3.4.0-pg15-windows-x64.zip",
+        "sha256": "71ffcfda3f03160f58a5ccbae0f19825cf571871e630e0ddddb7de884249f0b8",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "anon",
+      "fileName": "anon-3.4.0-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "71ffcfda3f03160f58a5ccbae0f19825cf571871e630e0ddddb7de884249f0b8",
+          "size": 4444397,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "71ffcfda3f03160f58a5ccbae0f19825cf571871e630e0ddddb7de884249f0b8",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "71ffcfda3f03160f58a5ccbae0f19825cf571871e630e0ddddb7de884249f0b8",
+          "size": 4444397,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "71ffcfda3f03160f58a5ccbae0f19825cf571871e630e0ddddb7de884249f0b8",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "71ffcfda3f03160f58a5ccbae0f19825cf571871e630e0ddddb7de884249f0b8",
+          "size": 4444397,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 874919766,
+        "assetName": "anon-3.4.0-pg15-windows-x64.zip",
+        "assetSha256": "71ffcfda3f03160f58a5ccbae0f19825cf571871e630e0ddddb7de884249f0b8",
+        "assetSize": 4444397,
+        "publishedAt": "2026-12-13T14:21:35Z",
+        "releaseId": 480489697,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1",
+        "tag": "anon/v3.4.0-windows.1"
+      },
+      "sha256": "71ffcfda3f03160f58a5ccbae0f19825cf571871e630e0ddddb7de884249f0b8",
+      "size": 4444397
+    },
+    {
+      "cliReceipt": {
+        "bytes": 4437893,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/anon-3.4.0-pg16-windows-x64.zip",
+        "sha256": "a4d81cd3bb5ef260b180572ea978de5c557b94b70bcfc31e638dd6f7d3579ba9",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "anon",
+      "fileName": "anon-3.4.0-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "a4d81cd3bb5ef260b180572ea978de5c557b94b70bcfc31e638dd6f7d3579ba9",
+          "size": 4437893,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a4d81cd3bb5ef260b180572ea978de5c557b94b70bcfc31e638dd6f7d3579ba9",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "a4d81cd3bb5ef260b180572ea978de5c557b94b70bcfc31e638dd6f7d3579ba9",
+          "size": 4437893,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "a4d81cd3bb5ef260b180572ea978de5c557b94b70bcfc31e638dd6f7d3579ba9",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "a4d81cd3bb5ef260b180572ea978de5c557b94b70bcfc31e638dd6f7d3579ba9",
+          "size": 4437893,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 874919834,
+        "assetName": "anon-3.4.0-pg16-windows-x64.zip",
+        "assetSha256": "a4d81cd3bb5ef260b180572ea978de5c557b94b70bcfc31e638dd6f7d3579ba9",
+        "assetSize": 4437893,
+        "publishedAt": "2026-12-13T14:21:35Z",
+        "releaseId": 480489697,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1",
+        "tag": "anon/v3.4.0-windows.1"
+      },
+      "sha256": "a4d81cd3bb5ef260b180572ea978de5c557b94b70bcfc31e638dd6f7d3579ba9",
+      "size": 4437893
+    },
+    {
+      "cliReceipt": {
+        "bytes": 4438147,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/anon-3.4.0-pg17-windows-x64.zip",
+        "sha256": "af293b116ec644791d0a4edb3fc8313538695d2e9304a8116da7ce350bbe4fda",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "anon",
+      "fileName": "anon-3.4.0-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "af293b116ec644791d0a4edb3fc8313538695d2e9304a8116da7ce350bbe4fda",
+          "size": 4438147,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "af293b116ec644791d0a4edb3fc8313538695d2e9304a8116da7ce350bbe4fda",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "af293b116ec644791d0a4edb3fc8313538695d2e9304a8116da7ce350bbe4fda",
+          "size": 4438147,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "af293b116ec644791d0a4edb3fc8313538695d2e9304a8116da7ce350bbe4fda",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "af293b116ec644791d0a4edb3fc8313538695d2e9304a8116da7ce350bbe4fda",
+          "size": 4438147,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 874919891,
+        "assetName": "anon-3.4.0-pg17-windows-x64.zip",
+        "assetSha256": "af293b116ec644791d0a4edb3fc8313538695d2e9304a8116da7ce350bbe4fda",
+        "assetSize": 4438147,
+        "publishedAt": "2026-12-13T14:21:35Z",
+        "releaseId": 480489697,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1",
+        "tag": "anon/v3.4.0-windows.1"
+      },
+      "sha256": "af293b116ec644791d0a4edb3fc8313538695d2e9304a8116da7ce350bbe4fda",
+      "size": 4438147
+    },
+    {
+      "cliReceipt": {
+        "bytes": 4424826,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/anon-3.4.0-pg18-windows-x64.zip",
+        "sha256": "aafafce2159fde71fab26bdc6439477d63a3cb59702296f39c46d63f1e546b32",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "anon",
+      "fileName": "anon-3.4.0-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "aafafce2159fde71fab26bdc6439477d63a3cb59702296f39c46d63f1e546b32",
+          "size": 4424826,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "aafafce2159fde71fab26bdc6439477d63a3cb59702296f39c46d63f1e546b32",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "aafafce2159fde71fab26bdc6439477d63a3cb59702296f39c46d63f1e546b32",
+          "size": 4424826,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "aafafce2159fde71fab26bdc6439477d63a3cb59702296f39c46d63f1e546b32",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "aafafce2159fde71fab26bdc6439477d63a3cb59702296f39c46d63f1e546b32",
+          "size": 4424826,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 874919928,
+        "assetName": "anon-3.4.0-pg18-windows-x64.zip",
+        "assetSha256": "aafafce2159fde71fab26bdc6439477d63a3cb59702296f39c46d63f1e546b32",
+        "assetSize": 4424826,
+        "publishedAt": "2026-12-13T14:21:35Z",
+        "releaseId": 480489697,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1",
+        "tag": "anon/v3.4.0-windows.1"
+      },
+      "sha256": "aafafce2159fde71fab26bdc6439477d63a3cb59702296f39c46d63f1e546b32",
+      "size": 4424826
+    },
+    {
+      "cliReceipt": {
+        "bytes": 4435974,
+        "catalogCommit": "844e7e8f8da36241f883330a0a98166903f906df",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/anon-3.4.0-pg19-windows-x64.zip",
+        "sha256": "b92e3e7ba077c9a7251e27d59a4b84ff47c1d6d98585176d7238e45cfac61637",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "anon",
+      "fileName": "anon-3.4.0-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "b92e3e7ba077c9a7251e27d59a4b84ff47c1d6d98585176d7238e45cfac61637",
+          "size": 4435974,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "b92e3e7ba077c9a7251e27d59a4b84ff47c1d6d98585176d7238e45cfac61637",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "b92e3e7ba077c9a7251e27d59a4b84ff47c1d6d98585176d7238e45cfac61637",
+          "size": 4435974,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "anon",
+          "fileName": "anon-3.4.0-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "b92e3e7ba077c9a7251e27d59a4b84ff47c1d6d98585176d7238e45cfac61637",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "b92e3e7ba077c9a7251e27d59a4b84ff47c1d6d98585176d7238e45cfac61637",
+          "size": 4435974,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 874919973,
+        "assetName": "anon-3.4.0-pg19-windows-x64.zip",
+        "assetSha256": "b92e3e7ba077c9a7251e27d59a4b84ff47c1d6d98585176d7238e45cfac61637",
+        "assetSize": 4435974,
+        "publishedAt": "2026-12-13T14:21:35Z",
+        "releaseId": 480489697,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1",
+        "tag": "anon/v3.4.0-windows.1"
+      },
+      "sha256": "b92e3e7ba077c9a7251e27d59a4b84ff47c1d6d98585176d7238e45cfac61637",
+      "size": 4435974
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "anon",
+  "od01Tag": "anon/v3.4.0-windows.1",
+  "protectedMainSha": "b506e7afe6376c5e9f4ca105d6f43ef335ac4571",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 49114293025,
+  "stageStatus": "COMPLETE_T0_T3"
+}
