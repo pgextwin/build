@@ -28,7 +28,7 @@
   "functionalScenarios": [
     {
       "id": "create-extension-queue-lowlevel-and-maintenance",
-      "description": "Runs CREATE EXTENSION pgq as superuser without preloading, verifies SQL version 3.5.2 in pg_catalog, exercises pgq.create_queue, pgq.register_consumer, pgq.insert_event (invoking pgq_lowlevel.dll pgq_insert_event_raw), SQL-driven pgq.ticker(), pgq.next_batch, pgq.get_batch_events, pgq.finish_batch, and pgq.maint_rotate_tables_step1/step2.",
+      "description": "Runs CREATE EXTENSION pgq as superuser without preloading, verifies SQL version 3.5.3 in pg_catalog, exercises pgq.create_queue, pgq.register_consumer, pgq.insert_event (invoking pgq_lowlevel.dll pgq_insert_event_raw), SQL-driven pgq.ticker(), pgq.next_batch, pgq.get_batch_events, pgq.finish_batch, and pgq.maint_rotate_tables_step1/step2.",
       "evidence": [
         "sql-result"
       ]
