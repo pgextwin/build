@@ -3,9 +3,9 @@
   "name": "pgq",
   "upstream": {
     "repository": "pgq/pgq",
-    "ref": "v3.5.2",
-    "version": "3.5.2",
-    "commit": "be3d2cee3fc7279d9e1480b19cfddb8a62c1450d"
+    "ref": "v3.5.3",
+    "version": "3.5.3",
+    "commit": "77055f8267b86f0443e4257425d52bf1c3595a5c"
   },
   "postgresql": {
     "majors": [
@@ -102,7 +102,7 @@
         ]
       }
     ],
-    "sqlVersion": "3.5.2",
+    "sqlVersion": "3.5.3",
     "packageInfoFinalNewline": true,
     "packageInfo": [
       "pgq Windows package",
@@ -112,7 +112,7 @@
       "Upstream ref:        {upstreamRef}",
       "Upstream commit:     {upstreamCommit}",
       "pgq version:         {version}",
-      "SQL default_version: 3.5.2",
+      "SQL default_version: 3.5.3",
       "PostgreSQL major:    {pgMajor}",
       "PostgreSQL tested:   {pgTested}",
       "Architecture:        Windows x64",
