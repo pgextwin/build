@@ -1718,6 +1718,78 @@ class CentralCandidateBindingTests(unittest.TestCase):
         bad_bool = make_manifest(expected_count=True)
         whitespace_only = json.dumps(origin_doc, indent=4).encode("utf-8")
 
+        # Positive: owner follow-up updates expectedCount + requiredMatches + extension-local files
+        # and lands via 1-parent squash merge with exact file/blob parity (pgq 3.5.3 scenario).
+        req_updated_doc = make_manifest(expected_count=15)
+        req_updated_doc["packaging"]["files"][1]["requiredMatches"] = [
+            "hypopg--{version}.sql", "hypopg--1.4.5--1.4.6.sql",
+        ]
+        req_updated_raw = json.dumps(req_updated_doc, indent=2).encode("utf-8")
+        squash_state = make_state(req_updated_raw)
+        ext_local_files = [
+            {"filename": f"extensions/{ext}/extension.json", "status": "modified",
+             "sha": squash_state["target_blob"]},
+            {"filename": f"extensions/{ext}/adapter.ps1", "status": "modified", "sha": "e" * 40},
+            {"filename": f"extensions/{ext}/README.md", "status": "modified", "sha": "f" * 40},
+            {"filename": f"extensions/{ext}/tests/test-contract.json", "status": "modified", "sha": "1" * 40},
+        ]
+        squash_state["pr_files"] = list(ext_local_files)
+        squash_state["merge_commit"] = {
+            "sha": merge_commit_sha,
+            "parents": [{"sha": h0_sha}],
+            "files": list(reversed(ext_local_files)),
+        }
+        with patch.object(authority.candidate, "execute", return_value=h2_sha),                 patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
+            _, _, sq_bindings, sq_raw_inputs, sq_anchor = authority.prepare_merged_candidate(
+                authority.BUILD, h2_sha, comment_id, pr_num,
+                fetch=make_fetch(squash_state), now=now, extension=ext)
+        self.assertEqual(sq_bindings["manifestBlob"], squash_state["target_blob"])
+        sq_inputs_obj = json.loads(sq_raw_inputs)
+        self.assertEqual(sq_inputs_obj["mergedCandidate"]["originManifestBlob"], origin_blob)
+        self.assertEqual(sq_inputs_obj["mergedCandidate"]["manifestBlob"], squash_state["target_blob"])
+        self.assertEqual(sq_anchor["manifestBlob"], squash_state["target_blob"])
+
+        # Negative tampering cases on requiredMatches and 1-parent squash commits
+        bad_req_dup = make_manifest(expected_count=15)
+        bad_req_dup["packaging"]["files"][1]["requiredMatches"] = [
+            "hypopg--{version}.sql", "hypopg--{version}.sql",
+        ]
+        bad_req_traversal = make_manifest(expected_count=15)
+        bad_req_traversal["packaging"]["files"][1]["requiredMatches"] = ["../hypopg--1.4.6.sql"]
+        bad_req_slash = make_manifest(expected_count=15)
+        bad_req_slash["packaging"]["files"][1]["requiredMatches"] = ["sub/hypopg--1.4.6.sql"]
+        bad_req_added = make_manifest(expected_count=15)
+        bad_req_added["packaging"]["files"][0]["requiredMatches"] = ["hypopg.dll"]
+        bad_req_removed = make_manifest(expected_count=15)
+        del bad_req_removed["packaging"]["files"][1]["requiredMatches"]
+
+        bad_squash_extra_file = make_state(req_updated_raw)
+        bad_squash_extra_file["pr_files"] = list(ext_local_files)
+        bad_squash_extra_file["merge_commit"] = {
+            "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+            "files": list(ext_local_files) + [
+                {"filename": f"extensions/{ext}/extra.sql", "status": "added", "sha": "2" * 40},
+            ],
+        }
+        bad_squash_altered_blob = make_state(req_updated_raw)
+        bad_squash_altered_blob["pr_files"] = list(ext_local_files)
+        tampered_files = [dict(f) for f in ext_local_files]
+        tampered_files[1]["sha"] = "0" * 40
+        bad_squash_altered_blob["merge_commit"] = {
+            "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+            "files": tampered_files,
+        }
+        bad_squash_missing_files = make_state(req_updated_raw)
+        bad_squash_missing_files["pr_files"] = list(ext_local_files)
+        bad_squash_missing_files["merge_commit"] = {
+            "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+        }
+        bad_three_parents = make_state(req_updated_raw)
+        bad_three_parents["merge_commit"] = {
+            "sha": merge_commit_sha,
+            "parents": [{"sha": h0_sha}, {"sha": pr_head_sha}, {"sha": "3" * 40}],
+        }
+
         for label, bad_state in (
             ("altered_upstream_commit", make_state(json.dumps(bad_upstream, indent=2).encode("utf-8"))),
             ("altered_glob_path", make_state(json.dumps(bad_path, indent=2).encode("utf-8"))),
@@ -1730,6 +1802,15 @@ class CentralCandidateBindingTests(unittest.TestCase):
             ("unmodified_pr_head_cannot_change_blob",
              make_state(target_raw, pr_head=origin_head_sha, with_followup=False)),
             ("post_merge_manifest_drift", make_state(target_raw, merge_raw=origin_raw)),
+            ("duplicate_required_matches", make_state(json.dumps(bad_req_dup, indent=2).encode("utf-8"))),
+            ("traversal_required_matches", make_state(json.dumps(bad_req_traversal, indent=2).encode("utf-8"))),
+            ("slash_required_matches", make_state(json.dumps(bad_req_slash, indent=2).encode("utf-8"))),
+            ("added_required_matches_key", make_state(json.dumps(bad_req_added, indent=2).encode("utf-8"))),
+            ("removed_required_matches_key", make_state(json.dumps(bad_req_removed, indent=2).encode("utf-8"))),
+            ("squash_merge_extra_file", bad_squash_extra_file),
+            ("squash_merge_altered_blob", bad_squash_altered_blob),
+            ("squash_merge_missing_files", bad_squash_missing_files),
+            ("three_parent_merge_commit", bad_three_parents),
         ):
             with self.subTest(tamper=label), \
                     patch.object(authority.candidate, "execute", return_value=h2_sha), \

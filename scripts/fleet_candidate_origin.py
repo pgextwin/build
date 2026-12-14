@@ -513,22 +513,38 @@ def _is_owner_account(account, owner_login, owner_id):
             and account.get("type") == "User")
 
 
-def _extract_expected_counts(manifest):
+def _extract_packaging_adjustments(manifest):
     require(type(manifest) is dict, "manifest must be a JSON object")
     normalized = copy.deepcopy(manifest)
-    counts = {}
+    adjustments = {}
 
     def normalize_rows(scope_key, rows):
         if type(rows) is not list:
             return
         for idx, row in enumerate(rows):
-            if type(row) is dict and "expectedCount" in row:
+            if type(row) is not dict:
+                continue
+            if "expectedCount" in row:
                 val = row["expectedCount"]
-                require(row.get("source") != "license" and row.get("optional") is not True
+                require(row.get("source") not in ("license", "licenseDocument")
+                        and row.get("optional") is not True
                         and type(val) is int and val >= 1,
                         "invalid packaging expectedCount in manifest")
-                counts[(scope_key, idx)] = val
+                adjustments[(scope_key, idx, "expectedCount")] = val
                 row["expectedCount"] = None
+            if "requiredMatches" in row:
+                req = row["requiredMatches"]
+                require("expectedCount" in row
+                        and row.get("source") not in ("license", "licenseDocument")
+                        and row.get("optional") is not True
+                        and type(req) is list and len(req) >= 1
+                        and all(type(item) is str and bool(item)
+                                and "/" not in item and "\\" not in item and ".." not in item
+                                for item in req)
+                        and len(set(req)) == len(req),
+                        "invalid packaging requiredMatches in manifest")
+                adjustments[(scope_key, idx, "requiredMatches")] = list(req)
+                row["requiredMatches"] = None
 
     packaging = normalized.get("packaging")
     if type(packaging) is dict:
@@ -538,18 +554,39 @@ def _extract_expected_counts(manifest):
             for major, sub in per_pg.items():
                 if type(sub) is dict:
                     normalize_rows(f"perPostgresql.{major}.files", sub.get("files"))
-    return normalized, counts
+    return normalized, adjustments
 
 
-def _verify_owner_manifest_expected_count_only(origin_manifest, target_manifest):
-    """Allow an owner follow-up PR commit to adjust ONLY existing positive-int expectedCount values."""
-    norm_origin, origin_counts = _extract_expected_counts(origin_manifest)
-    norm_target, target_counts = _extract_expected_counts(target_manifest)
-    require(bool(origin_counts) and origin_counts.keys() == target_counts.keys()
+def _verify_owner_manifest_packaging_adjustments(origin_manifest, target_manifest):
+    """Allow an owner follow-up PR commit to adjust ONLY existing non-license expectedCount/requiredMatches."""
+    norm_origin, origin_adj = _extract_packaging_adjustments(origin_manifest)
+    norm_target, target_adj = _extract_packaging_adjustments(target_manifest)
+    require(bool(origin_adj) and origin_adj.keys() == target_adj.keys()
             and canonical(norm_origin) == canonical(norm_target),
-            "owner follow-up manifest edit may only adjust existing packaging expectedCount fields")
-    require(any(origin_counts[k] != target_counts[k] for k in origin_counts),
-            "owner follow-up manifest blob changed without adjusting expectedCount")
+            "owner follow-up manifest edit may only adjust existing non-license packaging expectedCount or requiredMatches fields")
+    require(any(origin_adj[k] != target_adj[k] for k in origin_adj),
+            "owner follow-up manifest blob changed without adjusting packaging expectedCount or requiredMatches")
+
+
+def _normalized_commit_files(files, change_statuses):
+    require(type(files) is list and 0 < len(files) < 100
+            and all(type(entry) is dict for entry in files),
+            "commit or PR file list is empty, malformed or truncated")
+    normalized = []
+    for entry in files:
+        filename = entry.get("filename")
+        status = entry.get("status")
+        blob_sha = entry.get("sha")
+        previous = entry.get("previous_filename")
+        require(isinstance(filename, str) and bool(filename)
+                and isinstance(status, str) and status in change_statuses
+                and status != "changed"
+                and sha(blob_sha)
+                and (previous is None or (isinstance(previous, str) and bool(previous))),
+                "commit or PR file entry is malformed or missing blob SHA")
+        normalized.append((filename, status, previous, blob_sha))
+    normalized.sort()
+    return normalized
 
 
 def _verify_manifest_matches_decision(manifest, decision, extension):
@@ -756,7 +793,7 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
     _verify_manifest_matches_decision(origin_manifest, decision, extension)
 
     # 5. Verify PR head commits (allowing owner-authored follow-up fixes, and manifest edits
-    #    strictly bounded to existing packaging expectedCount adjustments).
+    #    strictly bounded to existing non-license packaging expectedCount/requiredMatches adjustments).
     if pr_head_sha == origin_head_sha:
         require(origin_manifest_blob == expected_manifest_blob,
                 "unmodified candidate PR manifest blob differs from target main")
@@ -780,7 +817,7 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
                 "PR head manifest blob differs from target main")
         if expected_manifest_blob != origin_manifest_blob:
             pr_head_manifest = contents.decode_json_file(pr_head_manifest_src, manifest_path)
-            _verify_owner_manifest_expected_count_only(origin_manifest, pr_head_manifest)
+            _verify_owner_manifest_packaging_adjustments(origin_manifest, pr_head_manifest)
             _verify_manifest_matches_decision(pr_head_manifest, decision, extension)
 
     # 6. Verify PR changed files preserve expected manifestBlob and touch no P5 or foreign extension paths.
@@ -813,13 +850,23 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
                 require(kind != "P1" or ext_name == extension,
                         "PR follow-up commits may not modify another extension")
 
-    # 7. Verify GitHub merge commit preserved pr_head_sha, manifestBlob, and is an ancestor of H1.
+    # 7. Verify GitHub merge commit preserved pr_head_sha (via 2-parent merge commit or exact
+    #    1-parent squash-merge file/blob parity), manifestBlob, and is an ancestor of H1.
     merge_commit = api(f"{build}commits/{merge_commit_sha}")
     require(type(merge_commit) is dict and merge_commit.get("sha") == merge_commit_sha,
             "merge commit missing or mismatched")
     merge_parents = [p.get("sha") for p in merge_commit.get("parents", []) if type(p) is dict]
-    require(len(merge_parents) == 2 and merge_parents[1] == pr_head_sha,
-            "candidate PR must land via a merge commit whose second parent is PR head")
+    if len(merge_parents) == 2:
+        require(merge_parents[1] == pr_head_sha,
+                "candidate PR must land via a merge commit whose second parent is PR head")
+    elif len(merge_parents) == 1:
+        require(sha(merge_parents[0]),
+                "candidate PR squash merge commit has invalid parent SHA")
+        require(_normalized_commit_files(merge_commit.get("files"), local_auth_central.CHANGE_STATUSES)
+                == _normalized_commit_files(pr_files, local_auth_central.CHANGE_STATUSES),
+                "candidate PR squash merge commit files or blob SHAs differ from PR files")
+    else:
+        raise Denied("candidate PR must land via a 2-parent merge commit or verified 1-parent squash commit")
     merge_manifest_src = api(f"{build}contents/{manifest_path}?ref={merge_commit_sha}")
     require(type(merge_manifest_src) is dict
             and merge_manifest_src.get("sha") == expected_manifest_blob,

@@ -1582,6 +1582,25 @@ class CentralK3Admission(unittest.TestCase):
                     "anchor.json", k3.ticket_verifier.canonical_json(bad_doc))
                 self.reject(fixture, "K3_CLAIM_INVALID")
 
+        # Squash-merged candidate PR with exact file/blob parity succeeds; drift fails closed.
+        squash_fx = self.make_merged_candidate_fixture(
+            extension="pg_permissions", with_followup=True, owner_expected_count_delta=-1)
+        merge_sha = squash_fx.inputs["mergedCandidate"]["mergeCommitSha"]
+        pr_files_key = f"{k3.CENTRAL_API}/pulls/{squash_fx.pr_number}/files?per_page=100"
+        squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"] = {
+            "sha": merge_sha,
+            "parents": [{"sha": "6" * 40}],
+            "files": deepcopy(squash_fx.central[pr_files_key]),
+        }
+        sq_result = squash_fx.verify()
+        self.assert_schema(sq_result)
+        self.assertEqual(sq_result["status"], k3.STATUS)
+
+        squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"]["files"].append(
+            {"filename": "extensions/pg_permissions/extra.sql", "status": "added", "sha": "e" * 40}
+        )
+        self.reject(squash_fx, "K3_CLAIM_INVALID")
+
         # Live comment edited after issuance
         fixture = self.make_merged_candidate_fixture()
         fixture.central[f"{k3.CENTRAL_API}/issues/comments/{fixture.comment_id}"]["updated_at"] = (
