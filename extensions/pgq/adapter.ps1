@@ -231,7 +231,7 @@ import sys
 upstream = pathlib.Path(sys.argv[1]).resolve()
 out_dir = pathlib.Path(sys.argv[2]).resolve()
 ext_version = sys.argv[3]
-old_versions = ['3.2', '3.2.3', '3.2.6', '3.3.1', '3.4', '3.4.1', '3.4.2', '3.5', '3.5.1']
+old_versions = ['3.2', '3.2.3', '3.2.6', '3.3.1', '3.4', '3.4.1', '3.4.2', '3.5', '3.5.1', '3.5.2']
 
 env = os.environ.copy()
 env['PYTHONUTF8'] = '1'
@@ -280,8 +280,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $generatedSql = @(Get-ChildItem -LiteralPath $sqlOutDir -Filter 'pgq--*.sql' -File)
-if ($generatedSql.Count -ne 11) {
-    throw "Unexpected generated pgq SQL file count: expected 11, found $($generatedSql.Count)"
+if ($generatedSql.Count -ne 12) {
+    throw "Unexpected generated pgq SQL file count: expected 12, found $($generatedSql.Count)"
 }
 
 Write-Host "Built pinned pgq $expectedVersion (SQL $expectedSqlVersion) for PostgreSQL $PostgreSqlMajor (pgq_lowlevel.dll, pgq_triggers.dll, $($generatedSql.Count) SQL scripts)."
