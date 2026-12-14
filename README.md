@@ -2,11 +2,13 @@
 
 [日本語](README_ja.md) | English
 
-pgextwin provides **unofficial Windows x64 binaries** for PostgreSQL extensions. It is an independent community project, not an official distribution from the upstream extension authors, PostgreSQL, or EDB.
+pgextwin provides **unofficial Windows x64 binaries** for PostgreSQL 15–19 extensions. It is an independent community project, not an official distribution from the upstream extension authors, PostgreSQL, or EDB.
 
 ## Find and download
 
-Browse the [pgextwin catalog](https://pgextwin.github.io/catalog/en/) to find the **50 extensions** in the project, their published versions, PostgreSQL compatibility, and download links. Inclusion in the project does not mean a new upstream version has already been published.
+Browse the [pgextwin catalog](https://pgextwin.github.io/catalog/en/) to search all **52 pgextwin-built extensions**, check published versions and PostgreSQL compatibility, and get direct ZIP download links with SHA-256 checksums. Inclusion in the project does not mean a new upstream version has already been published.
+
+To fetch extensions in bulk—or download external Windows packages such as **PostGIS / pgRouting**, **`oracle_fdw`**, **`pg_trickle`**, **PgBouncer**, and **psqlODBC** alongside pgextwin builds—use the [pgextwin Windows CLI](https://pgextwin.github.io/catalog/en/cli.html) (for example, `pgextwin download-all --pg 18` or `pgextwin download postgis --pg 19`).
 
 The latest pgextwin native packages and release notes are published on the [central build Releases page](https://github.com/pgextwin/build/releases), with extension-qualified tags. The archived individual extension repositories retain historical releases. Use the catalog to find the correct package for your version and PostgreSQL major.
 
@@ -16,7 +18,7 @@ Extension names follow the PostgreSQL extension name (`CREATE EXTENSION` / `.con
 
 | Extension | README | Latest release | Description |
 | --- | --- | --- | --- |
-| `anon` | [README](extensions/anon/README.md) | [`v3.4.0-windows.1`](https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1) | Anonymization and data masking for PostgreSQL (GitLab `dalibo/postgresql_anonymizer`, Rust/`pgrx`; requires `shared_preload_libraries = 'anon'` or `session_preload_libraries = 'anon'`). |
+| `anon` | [README](extensions/anon/README.md) | [`v3.4.0-windows.1`](https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1) | (upstream: `postgresql_anonymizer`) Anonymization and data masking for PostgreSQL (GitLab `dalibo/postgresql_anonymizer`, Rust/`pgrx`; requires `shared_preload_libraries = 'anon'` or `session_preload_libraries = 'anon'`). |
 | `credcheck` | [README](extensions/credcheck/README.md) | [`v6.0-windows.1`](https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1) | Enforces username and password policies, password reuse history, authentication failure lockouts, and optional login auditing. Requires shared_preload_libraries = 'credcheck'. |
 | `duckdb_fdw` | [README](extensions/duckdb_fdw/README.md) | [`v2.0.2-windows.1`](https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1) | Foreign Data Wrapper for querying and writing DuckDB databases and analytical files directly from PostgreSQL. No preload required; bundles the pinned DuckDB v2.0.1 Windows x64 runtime. |
 | `h3` | [README](extensions/h3/README.md) | [`v4.2.3-windows.2`](https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.2) | (upstream: `h3-pg`) PostgreSQL bindings for Uber H3 hexagonal hierarchical geospatial indexing, supporting cell conversion, traversal, and hierarchy functions. No preload required; includes h3 only (h3_postgis is excluded due to PostGIS dependency). |
@@ -85,4 +87,4 @@ Each Release includes **SHA256SUMS.txt** for file integrity checks. Some Release
 
 Each upstream project documents its own SQL interface, configuration, and limitations. See the upstream links in the catalog and the license files included with each package. pgextwin does not claim upstream endorsement.
 
-[Catalog](https://pgextwin.github.io/catalog/en/) · [Report a problem](https://github.com/pgextwin/build/issues)
+[Catalog](https://pgextwin.github.io/catalog/en/) · [Windows CLI](https://pgextwin.github.io/catalog/en/cli.html) · [Catalog repository](https://github.com/pgextwin/catalog) · [Report a problem](https://github.com/pgextwin/build/issues)
