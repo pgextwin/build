@@ -2,11 +2,13 @@
 
 [English](README.md) | 日本語
 
-pgextwinはPostgreSQL拡張機能の**非公式Windows x64バイナリ**を配布するコミュニティプロジェクトです。PostgreSQL、EDB、各拡張機能の開発元による公式配布ではありません。
+pgextwinはPostgreSQL 15〜19対応の拡張機能の**非公式Windows x64バイナリ**を配布するコミュニティプロジェクトです。PostgreSQL、EDB、各拡張機能の開発元による公式配布ではありません。
 
 ## 拡張機能を探す・ダウンロードする
 
-[pgextwinの拡張機能カタログ](https://pgextwin.github.io/catalog/ja/)では、プロジェクトが扱う**50種類の拡張機能**について、公開済みバージョン、対応するPostgreSQLのバージョン、ダウンロード先を確認できます。カタログに掲載されている拡張機能でも、上流の新しいバージョンがpgextwinから配布済みとは限りません。
+[pgextwinの拡張機能カタログ](https://pgextwin.github.io/catalog/ja/)では、pgextwinが独自ビルドで提供する**52種類の拡張機能**について、公開済みバージョン・対応するPostgreSQLのバージョン・ZIPダウンロード先とSHA-256チェックサムを確認できます。カタログに掲載されている拡張機能でも、上流の新しいバージョンがpgextwinから配布済みとは限りません。
+
+拡張機能をまとめて取得したい場合や、**PostGIS／pgRouting**・**`oracle_fdw`**・**`pg_trickle`**・**PgBouncer**・**psqlODBC** などの外部提供元パッケージも一緒に揃えたい場合は、[pgextwin Windows CLI](https://pgextwin.github.io/catalog/ja/cli.html) をご利用ください（例: `pgextwin download-all --pg 18`、`pgextwin download postgis --pg 19`）。
 
 pgextwin独自ビルドの最新パッケージとリリースノートは、拡張機能名付きタグで[中央buildリポジトリのReleases](https://github.com/pgextwin/build/releases)に公開されます。アーカイブ済みの個別リポジトリには過去のReleaseが残っています。対象バージョンとPostgreSQLメジャーに合うパッケージはカタログから確認してください。
 
@@ -16,7 +18,7 @@ pgextwin の拡張機能名は、上流リポジトリ名ではなく PostgreSQL
 
 | 拡張機能 | README | 最新リリース | 概要 |
 | --- | --- | --- | --- |
-| `anon` | [README](extensions/anon/README_ja.md) | [`v3.4.0-windows.1`](https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1) | PostgreSQL 向けデータ匿名化・マスキング拡張機能（GitLab `dalibo/postgresql_anonymizer`、Rust/`pgrx` 製、`shared_preload_libraries = 'anon'` または `session_preload_libraries = 'anon'` が必要）。 |
+| `anon` | [README](extensions/anon/README_ja.md) | [`v3.4.0-windows.1`](https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1) | （上流: `postgresql_anonymizer`）PostgreSQL 向けデータ匿名化・マスキング拡張機能（GitLab `dalibo/postgresql_anonymizer`、Rust/`pgrx` 製、`shared_preload_libraries = 'anon'` または `session_preload_libraries = 'anon'` が必要）。 |
 | `credcheck` | [README](extensions/credcheck/README_ja.md) | [`v6.0-windows.1`](https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1) | ユーザー名・パスワードポリシー、パスワード再利用履歴、認証失敗によるロックアウト、任意のログイン監査を強制する拡張機能です。shared_preload_libraries = 'credcheck' の設定が必要です。 |
 | `duckdb_fdw` | [README](extensions/duckdb_fdw/README_ja.md) | [`v2.0.2-windows.1`](https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1) | PostgreSQL から DuckDB データベースや分析用ファイルへ直接アクセスできる外部データラッパーです。事前ロード不要で、ピン留めされた DuckDB v2.0.1 Windows x64 ランタイムを同梱します。 |
 | `h3` | [README](extensions/h3/README_ja.md) | [`v4.2.3-windows.2`](https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.2) | （上流: `h3-pg`）Uber H3 の六角形階層空間インデックスを PostgreSQL で扱う拡張機能で、セル変換・近傍探索・階層操作関数を提供します。事前ロード不要で、h3 のみを収録しています（PostGIS 依存の h3_postgis は対象外）。 |
@@ -85,4 +87,4 @@ pgextwin の拡張機能名は、上流リポジトリ名ではなく PostgreSQL
 
 拡張機能のSQL、設定方法、制限事項は各上流プロジェクトの説明を参照してください。ライセンスは各パッケージに付属するファイルで確認できます。pgextwinは上流プロジェクトからの承認・推奨を示すものではありません。
 
-[カタログ](https://pgextwin.github.io/catalog/ja/) · [問題を報告する](https://github.com/pgextwin/build/issues)
+[カタログ](https://pgextwin.github.io/catalog/ja/) · [Windows CLI](https://pgextwin.github.io/catalog/ja/cli.html) · [catalogリポジトリ](https://github.com/pgextwin/catalog) · [問題を報告する](https://github.com/pgextwin/build/issues)
