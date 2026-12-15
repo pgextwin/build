@@ -571,6 +571,7 @@ def _verify_owner_manifest_packaging_adjustments(origin_manifest, target_manifes
 SHARED_BUILD_INPUT_PATHS = (
     (".gitattributes",),
     ("metadata", "postgresql.json"),
+    ("scripts", "central-signing-auth.py"),
     ("scripts", "msvc-direct-build.ps1"),
     ("scripts", "resolve-matrix.ps1"),
 )
@@ -636,12 +637,14 @@ def _tree_entry_by_path(tree_doc, expected_sha, path, *, expected_type="tree", a
             and tree_doc.get("truncated") is not True
             and type(tree_doc.get("tree")) is list,
             f"Git tree {expected_sha} is malformed or truncated")
-    matches = [entry for entry in tree_doc["tree"]
-               if type(entry) is dict and entry.get("path") == path]
-    if allow_missing and not matches:
+    ci_matches = [entry for entry in tree_doc["tree"]
+                  if type(entry) is dict and isinstance(entry.get("path"), str)
+                  and entry["path"].casefold() == path.casefold()]
+    if allow_missing and not ci_matches:
         return None
-    require(len(matches) == 1, f"Git tree {expected_sha} missing unique entry '{path}'")
-    entry = matches[0]
+    require(len(ci_matches) == 1 and ci_matches[0].get("path") == path,
+            f"Git tree {expected_sha} missing unique exact-case entry '{path}'")
+    entry = ci_matches[0]
     mode = entry.get("mode")
     kind = entry.get("type")
     obj_sha = entry.get("sha")

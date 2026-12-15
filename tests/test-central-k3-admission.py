@@ -1566,9 +1566,12 @@ class CentralK3Admission(unittest.TestCase):
             "sha": metadata_tree_sha, "truncated": False,
             "tree": [{"path": "postgresql.json", "mode": "100644", "type": "blob", "sha": pg_json_blob_sha}],
         }
+        signing_auth_blob_sha = "3e" * 20
+        fixture.signing_auth_blob_sha = signing_auth_blob_sha
         fixture.central[f"{k3.CENTRAL_API}/git/trees/{scripts_tree_sha}"] = {
             "sha": scripts_tree_sha, "truncated": False,
             "tree": [
+                {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": signing_auth_blob_sha},
                 {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
                 {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
                 {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_matrix_blob_sha},
@@ -1729,6 +1732,7 @@ class CentralK3Admission(unittest.TestCase):
         pg_bigm_fx.central[f"{k3.CENTRAL_API}/git/trees/{s_drift_scripts}"] = {
             "sha": s_drift_scripts, "truncated": False,
             "tree": [
+                {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.signing_auth_blob_sha},
                 {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": "f3" * 20},
                 {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.pgrx_blob_sha},
                 {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.resolve_matrix_blob_sha},
@@ -1786,6 +1790,83 @@ class CentralK3Admission(unittest.TestCase):
                     }
                 mb_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = mb_root
                 self.reject(mb_fx, "K3_CLAIM_INVALID")
+
+        # Case-colliding path components on Windows (e.g. Extensions/Directory.Build.rsp alongside extensions/)
+        # and caller scripts/central-signing-auth.py drift must fail closed.
+        for label, collision_scope, sibling_name, sibling_type in (
+            ("root_Extensions_sibling", "root", "Extensions", "tree"),
+            ("root_Scripts_sibling", "root", "Scripts", "tree"),
+            ("root_Metadata_sibling", "root", "Metadata", "tree"),
+            ("exts_PG_BIGM_sibling", "extensions", "PG_BIGM", "tree"),
+            ("scripts_CentralSigningAuth_sibling", "scripts", "Central-Signing-Auth.py", "blob"),
+        ):
+            with self.subTest(case_collision=label):
+                cc_fx = self.make_merged_candidate_fixture(extension="pg_bigm", with_followup=True)
+                cc_root, cc_exts, cc_scripts = "e4" * 20, "e5" * 20, "e6" * 20
+                root_tree = [
+                    {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": cc_fx.gitattributes_blob_sha},
+                    {"path": "extensions", "mode": "040000", "type": "tree",
+                     "sha": cc_exts if collision_scope == "extensions" else cc_fx.exts_tree_sha},
+                    {"path": "metadata", "mode": "040000", "type": "tree", "sha": cc_fx.metadata_tree_sha},
+                    {"path": "scripts", "mode": "040000", "type": "tree",
+                     "sha": cc_scripts if collision_scope == "scripts" else cc_fx.scripts_tree_sha},
+                ]
+                sibling_entry = {
+                    "path": sibling_name,
+                    "mode": "040000" if sibling_type == "tree" else "100644",
+                    "type": sibling_type,
+                    "sha": "e7" * 20,
+                }
+                if collision_scope == "root":
+                    root_tree.append(sibling_entry)
+                cc_fx.central[f"{k3.CENTRAL_API}/git/trees/{cc_root}"] = {
+                    "sha": cc_root, "truncated": False, "tree": root_tree,
+                }
+                if collision_scope == "extensions":
+                    cc_fx.central[f"{k3.CENTRAL_API}/git/trees/{cc_exts}"] = {
+                        "sha": cc_exts, "truncated": False,
+                        "tree": [
+                            {"path": "pg_bigm", "mode": "040000", "type": "tree", "sha": cc_fx.ext_tree_sha},
+                            sibling_entry,
+                        ],
+                    }
+                if collision_scope == "scripts":
+                    cc_fx.central[f"{k3.CENTRAL_API}/git/trees/{cc_scripts}"] = {
+                        "sha": cc_scripts, "truncated": False,
+                        "tree": [
+                            {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": cc_fx.signing_auth_blob_sha},
+                            {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": cc_fx.msvc_blob_sha},
+                            {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": cc_fx.pgrx_blob_sha},
+                            {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": cc_fx.resolve_matrix_blob_sha},
+                            sibling_entry,
+                        ],
+                    }
+                cc_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = cc_root
+                self.reject(cc_fx, "K3_CLAIM_INVALID")
+
+        # Caller scripts/central-signing-auth.py drift at target main fails closed
+        sa_fx = self.make_merged_candidate_fixture(extension="pg_bigm", with_followup=True)
+        sa_root, sa_scripts = "e8" * 20, "e9" * 20
+        sa_fx.central[f"{k3.CENTRAL_API}/git/trees/{sa_root}"] = {
+            "sha": sa_root, "truncated": False,
+            "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": sa_fx.gitattributes_blob_sha},
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": sa_fx.exts_tree_sha},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": sa_fx.metadata_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": sa_scripts},
+            ],
+        }
+        sa_fx.central[f"{k3.CENTRAL_API}/git/trees/{sa_scripts}"] = {
+            "sha": sa_scripts, "truncated": False,
+            "tree": [
+                {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "ea" * 20},
+                {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": sa_fx.msvc_blob_sha},
+                {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": sa_fx.pgrx_blob_sha},
+                {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": sa_fx.resolve_matrix_blob_sha},
+            ],
+        }
+        sa_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = sa_root
+        self.reject(sa_fx, "K3_CLAIM_INVALID")
 
         # Any follow-up (even GitHub-verified signed) fails without exact owner attestation comment
         no_att_fx = self.make_merged_candidate_fixture()

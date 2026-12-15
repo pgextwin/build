@@ -1174,9 +1174,11 @@ class Boundary(unittest.TestCase):
             "sha": metadata_tree_sha, "truncated": False,
             "tree": [{"path": "postgresql.json", "mode": "100644", "type": "blob", "sha": pg_json_blob_sha}],
         }
+        signing_auth_blob_sha = "3e" * 20
         f.k3.central[f"{c.REPO}/git/trees/{scripts_tree_sha}"] = {
             "sha": scripts_tree_sha, "truncated": False,
             "tree": [
+                {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": signing_auth_blob_sha},
                 {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
                 {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
                 {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_matrix_blob_sha},

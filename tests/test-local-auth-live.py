@@ -1298,6 +1298,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     scripts_tree_sha: {
                         "sha": scripts_tree_sha, "truncated": False,
                         "tree": [
+                            {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "3e" * 20},
                             {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
                             {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
                             {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_matrix_blob_sha},
@@ -1533,6 +1534,12 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 "sha": drift_scripts, "truncated": False,
                 "tree": [
                     {
+                        "path": "central-signing-auth.py",
+                        "mode": new_mode if script_name == "central-signing-auth.py" else "100644",
+                        "type": "blob",
+                        "sha": new_sha if script_name == "central-signing-auth.py" else "3e" * 20,
+                    },
+                    {
                         "path": "msvc-direct-build.ps1",
                         "mode": new_mode if script_name == "msvc-direct-build.ps1" else "100644",
                         "type": "blob",
@@ -1611,6 +1618,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
             state["trees_by_sha"][other_scripts] = {
                 "sha": other_scripts, "truncated": False,
                 "tree": [
+                    {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "3e" * 20},
                     {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": state["msvc_blob_sha"]},
                     {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": state["pgrx_blob_sha"]},
                     {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": state["resolve_matrix_blob_sha"]},
@@ -1702,6 +1710,9 @@ class CentralCandidateBindingTests(unittest.TestCase):
              "MERGED_CANDIDATE_ORIGIN_DENIED"),
             ("shared_resolve_matrix_drift_merge_vs_target",
              lambda s: _set_drifted_shared_script(s, "target", script_name="resolve-matrix.ps1"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("shared_central_signing_auth_drift_merge_vs_target",
+             lambda s: _set_drifted_shared_script(s, "target", script_name="central-signing-auth.py"),
              "MERGED_CANDIDATE_ORIGIN_DENIED"),
             ("root_gitattributes_drift_pr_vs_merge",
              lambda s: _set_drifted_root_input(s, "merge", kind="gitattributes"),
@@ -1940,6 +1951,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     scripts_tree_sha: {
                         "sha": scripts_tree_sha, "truncated": False,
                         "tree": [
+                            {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "3e" * 20},
                             {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
                             {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
                             {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_matrix_blob_sha},
@@ -2377,6 +2389,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 f"repos/{authority.BUILD}/git/trees/{scripts_tree}": {
                     "sha": scripts_tree, "truncated": False,
                     "tree": [
+                        {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "3e" * 20},
                         {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob},
                         {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob},
                         {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_blob},
@@ -2394,6 +2407,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 f"repos/{authority.BUILD}/git/trees/{drift_scripts}": {
                     "sha": drift_scripts, "truncated": False,
                     "tree": [
+                        {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "3e" * 20},
                         {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": drifted_msvc},
                         {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob},
                         {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_blob},
@@ -2567,6 +2581,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 f"repos/{authority.BUILD}/git/trees/{scripts_tree}": {
                     "sha": scripts_tree, "truncated": False,
                     "tree": [
+                        {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "3e" * 20},
                         {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob},
                         {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob},
                         {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_blob},
@@ -2761,6 +2776,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 f"repos/{authority.BUILD}/git/trees/{scripts_tree}": {
                     "sha": scripts_tree, "truncated": False,
                     "tree": [
+                        {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "3e" * 20},
                         {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob},
                         {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob},
                         {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_blob},
@@ -2798,6 +2814,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 routes[f"repos/{authority.BUILD}/git/trees/{t_scripts}"] = {
                     "sha": t_scripts, "truncated": False,
                     "tree": [
+                        {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "3e" * 20},
                         {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob},
                         {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": target_pgrx_blob},
                         {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_blob},

@@ -105,5 +105,81 @@ class BuildToolchainAndIsolationTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
 
 
+    def test_invoke_central_build_canonicalizes_embedded_intent(self):
+        import json
+        import re
+        import subprocess
+        import tempfile
+
+        entry = (ROOT / "scripts/invoke-central-build.ps1").read_text(encoding="utf-8")
+        # Must not copy raw caller-emitted intent bytes directly into the signed ZIP stage.
+        self.assertNotIn("Copy-Item -LiteralPath $EmbedIntentPath", entry)
+        self.assertIn("auth.load_intent", entry)
+        self.assertIn("sort_keys=True", entry)
+
+        m = re.search(r"\$embedScript = @'\r?\n(.*?)\r?\n'@", entry, re.DOTALL)
+        self.assertIsNotNone(m, "embedded intent canonicalizer script missing")
+        embed_py = m.group(1)
+
+        sample_intent = {
+            "schema_version": 1,
+            "mode": "m1-central-live-signing-nonpublishing",
+            "repository": "pgextwin/build",
+            "caller_workflow_path": ".github/workflows/central-signed-main.yml",
+            "reusable_workflow_path": ".github/workflows/central-extension-attested.yml",
+            "head_ref": "refs/heads/main",
+            "reusable_pin_sha": "a" * 40,
+            "authentic_event": "schedule",
+            "actor_login": "github-actions[bot]",
+            "head_sha": "b" * 40,
+            "run_id": 123456,
+            "run_attempt": 1,
+            "run_invocation_uri": "https://github.com/pgextwin/build/actions/runs/123456/attempts/1",
+            "extension_name": "pg_bigm",
+            "extension_source_sha": "c" * 40,
+            "upstream_tarball_sha256": "d" * 64,
+            "issue_comment_id": None,
+            "publishing_allowed": False,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            script_file = tmp_dir / "embed-intent.py"
+            script_file.write_text(embed_py, encoding="utf-8")
+
+            # Non-canonical formatting (reversed keys, compact spacing, CRLF) vs pretty JSON
+            # must produce byte-for-byte identical canonical LF UTF-8 without BOM.
+            src_a = tmp_dir / "intent-a.json"
+            src_b = tmp_dir / "intent-b.json"
+            dst_a = tmp_dir / "out-a.json"
+            dst_b = tmp_dir / "out-b.json"
+            reversed_intent = dict(reversed(list(sample_intent.items())))
+            src_a.write_bytes((json.dumps(reversed_intent, separators=(",", ":")) + "\r\n").encode("utf-8"))
+            src_b.write_bytes((json.dumps(sample_intent, indent=4) + "\n\n").encode("utf-8"))
+
+            for src, dst in ((src_a, dst_a), (src_b, dst_b)):
+                res = subprocess.run(
+                    [sys.executable, str(script_file), str(ROOT / "scripts"), str(src), str(dst)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+
+            bytes_a = dst_a.read_bytes()
+            bytes_b = dst_b.read_bytes()
+            self.assertEqual(bytes_a, bytes_b)
+            self.assertFalse(bytes_a.startswith(b"\xef\xbb\xbf"))
+            self.assertNotIn(b"\r", bytes_a)
+
+            # UTF-8 BOM input must fail closed.
+            src_bom = tmp_dir / "intent-bom.json"
+            dst_bom = tmp_dir / "out-bom.json"
+            src_bom.write_bytes(b"\xef\xbb\xbf" + json.dumps(sample_intent).encode("utf-8"))
+            res_bom = subprocess.run(
+                [sys.executable, str(script_file), str(ROOT / "scripts"), str(src_bom), str(dst_bom)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(res_bom.returncode, 0)
+            self.assertFalse(dst_bom.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
