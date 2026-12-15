@@ -568,14 +568,10 @@ def _verify_owner_manifest_packaging_adjustments(origin_manifest, target_manifes
             "owner follow-up manifest blob changed without adjusting packaging expectedCount or requiredMatches")
 
 
-def _is_signed_owner_commit(commit, owner_login, owner_id):
-    if not (_is_owner_account(commit.get("author"), owner_login, owner_id)
-            and _is_owner_account(commit.get("committer"), owner_login, owner_id)):
-        return False
-    verification = (commit.get("commit") or {}).get("verification")
-    return (type(verification) is dict
-            and verification.get("verified") is True
-            and verification.get("reason") == "valid")
+SHARED_BUILD_INPUT_PATHS = (
+    ("scripts", "msvc-direct-build.ps1"),
+    ("scripts", "pgrx-build.ps1"),
+)
 
 
 def followup_attestation_command(extension, pr_number, pr_head_sha, extension_tree_sha):
@@ -605,11 +601,11 @@ def _verify_owner_followup_attestation(api, build, *, extension, pr_number, pr_h
             matched = True
             break
     require(matched,
-            "unsigned follow-up PR commits require an unedited owner attestation comment "
+            "follow-up PR commits require an unedited owner attestation comment "
             "binding PR head and extension tree")
 
 
-def _tree_entry_by_path(tree_doc, expected_sha, path):
+def _tree_entry_by_path(tree_doc, expected_sha, path, *, expected_type="tree"):
     require(type(tree_doc) is dict and tree_doc.get("sha") == expected_sha
             and tree_doc.get("truncated") is not True
             and type(tree_doc.get("tree")) is list,
@@ -621,22 +617,48 @@ def _tree_entry_by_path(tree_doc, expected_sha, path):
     mode = entry.get("mode")
     kind = entry.get("type")
     obj_sha = entry.get("sha")
-    require(mode == "040000" and kind == "tree" and sha(obj_sha),
-            f"Git tree entry '{path}' must be a directory tree (mode 040000) with 40-hex SHA")
+    if expected_type == "tree":
+        require(mode == "040000" and kind == "tree" and sha(obj_sha),
+                f"Git tree entry '{path}' must be a directory tree (mode 040000) with 40-hex SHA")
+    elif expected_type == "blob":
+        require(mode in ("100644", "100755") and kind == "blob" and sha(obj_sha),
+                f"Git tree entry '{path}' must be a regular file blob (mode 100644/100755) with 40-hex SHA")
+    else:
+        raise Denied(f"unsupported expected Git tree entry type '{expected_type}'")
     return (mode, kind, obj_sha)
 
 
-def _extension_tree_entry(api, build, commit_sha, extension, *, commit_obj=None):
+def _fetch_tree(api, build, tree_sha, cache):
+    if tree_sha not in cache:
+        cache[tree_sha] = api(f"{build}git/trees/{tree_sha}")
+    return cache[tree_sha]
+
+
+def _build_input_tree_entries(api, build, commit_sha, extension, *, commit_obj=None, tree_cache=None):
+    cache = {} if tree_cache is None else tree_cache
     commit = commit_obj if (type(commit_obj) is dict and commit_obj.get("sha") == commit_sha) else api(
         f"{build}commits/{commit_sha}")
     require(type(commit) is dict and commit.get("sha") == commit_sha,
             f"commit {commit_sha} missing or mismatched")
     root_tree_sha = ((commit.get("commit") or {}).get("tree") or {}).get("sha")
     require(sha(root_tree_sha), f"commit {commit_sha} missing valid root tree SHA")
-    root_tree = api(f"{build}git/trees/{root_tree_sha}")
-    _, _, extensions_tree_sha = _tree_entry_by_path(root_tree, root_tree_sha, "extensions")
-    extensions_tree = api(f"{build}git/trees/{extensions_tree_sha}")
-    return _tree_entry_by_path(extensions_tree, extensions_tree_sha, extension)
+    root_tree = _fetch_tree(api, build, root_tree_sha, cache)
+
+    _, _, extensions_tree_sha = _tree_entry_by_path(root_tree, root_tree_sha, "extensions", expected_type="tree")
+    extensions_tree = _fetch_tree(api, build, extensions_tree_sha, cache)
+    ext_tree_entry = _tree_entry_by_path(extensions_tree, extensions_tree_sha, extension, expected_type="tree")
+
+    shared_entries = []
+    for parts in SHARED_BUILD_INPUT_PATHS:
+        cur_tree = root_tree
+        cur_sha = root_tree_sha
+        for directory in parts[:-1]:
+            _, _, next_sha = _tree_entry_by_path(cur_tree, cur_sha, directory, expected_type="tree")
+            cur_tree = _fetch_tree(api, build, next_sha, cache)
+            cur_sha = next_sha
+        mode, kind, blob_sha = _tree_entry_by_path(cur_tree, cur_sha, parts[-1], expected_type="blob")
+        shared_entries.append(("/".join(parts), mode, kind, blob_sha))
+    return (ext_tree_entry, tuple(shared_entries))
 
 
 def _normalized_commit_files(files, change_statuses):
@@ -865,7 +887,6 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
 
     # 5. Verify PR head commits (allowing owner-authored follow-up fixes, and manifest edits
     #    strictly bounded to existing non-license packaging expectedCount/requiredMatches adjustments).
-    all_followups_signed = True
     if pr_head_sha == origin_head_sha:
         require(origin_manifest_blob == expected_manifest_blob,
                 "unmodified candidate PR manifest blob differs from target main")
@@ -883,10 +904,6 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
         for follow_up in pr_commits[1:]:
             require(_is_owner_account(follow_up.get("author"), owner_login, owner_id),
                     "follow-up PR commit must be authored by the configured owner")
-        all_followups_signed = all(
-            _is_signed_owner_commit(follow_up, owner_login, owner_id)
-            for follow_up in pr_commits[1:]
-        )
         pr_head_manifest_src = api(f"{build}contents/{manifest_path}?ref={pr_head_sha}")
         require(type(pr_head_manifest_src) is dict
                 and pr_head_manifest_src.get("sha") == expected_manifest_blob,
@@ -946,25 +963,29 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
     else:
         raise Denied("candidate PR must land via a 2-parent merge commit or verified 1-parent squash commit")
 
-    pr_head_ext_tree = _extension_tree_entry(
+    tree_cache = {}
+    pr_head_inputs = _build_input_tree_entries(
         api, build, pr_head_sha, extension,
-        commit_obj=origin_commit if pr_head_sha == origin_head_sha else None)
-    merge_ext_tree = _extension_tree_entry(
-        api, build, merge_commit_sha, extension, commit_obj=merge_commit)
-    require(pr_head_ext_tree == merge_ext_tree,
-            "candidate extension Git tree entry differs between PR head and merge commit")
-    target_ext_tree = (merge_ext_tree if target_main_sha == merge_commit_sha
-                       else _extension_tree_entry(api, build, target_main_sha, extension))
-    require(merge_ext_tree == target_ext_tree,
-            "candidate extension Git tree entry drifted between merge commit and target main")
+        commit_obj=origin_commit if pr_head_sha == origin_head_sha else None,
+        tree_cache=tree_cache)
+    merge_inputs = _build_input_tree_entries(
+        api, build, merge_commit_sha, extension, commit_obj=merge_commit,
+        tree_cache=tree_cache)
+    require(pr_head_inputs == merge_inputs,
+            "candidate build input Git tree entries differ between PR head and merge commit")
+    target_inputs = (merge_inputs if target_main_sha == merge_commit_sha
+                     else _build_input_tree_entries(
+                         api, build, target_main_sha, extension, tree_cache=tree_cache))
+    require(merge_inputs == target_inputs,
+            "candidate build input Git tree entries drifted between merge commit and target main")
 
-    if pr_head_sha != origin_head_sha and not all_followups_signed:
+    if pr_head_sha != origin_head_sha:
         _verify_owner_followup_attestation(
             api, build,
             extension=extension,
             pr_number=pr_number,
             pr_head_sha=pr_head_sha,
-            extension_tree_sha=pr_head_ext_tree[2],
+            extension_tree_sha=pr_head_inputs[0][2],
             owner_login=owner_login,
             owner_id=owner_id,
         )

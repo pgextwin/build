@@ -1434,9 +1434,15 @@ class CentralK3Admission(unittest.TestCase):
         root_tree_sha = "a1" * 20
         exts_tree_sha = "a2" * 20
         ext_tree_sha = "a3" * 20
+        scripts_tree_sha = "a4" * 20
+        msvc_blob_sha = "a5" * 20
+        pgrx_blob_sha = "a6" * 20
         fixture.root_tree_sha = root_tree_sha
         fixture.exts_tree_sha = exts_tree_sha
         fixture.ext_tree_sha = ext_tree_sha
+        fixture.scripts_tree_sha = scripts_tree_sha
+        fixture.msvc_blob_sha = msvc_blob_sha
+        fixture.pgrx_blob_sha = pgrx_blob_sha
         pr_files = [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}]
         pr_commits = [{"sha": origin_head_sha, "author": dict(bot_user)}]
         if with_followup:
@@ -1506,7 +1512,18 @@ class CentralK3Admission(unittest.TestCase):
                                   "head_branch": "main", "head_sha": h0_sha}},
             ],
         }
-        fixture.central[f"{k3.CENTRAL_API}/issues/{pr_number}/comments?per_page=100"] = []
+        pr_comments = []
+        if with_followup:
+            pr_comments.append({
+                "id": 880000,
+                "issue_url": f"https://api.github.com/{k3.CENTRAL_API}/issues/{pr_number}",
+                "user": dict(owner_user),
+                "performed_via_github_app": None,
+                "created_at": "2026-12-06T11:55:00Z",
+                "updated_at": "2026-12-06T11:55:00Z",
+                "body": fco.followup_attestation_command(extension, pr_number, pr_head_sha, ext_tree_sha),
+            })
+        fixture.central[f"{k3.CENTRAL_API}/issues/{pr_number}/comments?per_page=100"] = pr_comments
         fixture.central[f"{k3.CENTRAL_API}/commits/{origin_head_sha}"] = {
             "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
             "commit": {"tree": {"sha": root_tree_sha}},
@@ -1526,11 +1543,21 @@ class CentralK3Admission(unittest.TestCase):
             }
         fixture.central[f"{k3.CENTRAL_API}/git/trees/{root_tree_sha}"] = {
             "sha": root_tree_sha, "truncated": False,
-            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha}],
+            "tree": [
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree_sha},
+            ],
         }
         fixture.central[f"{k3.CENTRAL_API}/git/trees/{exts_tree_sha}"] = {
             "sha": exts_tree_sha, "truncated": False,
             "tree": [{"path": extension, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
+        }
+        fixture.central[f"{k3.CENTRAL_API}/git/trees/{scripts_tree_sha}"] = {
+            "sha": scripts_tree_sha, "truncated": False,
+            "tree": [
+                {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
+                {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
+            ],
         }
         for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
             if left != right:
@@ -1631,7 +1658,10 @@ class CentralK3Admission(unittest.TestCase):
         drift_root, drift_exts, drift_ext = "e1" * 20, "e2" * 20, "e3" * 20
         squash_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_root}"] = {
             "sha": drift_root, "truncated": False,
-            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts}],
+            "tree": [
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": squash_fx.scripts_tree_sha},
+            ],
         }
         squash_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_exts}"] = {
             "sha": drift_exts, "truncated": False,
@@ -1650,7 +1680,10 @@ class CentralK3Admission(unittest.TestCase):
         drift_fx = self.make_merged_candidate_fixture()
         drift_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_root}"] = {
             "sha": drift_root, "truncated": False,
-            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts}],
+            "tree": [
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": drift_fx.scripts_tree_sha},
+            ],
         }
         drift_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_exts}"] = {
             "sha": drift_exts, "truncated": False,
@@ -1659,26 +1692,45 @@ class CentralK3Admission(unittest.TestCase):
         drift_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = drift_root
         self.reject(drift_fx, "K3_CLAIM_INVALID")
 
-        # Unsigned follow-up fails without owner attestation comment, passes with exact unedited comment
-        unsigned_fx = self.make_merged_candidate_fixture()
-        pr_commits_key = f"{k3.CENTRAL_API}/pulls/{unsigned_fx.pr_number}/commits?per_page=100"
-        unsigned_fx.central[pr_commits_key][1]["commit"]["verification"]["verified"] = False
-        self.reject(unsigned_fx, "K3_CLAIM_INVALID")
-        pr_head = unsigned_fx.inputs["mergedCandidate"]["prHeadSha"]
-        unsigned_fx.central[f"{k3.CENTRAL_API}/issues/{unsigned_fx.pr_number}/comments?per_page=100"] = [{
-            "id": 880001,
-            "issue_url": f"https://api.github.com/{k3.CENTRAL_API}/issues/{unsigned_fx.pr_number}",
-            "user": {"login": k3.local_auth_central.INITIAL_ANCHOR_OWNER,
-                     "id": k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID, "type": "User"},
-            "performed_via_github_app": None,
-            "created_at": "2026-12-06T11:55:00Z",
-            "updated_at": "2026-12-06T11:55:00Z",
-            "body": k3.fleet_candidate_origin.followup_attestation_command(
-                "pg_permissions", unsigned_fx.pr_number, pr_head, unsigned_fx.ext_tree_sha),
-        }]
-        att_result = unsigned_fx.verify()
-        self.assert_schema(att_result)
-        self.assertEqual(att_result["status"], k3.STATUS)
+        # pg_bigm shared build helper (scripts/msvc-direct-build.ps1) drift fails closed at squash merge & target main
+        pg_bigm_fx = self.make_merged_candidate_fixture(extension="pg_bigm", with_followup=True)
+        pg_bigm_ok = pg_bigm_fx.verify()
+        self.assert_schema(pg_bigm_ok)
+        self.assertEqual(pg_bigm_ok["status"], k3.STATUS)
+        s_drift_root, s_drift_scripts = "f1" * 20, "f2" * 20
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/git/trees/{s_drift_root}"] = {
+            "sha": s_drift_root, "truncated": False,
+            "tree": [
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": pg_bigm_fx.exts_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": s_drift_scripts},
+            ],
+        }
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/git/trees/{s_drift_scripts}"] = {
+            "sha": s_drift_scripts, "truncated": False,
+            "tree": [
+                {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": "f3" * 20},
+                {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.pgrx_blob_sha},
+            ],
+        }
+        # 1) Drift at target main (even though extensions/pg_bigm tree matches)
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = s_drift_root
+        self.reject(pg_bigm_fx, "K3_CLAIM_INVALID")
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = pg_bigm_fx.root_tree_sha
+        # 2) Drift at 1-parent squash merge commit (even though changed files & extensions/pg_bigm tree match)
+        pg_bigm_merge_sha = pg_bigm_fx.inputs["mergedCandidate"]["mergeCommitSha"]
+        pg_bigm_pr_files = pg_bigm_fx.central[f"{k3.CENTRAL_API}/pulls/{pg_bigm_fx.pr_number}/files?per_page=100"]
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/commits/{pg_bigm_merge_sha}"] = {
+            "sha": pg_bigm_merge_sha,
+            "parents": [{"sha": "6" * 40}],
+            "commit": {"tree": {"sha": s_drift_root}},
+            "files": deepcopy(pg_bigm_pr_files),
+        }
+        self.reject(pg_bigm_fx, "K3_CLAIM_INVALID")
+
+        # Any follow-up (even GitHub-verified signed) fails without exact owner attestation comment
+        no_att_fx = self.make_merged_candidate_fixture()
+        no_att_fx.central[f"{k3.CENTRAL_API}/issues/{no_att_fx.pr_number}/comments?per_page=100"] = []
+        self.reject(no_att_fx, "K3_CLAIM_INVALID")
 
         # Live comment edited after issuance
         fixture = self.make_merged_candidate_fixture()

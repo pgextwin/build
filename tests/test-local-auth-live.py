@@ -1235,8 +1235,12 @@ class CentralCandidateBindingTests(unittest.TestCase):
             root_tree_sha = "a1" * 20
             exts_tree_sha = "a2" * 20
             ext_tree_sha = "a3" * 20
+            scripts_tree_sha = "a4" * 20
+            msvc_blob_sha = "a5" * 20
+            pgrx_blob_sha = "a6" * 20
             signed_ver = {"verified": True, "reason": "valid"}
             commits = [{"sha": origin_head_sha, "author": bot_user}]
+            pr_comments = []
             if with_followup:
                 commits.append({
                     "sha": pr_head_sha,
@@ -1244,11 +1248,23 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     "committer": dict(owner_user),
                     "commit": {"verification": dict(signed_ver)},
                 })
+                pr_comments.append({
+                    "id": 990000,
+                    "issue_url": f"{base_api}/issues/{pr_num}",
+                    "user": dict(owner_user),
+                    "performed_via_github_app": None,
+                    "created_at": "2026-12-06T00:05:00Z",
+                    "updated_at": "2026-12-06T00:05:00Z",
+                    "body": fco.followup_attestation_command(ext, pr_num, pr_head_sha, ext_tree_sha),
+                })
             return {
                 "root_tree_sha": root_tree_sha,
                 "exts_tree_sha": exts_tree_sha,
                 "ext_tree_sha": ext_tree_sha,
-                "pr_comments": [],
+                "scripts_tree_sha": scripts_tree_sha,
+                "msvc_blob_sha": msvc_blob_sha,
+                "pgrx_blob_sha": pgrx_blob_sha,
+                "pr_comments": pr_comments,
                 "commits_by_sha": {
                     pr_head_sha: {"sha": pr_head_sha, "commit": {"tree": {"sha": root_tree_sha}}},
                     h1_sha: {"sha": h1_sha, "commit": {"tree": {"sha": root_tree_sha}}},
@@ -1256,11 +1272,21 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 "trees_by_sha": {
                     root_tree_sha: {
                         "sha": root_tree_sha, "truncated": False,
-                        "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha}],
+                        "tree": [
+                            {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha},
+                            {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree_sha},
+                        ],
                     },
                     exts_tree_sha: {
                         "sha": exts_tree_sha, "truncated": False,
                         "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
+                    },
+                    scripts_tree_sha: {
+                        "sha": scripts_tree_sha, "truncated": False,
+                        "tree": [
+                            {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
+                            {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
+                        ],
                     },
                 },
                 "cid": cid, "branch": branch, "record": record,
@@ -1460,7 +1486,10 @@ class CentralCandidateBindingTests(unittest.TestCase):
             drift_exts = "b2" * 20
             s["trees_by_sha"][drift_root] = {
                 "sha": drift_root, "truncated": False,
-                "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts}],
+                "tree": [
+                    {"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts},
+                    {"path": "scripts", "mode": "040000", "type": "tree", "sha": s["scripts_tree_sha"]},
+                ],
             }
             s["trees_by_sha"][drift_exts] = {
                 "sha": drift_exts, "truncated": False,
@@ -1470,6 +1499,64 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 s["merge_commit"]["commit"]["tree"]["sha"] = drift_root
             elif commit_target == "target":
                 s["commits_by_sha"][h1_sha]["commit"]["tree"]["sha"] = drift_root
+
+        def _set_drifted_shared_script(s, commit_target, *, script_name="msvc-direct-build.ps1", new_sha="b8" * 20, new_mode="100644"):
+            drift_root = "b3" * 20
+            drift_scripts = "b4" * 20
+            s["trees_by_sha"][drift_root] = {
+                "sha": drift_root, "truncated": False,
+                "tree": [
+                    {"path": "extensions", "mode": "040000", "type": "tree", "sha": s["exts_tree_sha"]},
+                    {"path": "scripts", "mode": "040000", "type": "tree", "sha": drift_scripts},
+                ],
+            }
+            s["trees_by_sha"][drift_scripts] = {
+                "sha": drift_scripts, "truncated": False,
+                "tree": [
+                    {
+                        "path": "msvc-direct-build.ps1",
+                        "mode": new_mode if script_name == "msvc-direct-build.ps1" else "100644",
+                        "type": "blob",
+                        "sha": new_sha if script_name == "msvc-direct-build.ps1" else s["msvc_blob_sha"],
+                    },
+                    {
+                        "path": "pgrx-build.ps1",
+                        "mode": new_mode if script_name == "pgrx-build.ps1" else "100644",
+                        "type": "blob",
+                        "sha": new_sha if script_name == "pgrx-build.ps1" else s["pgrx_blob_sha"],
+                    },
+                ],
+            }
+            if commit_target == "merge":
+                s["merge_commit"]["commit"]["tree"]["sha"] = drift_root
+            elif commit_target == "target":
+                s["commits_by_sha"][h1_sha]["commit"]["tree"]["sha"] = drift_root
+
+        # Positive: unrelated scripts/ change at target_main_sha passes when shared build helpers match
+        with self.subTest(case="unrelated_scripts_tree_change_at_target_passes"):
+            state = make_state(with_followup=True, with_regen=True)
+            other_root, other_scripts = "e7" * 20, "e8" * 20
+            state["trees_by_sha"][other_root] = {
+                "sha": other_root, "truncated": False,
+                "tree": [
+                    {"path": "extensions", "mode": "040000", "type": "tree", "sha": state["exts_tree_sha"]},
+                    {"path": "scripts", "mode": "040000", "type": "tree", "sha": other_scripts},
+                ],
+            }
+            state["trees_by_sha"][other_scripts] = {
+                "sha": other_scripts, "truncated": False,
+                "tree": [
+                    {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": state["msvc_blob_sha"]},
+                    {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": state["pgrx_blob_sha"]},
+                    {"path": "fleet_candidate_origin.py", "mode": "100644", "type": "blob", "sha": "e9" * 20},
+                ],
+            }
+            state["commits_by_sha"][h1_sha]["commit"]["tree"]["sha"] = other_root
+            with patch.object(authority.candidate, "execute", return_value=h1_sha),                     patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
+                _, _, ok_bindings, _, _ = authority.prepare_merged_candidate(
+                    authority.BUILD, h1_sha, comment_id, pr_num,
+                    fetch=make_fetch(state), now=now, extension=ext)
+            self.assertEqual(ok_bindings["manifestBlob"], ext_blob)
 
         # Negative / denial tests
         denial_cases = [
@@ -1524,12 +1611,25 @@ class CentralCandidateBindingTests(unittest.TestCase):
             ("license_byte_mismatch",
              lambda s: s.__setitem__("lic_upstream", b"TAMPERED LICENSE\n"),
              "VERSIONED_LICENSE_MISMATCH"),
-            ("pr_followup_unsigned_without_attestation",
-             lambda s: s["pr_commits"][1]["commit"]["verification"].__setitem__("verified", False),
+            ("pr_followup_signed_without_attestation",
+             lambda s: s.__setitem__("pr_comments", []),
              "MERGED_CANDIDATE_ORIGIN_DENIED"),
-            ("pr_followup_webflow_committer_without_attestation",
-             lambda s: s["pr_commits"][1].__setitem__(
-                 "committer", {"login": "web-flow", "id": 19864447, "type": "User"}),
+            ("pr_followup_unsigned_without_attestation",
+             lambda s: (s["pr_commits"][1]["commit"]["verification"].__setitem__("verified", False),
+                        s.__setitem__("pr_comments", [])),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("shared_msvc_script_drift_pr_vs_merge",
+             lambda s: _set_drifted_shared_script(s, "merge", script_name="msvc-direct-build.ps1"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("shared_msvc_script_drift_merge_vs_target",
+             lambda s: _set_drifted_shared_script(s, "target", script_name="msvc-direct-build.ps1"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("shared_pgrx_script_drift_merge_vs_target",
+             lambda s: _set_drifted_shared_script(s, "target", script_name="pgrx-build.ps1"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("shared_msvc_script_mode_drift",
+             lambda s: _set_drifted_shared_script(s, "target", script_name="msvc-direct-build.ps1",
+                                                  new_sha=s["msvc_blob_sha"], new_mode="100755"),
              "MERGED_CANDIDATE_ORIGIN_DENIED"),
             ("pr_followup_attestation_wrong_author",
              lambda s: _set_unsigned_with_comment(
@@ -1687,8 +1787,12 @@ class CentralCandidateBindingTests(unittest.TestCase):
             root_tree_sha = "c1" * 20
             exts_tree_sha = "c2" * 20
             ext_tree_sha = "c3" * 20
+            scripts_tree_sha = "c4" * 20
+            msvc_blob_sha = "c5" * 20
+            pgrx_blob_sha = "c6" * 20
             signed_ver = {"verified": True, "reason": "valid"}
             commits = [{"sha": origin_head_sha, "author": bot_user}]
+            pr_comments = []
             if with_followup:
                 commits.append({
                     "sha": followup_sha, "author": dict(owner_user), "committer": dict(owner_user),
@@ -1698,12 +1802,24 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     "sha": pr_head, "author": dict(owner_user), "committer": dict(owner_user),
                     "commit": {"verification": dict(signed_ver)},
                 })
+                pr_comments.append({
+                    "id": 990100,
+                    "issue_url": f"{base_api}/issues/{pr_num}",
+                    "user": dict(owner_user),
+                    "performed_via_github_app": None,
+                    "created_at": "2026-12-07T00:20:00Z",
+                    "updated_at": "2026-12-07T00:20:00Z",
+                    "body": fco.followup_attestation_command(ext, pr_num, pr_head, ext_tree_sha),
+                })
             return {
                 "target_blob": target_blob,
                 "root_tree_sha": root_tree_sha,
                 "exts_tree_sha": exts_tree_sha,
                 "ext_tree_sha": ext_tree_sha,
-                "pr_comments": [],
+                "scripts_tree_sha": scripts_tree_sha,
+                "msvc_blob_sha": msvc_blob_sha,
+                "pgrx_blob_sha": pgrx_blob_sha,
+                "pr_comments": pr_comments,
                 "commits_by_sha": {
                     pr_head: {"sha": pr_head, "commit": {"tree": {"sha": root_tree_sha}}},
                     h2_sha: {"sha": h2_sha, "commit": {"tree": {"sha": root_tree_sha}}},
@@ -1711,11 +1827,21 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 "trees_by_sha": {
                     root_tree_sha: {
                         "sha": root_tree_sha, "truncated": False,
-                        "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha}],
+                        "tree": [
+                            {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha},
+                            {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree_sha},
+                        ],
                     },
                     exts_tree_sha: {
                         "sha": exts_tree_sha, "truncated": False,
                         "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
+                    },
+                    scripts_tree_sha: {
+                        "sha": scripts_tree_sha, "truncated": False,
+                        "tree": [
+                            {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
+                            {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
+                        ],
                     },
                 },
                 "manifest_by_ref": {
@@ -1959,7 +2085,10 @@ class CentralCandidateBindingTests(unittest.TestCase):
         drift_root, drift_exts, drift_ext = "d1" * 20, "d2" * 20, "d3" * 20
         bad_squash_inherited_drift["trees_by_sha"][drift_root] = {
             "sha": drift_root, "truncated": False,
-            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts}],
+            "tree": [
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": bad_squash_inherited_drift["scripts_tree_sha"]},
+            ],
         }
         bad_squash_inherited_drift["trees_by_sha"][drift_exts] = {
             "sha": drift_exts, "truncated": False,
@@ -2007,6 +2136,182 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 authority.prepare_merged_candidate(
                     authority.BUILD, h2_sha, comment_id, pr_num,
                     fetch=make_fetch(bad_state), now=now, extension=ext)
+
+    def test_path_a_v2_pg_tle_shared_msvc_helper_parity_and_drift(self):
+        """pg_tle dot-sources scripts/msvc-direct-build.ps1 from target-main; drift must fail closed."""
+        fco = authority.fleet_candidate_origin
+        ext = "pg_tle"
+        adapter_text = (ROOT / "extensions" / ext / "adapter.ps1").read_text(encoding="utf-8")
+        self.assertIn("scripts\\msvc-direct-build.ps1", adapter_text)
+        ext_raw = (ROOT / "extensions" / ext / "extension.json").read_bytes()
+        ext_doc = json.loads(ext_raw.decode("utf-8"))
+        ext_blob = hashlib.sha1(f"blob {len(ext_raw)}\0".encode() + ext_raw).hexdigest()
+        upstream_repo = ext_doc["upstream"]["repository"]
+        upstream_commit = ext_doc["upstream"]["commit"]
+        h0_sha = "1" * 40
+        origin_head_sha = "2" * 40
+        merge_commit_sha = "4" * 40
+        target_main_sha = "5" * 40
+        pr_num = 1099
+        run_id = 49999999999
+        decision_art_id = 16999999991
+        origin_art_id = 16999999992
+        updates = [{
+            "major": None, "oldRef": "v1.4.0", "oldVersion": "1.4.0",
+            "ref": ext_doc["upstream"]["ref"], "version": ext_doc["upstream"]["version"],
+            "commit": upstream_commit, "notes": f"https://github.com/{upstream_repo}/releases",
+            "pinOnly": False, "initialOnly": False,
+        }]
+        cid = fco._root_candidate_id({"repository": upstream_repo, "updates": updates})
+        branch = f"auto-candidate/{ext}/{cid}"
+        record = {
+            "schemaVersion": 1, "repository": authority.BUILD,
+            "repositoryId": fco.APP["buildRepositoryId"],
+            "appId": fco.APP["appId"], "botUserId": fco.APP["botUserId"],
+            "runId": run_id, "runAttempt": 1, "runSha": h0_sha,
+            "decisionArtifactId": decision_art_id,
+            "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": ext_blob,
+            "decision": {
+                "schemaVersion": 1, "extension": ext, "repository": upstream_repo,
+                "detectedAt": "2026-12-14T20:00:00Z", "releasePolicy": "manual-only",
+                "status": "candidate", "updates": updates,
+                "candidateId": cid, "branch": branch,
+            },
+        }
+        origin_art_name = fco.artifact_name(authority.BUILD, record, pr_num)
+        owner_user = {"login": "ShutenOishi", "id": 27071164, "type": "User"}
+        bot_user = {"login": fco.BOT, "id": fco.APP["botUserId"], "type": "Bot"}
+        build_repo = {"id": fco.APP["buildRepositoryId"], "full_name": authority.BUILD}
+        root_tree, exts_tree, ext_tree = "a1" * 20, "a2" * 20, "a3" * 20
+        scripts_tree, msvc_blob, pgrx_blob = "a4" * 20, "a5" * 20, "a6" * 20
+        drift_root, drift_scripts, drifted_msvc = "d1" * 20, "d2" * 20, "d5" * 20
+        manifest_path = f"extensions/{ext}/extension.json"
+        pr_files = [{"filename": manifest_path, "status": "modified", "sha": ext_blob}]
+        b64_manifest = {
+            "path": manifest_path, "encoding": "base64", "size": len(ext_raw), "sha": ext_blob,
+            "content": base64.b64encode(ext_raw).decode(),
+        }
+
+        def run_case(*, merge_root_tree=root_tree, target_root_tree=root_tree):
+            routes = {
+                f"repos/{authority.BUILD}/pulls/{pr_num}": {
+                    "number": pr_num, "state": "closed", "merged": True,
+                    "merged_at": "2026-12-14T21:00:00Z", "merge_commit_sha": merge_commit_sha,
+                    "created_at": "2026-12-14T20:05:00Z",
+                    "user": dict(bot_user), "merged_by": dict(owner_user),
+                    "performed_via_github_app": {"id": fco.APP["appId"]},
+                    "body": f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n",
+                    "head": {"ref": branch, "sha": origin_head_sha, "repo": dict(build_repo)},
+                    "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
+                },
+                f"repos/{authority.BUILD}/pulls/{pr_num}/files?per_page=100": pr_files,
+                f"repos/{authority.BUILD}/actions/runs/{run_id}": {
+                    "id": run_id, "event": "schedule", "path": fco.WATCH,
+                    "head_branch": "main", "head_sha": h0_sha, "run_attempt": 1,
+                    "status": "completed", "conclusion": "success",
+                    "created_at": "2026-12-14T20:00:00Z",
+                    "repository": dict(build_repo), "head_repository": dict(build_repo),
+                },
+                f"repos/{authority.BUILD}/actions/runs/{run_id}/attempts/1/jobs?per_page=100": {
+                    "total_count": 2,
+                    "jobs": [
+                        {"name": "readonly-fleet", "run_id": run_id, "run_attempt": 1, "head_sha": h0_sha,
+                         "status": "completed", "conclusion": "success", "completed_at": "2026-12-14T20:01:00Z"},
+                        {"name": f"propose / Bind fleet candidate {ext}", "run_id": run_id, "run_attempt": 1,
+                         "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                         "started_at": "2026-12-14T20:03:00Z", "completed_at": "2026-12-14T20:08:00Z",
+                         "steps": [{"name": fco.UPLOAD_STEP, "status": "completed", "conclusion": "success",
+                                    "started_at": "2026-12-14T20:06:00Z", "completed_at": "2026-12-14T20:07:00Z"}]},
+                    ],
+                },
+                f"repos/{authority.BUILD}/actions/runs/{run_id}/artifacts?per_page=100": {
+                    "total_count": 2,
+                    "artifacts": [
+                        {"id": decision_art_id, "name": f"candidate-decision-{ext}", "expired": False,
+                         "digest": "sha256:" + "c" * 64, "size_in_bytes": 485,
+                         "created_at": "2026-12-14T20:02:00Z",
+                         "workflow_run": {"id": run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                          "head_repository_id": fco.APP["buildRepositoryId"],
+                                          "head_branch": "main", "head_sha": h0_sha}},
+                        {"id": origin_art_id, "name": origin_art_name, "expired": False,
+                         "digest": "sha256:" + "d" * 64, "size_in_bytes": 741,
+                         "created_at": "2026-12-14T20:06:30Z",
+                         "workflow_run": {"id": run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                          "head_repository_id": fco.APP["buildRepositoryId"],
+                                          "head_branch": "main", "head_sha": h0_sha}},
+                    ],
+                },
+                f"repos/{authority.BUILD}/commits/{origin_head_sha}": {
+                    "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+                    "commit": {"tree": {"sha": root_tree}}, "files": pr_files,
+                },
+                f"repos/{authority.BUILD}/commits/{merge_commit_sha}": {
+                    "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+                    "commit": {"tree": {"sha": merge_root_tree}}, "files": pr_files,
+                },
+                f"repos/{authority.BUILD}/commits/{target_main_sha}": {
+                    "sha": target_main_sha, "commit": {"tree": {"sha": target_root_tree}},
+                },
+                f"repos/{authority.BUILD}/git/trees/{root_tree}": {
+                    "sha": root_tree, "truncated": False,
+                    "tree": [
+                        {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree},
+                        {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree},
+                    ],
+                },
+                f"repos/{authority.BUILD}/git/trees/{exts_tree}": {
+                    "sha": exts_tree, "truncated": False,
+                    "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree}],
+                },
+                f"repos/{authority.BUILD}/git/trees/{scripts_tree}": {
+                    "sha": scripts_tree, "truncated": False,
+                    "tree": [
+                        {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob},
+                        {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob},
+                    ],
+                },
+                f"repos/{authority.BUILD}/git/trees/{drift_root}": {
+                    "sha": drift_root, "truncated": False,
+                    "tree": [
+                        {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree},
+                        {"path": "scripts", "mode": "040000", "type": "tree", "sha": drift_scripts},
+                    ],
+                },
+                f"repos/{authority.BUILD}/git/trees/{drift_scripts}": {
+                    "sha": drift_scripts, "truncated": False,
+                    "tree": [
+                        {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": drifted_msvc},
+                        {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob},
+                    ],
+                },
+                f"repos/{authority.BUILD}/compare/{h0_sha}...{target_main_sha}": {
+                    "status": "ahead", "merge_base_commit": {"sha": h0_sha},
+                },
+                f"repos/{authority.BUILD}/compare/{merge_commit_sha}...{target_main_sha}": {
+                    "status": "ahead", "merge_base_commit": {"sha": merge_commit_sha},
+                },
+                f"repos/{authority.BUILD}/contents/{manifest_path}?ref={origin_head_sha}": b64_manifest,
+                f"repos/{authority.BUILD}/contents/{manifest_path}?ref={merge_commit_sha}": b64_manifest,
+            }
+            return fco.verify_central_merged_candidate(
+                lambda path: routes[path],
+                extension=ext, pr_number=pr_num,
+                target_main_sha=target_main_sha,
+                expected_manifest_blob=ext_blob,
+                registered_extensions={ext},
+            )
+
+        # Positive: matching extensions/pg_tle tree and scripts/msvc-direct-build.ps1 across PR head, squash merge, target main
+        verified = run_case()
+        self.assertEqual(verified["mergeCommitSha"], merge_commit_sha)
+
+        # Negative 1: scripts/msvc-direct-build.ps1 drifted at squash merge (inherited parent drift)
+        with self.assertRaises(fco.Denied):
+            run_case(merge_root_tree=drift_root, target_root_tree=drift_root)
+
+        # Negative 2: scripts/msvc-direct-build.ps1 drifted between merge commit and target main
+        with self.assertRaises(fco.Denied):
+            run_case(merge_root_tree=root_tree, target_root_tree=drift_root)
 
 if __name__ == "__main__":
     unittest.main()

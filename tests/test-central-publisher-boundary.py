@@ -1080,12 +1080,23 @@ class Boundary(unittest.TestCase):
         root_tree_sha = "a1" * 20
         exts_tree_sha = "a2" * 20
         ext_tree_sha = "a3" * 20
+        scripts_tree_sha = "a4" * 20
+        msvc_blob_sha = "a5" * 20
+        pgrx_blob_sha = "a6" * 20
         f.k3.central[f"{c.REPO}/pulls/{pr_number}/commits?per_page=100"] = [
             {"sha": origin_head_sha, "author": dict(bot_user)},
             {"sha": pr_head_sha, "author": dict(owner_user), "committer": dict(owner_user),
              "commit": {"verification": {"verified": True, "reason": "valid"}}},
         ]
-        f.k3.central[f"{c.REPO}/issues/{pr_number}/comments?per_page=100"] = []
+        f.k3.central[f"{c.REPO}/issues/{pr_number}/comments?per_page=100"] = [{
+            "id": 880000,
+            "issue_url": f"https://api.github.com/{c.REPO}/issues/{pr_number}",
+            "user": dict(owner_user),
+            "performed_via_github_app": None,
+            "created_at": "2026-12-06T11:55:00Z",
+            "updated_at": "2026-12-06T11:55:00Z",
+            "body": fco.followup_attestation_command(ext, pr_number, pr_head_sha, ext_tree_sha),
+        }]
         f.k3.central[f"{c.REPO}/pulls/{pr_number}/files?per_page=100"] = [
             {"filename": manifest_path, "status": "modified", "sha": manifest_blob},
             {"filename": f"extensions/{ext}/adapter.ps1", "status": "modified", "sha": "9" * 40},
@@ -1144,11 +1155,21 @@ class Boundary(unittest.TestCase):
         }
         f.k3.central[f"{c.REPO}/git/trees/{root_tree_sha}"] = {
             "sha": root_tree_sha, "truncated": False,
-            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha}],
+            "tree": [
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree_sha},
+            ],
         }
         f.k3.central[f"{c.REPO}/git/trees/{exts_tree_sha}"] = {
             "sha": exts_tree_sha, "truncated": False,
             "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
+        }
+        f.k3.central[f"{c.REPO}/git/trees/{scripts_tree_sha}"] = {
+            "sha": scripts_tree_sha, "truncated": False,
+            "tree": [
+                {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
+                {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
+            ],
         }
         for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
             f.k3.central[f"{c.REPO}/compare/{left}...{right}"] = {
