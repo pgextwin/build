@@ -71,7 +71,10 @@ MERGED_CANDIDATE_INPUT_FIELDS = {"operation", "issuanceMode", "repository", "ext
                                  "targetMainSha", "mergedAnchor", "mergedCandidate",
                                  "sources", "centralScope"}
 MERGED_LIST_ENDPOINTS = re.compile(
-    rf"{re.escape(CENTRAL_API)}/pulls/[1-9][0-9]*/(?:files|commits)\?per_page=100"
+    rf"{re.escape(CENTRAL_API)}/(?:"
+    rf"pulls/[1-9][0-9]*/(?:files|commits)\?per_page=100"
+    rf"|issues/[1-9][0-9]*/comments\?per_page=100"
+    rf")"
 )
 MERGED_OBJECT_ENDPOINTS = re.compile(
     rf"{re.escape(CENTRAL_API)}/(?:"
@@ -79,6 +82,7 @@ MERGED_OBJECT_ENDPOINTS = re.compile(
     rf"|issues/comments/[1-9][0-9]*"
     rf"|pulls/[1-9][0-9]*"
     rf"|commits/[0-9a-f]{{40}}"
+    rf"|git/trees/[0-9a-f]{{40}}"
     rf"|compare/[0-9a-f]{{40}}\.\.\.[0-9a-f]{{40}}"
     rf"|actions/runs/[1-9][0-9]*"
     rf"|actions/runs/[1-9][0-9]*/attempts/1/jobs\?per_page=100"

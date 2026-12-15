@@ -1077,10 +1077,15 @@ class Boundary(unittest.TestCase):
             "head": {"ref": branch, "sha": pr_head_sha, "repo": dict(build_repo)},
             "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
         }
+        root_tree_sha = "a1" * 20
+        exts_tree_sha = "a2" * 20
+        ext_tree_sha = "a3" * 20
         f.k3.central[f"{c.REPO}/pulls/{pr_number}/commits?per_page=100"] = [
             {"sha": origin_head_sha, "author": dict(bot_user)},
-            {"sha": pr_head_sha, "author": dict(owner_user)},
+            {"sha": pr_head_sha, "author": dict(owner_user), "committer": dict(owner_user),
+             "commit": {"verification": {"verified": True, "reason": "valid"}}},
         ]
+        f.k3.central[f"{c.REPO}/issues/{pr_number}/comments?per_page=100"] = []
         f.k3.central[f"{c.REPO}/pulls/{pr_number}/files?per_page=100"] = [
             {"filename": manifest_path, "status": "modified", "sha": manifest_blob},
             {"filename": f"extensions/{ext}/adapter.ps1", "status": "modified", "sha": "9" * 40},
@@ -1124,10 +1129,26 @@ class Boundary(unittest.TestCase):
         }
         f.k3.central[f"{c.REPO}/commits/{origin_head_sha}"] = {
             "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": root_tree_sha}},
             "files": [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}],
+        }
+        f.k3.central[f"{c.REPO}/commits/{pr_head_sha}"] = {
+            "sha": pr_head_sha, "commit": {"tree": {"sha": root_tree_sha}},
         }
         f.k3.central[f"{c.REPO}/commits/{merge_commit_sha}"] = {
             "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": pr_head_sha}],
+            "commit": {"tree": {"sha": root_tree_sha}},
+        }
+        f.k3.central[f"{c.REPO}/commits/{MAIN}"] = {
+            "sha": MAIN, "commit": {"tree": {"sha": root_tree_sha}},
+        }
+        f.k3.central[f"{c.REPO}/git/trees/{root_tree_sha}"] = {
+            "sha": root_tree_sha, "truncated": False,
+            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha}],
+        }
+        f.k3.central[f"{c.REPO}/git/trees/{exts_tree_sha}"] = {
+            "sha": exts_tree_sha, "truncated": False,
+            "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
         }
         for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
             f.k3.central[f"{c.REPO}/compare/{left}...{right}"] = {

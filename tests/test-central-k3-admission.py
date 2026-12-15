@@ -1431,12 +1431,23 @@ class CentralK3Admission(unittest.TestCase):
             "anchor.json", k3.ticket_verifier.canonical_json(fixture.anchor_doc))
 
         # Populate live central API fixtures for merged-candidate re-verification
+        root_tree_sha = "a1" * 20
+        exts_tree_sha = "a2" * 20
+        ext_tree_sha = "a3" * 20
+        fixture.root_tree_sha = root_tree_sha
+        fixture.exts_tree_sha = exts_tree_sha
+        fixture.ext_tree_sha = ext_tree_sha
         pr_files = [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}]
         pr_commits = [{"sha": origin_head_sha, "author": dict(bot_user)}]
         if with_followup:
             pr_files.append({"filename": f"extensions/{extension}/adapter.ps1",
                              "status": "modified", "sha": "7" * 40})
-            pr_commits.append({"sha": pr_head_sha, "author": dict(owner_user)})
+            pr_commits.append({
+                "sha": pr_head_sha,
+                "author": dict(owner_user),
+                "committer": dict(owner_user),
+                "commit": {"verification": {"verified": True, "reason": "valid"}},
+            })
         fixture.central[f"{k3.CENTRAL_API}/issues/311"] = {"number": 311, "state": "open"}
         fixture.central[f"{k3.CENTRAL_API}/issues/comments/{comment_id}"] = {
             "id": comment_id,
@@ -1495,12 +1506,31 @@ class CentralK3Admission(unittest.TestCase):
                                   "head_branch": "main", "head_sha": h0_sha}},
             ],
         }
+        fixture.central[f"{k3.CENTRAL_API}/issues/{pr_number}/comments?per_page=100"] = []
         fixture.central[f"{k3.CENTRAL_API}/commits/{origin_head_sha}"] = {
             "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": root_tree_sha}},
             "files": [{"filename": manifest_path, "status": "modified", "sha": origin_manifest_blob}],
         }
+        if pr_head_sha != origin_head_sha:
+            fixture.central[f"{k3.CENTRAL_API}/commits/{pr_head_sha}"] = {
+                "sha": pr_head_sha, "commit": {"tree": {"sha": root_tree_sha}},
+            }
         fixture.central[f"{k3.CENTRAL_API}/commits/{merge_commit_sha}"] = {
             "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": pr_head_sha}],
+            "commit": {"tree": {"sha": root_tree_sha}},
+        }
+        for target_ref in {MAIN, ticket_base}:
+            fixture.central[f"{k3.CENTRAL_API}/commits/{target_ref}"] = {
+                "sha": target_ref, "commit": {"tree": {"sha": root_tree_sha}},
+            }
+        fixture.central[f"{k3.CENTRAL_API}/git/trees/{root_tree_sha}"] = {
+            "sha": root_tree_sha, "truncated": False,
+            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha}],
+        }
+        fixture.central[f"{k3.CENTRAL_API}/git/trees/{exts_tree_sha}"] = {
+            "sha": exts_tree_sha, "truncated": False,
+            "tree": [{"path": extension, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
         }
         for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
             if left != right:
@@ -1590,16 +1620,65 @@ class CentralK3Admission(unittest.TestCase):
         squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"] = {
             "sha": merge_sha,
             "parents": [{"sha": "6" * 40}],
+            "commit": {"tree": {"sha": squash_fx.root_tree_sha}},
             "files": deepcopy(squash_fx.central[pr_files_key]),
         }
         sq_result = squash_fx.verify()
         self.assert_schema(sq_result)
         self.assertEqual(sq_result["status"], k3.STATUS)
 
+        # Squash merge inherited-parent tree drift fails closed even with identical files list
+        drift_root, drift_exts, drift_ext = "e1" * 20, "e2" * 20, "e3" * 20
+        squash_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_root}"] = {
+            "sha": drift_root, "truncated": False,
+            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts}],
+        }
+        squash_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_exts}"] = {
+            "sha": drift_exts, "truncated": False,
+            "tree": [{"path": "pg_permissions", "mode": "040000", "type": "tree", "sha": drift_ext}],
+        }
+        squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"]["commit"]["tree"]["sha"] = drift_root
+        self.reject(squash_fx, "K3_CLAIM_INVALID")
+        squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"]["commit"]["tree"]["sha"] = squash_fx.root_tree_sha
+
         squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"]["files"].append(
             {"filename": "extensions/pg_permissions/extra.sql", "status": "added", "sha": "e" * 40}
         )
         self.reject(squash_fx, "K3_CLAIM_INVALID")
+
+        # Post-merge target main extension tree drift fails closed
+        drift_fx = self.make_merged_candidate_fixture()
+        drift_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_root}"] = {
+            "sha": drift_root, "truncated": False,
+            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts}],
+        }
+        drift_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_exts}"] = {
+            "sha": drift_exts, "truncated": False,
+            "tree": [{"path": "pg_permissions", "mode": "040000", "type": "tree", "sha": drift_ext}],
+        }
+        drift_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = drift_root
+        self.reject(drift_fx, "K3_CLAIM_INVALID")
+
+        # Unsigned follow-up fails without owner attestation comment, passes with exact unedited comment
+        unsigned_fx = self.make_merged_candidate_fixture()
+        pr_commits_key = f"{k3.CENTRAL_API}/pulls/{unsigned_fx.pr_number}/commits?per_page=100"
+        unsigned_fx.central[pr_commits_key][1]["commit"]["verification"]["verified"] = False
+        self.reject(unsigned_fx, "K3_CLAIM_INVALID")
+        pr_head = unsigned_fx.inputs["mergedCandidate"]["prHeadSha"]
+        unsigned_fx.central[f"{k3.CENTRAL_API}/issues/{unsigned_fx.pr_number}/comments?per_page=100"] = [{
+            "id": 880001,
+            "issue_url": f"https://api.github.com/{k3.CENTRAL_API}/issues/{unsigned_fx.pr_number}",
+            "user": {"login": k3.local_auth_central.INITIAL_ANCHOR_OWNER,
+                     "id": k3.local_auth_central.INITIAL_ANCHOR_OWNER_ID, "type": "User"},
+            "performed_via_github_app": None,
+            "created_at": "2026-12-06T11:55:00Z",
+            "updated_at": "2026-12-06T11:55:00Z",
+            "body": k3.fleet_candidate_origin.followup_attestation_command(
+                "pg_permissions", unsigned_fx.pr_number, pr_head, unsigned_fx.ext_tree_sha),
+        }]
+        att_result = unsigned_fx.verify()
+        self.assert_schema(att_result)
+        self.assertEqual(att_result["status"], k3.STATUS)
 
         # Live comment edited after issuance
         fixture = self.make_merged_candidate_fixture()
@@ -1659,6 +1738,8 @@ class CentralK3Admission(unittest.TestCase):
         with patch.object(k3.subprocess, "run") as run:
             for bad in (
                 f"{k3.CENTRAL_API}/issues/312",
+                f"{k3.CENTRAL_API}/issues/868/comments",
+                f"{k3.CENTRAL_API}/git/trees/main",
                 f"{k3.CENTRAL_API}/actions/runs/47443787594/artifacts/1/zip",
                 f"{k3.CENTRAL_API}/contents/metadata/local-candidate-authority.json?ref={MAIN}",
                 f"repos/other/build/pulls/868",

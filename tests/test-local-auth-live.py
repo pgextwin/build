@@ -1232,10 +1232,37 @@ class CentralCandidateBindingTests(unittest.TestCase):
             if with_followup:
                 files.append({"filename": f"extensions/{ext}/adapter.ps1", "status": "modified", "sha": "7" * 40})
                 files.append({"filename": "tests/test_plpgsql_check_adapter_exports.py", "status": "added", "sha": "8" * 40})
+            root_tree_sha = "a1" * 20
+            exts_tree_sha = "a2" * 20
+            ext_tree_sha = "a3" * 20
+            signed_ver = {"verified": True, "reason": "valid"}
             commits = [{"sha": origin_head_sha, "author": bot_user}]
             if with_followup:
-                commits.append({"sha": pr_head_sha, "author": owner_user})
+                commits.append({
+                    "sha": pr_head_sha,
+                    "author": dict(owner_user),
+                    "committer": dict(owner_user),
+                    "commit": {"verification": dict(signed_ver)},
+                })
             return {
+                "root_tree_sha": root_tree_sha,
+                "exts_tree_sha": exts_tree_sha,
+                "ext_tree_sha": ext_tree_sha,
+                "pr_comments": [],
+                "commits_by_sha": {
+                    pr_head_sha: {"sha": pr_head_sha, "commit": {"tree": {"sha": root_tree_sha}}},
+                    h1_sha: {"sha": h1_sha, "commit": {"tree": {"sha": root_tree_sha}}},
+                },
+                "trees_by_sha": {
+                    root_tree_sha: {
+                        "sha": root_tree_sha, "truncated": False,
+                        "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha}],
+                    },
+                    exts_tree_sha: {
+                        "sha": exts_tree_sha, "truncated": False,
+                        "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
+                    },
+                },
                 "cid": cid, "branch": branch, "record": record,
                 "origin_art_name": origin_art_name, "pr_head": cur_pr_head,
                 "main_sha": h1_sha, "tags": [],
@@ -1295,10 +1322,12 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 ]},
                 "origin_commit": {
                     "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+                    "commit": {"tree": {"sha": root_tree_sha}},
                     "files": [{"filename": f"extensions/{ext}/extension.json", "status": "modified", "sha": ext_blob}],
                 },
                 "merge_commit": {
                     "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": cur_pr_head}],
+                    "commit": {"tree": {"sha": root_tree_sha}},
                 },
                 "pr_commits": commits,
                 "pr_files": files,
@@ -1344,6 +1373,16 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     return state["origin_commit"]
                 if url == f"{base_api}/commits/{merge_commit_sha}":
                     return state["merge_commit"]
+                if url.startswith(f"{base_api}/commits/"):
+                    csha = url.removeprefix(f"{base_api}/commits/")
+                    if csha in state["commits_by_sha"]:
+                        return state["commits_by_sha"][csha]
+                if url.startswith(f"{base_api}/git/trees/"):
+                    tsha = url.removeprefix(f"{base_api}/git/trees/")
+                    if tsha in state["trees_by_sha"]:
+                        return state["trees_by_sha"][tsha]
+                if url == f"{base_api}/issues/{pr_num}/comments?per_page=100":
+                    return state["pr_comments"]
                 if url.startswith(f"{base_api}/compare/"):
                     left, right = url.removeprefix(f"{base_api}/compare/").split("...", 1)
                     return {"status": "ahead", "merge_base_commit": {"sha": left}}
@@ -1382,6 +1421,55 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 self.assertEqual(anchor_record["candidatePrNumber"], pr_num)
                 self.assertEqual(anchor_record["originManifestBlob"], ext_blob)
                 self.assertEqual(anchor_record["manifestBlob"], ext_blob)
+
+        # Positive: unsigned follow-up passes when unedited owner PR attestation binds head and extension tree
+        with self.subTest(case="unsigned_followup_with_owner_attestation"):
+            state = make_state(with_followup=True, with_regen=True)
+            state["pr_commits"][1]["commit"]["verification"] = {"verified": False, "reason": "unsigned"}
+            state["pr_comments"] = [{
+                "id": 990001,
+                "issue_url": f"{base_api}/issues/{pr_num}",
+                "user": {"login": "ShutenOishi", "id": 27071164, "type": "User"},
+                "performed_via_github_app": None,
+                "created_at": "2026-12-06T00:05:00Z",
+                "updated_at": "2026-12-06T00:05:00Z",
+                "body": fco.followup_attestation_command(ext, pr_num, pr_head_sha, state["ext_tree_sha"]),
+            }]
+            with patch.object(authority.candidate, "execute", return_value=h1_sha),                     patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
+                _, _, att_bindings, _, _ = authority.prepare_merged_candidate(
+                    authority.BUILD, h1_sha, comment_id, pr_num,
+                    fetch=make_fetch(state), now=now, extension=ext)
+            self.assertEqual(att_bindings["manifestBlob"], ext_blob)
+
+        def _set_unsigned_with_comment(s, **overrides):
+            s["pr_commits"][1]["commit"]["verification"] = {"verified": False, "reason": "unsigned"}
+            comment = {
+                "id": 990002,
+                "issue_url": f"{base_api}/issues/{pr_num}",
+                "user": {"login": "ShutenOishi", "id": 27071164, "type": "User"},
+                "performed_via_github_app": None,
+                "created_at": "2026-12-06T00:05:00Z",
+                "updated_at": "2026-12-06T00:05:00Z",
+                "body": fco.followup_attestation_command(ext, pr_num, pr_head_sha, s["ext_tree_sha"]),
+            }
+            comment.update(overrides)
+            s["pr_comments"] = [comment]
+
+        def _set_drifted_tree(s, commit_target, new_ext_tree_sha="b9" * 20):
+            drift_root = "b1" * 20
+            drift_exts = "b2" * 20
+            s["trees_by_sha"][drift_root] = {
+                "sha": drift_root, "truncated": False,
+                "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts}],
+            }
+            s["trees_by_sha"][drift_exts] = {
+                "sha": drift_exts, "truncated": False,
+                "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": new_ext_tree_sha}],
+            }
+            if commit_target == "merge":
+                s["merge_commit"]["commit"]["tree"]["sha"] = drift_root
+            elif commit_target == "target":
+                s["commits_by_sha"][h1_sha]["commit"]["tree"]["sha"] = drift_root
 
         # Negative / denial tests
         denial_cases = [
@@ -1436,6 +1524,43 @@ class CentralCandidateBindingTests(unittest.TestCase):
             ("license_byte_mismatch",
              lambda s: s.__setitem__("lic_upstream", b"TAMPERED LICENSE\n"),
              "VERSIONED_LICENSE_MISMATCH"),
+            ("pr_followup_unsigned_without_attestation",
+             lambda s: s["pr_commits"][1]["commit"]["verification"].__setitem__("verified", False),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_webflow_committer_without_attestation",
+             lambda s: s["pr_commits"][1].__setitem__(
+                 "committer", {"login": "web-flow", "id": 19864447, "type": "User"}),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_attestation_wrong_author",
+             lambda s: _set_unsigned_with_comment(
+                 s, user={"login": "attacker", "id": 999, "type": "User"}),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_attestation_edited",
+             lambda s: _set_unsigned_with_comment(s, updated_at="2026-12-06T00:05:05Z"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_attestation_via_app",
+             lambda s: _set_unsigned_with_comment(s, performed_via_github_app={"id": 12345}),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_attestation_wrong_head",
+             lambda s: _set_unsigned_with_comment(
+                 s, body=fco.followup_attestation_command(ext, pr_num, "0" * 40, s["ext_tree_sha"])),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("pr_followup_attestation_wrong_tree",
+             lambda s: _set_unsigned_with_comment(
+                 s, body=fco.followup_attestation_command(ext, pr_num, pr_head_sha, "0" * 40)),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("ext_tree_drift_pr_vs_merge",
+             lambda s: _set_drifted_tree(s, "merge"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("ext_tree_drift_merge_vs_target",
+             lambda s: _set_drifted_tree(s, "target"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("ext_tree_bad_mode",
+             lambda s: s["trees_by_sha"][s["exts_tree_sha"]]["tree"][0].__setitem__("mode", "100644"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("ext_tree_truncated",
+             lambda s: s["trees_by_sha"][s["exts_tree_sha"]].__setitem__("truncated", True),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
         ]
         for label, mutator, expected_code in denial_cases:
             with self.subTest(denial=label):
@@ -1559,12 +1684,40 @@ class CentralCandidateBindingTests(unittest.TestCase):
             bot_user = {"login": fco.BOT, "id": fco.APP["botUserId"], "type": "Bot"}
             build_repo = {"id": fco.APP["buildRepositoryId"], "full_name": authority.BUILD}
             pr_body = f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n"
+            root_tree_sha = "c1" * 20
+            exts_tree_sha = "c2" * 20
+            ext_tree_sha = "c3" * 20
+            signed_ver = {"verified": True, "reason": "valid"}
             commits = [{"sha": origin_head_sha, "author": bot_user}]
             if with_followup:
-                commits.append({"sha": followup_sha, "author": owner_user})
-                commits.append({"sha": pr_head, "author": owner_user})
+                commits.append({
+                    "sha": followup_sha, "author": dict(owner_user), "committer": dict(owner_user),
+                    "commit": {"verification": dict(signed_ver)},
+                })
+                commits.append({
+                    "sha": pr_head, "author": dict(owner_user), "committer": dict(owner_user),
+                    "commit": {"verification": dict(signed_ver)},
+                })
             return {
                 "target_blob": target_blob,
+                "root_tree_sha": root_tree_sha,
+                "exts_tree_sha": exts_tree_sha,
+                "ext_tree_sha": ext_tree_sha,
+                "pr_comments": [],
+                "commits_by_sha": {
+                    pr_head: {"sha": pr_head, "commit": {"tree": {"sha": root_tree_sha}}},
+                    h2_sha: {"sha": h2_sha, "commit": {"tree": {"sha": root_tree_sha}}},
+                },
+                "trees_by_sha": {
+                    root_tree_sha: {
+                        "sha": root_tree_sha, "truncated": False,
+                        "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha}],
+                    },
+                    exts_tree_sha: {
+                        "sha": exts_tree_sha, "truncated": False,
+                        "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
+                    },
+                },
                 "manifest_by_ref": {
                     h2_sha: target_raw,
                     merge_commit_sha: target_raw if merge_raw is None else merge_raw,
@@ -1627,6 +1780,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                 },
                 "origin_commit": {
                     "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+                    "commit": {"tree": {"sha": root_tree_sha}},
                     "files": [{"filename": f"extensions/{ext}/extension.json", "status": "modified",
                                "sha": origin_blob}],
                 },
@@ -1635,6 +1789,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
                               "sha": target_blob}],
                 "merge_commit": {
                     "sha": merge_commit_sha, "parents": [{"sha": "b" * 40}, {"sha": pr_head}],
+                    "commit": {"tree": {"sha": root_tree_sha}},
                 },
             }
 
@@ -1671,6 +1826,16 @@ class CentralCandidateBindingTests(unittest.TestCase):
                     return state["origin_commit"]
                 if url == f"{base_api}/commits/{merge_commit_sha}":
                     return state["merge_commit"]
+                if url.startswith(f"{base_api}/commits/"):
+                    csha = url.removeprefix(f"{base_api}/commits/")
+                    if csha in state["commits_by_sha"]:
+                        return state["commits_by_sha"][csha]
+                if url.startswith(f"{base_api}/git/trees/"):
+                    tsha = url.removeprefix(f"{base_api}/git/trees/")
+                    if tsha in state["trees_by_sha"]:
+                        return state["trees_by_sha"][tsha]
+                if url == f"{base_api}/issues/{pr_num}/comments?per_page=100":
+                    return state["pr_comments"]
                 if url.startswith(f"{base_api}/compare/"):
                     left = url.removeprefix(f"{base_api}/compare/").split("...", 1)[0]
                     return {"status": "ahead", "merge_base_commit": {"sha": left}}
@@ -1737,6 +1902,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
         squash_state["merge_commit"] = {
             "sha": merge_commit_sha,
             "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": squash_state["root_tree_sha"]}},
             "files": list(reversed(ext_local_files)),
         }
         with patch.object(authority.candidate, "execute", return_value=h2_sha),                 patch.object(authority, "build_matrix", return_value=("true", matrix_entries)):
@@ -1767,6 +1933,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
         bad_squash_extra_file["pr_files"] = list(ext_local_files)
         bad_squash_extra_file["merge_commit"] = {
             "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": bad_squash_extra_file["root_tree_sha"]}},
             "files": list(ext_local_files) + [
                 {"filename": f"extensions/{ext}/extra.sql", "status": "added", "sha": "2" * 40},
             ],
@@ -1777,16 +1944,36 @@ class CentralCandidateBindingTests(unittest.TestCase):
         tampered_files[1]["sha"] = "0" * 40
         bad_squash_altered_blob["merge_commit"] = {
             "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": bad_squash_altered_blob["root_tree_sha"]}},
             "files": tampered_files,
         }
         bad_squash_missing_files = make_state(req_updated_raw)
         bad_squash_missing_files["pr_files"] = list(ext_local_files)
         bad_squash_missing_files["merge_commit"] = {
             "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": bad_squash_missing_files["root_tree_sha"]}},
+        }
+        # Squash merge where changed files/blobs match, but inherited squash-parent extension tree differs!
+        bad_squash_inherited_drift = make_state(req_updated_raw)
+        bad_squash_inherited_drift["pr_files"] = list(ext_local_files)
+        drift_root, drift_exts, drift_ext = "d1" * 20, "d2" * 20, "d3" * 20
+        bad_squash_inherited_drift["trees_by_sha"][drift_root] = {
+            "sha": drift_root, "truncated": False,
+            "tree": [{"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts}],
+        }
+        bad_squash_inherited_drift["trees_by_sha"][drift_exts] = {
+            "sha": drift_exts, "truncated": False,
+            "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": drift_ext}],
+        }
+        bad_squash_inherited_drift["merge_commit"] = {
+            "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": drift_root}},
+            "files": list(ext_local_files),
         }
         bad_three_parents = make_state(req_updated_raw)
         bad_three_parents["merge_commit"] = {
             "sha": merge_commit_sha,
+            "commit": {"tree": {"sha": bad_three_parents["root_tree_sha"]}},
             "parents": [{"sha": h0_sha}, {"sha": pr_head_sha}, {"sha": "3" * 40}],
         }
 
@@ -1810,6 +1997,7 @@ class CentralCandidateBindingTests(unittest.TestCase):
             ("squash_merge_extra_file", bad_squash_extra_file),
             ("squash_merge_altered_blob", bad_squash_altered_blob),
             ("squash_merge_missing_files", bad_squash_missing_files),
+            ("squash_merge_inherited_parent_tree_drift", bad_squash_inherited_drift),
             ("three_parent_merge_commit", bad_three_parents),
         ):
             with self.subTest(tamper=label), \

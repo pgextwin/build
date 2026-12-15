@@ -568,6 +568,77 @@ def _verify_owner_manifest_packaging_adjustments(origin_manifest, target_manifes
             "owner follow-up manifest blob changed without adjusting packaging expectedCount or requiredMatches")
 
 
+def _is_signed_owner_commit(commit, owner_login, owner_id):
+    if not (_is_owner_account(commit.get("author"), owner_login, owner_id)
+            and _is_owner_account(commit.get("committer"), owner_login, owner_id)):
+        return False
+    verification = (commit.get("commit") or {}).get("verification")
+    return (type(verification) is dict
+            and verification.get("verified") is True
+            and verification.get("reason") == "valid")
+
+
+def followup_attestation_command(extension, pr_number, pr_head_sha, extension_tree_sha):
+    return (f"/pgextwin attest-followup ext={extension} pr={pr_number} "
+            f"head={pr_head_sha} tree={extension_tree_sha}")
+
+
+def _verify_owner_followup_attestation(api, build, *, extension, pr_number, pr_head_sha,
+                                       extension_tree_sha, owner_login, owner_id):
+    comments = api(f"{build}issues/{pr_number}/comments?per_page=100")
+    require(type(comments) is list and len(comments) < 100
+            and all(type(c) is dict for c in comments),
+            "PR comments list is malformed or truncated")
+    expected_issue_url = f"https://api.github.com/{build}issues/{pr_number}"
+    expected_body = followup_attestation_command(
+        extension, pr_number, pr_head_sha, extension_tree_sha)
+    matched = False
+    for comment in comments:
+        if (positive(comment.get("id"))
+                and comment.get("issue_url") == expected_issue_url
+                and _is_owner_account(comment.get("user"), owner_login, owner_id)
+                and comment.get("performed_via_github_app") is None
+                and isinstance(comment.get("created_at"), str)
+                and comment.get("updated_at") == comment.get("created_at")
+                and comment.get("body") == expected_body):
+            scheduled.timestamp(comment["created_at"])
+            matched = True
+            break
+    require(matched,
+            "unsigned follow-up PR commits require an unedited owner attestation comment "
+            "binding PR head and extension tree")
+
+
+def _tree_entry_by_path(tree_doc, expected_sha, path):
+    require(type(tree_doc) is dict and tree_doc.get("sha") == expected_sha
+            and tree_doc.get("truncated") is not True
+            and type(tree_doc.get("tree")) is list,
+            f"Git tree {expected_sha} is malformed or truncated")
+    matches = [entry for entry in tree_doc["tree"]
+               if type(entry) is dict and entry.get("path") == path]
+    require(len(matches) == 1, f"Git tree {expected_sha} missing unique entry '{path}'")
+    entry = matches[0]
+    mode = entry.get("mode")
+    kind = entry.get("type")
+    obj_sha = entry.get("sha")
+    require(mode == "040000" and kind == "tree" and sha(obj_sha),
+            f"Git tree entry '{path}' must be a directory tree (mode 040000) with 40-hex SHA")
+    return (mode, kind, obj_sha)
+
+
+def _extension_tree_entry(api, build, commit_sha, extension, *, commit_obj=None):
+    commit = commit_obj if (type(commit_obj) is dict and commit_obj.get("sha") == commit_sha) else api(
+        f"{build}commits/{commit_sha}")
+    require(type(commit) is dict and commit.get("sha") == commit_sha,
+            f"commit {commit_sha} missing or mismatched")
+    root_tree_sha = ((commit.get("commit") or {}).get("tree") or {}).get("sha")
+    require(sha(root_tree_sha), f"commit {commit_sha} missing valid root tree SHA")
+    root_tree = api(f"{build}git/trees/{root_tree_sha}")
+    _, _, extensions_tree_sha = _tree_entry_by_path(root_tree, root_tree_sha, "extensions")
+    extensions_tree = api(f"{build}git/trees/{extensions_tree_sha}")
+    return _tree_entry_by_path(extensions_tree, extensions_tree_sha, extension)
+
+
 def _normalized_commit_files(files, change_statuses):
     require(type(files) is list and 0 < len(files) < 100
             and all(type(entry) is dict for entry in files),
@@ -794,6 +865,7 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
 
     # 5. Verify PR head commits (allowing owner-authored follow-up fixes, and manifest edits
     #    strictly bounded to existing non-license packaging expectedCount/requiredMatches adjustments).
+    all_followups_signed = True
     if pr_head_sha == origin_head_sha:
         require(origin_manifest_blob == expected_manifest_blob,
                 "unmodified candidate PR manifest blob differs from target main")
@@ -811,6 +883,10 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
         for follow_up in pr_commits[1:]:
             require(_is_owner_account(follow_up.get("author"), owner_login, owner_id),
                     "follow-up PR commit must be authored by the configured owner")
+        all_followups_signed = all(
+            _is_signed_owner_commit(follow_up, owner_login, owner_id)
+            for follow_up in pr_commits[1:]
+        )
         pr_head_manifest_src = api(f"{build}contents/{manifest_path}?ref={pr_head_sha}")
         require(type(pr_head_manifest_src) is dict
                 and pr_head_manifest_src.get("sha") == expected_manifest_blob,
@@ -851,7 +927,9 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
                         "PR follow-up commits may not modify another extension")
 
     # 7. Verify GitHub merge commit preserved pr_head_sha (via 2-parent merge commit or exact
-    #    1-parent squash-merge file/blob parity), manifestBlob, and is an ancestor of H1.
+    #    1-parent squash-merge file/blob parity), bind full extensions/<ext> Git tree entry
+    #    (mode + object ID) across PR head, merge commit, and target_main_sha, and require
+    #    unforgeable owner verification for any follow-up commits.
     merge_commit = api(f"{build}commits/{merge_commit_sha}")
     require(type(merge_commit) is dict and merge_commit.get("sha") == merge_commit_sha,
             "merge commit missing or mismatched")
@@ -867,6 +945,30 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
                 "candidate PR squash merge commit files or blob SHAs differ from PR files")
     else:
         raise Denied("candidate PR must land via a 2-parent merge commit or verified 1-parent squash commit")
+
+    pr_head_ext_tree = _extension_tree_entry(
+        api, build, pr_head_sha, extension,
+        commit_obj=origin_commit if pr_head_sha == origin_head_sha else None)
+    merge_ext_tree = _extension_tree_entry(
+        api, build, merge_commit_sha, extension, commit_obj=merge_commit)
+    require(pr_head_ext_tree == merge_ext_tree,
+            "candidate extension Git tree entry differs between PR head and merge commit")
+    target_ext_tree = (merge_ext_tree if target_main_sha == merge_commit_sha
+                       else _extension_tree_entry(api, build, target_main_sha, extension))
+    require(merge_ext_tree == target_ext_tree,
+            "candidate extension Git tree entry drifted between merge commit and target main")
+
+    if pr_head_sha != origin_head_sha and not all_followups_signed:
+        _verify_owner_followup_attestation(
+            api, build,
+            extension=extension,
+            pr_number=pr_number,
+            pr_head_sha=pr_head_sha,
+            extension_tree_sha=pr_head_ext_tree[2],
+            owner_login=owner_login,
+            owner_id=owner_id,
+        )
+
     merge_manifest_src = api(f"{build}contents/{manifest_path}?ref={merge_commit_sha}")
     require(type(merge_manifest_src) is dict
             and merge_manifest_src.get("sha") == expected_manifest_blob,
