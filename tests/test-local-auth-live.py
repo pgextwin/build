@@ -1564,14 +1564,18 @@ class CentralCandidateBindingTests(unittest.TestCase):
             ga_sha = "ba" * 20 if kind == "gitattributes" else s["gitattributes_blob_sha"]
             meta_sha = drift_meta if kind == "postgresql_json" else s["metadata_tree_sha"]
             exts_sha = drift_exts if kind == "extensions_gitattributes" else s["exts_tree_sha"]
+            root_entries = [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": ga_sha},
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_sha},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": meta_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": s["scripts_tree_sha"]},
+            ]
+            if kind == "root_cargo":
+                root_entries.append({"path": ".cargo", "mode": "040000", "type": "tree", "sha": "bd" * 20})
+            if kind == "root_rust_toolchain":
+                root_entries.append({"path": "rust-toolchain.toml", "mode": "100644", "type": "blob", "sha": "be" * 20})
             s["trees_by_sha"][drift_root] = {
-                "sha": drift_root, "truncated": False,
-                "tree": [
-                    {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": ga_sha},
-                    {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_sha},
-                    {"path": "metadata", "mode": "040000", "type": "tree", "sha": meta_sha},
-                    {"path": "scripts", "mode": "040000", "type": "tree", "sha": s["scripts_tree_sha"]},
-                ],
+                "sha": drift_root, "truncated": False, "tree": root_entries,
             }
             if kind == "postgresql_json":
                 s["trees_by_sha"][drift_meta] = {
@@ -1686,8 +1690,11 @@ class CentralCandidateBindingTests(unittest.TestCase):
             ("shared_msvc_script_drift_merge_vs_target",
              lambda s: _set_drifted_shared_script(s, "target", script_name="msvc-direct-build.ps1"),
              "MERGED_CANDIDATE_ORIGIN_DENIED"),
-            ("shared_pgrx_script_drift_merge_vs_target",
-             lambda s: _set_drifted_shared_script(s, "target", script_name="pgrx-build.ps1"),
+            ("root_cargo_dir_added_at_target",
+             lambda s: _set_drifted_root_input(s, "target", kind="root_cargo"),
+             "MERGED_CANDIDATE_ORIGIN_DENIED"),
+            ("root_rust_toolchain_added_at_target",
+             lambda s: _set_drifted_root_input(s, "target", kind="root_rust_toolchain"),
              "MERGED_CANDIDATE_ORIGIN_DENIED"),
             ("shared_msvc_script_mode_drift",
              lambda s: _set_drifted_shared_script(s, "target", script_name="msvc-direct-build.ps1",
@@ -2609,6 +2616,215 @@ class CentralCandidateBindingTests(unittest.TestCase):
         # Negative 2: extensions/roaringbitmap drifted between merge commit and target main
         with self.assertRaises(fco.Denied):
             run_case(merge_root_tree=root_tree, target_root_tree=drift_root)
+
+    def test_path_a_v2_anon_pgrx_cargo_config_and_probe_isolation(self):
+        """anon runs cargo pgrx --version only from pinned upstream dir and binds pgrx-build.ps1 + .cargo/rust-toolchain."""
+        pgrx_script = (ROOT / "scripts" / "pgrx-build.ps1").read_text(encoding="utf-8")
+        invoke_idx = pgrx_script.index("function Invoke-PgrxBuild")
+        invoke_body = pgrx_script[invoke_idx:]
+        push_idx = invoke_body.index("Push-Location -LiteralPath $UpstreamDir")
+        probe_idx = invoke_body.index("cargo pgrx --version")
+        self.assertGreater(probe_idx, push_idx,
+                           "Invoke-PgrxBuild must probe cargo pgrx --version only after Push-Location $UpstreamDir")
+
+        fco = authority.fleet_candidate_origin
+        ext = "anon"
+        ext_raw = (ROOT / "extensions" / ext / "extension.json").read_bytes()
+        ext_doc = json.loads(ext_raw.decode("utf-8"))
+        ext_blob = hashlib.sha1(f"blob {len(ext_raw)}\0".encode() + ext_raw).hexdigest()
+        upstream_repo = ext_doc["upstream"]["repository"]
+        upstream_commit = ext_doc["upstream"]["commit"]
+        h0_sha = "1" * 40
+        origin_head_sha = "2" * 40
+        merge_commit_sha = "4" * 40
+        target_main_sha = "5" * 40
+        pr_num = 1101
+        run_id = 49999999977
+        decision_art_id = 16999999971
+        origin_art_id = 16999999972
+        updates = [{
+            "major": None, "oldRef": "3.0.0", "oldVersion": "3.0.0",
+            "ref": ext_doc["upstream"]["ref"], "version": ext_doc["upstream"]["version"],
+            "commit": upstream_commit, "notes": f"https://github.com/{upstream_repo}/releases",
+            "pinOnly": False, "initialOnly": False,
+        }]
+        cid = fco._root_candidate_id({"repository": upstream_repo, "updates": updates})
+        branch = f"auto-candidate/{ext}/{cid}"
+        record = {
+            "schemaVersion": 1, "repository": authority.BUILD,
+            "repositoryId": fco.APP["buildRepositoryId"],
+            "appId": fco.APP["appId"], "botUserId": fco.APP["botUserId"],
+            "runId": run_id, "runAttempt": 1, "runSha": h0_sha,
+            "decisionArtifactId": decision_art_id,
+            "baseSha": h0_sha, "headSha": origin_head_sha, "manifestBlob": ext_blob,
+            "decision": {
+                "schemaVersion": 1, "extension": ext, "repository": upstream_repo,
+                "detectedAt": "2026-12-14T20:00:00Z", "releasePolicy": "manual-only",
+                "status": "candidate", "updates": updates,
+                "candidateId": cid, "branch": branch,
+            },
+        }
+        origin_art_name = fco.artifact_name(authority.BUILD, record, pr_num)
+        owner_user = {"login": "ShutenOishi", "id": 27071164, "type": "User"}
+        bot_user = {"login": fco.BOT, "id": fco.APP["botUserId"], "type": "Bot"}
+        build_repo = {"id": fco.APP["buildRepositoryId"], "full_name": authority.BUILD}
+        root_tree, exts_tree, ext_tree = "a1" * 20, "a2" * 20, "a3" * 20
+        scripts_tree, msvc_blob, pgrx_blob, resolve_blob = "a4" * 20, "a5" * 20, "a6" * 20, "a7" * 20
+        meta_tree, pg_json_blob, ga_blob = "a8" * 20, "a9" * 20, "aa" * 20
+        manifest_path = f"extensions/{ext}/extension.json"
+        pr_files = [{"filename": manifest_path, "status": "modified", "sha": ext_blob}]
+        b64_manifest = {
+            "path": manifest_path, "encoding": "base64", "size": len(ext_raw), "sha": ext_blob,
+            "content": base64.b64encode(ext_raw).decode(),
+        }
+
+        def run_case(*, target_extra_root=None, target_extra_exts=None, target_pgrx_blob=pgrx_blob):
+            t_root = "c1" * 20 if (target_extra_root or target_extra_exts or target_pgrx_blob != pgrx_blob) else root_tree
+            t_exts = "c2" * 20 if target_extra_exts else exts_tree
+            t_scripts = "c4" * 20 if target_pgrx_blob != pgrx_blob else scripts_tree
+            routes = {
+                f"repos/{authority.BUILD}/pulls/{pr_num}": {
+                    "number": pr_num, "state": "closed", "merged": True,
+                    "merged_at": "2026-12-14T21:00:00Z", "merge_commit_sha": merge_commit_sha,
+                    "created_at": "2026-12-14T20:05:00Z",
+                    "user": dict(bot_user), "merged_by": dict(owner_user),
+                    "performed_via_github_app": {"id": fco.APP["appId"]},
+                    "body": f"<!-- pgextwin-candidate:v1:{cid} -->\n{fco.marker(record)}\n",
+                    "head": {"ref": branch, "sha": origin_head_sha, "repo": dict(build_repo)},
+                    "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
+                },
+                f"repos/{authority.BUILD}/pulls/{pr_num}/files?per_page=100": pr_files,
+                f"repos/{authority.BUILD}/actions/runs/{run_id}": {
+                    "id": run_id, "event": "schedule", "path": fco.WATCH,
+                    "head_branch": "main", "head_sha": h0_sha, "run_attempt": 1,
+                    "status": "completed", "conclusion": "success",
+                    "created_at": "2026-12-14T20:00:00Z",
+                    "repository": dict(build_repo), "head_repository": dict(build_repo),
+                },
+                f"repos/{authority.BUILD}/actions/runs/{run_id}/attempts/1/jobs?per_page=100": {
+                    "total_count": 2,
+                    "jobs": [
+                        {"name": "readonly-fleet", "run_id": run_id, "run_attempt": 1, "head_sha": h0_sha,
+                         "status": "completed", "conclusion": "success", "completed_at": "2026-12-14T20:01:00Z"},
+                        {"name": f"propose / Bind fleet candidate {ext}", "run_id": run_id, "run_attempt": 1,
+                         "head_sha": h0_sha, "status": "completed", "conclusion": "success",
+                         "started_at": "2026-12-14T20:03:00Z", "completed_at": "2026-12-14T20:08:00Z",
+                         "steps": [{"name": fco.UPLOAD_STEP, "status": "completed", "conclusion": "success",
+                                    "started_at": "2026-12-14T20:06:00Z", "completed_at": "2026-12-14T20:07:00Z"}]},
+                    ],
+                },
+                f"repos/{authority.BUILD}/actions/runs/{run_id}/artifacts?per_page=100": {
+                    "total_count": 2,
+                    "artifacts": [
+                        {"id": decision_art_id, "name": f"candidate-decision-{ext}", "expired": False,
+                         "digest": "sha256:" + "c" * 64, "size_in_bytes": 485,
+                         "created_at": "2026-12-14T20:02:00Z",
+                         "workflow_run": {"id": run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                          "head_repository_id": fco.APP["buildRepositoryId"],
+                                          "head_branch": "main", "head_sha": h0_sha}},
+                        {"id": origin_art_id, "name": origin_art_name, "expired": False,
+                         "digest": "sha256:" + "d" * 64, "size_in_bytes": 741,
+                         "created_at": "2026-12-14T20:06:30Z",
+                         "workflow_run": {"id": run_id, "repository_id": fco.APP["buildRepositoryId"],
+                                          "head_repository_id": fco.APP["buildRepositoryId"],
+                                          "head_branch": "main", "head_sha": h0_sha}},
+                    ],
+                },
+                f"repos/{authority.BUILD}/commits/{origin_head_sha}": {
+                    "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+                    "commit": {"tree": {"sha": root_tree}}, "files": pr_files,
+                },
+                f"repos/{authority.BUILD}/commits/{merge_commit_sha}": {
+                    "sha": merge_commit_sha, "parents": [{"sha": h0_sha}],
+                    "commit": {"tree": {"sha": root_tree}}, "files": pr_files,
+                },
+                f"repos/{authority.BUILD}/commits/{target_main_sha}": {
+                    "sha": target_main_sha, "commit": {"tree": {"sha": t_root}},
+                },
+                f"repos/{authority.BUILD}/git/trees/{root_tree}": {
+                    "sha": root_tree, "truncated": False,
+                    "tree": [
+                        {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": ga_blob},
+                        {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree},
+                        {"path": "metadata", "mode": "040000", "type": "tree", "sha": meta_tree},
+                        {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree},
+                    ],
+                },
+                f"repos/{authority.BUILD}/git/trees/{exts_tree}": {
+                    "sha": exts_tree, "truncated": False,
+                    "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree}],
+                },
+                f"repos/{authority.BUILD}/git/trees/{meta_tree}": {
+                    "sha": meta_tree, "truncated": False,
+                    "tree": [{"path": "postgresql.json", "mode": "100644", "type": "blob", "sha": pg_json_blob}],
+                },
+                f"repos/{authority.BUILD}/git/trees/{scripts_tree}": {
+                    "sha": scripts_tree, "truncated": False,
+                    "tree": [
+                        {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob},
+                        {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob},
+                        {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_blob},
+                    ],
+                },
+                f"repos/{authority.BUILD}/compare/{h0_sha}...{target_main_sha}": {
+                    "status": "ahead", "merge_base_commit": {"sha": h0_sha},
+                },
+                f"repos/{authority.BUILD}/compare/{merge_commit_sha}...{target_main_sha}": {
+                    "status": "ahead", "merge_base_commit": {"sha": merge_commit_sha},
+                },
+                f"repos/{authority.BUILD}/contents/{manifest_path}?ref={origin_head_sha}": b64_manifest,
+                f"repos/{authority.BUILD}/contents/{manifest_path}?ref={merge_commit_sha}": b64_manifest,
+            }
+            if t_root != root_tree:
+                routes[f"repos/{authority.BUILD}/git/trees/{t_root}"] = {
+                    "sha": t_root, "truncated": False,
+                    "tree": [
+                        {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": ga_blob},
+                        {"path": "extensions", "mode": "040000", "type": "tree", "sha": t_exts},
+                        {"path": "metadata", "mode": "040000", "type": "tree", "sha": meta_tree},
+                        {"path": "scripts", "mode": "040000", "type": "tree", "sha": t_scripts},
+                        *(target_extra_root or []),
+                    ],
+                }
+            if t_exts != exts_tree:
+                routes[f"repos/{authority.BUILD}/git/trees/{t_exts}"] = {
+                    "sha": t_exts, "truncated": False,
+                    "tree": [
+                        {"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree},
+                        *(target_extra_exts or []),
+                    ],
+                }
+            if t_scripts != scripts_tree:
+                routes[f"repos/{authority.BUILD}/git/trees/{t_scripts}"] = {
+                    "sha": t_scripts, "truncated": False,
+                    "tree": [
+                        {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob},
+                        {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": target_pgrx_blob},
+                        {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_blob},
+                    ],
+                }
+            return fco.verify_central_merged_candidate(
+                lambda path: routes[path],
+                extension=ext, pr_number=pr_num,
+                target_main_sha=target_main_sha,
+                expected_manifest_blob=ext_blob,
+                registered_extensions={ext},
+            )
+
+        # Positive
+        self.assertEqual(run_case()["mergeCommitSha"], merge_commit_sha)
+        # Negative 1: target-main adds .cargo/ (e.g. .cargo/config.toml)
+        with self.assertRaises(fco.Denied):
+            run_case(target_extra_root=[{"path": ".cargo", "mode": "040000", "type": "tree", "sha": "99" * 20}])
+        # Negative 2: target-main adds extensions/.cargo/
+        with self.assertRaises(fco.Denied):
+            run_case(target_extra_exts=[{"path": ".cargo", "mode": "040000", "type": "tree", "sha": "98" * 20}])
+        # Negative 3: target-main adds rust-toolchain.toml
+        with self.assertRaises(fco.Denied):
+            run_case(target_extra_root=[{"path": "rust-toolchain.toml", "mode": "100644", "type": "blob", "sha": "97" * 20}])
+        # Negative 4: target-main drifts scripts/pgrx-build.ps1
+        with self.assertRaises(fco.Denied):
+            run_case(target_pgrx_blob="96" * 20)
 
 if __name__ == "__main__":
     unittest.main()

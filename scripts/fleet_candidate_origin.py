@@ -572,12 +572,21 @@ SHARED_BUILD_INPUT_PATHS = (
     (".gitattributes",),
     ("metadata", "postgresql.json"),
     ("scripts", "msvc-direct-build.ps1"),
-    ("scripts", "pgrx-build.ps1"),
     ("scripts", "resolve-matrix.ps1"),
 )
 
+EXTENSION_SHARED_BUILD_INPUT_PATHS = {
+    "anon": (("scripts", "pgrx-build.ps1"),),
+}
+
 OPTIONAL_BUILD_INPUT_PATHS = (
+    (".cargo",),
+    ("extensions", ".cargo"),
     ("extensions", ".gitattributes"),
+    ("rust-toolchain",),
+    ("rust-toolchain.toml",),
+    ("extensions", "rust-toolchain"),
+    ("extensions", "rust-toolchain.toml"),
 )
 
 EXTENSION_BUILD_DEPENDENCIES = {
@@ -636,6 +645,9 @@ def _tree_entry_by_path(tree_doc, expected_sha, path, *, expected_type="tree", a
     elif expected_type == "blob":
         require(mode in ("100644", "100755") and kind == "blob" and sha(obj_sha),
                 f"Git tree entry '{path}' must be a regular file blob (mode 100644/100755) with 40-hex SHA")
+    elif expected_type == "any":
+        require(isinstance(mode, str) and bool(mode) and isinstance(kind, str) and bool(kind) and sha(obj_sha),
+                f"Git tree entry '{path}' is malformed or missing 40-hex SHA")
     else:
         raise Denied(f"unsupported expected Git tree entry type '{expected_type}'")
     return (mode, kind, obj_sha)
@@ -647,7 +659,8 @@ def _fetch_tree(api, build, tree_sha, cache):
     return cache[tree_sha]
 
 
-def _resolve_blob_entry(api, build, root_tree, root_tree_sha, parts, cache, *, allow_missing=False):
+def _resolve_tree_path_entry(api, build, root_tree, root_tree_sha, parts, cache, *,
+                             expected_type="blob", allow_missing=False):
     cur_tree = root_tree
     cur_sha = root_tree_sha
     for directory in parts[:-1]:
@@ -655,7 +668,7 @@ def _resolve_blob_entry(api, build, root_tree, root_tree_sha, parts, cache, *, a
         cur_tree = _fetch_tree(api, build, next_sha, cache)
         cur_sha = next_sha
     entry = _tree_entry_by_path(
-        cur_tree, cur_sha, parts[-1], expected_type="blob", allow_missing=allow_missing)
+        cur_tree, cur_sha, parts[-1], expected_type=expected_type, allow_missing=allow_missing)
     return ("/".join(parts), entry)
 
 
@@ -678,12 +691,15 @@ def _build_input_tree_entries(api, build, commit_sha, extension, *, commit_obj=N
         for dep_ext in EXTENSION_BUILD_DEPENDENCIES.get(extension, ())
     )
 
+    shared_paths = SHARED_BUILD_INPUT_PATHS + EXTENSION_SHARED_BUILD_INPUT_PATHS.get(extension, ())
     shared_entries = [
-        _resolve_blob_entry(api, build, root_tree, root_tree_sha, parts, cache)
-        for parts in SHARED_BUILD_INPUT_PATHS
+        _resolve_tree_path_entry(api, build, root_tree, root_tree_sha, parts, cache, expected_type="blob")
+        for parts in shared_paths
     ]
     optional_entries = [
-        _resolve_blob_entry(api, build, root_tree, root_tree_sha, parts, cache, allow_missing=True)
+        _resolve_tree_path_entry(
+            api, build, root_tree, root_tree_sha, parts, cache,
+            expected_type="any", allow_missing=True)
         for parts in OPTIONAL_BUILD_INPUT_PATHS
     ]
     return (ext_tree_entry, dep_entries, tuple(shared_entries), tuple(optional_entries))

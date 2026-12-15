@@ -173,11 +173,6 @@ function Invoke-PgrxBuild {
     if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
         throw "cargo is not available on PATH inside the isolated adapter environment."
     }
-    $pgrxVer = (& cargo pgrx --version 2>&1) -join " "
-    if ($LASTEXITCODE -ne 0) {
-        throw "cargo-pgrx is not available inside the isolated adapter environment: $pgrxVer"
-    }
-    Write-Host "Adapter pgrx version: $pgrxVer"
 
     if ([string]::IsNullOrWhiteSpace($env:LIBCLANG_PATH) -or
         -not (Test-Path -LiteralPath (Join-Path $env:LIBCLANG_PATH "libclang.dll"))) {
@@ -196,6 +191,14 @@ function Invoke-PgrxBuild {
 
         Push-Location -LiteralPath $UpstreamDir
         try {
+            # Probe cargo-pgrx from the pinned upstream checkout (outside target-main)
+            # so Cargo/rustup parent-directory config discovery never walks into source/.
+            $pgrxVer = (& cargo pgrx --version 2>&1) -join " "
+            if ($LASTEXITCODE -ne 0) {
+                throw "cargo-pgrx is not available inside the isolated adapter environment: $pgrxVer"
+            }
+            Write-Host "Adapter pgrx version: $pgrxVer"
+
             & cargo pgrx init "--$pgFeature=$pgConfig"
             if ($LASTEXITCODE -ne 0) {
                 throw "cargo pgrx init failed for $pgFeature."
