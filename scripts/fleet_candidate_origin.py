@@ -569,9 +569,20 @@ def _verify_owner_manifest_packaging_adjustments(origin_manifest, target_manifes
 
 
 SHARED_BUILD_INPUT_PATHS = (
+    (".gitattributes",),
+    ("metadata", "postgresql.json"),
     ("scripts", "msvc-direct-build.ps1"),
     ("scripts", "pgrx-build.ps1"),
+    ("scripts", "resolve-matrix.ps1"),
 )
+
+OPTIONAL_BUILD_INPUT_PATHS = (
+    ("extensions", ".gitattributes"),
+)
+
+EXTENSION_BUILD_DEPENDENCIES = {
+    "pgfaceting": ("roaringbitmap",),
+}
 
 
 def followup_attestation_command(extension, pr_number, pr_head_sha, extension_tree_sha):
@@ -605,13 +616,15 @@ def _verify_owner_followup_attestation(api, build, *, extension, pr_number, pr_h
             "binding PR head and extension tree")
 
 
-def _tree_entry_by_path(tree_doc, expected_sha, path, *, expected_type="tree"):
+def _tree_entry_by_path(tree_doc, expected_sha, path, *, expected_type="tree", allow_missing=False):
     require(type(tree_doc) is dict and tree_doc.get("sha") == expected_sha
             and tree_doc.get("truncated") is not True
             and type(tree_doc.get("tree")) is list,
             f"Git tree {expected_sha} is malformed or truncated")
     matches = [entry for entry in tree_doc["tree"]
                if type(entry) is dict and entry.get("path") == path]
+    if allow_missing and not matches:
+        return None
     require(len(matches) == 1, f"Git tree {expected_sha} missing unique entry '{path}'")
     entry = matches[0]
     mode = entry.get("mode")
@@ -634,6 +647,18 @@ def _fetch_tree(api, build, tree_sha, cache):
     return cache[tree_sha]
 
 
+def _resolve_blob_entry(api, build, root_tree, root_tree_sha, parts, cache, *, allow_missing=False):
+    cur_tree = root_tree
+    cur_sha = root_tree_sha
+    for directory in parts[:-1]:
+        _, _, next_sha = _tree_entry_by_path(cur_tree, cur_sha, directory, expected_type="tree")
+        cur_tree = _fetch_tree(api, build, next_sha, cache)
+        cur_sha = next_sha
+    entry = _tree_entry_by_path(
+        cur_tree, cur_sha, parts[-1], expected_type="blob", allow_missing=allow_missing)
+    return ("/".join(parts), entry)
+
+
 def _build_input_tree_entries(api, build, commit_sha, extension, *, commit_obj=None, tree_cache=None):
     cache = {} if tree_cache is None else tree_cache
     commit = commit_obj if (type(commit_obj) is dict and commit_obj.get("sha") == commit_sha) else api(
@@ -648,17 +673,20 @@ def _build_input_tree_entries(api, build, commit_sha, extension, *, commit_obj=N
     extensions_tree = _fetch_tree(api, build, extensions_tree_sha, cache)
     ext_tree_entry = _tree_entry_by_path(extensions_tree, extensions_tree_sha, extension, expected_type="tree")
 
-    shared_entries = []
-    for parts in SHARED_BUILD_INPUT_PATHS:
-        cur_tree = root_tree
-        cur_sha = root_tree_sha
-        for directory in parts[:-1]:
-            _, _, next_sha = _tree_entry_by_path(cur_tree, cur_sha, directory, expected_type="tree")
-            cur_tree = _fetch_tree(api, build, next_sha, cache)
-            cur_sha = next_sha
-        mode, kind, blob_sha = _tree_entry_by_path(cur_tree, cur_sha, parts[-1], expected_type="blob")
-        shared_entries.append(("/".join(parts), mode, kind, blob_sha))
-    return (ext_tree_entry, tuple(shared_entries))
+    dep_entries = tuple(
+        (dep_ext, _tree_entry_by_path(extensions_tree, extensions_tree_sha, dep_ext, expected_type="tree"))
+        for dep_ext in EXTENSION_BUILD_DEPENDENCIES.get(extension, ())
+    )
+
+    shared_entries = [
+        _resolve_blob_entry(api, build, root_tree, root_tree_sha, parts, cache)
+        for parts in SHARED_BUILD_INPUT_PATHS
+    ]
+    optional_entries = [
+        _resolve_blob_entry(api, build, root_tree, root_tree_sha, parts, cache, allow_missing=True)
+        for parts in OPTIONAL_BUILD_INPUT_PATHS
+    ]
+    return (ext_tree_entry, dep_entries, tuple(shared_entries), tuple(optional_entries))
 
 
 def _normalized_commit_files(files, change_statuses):

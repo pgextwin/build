@@ -1437,12 +1437,20 @@ class CentralK3Admission(unittest.TestCase):
         scripts_tree_sha = "a4" * 20
         msvc_blob_sha = "a5" * 20
         pgrx_blob_sha = "a6" * 20
+        resolve_matrix_blob_sha = "a7" * 20
+        metadata_tree_sha = "a8" * 20
+        pg_json_blob_sha = "a9" * 20
+        gitattributes_blob_sha = "aa" * 20
         fixture.root_tree_sha = root_tree_sha
         fixture.exts_tree_sha = exts_tree_sha
         fixture.ext_tree_sha = ext_tree_sha
         fixture.scripts_tree_sha = scripts_tree_sha
         fixture.msvc_blob_sha = msvc_blob_sha
         fixture.pgrx_blob_sha = pgrx_blob_sha
+        fixture.resolve_matrix_blob_sha = resolve_matrix_blob_sha
+        fixture.metadata_tree_sha = metadata_tree_sha
+        fixture.pg_json_blob_sha = pg_json_blob_sha
+        fixture.gitattributes_blob_sha = gitattributes_blob_sha
         pr_files = [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}]
         pr_commits = [{"sha": origin_head_sha, "author": dict(bot_user)}]
         if with_followup:
@@ -1544,7 +1552,9 @@ class CentralK3Admission(unittest.TestCase):
         fixture.central[f"{k3.CENTRAL_API}/git/trees/{root_tree_sha}"] = {
             "sha": root_tree_sha, "truncated": False,
             "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": gitattributes_blob_sha},
                 {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": metadata_tree_sha},
                 {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree_sha},
             ],
         }
@@ -1552,11 +1562,16 @@ class CentralK3Admission(unittest.TestCase):
             "sha": exts_tree_sha, "truncated": False,
             "tree": [{"path": extension, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
         }
+        fixture.central[f"{k3.CENTRAL_API}/git/trees/{metadata_tree_sha}"] = {
+            "sha": metadata_tree_sha, "truncated": False,
+            "tree": [{"path": "postgresql.json", "mode": "100644", "type": "blob", "sha": pg_json_blob_sha}],
+        }
         fixture.central[f"{k3.CENTRAL_API}/git/trees/{scripts_tree_sha}"] = {
             "sha": scripts_tree_sha, "truncated": False,
             "tree": [
                 {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
                 {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
+                {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_matrix_blob_sha},
             ],
         }
         for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
@@ -1659,7 +1674,9 @@ class CentralK3Admission(unittest.TestCase):
         squash_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_root}"] = {
             "sha": drift_root, "truncated": False,
             "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": squash_fx.gitattributes_blob_sha},
                 {"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": squash_fx.metadata_tree_sha},
                 {"path": "scripts", "mode": "040000", "type": "tree", "sha": squash_fx.scripts_tree_sha},
             ],
         }
@@ -1681,7 +1698,9 @@ class CentralK3Admission(unittest.TestCase):
         drift_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_root}"] = {
             "sha": drift_root, "truncated": False,
             "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": drift_fx.gitattributes_blob_sha},
                 {"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": drift_fx.metadata_tree_sha},
                 {"path": "scripts", "mode": "040000", "type": "tree", "sha": drift_fx.scripts_tree_sha},
             ],
         }
@@ -1701,7 +1720,9 @@ class CentralK3Admission(unittest.TestCase):
         pg_bigm_fx.central[f"{k3.CENTRAL_API}/git/trees/{s_drift_root}"] = {
             "sha": s_drift_root, "truncated": False,
             "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.gitattributes_blob_sha},
                 {"path": "extensions", "mode": "040000", "type": "tree", "sha": pg_bigm_fx.exts_tree_sha},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": pg_bigm_fx.metadata_tree_sha},
                 {"path": "scripts", "mode": "040000", "type": "tree", "sha": s_drift_scripts},
             ],
         }
@@ -1710,6 +1731,7 @@ class CentralK3Admission(unittest.TestCase):
             "tree": [
                 {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": "f3" * 20},
                 {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.pgrx_blob_sha},
+                {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.resolve_matrix_blob_sha},
             ],
         }
         # 1) Drift at target main (even though extensions/pg_bigm tree matches)
