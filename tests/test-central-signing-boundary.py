@@ -247,6 +247,15 @@ class CentralSigningBoundary(unittest.TestCase):
         self.assertEqual("commit", auth.git(ROOT, "cat-file", "-t", sha))
         pinned = subprocess.check_output(["git", "show", f"{sha}:{auth.REUSABLE}"], cwd=ROOT)
         self.assertEqual((ROOT / auth.REUSABLE).read_bytes(), pinned)
+        contract = importlib.import_module("central-publisher-contract")
+        self.assertEqual(sha, contract.PIN)
+        pinned_build = subprocess.check_output(
+            ["git", "show", f"{sha}:scripts/invoke-central-build.ps1"],
+            cwd=ROOT, text=True, encoding="utf-8",
+        )
+        self.assertNotIn("Copy-Item -LiteralPath $EmbedIntentPath", pinned_build)
+        self.assertIn("auth.load_intent", pinned_build)
+        self.assertIn("sort_keys=True", pinned_build)
         caller = yaml.load((ROOT / auth.CALLER).read_text(), Loader=yaml.BaseLoader)
         invoke = caller["jobs"]["invoke_central_signer"]
         self.assertNotIn("secrets", invoke)

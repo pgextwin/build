@@ -1431,12 +1431,37 @@ class CentralK3Admission(unittest.TestCase):
             "anchor.json", k3.ticket_verifier.canonical_json(fixture.anchor_doc))
 
         # Populate live central API fixtures for merged-candidate re-verification
+        root_tree_sha = "a1" * 20
+        exts_tree_sha = "a2" * 20
+        ext_tree_sha = "a3" * 20
+        scripts_tree_sha = "a4" * 20
+        msvc_blob_sha = "a5" * 20
+        pgrx_blob_sha = "a6" * 20
+        resolve_matrix_blob_sha = "a7" * 20
+        metadata_tree_sha = "a8" * 20
+        pg_json_blob_sha = "a9" * 20
+        gitattributes_blob_sha = "aa" * 20
+        fixture.root_tree_sha = root_tree_sha
+        fixture.exts_tree_sha = exts_tree_sha
+        fixture.ext_tree_sha = ext_tree_sha
+        fixture.scripts_tree_sha = scripts_tree_sha
+        fixture.msvc_blob_sha = msvc_blob_sha
+        fixture.pgrx_blob_sha = pgrx_blob_sha
+        fixture.resolve_matrix_blob_sha = resolve_matrix_blob_sha
+        fixture.metadata_tree_sha = metadata_tree_sha
+        fixture.pg_json_blob_sha = pg_json_blob_sha
+        fixture.gitattributes_blob_sha = gitattributes_blob_sha
         pr_files = [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}]
         pr_commits = [{"sha": origin_head_sha, "author": dict(bot_user)}]
         if with_followup:
             pr_files.append({"filename": f"extensions/{extension}/adapter.ps1",
                              "status": "modified", "sha": "7" * 40})
-            pr_commits.append({"sha": pr_head_sha, "author": dict(owner_user)})
+            pr_commits.append({
+                "sha": pr_head_sha,
+                "author": dict(owner_user),
+                "committer": dict(owner_user),
+                "commit": {"verification": {"verified": True, "reason": "valid"}},
+            })
         fixture.central[f"{k3.CENTRAL_API}/issues/311"] = {"number": 311, "state": "open"}
         fixture.central[f"{k3.CENTRAL_API}/issues/comments/{comment_id}"] = {
             "id": comment_id,
@@ -1495,12 +1520,62 @@ class CentralK3Admission(unittest.TestCase):
                                   "head_branch": "main", "head_sha": h0_sha}},
             ],
         }
+        pr_comments = []
+        if with_followup:
+            pr_comments.append({
+                "id": 880000,
+                "issue_url": f"https://api.github.com/{k3.CENTRAL_API}/issues/{pr_number}",
+                "user": dict(owner_user),
+                "performed_via_github_app": None,
+                "created_at": "2026-12-06T11:55:00Z",
+                "updated_at": "2026-12-06T11:55:00Z",
+                "body": fco.followup_attestation_command(extension, pr_number, pr_head_sha, ext_tree_sha),
+            })
+        fixture.central[f"{k3.CENTRAL_API}/issues/{pr_number}/comments?per_page=100"] = pr_comments
         fixture.central[f"{k3.CENTRAL_API}/commits/{origin_head_sha}"] = {
             "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": root_tree_sha}},
             "files": [{"filename": manifest_path, "status": "modified", "sha": origin_manifest_blob}],
         }
+        if pr_head_sha != origin_head_sha:
+            fixture.central[f"{k3.CENTRAL_API}/commits/{pr_head_sha}"] = {
+                "sha": pr_head_sha, "commit": {"tree": {"sha": root_tree_sha}},
+            }
         fixture.central[f"{k3.CENTRAL_API}/commits/{merge_commit_sha}"] = {
             "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": pr_head_sha}],
+            "commit": {"tree": {"sha": root_tree_sha}},
+        }
+        for target_ref in {MAIN, ticket_base}:
+            fixture.central[f"{k3.CENTRAL_API}/commits/{target_ref}"] = {
+                "sha": target_ref, "commit": {"tree": {"sha": root_tree_sha}},
+            }
+        fixture.central[f"{k3.CENTRAL_API}/git/trees/{root_tree_sha}"] = {
+            "sha": root_tree_sha, "truncated": False,
+            "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": gitattributes_blob_sha},
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": metadata_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree_sha},
+            ],
+        }
+        fixture.central[f"{k3.CENTRAL_API}/git/trees/{exts_tree_sha}"] = {
+            "sha": exts_tree_sha, "truncated": False,
+            "tree": [{"path": extension, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
+        }
+        fixture.central[f"{k3.CENTRAL_API}/git/trees/{metadata_tree_sha}"] = {
+            "sha": metadata_tree_sha, "truncated": False,
+            "tree": [{"path": "postgresql.json", "mode": "100644", "type": "blob", "sha": pg_json_blob_sha}],
+        }
+        signing_auth_blob_sha = "3e" * 20
+        fixture.signing_auth_blob_sha = signing_auth_blob_sha
+        fixture.central[f"{k3.CENTRAL_API}/git/trees/{scripts_tree_sha}"] = {
+            "sha": scripts_tree_sha, "truncated": False,
+            "tree": [
+                {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": signing_auth_blob_sha},
+                {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
+                {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
+                {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_matrix_blob_sha},
+            ],
         }
         for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
             if left != right:
@@ -1582,6 +1657,222 @@ class CentralK3Admission(unittest.TestCase):
                     "anchor.json", k3.ticket_verifier.canonical_json(bad_doc))
                 self.reject(fixture, "K3_CLAIM_INVALID")
 
+        # Squash-merged candidate PR with exact file/blob parity succeeds; drift fails closed.
+        squash_fx = self.make_merged_candidate_fixture(
+            extension="pg_permissions", with_followup=True, owner_expected_count_delta=-1)
+        merge_sha = squash_fx.inputs["mergedCandidate"]["mergeCommitSha"]
+        pr_files_key = f"{k3.CENTRAL_API}/pulls/{squash_fx.pr_number}/files?per_page=100"
+        squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"] = {
+            "sha": merge_sha,
+            "parents": [{"sha": "6" * 40}],
+            "commit": {"tree": {"sha": squash_fx.root_tree_sha}},
+            "files": deepcopy(squash_fx.central[pr_files_key]),
+        }
+        sq_result = squash_fx.verify()
+        self.assert_schema(sq_result)
+        self.assertEqual(sq_result["status"], k3.STATUS)
+
+        # Squash merge inherited-parent tree drift fails closed even with identical files list
+        drift_root, drift_exts, drift_ext = "e1" * 20, "e2" * 20, "e3" * 20
+        squash_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_root}"] = {
+            "sha": drift_root, "truncated": False,
+            "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": squash_fx.gitattributes_blob_sha},
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": squash_fx.metadata_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": squash_fx.scripts_tree_sha},
+            ],
+        }
+        squash_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_exts}"] = {
+            "sha": drift_exts, "truncated": False,
+            "tree": [{"path": "pg_permissions", "mode": "040000", "type": "tree", "sha": drift_ext}],
+        }
+        squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"]["commit"]["tree"]["sha"] = drift_root
+        self.reject(squash_fx, "K3_CLAIM_INVALID")
+        squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"]["commit"]["tree"]["sha"] = squash_fx.root_tree_sha
+
+        squash_fx.central[f"{k3.CENTRAL_API}/commits/{merge_sha}"]["files"].append(
+            {"filename": "extensions/pg_permissions/extra.sql", "status": "added", "sha": "e" * 40}
+        )
+        self.reject(squash_fx, "K3_CLAIM_INVALID")
+
+        # Post-merge target main extension tree drift fails closed
+        drift_fx = self.make_merged_candidate_fixture()
+        drift_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_root}"] = {
+            "sha": drift_root, "truncated": False,
+            "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": drift_fx.gitattributes_blob_sha},
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": drift_exts},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": drift_fx.metadata_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": drift_fx.scripts_tree_sha},
+            ],
+        }
+        drift_fx.central[f"{k3.CENTRAL_API}/git/trees/{drift_exts}"] = {
+            "sha": drift_exts, "truncated": False,
+            "tree": [{"path": "pg_permissions", "mode": "040000", "type": "tree", "sha": drift_ext}],
+        }
+        drift_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = drift_root
+        self.reject(drift_fx, "K3_CLAIM_INVALID")
+
+        # pg_bigm shared build helper (scripts/msvc-direct-build.ps1) drift fails closed at squash merge & target main
+        pg_bigm_fx = self.make_merged_candidate_fixture(extension="pg_bigm", with_followup=True)
+        pg_bigm_ok = pg_bigm_fx.verify()
+        self.assert_schema(pg_bigm_ok)
+        self.assertEqual(pg_bigm_ok["status"], k3.STATUS)
+        s_drift_root, s_drift_scripts = "f1" * 20, "f2" * 20
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/git/trees/{s_drift_root}"] = {
+            "sha": s_drift_root, "truncated": False,
+            "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.gitattributes_blob_sha},
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": pg_bigm_fx.exts_tree_sha},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": pg_bigm_fx.metadata_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": s_drift_scripts},
+            ],
+        }
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/git/trees/{s_drift_scripts}"] = {
+            "sha": s_drift_scripts, "truncated": False,
+            "tree": [
+                {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.signing_auth_blob_sha},
+                {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": "f3" * 20},
+                {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.pgrx_blob_sha},
+                {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": pg_bigm_fx.resolve_matrix_blob_sha},
+            ],
+        }
+        # 1) Drift at target main (even though extensions/pg_bigm tree matches)
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = s_drift_root
+        self.reject(pg_bigm_fx, "K3_CLAIM_INVALID")
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = pg_bigm_fx.root_tree_sha
+        # 2) Drift at 1-parent squash merge commit (even though changed files & extensions/pg_bigm tree match)
+        pg_bigm_merge_sha = pg_bigm_fx.inputs["mergedCandidate"]["mergeCommitSha"]
+        pg_bigm_pr_files = pg_bigm_fx.central[f"{k3.CENTRAL_API}/pulls/{pg_bigm_fx.pr_number}/files?per_page=100"]
+        pg_bigm_fx.central[f"{k3.CENTRAL_API}/commits/{pg_bigm_merge_sha}"] = {
+            "sha": pg_bigm_merge_sha,
+            "parents": [{"sha": "6" * 40}],
+            "commit": {"tree": {"sha": s_drift_root}},
+            "files": deepcopy(pg_bigm_pr_files),
+        }
+        self.reject(pg_bigm_fx, "K3_CLAIM_INVALID")
+
+        # pg_bigm MSBuild parent-directory config injection at root or extensions/ fails closed (case-insensitive)
+        for label, scope, filename in (
+            ("root_directory_build_props", "root", "Directory.Build.props"),
+            ("root_directory_build_targets", "root", "Directory.Build.targets"),
+            ("root_directory_build_rsp", "root", "Directory.Build.rsp"),
+            ("exts_directory_build_props_lower", "extensions", "directory.build.props"),
+            ("exts_directory_build_targets", "extensions", "Directory.Build.targets"),
+            ("exts_directory_build_rsp", "extensions", "Directory.Build.rsp"),
+            ("root_directory_packages_props", "root", "Directory.Packages.props"),
+            ("root_nuget_config", "root", "NuGet.Config"),
+            ("root_global_json", "root", "global.json"),
+        ):
+            with self.subTest(msbuild_config=label):
+                mb_fx = self.make_merged_candidate_fixture(extension="pg_bigm", with_followup=True)
+                mb_root, mb_exts = "f4" * 20, "f5" * 20
+                root_tree = [
+                    {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": mb_fx.gitattributes_blob_sha},
+                    {"path": "extensions", "mode": "040000", "type": "tree",
+                     "sha": mb_exts if scope == "extensions" else mb_fx.exts_tree_sha},
+                    {"path": "metadata", "mode": "040000", "type": "tree", "sha": mb_fx.metadata_tree_sha},
+                    {"path": "scripts", "mode": "040000", "type": "tree", "sha": mb_fx.scripts_tree_sha},
+                ]
+                if scope == "root":
+                    root_tree.append({"path": filename, "mode": "100644", "type": "blob", "sha": "f6" * 20})
+                mb_fx.central[f"{k3.CENTRAL_API}/git/trees/{mb_root}"] = {
+                    "sha": mb_root, "truncated": False, "tree": root_tree,
+                }
+                if scope == "extensions":
+                    mb_fx.central[f"{k3.CENTRAL_API}/git/trees/{mb_exts}"] = {
+                        "sha": mb_exts, "truncated": False,
+                        "tree": [
+                            {"path": "pg_bigm", "mode": "040000", "type": "tree", "sha": mb_fx.ext_tree_sha},
+                            {"path": filename, "mode": "100644", "type": "blob", "sha": "f7" * 20},
+                        ],
+                    }
+                mb_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = mb_root
+                self.reject(mb_fx, "K3_CLAIM_INVALID")
+
+        # Case-colliding path components on Windows (e.g. Extensions/Directory.Build.rsp alongside extensions/)
+        # and caller scripts/central-signing-auth.py drift must fail closed.
+        for label, collision_scope, sibling_name, sibling_type in (
+            ("root_Extensions_sibling", "root", "Extensions", "tree"),
+            ("root_Scripts_sibling", "root", "Scripts", "tree"),
+            ("root_Metadata_sibling", "root", "Metadata", "tree"),
+            ("exts_PG_BIGM_sibling", "extensions", "PG_BIGM", "tree"),
+            ("scripts_CentralSigningAuth_sibling", "scripts", "Central-Signing-Auth.py", "blob"),
+        ):
+            with self.subTest(case_collision=label):
+                cc_fx = self.make_merged_candidate_fixture(extension="pg_bigm", with_followup=True)
+                cc_root, cc_exts, cc_scripts = "e4" * 20, "e5" * 20, "e6" * 20
+                root_tree = [
+                    {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": cc_fx.gitattributes_blob_sha},
+                    {"path": "extensions", "mode": "040000", "type": "tree",
+                     "sha": cc_exts if collision_scope == "extensions" else cc_fx.exts_tree_sha},
+                    {"path": "metadata", "mode": "040000", "type": "tree", "sha": cc_fx.metadata_tree_sha},
+                    {"path": "scripts", "mode": "040000", "type": "tree",
+                     "sha": cc_scripts if collision_scope == "scripts" else cc_fx.scripts_tree_sha},
+                ]
+                sibling_entry = {
+                    "path": sibling_name,
+                    "mode": "040000" if sibling_type == "tree" else "100644",
+                    "type": sibling_type,
+                    "sha": "e7" * 20,
+                }
+                if collision_scope == "root":
+                    root_tree.append(sibling_entry)
+                cc_fx.central[f"{k3.CENTRAL_API}/git/trees/{cc_root}"] = {
+                    "sha": cc_root, "truncated": False, "tree": root_tree,
+                }
+                if collision_scope == "extensions":
+                    cc_fx.central[f"{k3.CENTRAL_API}/git/trees/{cc_exts}"] = {
+                        "sha": cc_exts, "truncated": False,
+                        "tree": [
+                            {"path": "pg_bigm", "mode": "040000", "type": "tree", "sha": cc_fx.ext_tree_sha},
+                            sibling_entry,
+                        ],
+                    }
+                if collision_scope == "scripts":
+                    cc_fx.central[f"{k3.CENTRAL_API}/git/trees/{cc_scripts}"] = {
+                        "sha": cc_scripts, "truncated": False,
+                        "tree": [
+                            {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": cc_fx.signing_auth_blob_sha},
+                            {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": cc_fx.msvc_blob_sha},
+                            {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": cc_fx.pgrx_blob_sha},
+                            {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": cc_fx.resolve_matrix_blob_sha},
+                            sibling_entry,
+                        ],
+                    }
+                cc_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = cc_root
+                self.reject(cc_fx, "K3_CLAIM_INVALID")
+
+        # Caller scripts/central-signing-auth.py drift at target main fails closed
+        sa_fx = self.make_merged_candidate_fixture(extension="pg_bigm", with_followup=True)
+        sa_root, sa_scripts = "e8" * 20, "e9" * 20
+        sa_fx.central[f"{k3.CENTRAL_API}/git/trees/{sa_root}"] = {
+            "sha": sa_root, "truncated": False,
+            "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": sa_fx.gitattributes_blob_sha},
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": sa_fx.exts_tree_sha},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": sa_fx.metadata_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": sa_scripts},
+            ],
+        }
+        sa_fx.central[f"{k3.CENTRAL_API}/git/trees/{sa_scripts}"] = {
+            "sha": sa_scripts, "truncated": False,
+            "tree": [
+                {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": "ea" * 20},
+                {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": sa_fx.msvc_blob_sha},
+                {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": sa_fx.pgrx_blob_sha},
+                {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": sa_fx.resolve_matrix_blob_sha},
+            ],
+        }
+        sa_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = sa_root
+        self.reject(sa_fx, "K3_CLAIM_INVALID")
+
+        # Any follow-up (even GitHub-verified signed) fails without exact owner attestation comment
+        no_att_fx = self.make_merged_candidate_fixture()
+        no_att_fx.central[f"{k3.CENTRAL_API}/issues/{no_att_fx.pr_number}/comments?per_page=100"] = []
+        self.reject(no_att_fx, "K3_CLAIM_INVALID")
+
         # Live comment edited after issuance
         fixture = self.make_merged_candidate_fixture()
         fixture.central[f"{k3.CENTRAL_API}/issues/comments/{fixture.comment_id}"]["updated_at"] = (
@@ -1640,6 +1931,8 @@ class CentralK3Admission(unittest.TestCase):
         with patch.object(k3.subprocess, "run") as run:
             for bad in (
                 f"{k3.CENTRAL_API}/issues/312",
+                f"{k3.CENTRAL_API}/issues/868/comments",
+                f"{k3.CENTRAL_API}/git/trees/main",
                 f"{k3.CENTRAL_API}/actions/runs/47443787594/artifacts/1/zip",
                 f"{k3.CENTRAL_API}/contents/metadata/local-candidate-authority.json?ref={MAIN}",
                 f"repos/other/build/pulls/868",

@@ -1077,10 +1077,30 @@ class Boundary(unittest.TestCase):
             "head": {"ref": branch, "sha": pr_head_sha, "repo": dict(build_repo)},
             "base": {"ref": "main", "sha": h0_sha, "repo": dict(build_repo)},
         }
+        root_tree_sha = "a1" * 20
+        exts_tree_sha = "a2" * 20
+        ext_tree_sha = "a3" * 20
+        scripts_tree_sha = "a4" * 20
+        msvc_blob_sha = "a5" * 20
+        pgrx_blob_sha = "a6" * 20
+        resolve_matrix_blob_sha = "a7" * 20
+        metadata_tree_sha = "a8" * 20
+        pg_json_blob_sha = "a9" * 20
+        gitattributes_blob_sha = "aa" * 20
         f.k3.central[f"{c.REPO}/pulls/{pr_number}/commits?per_page=100"] = [
             {"sha": origin_head_sha, "author": dict(bot_user)},
-            {"sha": pr_head_sha, "author": dict(owner_user)},
+            {"sha": pr_head_sha, "author": dict(owner_user), "committer": dict(owner_user),
+             "commit": {"verification": {"verified": True, "reason": "valid"}}},
         ]
+        f.k3.central[f"{c.REPO}/issues/{pr_number}/comments?per_page=100"] = [{
+            "id": 880000,
+            "issue_url": f"https://api.github.com/{c.REPO}/issues/{pr_number}",
+            "user": dict(owner_user),
+            "performed_via_github_app": None,
+            "created_at": "2026-12-06T11:55:00Z",
+            "updated_at": "2026-12-06T11:55:00Z",
+            "body": fco.followup_attestation_command(ext, pr_number, pr_head_sha, ext_tree_sha),
+        }]
         f.k3.central[f"{c.REPO}/pulls/{pr_number}/files?per_page=100"] = [
             {"filename": manifest_path, "status": "modified", "sha": manifest_blob},
             {"filename": f"extensions/{ext}/adapter.ps1", "status": "modified", "sha": "9" * 40},
@@ -1124,10 +1144,45 @@ class Boundary(unittest.TestCase):
         }
         f.k3.central[f"{c.REPO}/commits/{origin_head_sha}"] = {
             "sha": origin_head_sha, "parents": [{"sha": h0_sha}],
+            "commit": {"tree": {"sha": root_tree_sha}},
             "files": [{"filename": manifest_path, "status": "modified", "sha": manifest_blob}],
+        }
+        f.k3.central[f"{c.REPO}/commits/{pr_head_sha}"] = {
+            "sha": pr_head_sha, "commit": {"tree": {"sha": root_tree_sha}},
         }
         f.k3.central[f"{c.REPO}/commits/{merge_commit_sha}"] = {
             "sha": merge_commit_sha, "parents": [{"sha": "6" * 40}, {"sha": pr_head_sha}],
+            "commit": {"tree": {"sha": root_tree_sha}},
+        }
+        f.k3.central[f"{c.REPO}/commits/{MAIN}"] = {
+            "sha": MAIN, "commit": {"tree": {"sha": root_tree_sha}},
+        }
+        f.k3.central[f"{c.REPO}/git/trees/{root_tree_sha}"] = {
+            "sha": root_tree_sha, "truncated": False,
+            "tree": [
+                {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": gitattributes_blob_sha},
+                {"path": "extensions", "mode": "040000", "type": "tree", "sha": exts_tree_sha},
+                {"path": "metadata", "mode": "040000", "type": "tree", "sha": metadata_tree_sha},
+                {"path": "scripts", "mode": "040000", "type": "tree", "sha": scripts_tree_sha},
+            ],
+        }
+        f.k3.central[f"{c.REPO}/git/trees/{exts_tree_sha}"] = {
+            "sha": exts_tree_sha, "truncated": False,
+            "tree": [{"path": ext, "mode": "040000", "type": "tree", "sha": ext_tree_sha}],
+        }
+        f.k3.central[f"{c.REPO}/git/trees/{metadata_tree_sha}"] = {
+            "sha": metadata_tree_sha, "truncated": False,
+            "tree": [{"path": "postgresql.json", "mode": "100644", "type": "blob", "sha": pg_json_blob_sha}],
+        }
+        signing_auth_blob_sha = "3e" * 20
+        f.k3.central[f"{c.REPO}/git/trees/{scripts_tree_sha}"] = {
+            "sha": scripts_tree_sha, "truncated": False,
+            "tree": [
+                {"path": "central-signing-auth.py", "mode": "100644", "type": "blob", "sha": signing_auth_blob_sha},
+                {"path": "msvc-direct-build.ps1", "mode": "100644", "type": "blob", "sha": msvc_blob_sha},
+                {"path": "pgrx-build.ps1", "mode": "100644", "type": "blob", "sha": pgrx_blob_sha},
+                {"path": "resolve-matrix.ps1", "mode": "100644", "type": "blob", "sha": resolve_matrix_blob_sha},
+            ],
         }
         for left, right in ((h0_sha, MAIN), (origin_head_sha, pr_head_sha), (merge_commit_sha, MAIN)):
             f.k3.central[f"{c.REPO}/compare/{left}...{right}"] = {

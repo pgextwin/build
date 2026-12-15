@@ -177,7 +177,26 @@ Write-WindowsPackageStage $plan $stage $licenseList
 if (-not [string]::IsNullOrWhiteSpace($EmbedIntentPath)) {
     $embeddedIntent = Join-Path $stage "central-signed-main-intent.json"
     if (Test-Path -LiteralPath $embeddedIntent) { throw "Package map used the reserved intent filename." }
-    Copy-Item -LiteralPath $EmbedIntentPath -Destination $embeddedIntent
+    $embedScript = @'
+import importlib
+import json
+import sys
+from pathlib import Path
+
+infra_scripts, src_path, dst_path = sys.argv[1:]
+sys.path.insert(0, str(Path(infra_scripts).resolve()))
+auth = importlib.import_module("central-signing-auth")
+intent = auth.load_intent(Path(src_path))
+Path(dst_path).write_text(
+    json.dumps(intent, indent=2, sort_keys=True, allow_nan=False) + "\n",
+    encoding="utf-8",
+    newline="\n",
+)
+'@
+    $embedScriptFile = Join-Path $work "embed-intent.py"
+    Set-Content -LiteralPath $embedScriptFile -Value $embedScript -Encoding utf8NoBOM
+    python $embedScriptFile $infraScripts $EmbedIntentPath $embeddedIntent
+    if ($LASTEXITCODE -ne 0) { throw "Failed to validate and canonically embed central signing intent." }
 }
 
 $finalizer = Get-PackageFinalizerInputs $tokens $SourceDir $UpstreamDir $PackagingRepository `

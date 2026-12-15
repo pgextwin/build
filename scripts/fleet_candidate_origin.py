@@ -513,22 +513,38 @@ def _is_owner_account(account, owner_login, owner_id):
             and account.get("type") == "User")
 
 
-def _extract_expected_counts(manifest):
+def _extract_packaging_adjustments(manifest):
     require(type(manifest) is dict, "manifest must be a JSON object")
     normalized = copy.deepcopy(manifest)
-    counts = {}
+    adjustments = {}
 
     def normalize_rows(scope_key, rows):
         if type(rows) is not list:
             return
         for idx, row in enumerate(rows):
-            if type(row) is dict and "expectedCount" in row:
+            if type(row) is not dict:
+                continue
+            if "expectedCount" in row:
                 val = row["expectedCount"]
-                require(row.get("source") != "license" and row.get("optional") is not True
+                require(row.get("source") not in ("license", "licenseDocument")
+                        and row.get("optional") is not True
                         and type(val) is int and val >= 1,
                         "invalid packaging expectedCount in manifest")
-                counts[(scope_key, idx)] = val
+                adjustments[(scope_key, idx, "expectedCount")] = val
                 row["expectedCount"] = None
+            if "requiredMatches" in row:
+                req = row["requiredMatches"]
+                require("expectedCount" in row
+                        and row.get("source") not in ("license", "licenseDocument")
+                        and row.get("optional") is not True
+                        and type(req) is list and len(req) >= 1
+                        and all(type(item) is str and bool(item)
+                                and "/" not in item and "\\" not in item and ".." not in item
+                                for item in req)
+                        and len(set(req)) == len(req),
+                        "invalid packaging requiredMatches in manifest")
+                adjustments[(scope_key, idx, "requiredMatches")] = list(req)
+                row["requiredMatches"] = None
 
     packaging = normalized.get("packaging")
     if type(packaging) is dict:
@@ -538,18 +554,204 @@ def _extract_expected_counts(manifest):
             for major, sub in per_pg.items():
                 if type(sub) is dict:
                     normalize_rows(f"perPostgresql.{major}.files", sub.get("files"))
-    return normalized, counts
+    return normalized, adjustments
 
 
-def _verify_owner_manifest_expected_count_only(origin_manifest, target_manifest):
-    """Allow an owner follow-up PR commit to adjust ONLY existing positive-int expectedCount values."""
-    norm_origin, origin_counts = _extract_expected_counts(origin_manifest)
-    norm_target, target_counts = _extract_expected_counts(target_manifest)
-    require(bool(origin_counts) and origin_counts.keys() == target_counts.keys()
+def _verify_owner_manifest_packaging_adjustments(origin_manifest, target_manifest):
+    """Allow an owner follow-up PR commit to adjust ONLY existing non-license expectedCount/requiredMatches."""
+    norm_origin, origin_adj = _extract_packaging_adjustments(origin_manifest)
+    norm_target, target_adj = _extract_packaging_adjustments(target_manifest)
+    require(bool(origin_adj) and origin_adj.keys() == target_adj.keys()
             and canonical(norm_origin) == canonical(norm_target),
-            "owner follow-up manifest edit may only adjust existing packaging expectedCount fields")
-    require(any(origin_counts[k] != target_counts[k] for k in origin_counts),
-            "owner follow-up manifest blob changed without adjusting expectedCount")
+            "owner follow-up manifest edit may only adjust existing non-license packaging expectedCount or requiredMatches fields")
+    require(any(origin_adj[k] != target_adj[k] for k in origin_adj),
+            "owner follow-up manifest blob changed without adjusting packaging expectedCount or requiredMatches")
+
+
+SHARED_BUILD_INPUT_PATHS = (
+    (".gitattributes",),
+    ("metadata", "postgresql.json"),
+    ("scripts", "central-signing-auth.py"),
+    ("scripts", "msvc-direct-build.ps1"),
+    ("scripts", "resolve-matrix.ps1"),
+)
+
+EXTENSION_SHARED_BUILD_INPUT_PATHS = {
+    "anon": (("scripts", "pgrx-build.ps1"),),
+}
+
+PARENT_DIR_OPTIONAL_CONFIG_NAMES = frozenset((
+    ".cargo",
+    ".gitattributes",
+    "directory.build.props",
+    "directory.build.rsp",
+    "directory.build.targets",
+    "directory.packages.props",
+    "directory.solution.props",
+    "directory.solution.targets",
+    "global.json",
+    "msbuild.rsp",
+    "nuget.config",
+    "rust-toolchain",
+    "rust-toolchain.toml",
+))
+
+EXTENSION_BUILD_DEPENDENCIES = {
+    "pgfaceting": ("roaringbitmap",),
+}
+
+
+def followup_attestation_command(extension, pr_number, pr_head_sha, extension_tree_sha):
+    return (f"/pgextwin attest-followup ext={extension} pr={pr_number} "
+            f"head={pr_head_sha} tree={extension_tree_sha}")
+
+
+def _verify_owner_followup_attestation(api, build, *, extension, pr_number, pr_head_sha,
+                                       extension_tree_sha, owner_login, owner_id):
+    comments = api(f"{build}issues/{pr_number}/comments?per_page=100")
+    require(type(comments) is list and len(comments) < 100
+            and all(type(c) is dict for c in comments),
+            "PR comments list is malformed or truncated")
+    expected_issue_url = f"https://api.github.com/{build}issues/{pr_number}"
+    expected_body = followup_attestation_command(
+        extension, pr_number, pr_head_sha, extension_tree_sha)
+    matched = False
+    for comment in comments:
+        if (positive(comment.get("id"))
+                and comment.get("issue_url") == expected_issue_url
+                and _is_owner_account(comment.get("user"), owner_login, owner_id)
+                and comment.get("performed_via_github_app") is None
+                and isinstance(comment.get("created_at"), str)
+                and comment.get("updated_at") == comment.get("created_at")
+                and comment.get("body") == expected_body):
+            scheduled.timestamp(comment["created_at"])
+            matched = True
+            break
+    require(matched,
+            "follow-up PR commits require an unedited owner attestation comment "
+            "binding PR head and extension tree")
+
+
+def _tree_entry_by_path(tree_doc, expected_sha, path, *, expected_type="tree", allow_missing=False):
+    require(type(tree_doc) is dict and tree_doc.get("sha") == expected_sha
+            and tree_doc.get("truncated") is not True
+            and type(tree_doc.get("tree")) is list,
+            f"Git tree {expected_sha} is malformed or truncated")
+    ci_matches = [entry for entry in tree_doc["tree"]
+                  if type(entry) is dict and isinstance(entry.get("path"), str)
+                  and entry["path"].casefold() == path.casefold()]
+    if allow_missing and not ci_matches:
+        return None
+    require(len(ci_matches) == 1 and ci_matches[0].get("path") == path,
+            f"Git tree {expected_sha} missing unique exact-case entry '{path}'")
+    entry = ci_matches[0]
+    mode = entry.get("mode")
+    kind = entry.get("type")
+    obj_sha = entry.get("sha")
+    if expected_type == "tree":
+        require(mode == "040000" and kind == "tree" and sha(obj_sha),
+                f"Git tree entry '{path}' must be a directory tree (mode 040000) with 40-hex SHA")
+    elif expected_type == "blob":
+        require(mode in ("100644", "100755") and kind == "blob" and sha(obj_sha),
+                f"Git tree entry '{path}' must be a regular file blob (mode 100644/100755) with 40-hex SHA")
+    elif expected_type == "any":
+        require(isinstance(mode, str) and bool(mode) and isinstance(kind, str) and bool(kind) and sha(obj_sha),
+                f"Git tree entry '{path}' is malformed or missing 40-hex SHA")
+    else:
+        raise Denied(f"unsupported expected Git tree entry type '{expected_type}'")
+    return (mode, kind, obj_sha)
+
+
+def _fetch_tree(api, build, tree_sha, cache):
+    if tree_sha not in cache:
+        cache[tree_sha] = api(f"{build}git/trees/{tree_sha}")
+    return cache[tree_sha]
+
+
+def _resolve_tree_path_entry(api, build, root_tree, root_tree_sha, parts, cache, *,
+                             expected_type="blob", allow_missing=False):
+    cur_tree = root_tree
+    cur_sha = root_tree_sha
+    for directory in parts[:-1]:
+        _, _, next_sha = _tree_entry_by_path(cur_tree, cur_sha, directory, expected_type="tree")
+        cur_tree = _fetch_tree(api, build, next_sha, cache)
+        cur_sha = next_sha
+    entry = _tree_entry_by_path(
+        cur_tree, cur_sha, parts[-1], expected_type=expected_type, allow_missing=allow_missing)
+    return ("/".join(parts), entry)
+
+
+def _build_input_tree_entries(api, build, commit_sha, extension, *, commit_obj=None, tree_cache=None):
+    cache = {} if tree_cache is None else tree_cache
+    commit = commit_obj if (type(commit_obj) is dict and commit_obj.get("sha") == commit_sha) else api(
+        f"{build}commits/{commit_sha}")
+    require(type(commit) is dict and commit.get("sha") == commit_sha,
+            f"commit {commit_sha} missing or mismatched")
+    root_tree_sha = ((commit.get("commit") or {}).get("tree") or {}).get("sha")
+    require(sha(root_tree_sha), f"commit {commit_sha} missing valid root tree SHA")
+    root_tree = _fetch_tree(api, build, root_tree_sha, cache)
+
+    _, _, extensions_tree_sha = _tree_entry_by_path(root_tree, root_tree_sha, "extensions", expected_type="tree")
+    extensions_tree = _fetch_tree(api, build, extensions_tree_sha, cache)
+    ext_tree_entry = _tree_entry_by_path(extensions_tree, extensions_tree_sha, extension, expected_type="tree")
+
+    dep_entries = tuple(
+        (dep_ext, _tree_entry_by_path(extensions_tree, extensions_tree_sha, dep_ext, expected_type="tree"))
+        for dep_ext in EXTENSION_BUILD_DEPENDENCIES.get(extension, ())
+    )
+
+    shared_paths = SHARED_BUILD_INPUT_PATHS + EXTENSION_SHARED_BUILD_INPUT_PATHS.get(extension, ())
+    shared_entries = [
+        _resolve_tree_path_entry(api, build, root_tree, root_tree_sha, parts, cache, expected_type="blob")
+        for parts in shared_paths
+    ]
+    optional_entries = []
+    for prefix, tree_doc, tree_sha in (
+        ("", root_tree, root_tree_sha),
+        ("extensions/", extensions_tree, extensions_tree_sha),
+    ):
+        require(type(tree_doc) is dict and tree_doc.get("sha") == tree_sha
+                and tree_doc.get("truncated") is not True
+                and type(tree_doc.get("tree")) is list,
+                f"Git tree {tree_sha} is malformed or truncated")
+        for entry in tree_doc["tree"]:
+            if type(entry) is not dict:
+                continue
+            name = entry.get("path")
+            if not isinstance(name, str) or name.casefold() not in PARENT_DIR_OPTIONAL_CONFIG_NAMES:
+                continue
+            if prefix == "" and name == ".gitattributes":
+                continue
+            mode = entry.get("mode")
+            kind = entry.get("type")
+            obj_sha = entry.get("sha")
+            require(isinstance(mode, str) and bool(mode)
+                    and isinstance(kind, str) and bool(kind) and sha(obj_sha),
+                    f"Git tree entry '{prefix}{name}' is malformed or missing 40-hex SHA")
+            optional_entries.append((f"{prefix}{name}", mode, kind, obj_sha))
+    optional_entries.sort()
+    return (ext_tree_entry, dep_entries, tuple(shared_entries), tuple(optional_entries))
+
+
+def _normalized_commit_files(files, change_statuses):
+    require(type(files) is list and 0 < len(files) < 100
+            and all(type(entry) is dict for entry in files),
+            "commit or PR file list is empty, malformed or truncated")
+    normalized = []
+    for entry in files:
+        filename = entry.get("filename")
+        status = entry.get("status")
+        blob_sha = entry.get("sha")
+        previous = entry.get("previous_filename")
+        require(isinstance(filename, str) and bool(filename)
+                and isinstance(status, str) and status in change_statuses
+                and status != "changed"
+                and sha(blob_sha)
+                and (previous is None or (isinstance(previous, str) and bool(previous))),
+                "commit or PR file entry is malformed or missing blob SHA")
+        normalized.append((filename, status, previous, blob_sha))
+    normalized.sort()
+    return normalized
 
 
 def _verify_manifest_matches_decision(manifest, decision, extension):
@@ -756,7 +958,7 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
     _verify_manifest_matches_decision(origin_manifest, decision, extension)
 
     # 5. Verify PR head commits (allowing owner-authored follow-up fixes, and manifest edits
-    #    strictly bounded to existing packaging expectedCount adjustments).
+    #    strictly bounded to existing non-license packaging expectedCount/requiredMatches adjustments).
     if pr_head_sha == origin_head_sha:
         require(origin_manifest_blob == expected_manifest_blob,
                 "unmodified candidate PR manifest blob differs from target main")
@@ -780,7 +982,7 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
                 "PR head manifest blob differs from target main")
         if expected_manifest_blob != origin_manifest_blob:
             pr_head_manifest = contents.decode_json_file(pr_head_manifest_src, manifest_path)
-            _verify_owner_manifest_expected_count_only(origin_manifest, pr_head_manifest)
+            _verify_owner_manifest_packaging_adjustments(origin_manifest, pr_head_manifest)
             _verify_manifest_matches_decision(pr_head_manifest, decision, extension)
 
     # 6. Verify PR changed files preserve expected manifestBlob and touch no P5 or foreign extension paths.
@@ -813,13 +1015,53 @@ def verify_central_merged_candidate(api, *, extension, pr_number, target_main_sh
                 require(kind != "P1" or ext_name == extension,
                         "PR follow-up commits may not modify another extension")
 
-    # 7. Verify GitHub merge commit preserved pr_head_sha, manifestBlob, and is an ancestor of H1.
+    # 7. Verify GitHub merge commit preserved pr_head_sha (via 2-parent merge commit or exact
+    #    1-parent squash-merge file/blob parity), bind full extensions/<ext> Git tree entry
+    #    (mode + object ID) across PR head, merge commit, and target_main_sha, and require
+    #    unforgeable owner verification for any follow-up commits.
     merge_commit = api(f"{build}commits/{merge_commit_sha}")
     require(type(merge_commit) is dict and merge_commit.get("sha") == merge_commit_sha,
             "merge commit missing or mismatched")
     merge_parents = [p.get("sha") for p in merge_commit.get("parents", []) if type(p) is dict]
-    require(len(merge_parents) == 2 and merge_parents[1] == pr_head_sha,
-            "candidate PR must land via a merge commit whose second parent is PR head")
+    if len(merge_parents) == 2:
+        require(merge_parents[1] == pr_head_sha,
+                "candidate PR must land via a merge commit whose second parent is PR head")
+    elif len(merge_parents) == 1:
+        require(sha(merge_parents[0]),
+                "candidate PR squash merge commit has invalid parent SHA")
+        require(_normalized_commit_files(merge_commit.get("files"), local_auth_central.CHANGE_STATUSES)
+                == _normalized_commit_files(pr_files, local_auth_central.CHANGE_STATUSES),
+                "candidate PR squash merge commit files or blob SHAs differ from PR files")
+    else:
+        raise Denied("candidate PR must land via a 2-parent merge commit or verified 1-parent squash commit")
+
+    tree_cache = {}
+    pr_head_inputs = _build_input_tree_entries(
+        api, build, pr_head_sha, extension,
+        commit_obj=origin_commit if pr_head_sha == origin_head_sha else None,
+        tree_cache=tree_cache)
+    merge_inputs = _build_input_tree_entries(
+        api, build, merge_commit_sha, extension, commit_obj=merge_commit,
+        tree_cache=tree_cache)
+    require(pr_head_inputs == merge_inputs,
+            "candidate build input Git tree entries differ between PR head and merge commit")
+    target_inputs = (merge_inputs if target_main_sha == merge_commit_sha
+                     else _build_input_tree_entries(
+                         api, build, target_main_sha, extension, tree_cache=tree_cache))
+    require(merge_inputs == target_inputs,
+            "candidate build input Git tree entries drifted between merge commit and target main")
+
+    if pr_head_sha != origin_head_sha:
+        _verify_owner_followup_attestation(
+            api, build,
+            extension=extension,
+            pr_number=pr_number,
+            pr_head_sha=pr_head_sha,
+            extension_tree_sha=pr_head_inputs[0][2],
+            owner_login=owner_login,
+            owner_id=owner_id,
+        )
+
     merge_manifest_src = api(f"{build}contents/{manifest_path}?ref={merge_commit_sha}")
     require(type(merge_manifest_src) is dict
             and merge_manifest_src.get("sha") == expected_manifest_blob,
