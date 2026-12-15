@@ -579,15 +579,21 @@ EXTENSION_SHARED_BUILD_INPUT_PATHS = {
     "anon": (("scripts", "pgrx-build.ps1"),),
 }
 
-OPTIONAL_BUILD_INPUT_PATHS = (
-    (".cargo",),
-    ("extensions", ".cargo"),
-    ("extensions", ".gitattributes"),
-    ("rust-toolchain",),
-    ("rust-toolchain.toml",),
-    ("extensions", "rust-toolchain"),
-    ("extensions", "rust-toolchain.toml"),
-)
+PARENT_DIR_OPTIONAL_CONFIG_NAMES = frozenset((
+    ".cargo",
+    ".gitattributes",
+    "directory.build.props",
+    "directory.build.rsp",
+    "directory.build.targets",
+    "directory.packages.props",
+    "directory.solution.props",
+    "directory.solution.targets",
+    "global.json",
+    "msbuild.rsp",
+    "nuget.config",
+    "rust-toolchain",
+    "rust-toolchain.toml",
+))
 
 EXTENSION_BUILD_DEPENDENCIES = {
     "pgfaceting": ("roaringbitmap",),
@@ -696,12 +702,31 @@ def _build_input_tree_entries(api, build, commit_sha, extension, *, commit_obj=N
         _resolve_tree_path_entry(api, build, root_tree, root_tree_sha, parts, cache, expected_type="blob")
         for parts in shared_paths
     ]
-    optional_entries = [
-        _resolve_tree_path_entry(
-            api, build, root_tree, root_tree_sha, parts, cache,
-            expected_type="any", allow_missing=True)
-        for parts in OPTIONAL_BUILD_INPUT_PATHS
-    ]
+    optional_entries = []
+    for prefix, tree_doc, tree_sha in (
+        ("", root_tree, root_tree_sha),
+        ("extensions/", extensions_tree, extensions_tree_sha),
+    ):
+        require(type(tree_doc) is dict and tree_doc.get("sha") == tree_sha
+                and tree_doc.get("truncated") is not True
+                and type(tree_doc.get("tree")) is list,
+                f"Git tree {tree_sha} is malformed or truncated")
+        for entry in tree_doc["tree"]:
+            if type(entry) is not dict:
+                continue
+            name = entry.get("path")
+            if not isinstance(name, str) or name.casefold() not in PARENT_DIR_OPTIONAL_CONFIG_NAMES:
+                continue
+            if prefix == "" and name == ".gitattributes":
+                continue
+            mode = entry.get("mode")
+            kind = entry.get("type")
+            obj_sha = entry.get("sha")
+            require(isinstance(mode, str) and bool(mode)
+                    and isinstance(kind, str) and bool(kind) and sha(obj_sha),
+                    f"Git tree entry '{prefix}{name}' is malformed or missing 40-hex SHA")
+            optional_entries.append((f"{prefix}{name}", mode, kind, obj_sha))
+    optional_entries.sort()
     return (ext_tree_entry, dep_entries, tuple(shared_entries), tuple(optional_entries))
 
 

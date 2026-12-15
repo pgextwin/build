@@ -1749,6 +1749,44 @@ class CentralK3Admission(unittest.TestCase):
         }
         self.reject(pg_bigm_fx, "K3_CLAIM_INVALID")
 
+        # pg_bigm MSBuild parent-directory config injection at root or extensions/ fails closed (case-insensitive)
+        for label, scope, filename in (
+            ("root_directory_build_props", "root", "Directory.Build.props"),
+            ("root_directory_build_targets", "root", "Directory.Build.targets"),
+            ("root_directory_build_rsp", "root", "Directory.Build.rsp"),
+            ("exts_directory_build_props_lower", "extensions", "directory.build.props"),
+            ("exts_directory_build_targets", "extensions", "Directory.Build.targets"),
+            ("exts_directory_build_rsp", "extensions", "Directory.Build.rsp"),
+            ("root_directory_packages_props", "root", "Directory.Packages.props"),
+            ("root_nuget_config", "root", "NuGet.Config"),
+            ("root_global_json", "root", "global.json"),
+        ):
+            with self.subTest(msbuild_config=label):
+                mb_fx = self.make_merged_candidate_fixture(extension="pg_bigm", with_followup=True)
+                mb_root, mb_exts = "f4" * 20, "f5" * 20
+                root_tree = [
+                    {"path": ".gitattributes", "mode": "100644", "type": "blob", "sha": mb_fx.gitattributes_blob_sha},
+                    {"path": "extensions", "mode": "040000", "type": "tree",
+                     "sha": mb_exts if scope == "extensions" else mb_fx.exts_tree_sha},
+                    {"path": "metadata", "mode": "040000", "type": "tree", "sha": mb_fx.metadata_tree_sha},
+                    {"path": "scripts", "mode": "040000", "type": "tree", "sha": mb_fx.scripts_tree_sha},
+                ]
+                if scope == "root":
+                    root_tree.append({"path": filename, "mode": "100644", "type": "blob", "sha": "f6" * 20})
+                mb_fx.central[f"{k3.CENTRAL_API}/git/trees/{mb_root}"] = {
+                    "sha": mb_root, "truncated": False, "tree": root_tree,
+                }
+                if scope == "extensions":
+                    mb_fx.central[f"{k3.CENTRAL_API}/git/trees/{mb_exts}"] = {
+                        "sha": mb_exts, "truncated": False,
+                        "tree": [
+                            {"path": "pg_bigm", "mode": "040000", "type": "tree", "sha": mb_fx.ext_tree_sha},
+                            {"path": filename, "mode": "100644", "type": "blob", "sha": "f7" * 20},
+                        ],
+                    }
+                mb_fx.central[f"{k3.CENTRAL_API}/commits/{MAIN}"]["commit"]["tree"]["sha"] = mb_root
+                self.reject(mb_fx, "K3_CLAIM_INVALID")
+
         # Any follow-up (even GitHub-verified signed) fails without exact owner attestation comment
         no_att_fx = self.make_merged_candidate_fixture()
         no_att_fx.central[f"{k3.CENTRAL_API}/issues/{no_att_fx.pr_number}/comments?per_page=100"] = []
