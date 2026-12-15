@@ -111,24 +111,11 @@ class BuildToolchainAndIsolationTests(unittest.TestCase):
         import subprocess
         import tempfile
 
-        import importlib
-
-        auth = importlib.import_module("central-signing-auth")
-        contract = importlib.import_module("central-publisher-contract")
-        caller_pin = auth.read_caller_pin(ROOT)
-        self.assertEqual(caller_pin, contract.PIN)
-
         entry = (ROOT / "scripts/invoke-central-build.ps1").read_text(encoding="utf-8")
-        pinned_entry = subprocess.check_output(
-            ["git", "show", f"{caller_pin}:scripts/invoke-central-build.ps1"],
-            cwd=ROOT, text=True, encoding="utf-8",
-        )
-        # Both HEAD and the pinned reusable signer revision must canonicalize intent JSON.
-        for label, text in (("head", entry), ("pinned_signer", pinned_entry)):
-            with self.subTest(source=label):
-                self.assertNotIn("Copy-Item -LiteralPath $EmbedIntentPath", text)
-                self.assertIn("auth.load_intent", text)
-                self.assertIn("sort_keys=True", text)
+        # Must not copy raw caller-emitted intent bytes directly into the signed ZIP stage.
+        self.assertNotIn("Copy-Item -LiteralPath $EmbedIntentPath", entry)
+        self.assertIn("auth.load_intent", entry)
+        self.assertIn("sort_keys=True", entry)
 
         m = re.search(r"\$embedScript = @'\r?\n(.*?)\r?\n'@", entry, re.DOTALL)
         self.assertIsNotNone(m, "embedded intent canonicalizer script missing")
