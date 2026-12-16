@@ -196,6 +196,8 @@ class SystemStatsAndAnonRegressionTests(unittest.TestCase):
         )
         self.assertIn('-extension_sql_file!("../sql/anon.sql", name = "anon", finalize);', patch_text)
         self.assertIn("masking_functions::array::array_remove_regex", patch_text)
+        self.assertIn("catalog_PG17_plus.sql", patch_text)
+        self.assertIn('requires = ["anon", "catalog", masking_functions::array::array_remove_regex]', patch_text)
         self.assertIn("refresh_replica_trigger_for_table", patch_text)
         self.assertIn("anonymize_table", patch_text)
 
@@ -203,11 +205,14 @@ class SystemStatsAndAnonRegressionTests(unittest.TestCase):
         self.assertIn("-VerifySqlDeterminismRuns 2", adapter_text)
         self.assertIn("array_remove_regex", adapter_text)
         self.assertIn("SECURITY LABEL FOR _catalog", adapter_text)
+        self.assertIn("NormalizeGeneratedSql", adapter_text)
+        self.assertIn("allow_rules_on_catalog", adapter_text)
 
         pgrx_text = (ROOT / "scripts/pgrx-build.ps1").read_text(encoding="utf-8")
         self.assertIn("$VerifySqlDeterminismRuns", pgrx_text)
         self.assertIn("Repeated SQL content drift detected", pgrx_text)
         self.assertIn("ValidateGeneratedSql", pgrx_text)
+        self.assertIn("NormalizeGeneratedSql", pgrx_text)
 
         smoke_text = (ROOT / "extensions/anon/tests/smoke-test.ps1").read_text(encoding="utf-8")
         self.assertGreaterEqual(smoke_text.count("CREATE EXTENSION anon;"), 2)
