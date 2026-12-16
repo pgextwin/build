@@ -146,6 +146,9 @@ jobs:
       - name: Validate central build toolchain and isolation boundary
         run: python tests/test-central-toolchain.py
 
+      - name: Validate candidate manifest provenance pre-verification (P1-4)
+        run: python tests/test-candidate-manifest-provenance.py
+
       - name: Validate system_stats and anon regression contracts
         run: python tests/test-system-stats-and-anon-regression.py
 

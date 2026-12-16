@@ -206,7 +206,8 @@ class SystemStatsAndAnonRegressionTests(unittest.TestCase):
 
         pgrx_text = (ROOT / "scripts/pgrx-build.ps1").read_text(encoding="utf-8")
         self.assertIn("$VerifySqlDeterminismRuns", pgrx_text)
-        self.assertIn("Non-deterministic SQL generation detected", pgrx_text)
+        self.assertIn("Repeated SQL content drift detected", pgrx_text)
+        self.assertIn("ValidateGeneratedSql", pgrx_text)
 
         smoke_text = (ROOT / "extensions/anon/tests/smoke-test.ps1").read_text(encoding="utf-8")
         self.assertGreaterEqual(smoke_text.count("CREATE EXTENSION anon;"), 2)
