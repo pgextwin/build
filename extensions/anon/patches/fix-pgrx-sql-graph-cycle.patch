@@ -43,7 +43,7 @@ index 0f4ac6a..eb55e15 100644
  #[cfg(not(any(feature = "pg14", feature = "pg15", feature = "pg16")))]
  extension_sql_file!("../sql/catalog_PG17_plus.sql", requires = ["anon"]);
 diff --git a/src/masking/replica_masking.rs b/src/masking/replica_masking.rs
-index fd99688..446e401 100644
+index fd99688..c2d3a3c 100644
 --- a/src/masking/replica_masking.rs
 +++ b/src/masking/replica_masking.rs
 @@ -12,7 +12,10 @@ use pgrx::prelude::*;
@@ -58,8 +58,17 @@ index fd99688..446e401 100644
  
  #[pg_extern(schema = "anon")]
  /// Remove the masking trigger from a table
+@@ -112,7 +115,7 @@ extension_sql!(
+     SECURITY LABEL FOR anon ON FUNCTION anon.refresh_replica_trigger_for_table(OID,TEXT) IS 'UNTRUSTED';
+     "#,
+     name = "unstrust_replica_masking_functions",
+-    requires = ["anon"]
++    requires = ["anon", drop_replica_trigger_for_table, refresh_replica_trigger_for_table]
+ );
+ 
+ /// Return the SQL condition statement that will apply the tablesample ratio
 diff --git a/src/masking/static_masking.rs b/src/masking/static_masking.rs
-index b6c7f3b..650e600 100644
+index b6c7f3b..0c876e8 100644
 --- a/src/masking/static_masking.rs
 +++ b/src/masking/static_masking.rs
 @@ -13,7 +13,10 @@ use std::ffi::c_char;
@@ -74,3 +83,12 @@ index b6c7f3b..650e600 100644
  extension_sql_file!("../../sql/static_noise.sql", requires = ["anon"]);
  
  //NOTE:
+@@ -293,7 +296,7 @@ extension_sql!(
+     SECURITY LABEL FOR anon ON FUNCTION anon.masking_value_for_column IS 'UNTRUSTED';
+     "#,
+     name = "unstrust_static_masking_functions",
+-    requires = ["anon"]
++    requires = ["anon", anonymize_column, anonymize_table, masking_value_for_column]
+ );
+ 
+ //------------------------------------------------------------------------
