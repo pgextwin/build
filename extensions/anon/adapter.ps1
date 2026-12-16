@@ -73,4 +73,13 @@ Invoke-PgrxBuild `
     -BuildOutputDir $BuildOutputDir `
     -PostgreSqlMajor $PostgreSqlMajor `
     -ExpectedVersion $expectedVersion `
-    -RequiredExports @('Pg_magic_func', '_PG_init')
+    -RequiredExports @('Pg_magic_func', '_PG_init') `
+    -VerifySqlDeterminismRuns 2
+
+$generatedSqlPath = Join-Path $BuildOutputDir "anon--$expectedVersion.sql"
+$generatedSql = Get-Content -LiteralPath $generatedSqlPath -Raw
+$fnPos = $generatedSql.IndexOf('array_remove_regex', [StringComparison]::Ordinal)
+$labelPos = $generatedSql.IndexOf('SECURITY LABEL FOR _catalog', [StringComparison]::Ordinal)
+if ($fnPos -lt 0 -or $labelPos -lt 0 -or $fnPos -gt $labelPos) {
+    throw "Generated anon--$expectedVersion.sql ordering invalid: array_remove_regex ($fnPos) must precede SECURITY LABEL FOR _catalog ($labelPos)."
+}

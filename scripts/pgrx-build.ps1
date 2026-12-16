@@ -153,7 +153,10 @@ function Invoke-PgrxBuild {
         [string[]]$ExtraFeatures = @(),
 
         [Parameter(Mandatory = $false)]
-        [bool]$NoDefaultFeatures = $true
+        [bool]$NoDefaultFeatures = $true,
+
+        [Parameter(Mandatory = $false)]
+        [int]$VerifySqlDeterminismRuns = 0
     )
 
     . (Join-Path $PSScriptRoot "msvc-direct-build.ps1")
@@ -233,6 +236,36 @@ function Invoke-PgrxBuild {
         if (-not $dll) { throw "Generated $dllName not found under '$pkgRoot'" }
         if (-not $control) { throw "Generated $controlName not found under '$pkgRoot'" }
         if (-not $sql) { throw "Generated $sqlName not found under '$pkgRoot'" }
+
+        if ($VerifySqlDeterminismRuns -gt 0) {
+            $primarySqlHash = (Get-FileHash -LiteralPath $sql.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            Push-Location -LiteralPath $UpstreamDir
+            try {
+                for ($runIdx = 1; $runIdx -le $VerifySqlDeterminismRuns; $runIdx++) {
+                    $repeatRoot = Join-Path $workRoot ("package-repeat-" + $runIdx)
+                    $repeatArgs = @("pgrx", "package", "--pg-config", $pgConfig, "--out-dir", $repeatRoot)
+                    if ($NoDefaultFeatures) {
+                        $repeatArgs += "--no-default-features"
+                    }
+                    $repeatArgs += @("--features", ($featureList -join ","))
+                    & cargo @repeatArgs
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Repeated SQL determinism run #$runIdx failed for $ExtensionName ($pgFeature)."
+                    }
+                    $repeatSql = Get-ChildItem -LiteralPath $repeatRoot -Recurse -Filter $sqlName -File | Select-Object -First 1
+                    if (-not $repeatSql) {
+                        throw "Repeated SQL determinism run #$runIdx did not produce $sqlName."
+                    }
+                    $repeatSqlHash = (Get-FileHash -LiteralPath $repeatSql.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                    if ($repeatSqlHash -cne $primarySqlHash) {
+                        throw "Non-deterministic SQL generation detected for $ExtensionName ($pgFeature) on run #${runIdx}: expected $primarySqlHash, got $repeatSqlHash"
+                    }
+                }
+            } finally {
+                Pop-Location
+            }
+            Write-Host "Verified deterministic SQL generation for $ExtensionName ($pgFeature) across $($VerifySqlDeterminismRuns + 1) runs (SHA256=$primarySqlHash)."
+        }
 
         $controlText = Get-Content -LiteralPath $control.FullName -Raw
         if ($controlText -match '@CARGO_VERSION@') {

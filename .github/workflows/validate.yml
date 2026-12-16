@@ -146,6 +146,9 @@ jobs:
       - name: Validate central build toolchain and isolation boundary
         run: python tests/test-central-toolchain.py
 
+      - name: Validate system_stats and anon regression contracts
+        run: python tests/test-system-stats-and-anon-regression.py
+
       - name: Validate shared 17-extension operator UPDATE and read-only security gate
         run: python tests/test-operator-update-readonly.py
 
