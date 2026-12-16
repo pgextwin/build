@@ -66,6 +66,52 @@ if ($PostgreSqlMajor -eq 15 -and -not (Test-Path -LiteralPath (Join-Path $PgRoot
     }
 }
 
+$normalizeAnonSql = {
+    param([string]$SqlPath, [int]$RunIndex)
+    $raw = [IO.File]::ReadAllText($SqlPath, [Text.UTF8Encoding]::new($false))
+    $fnIdx = $raw.IndexOf('array_remove_regex', [StringComparison]::Ordinal)
+    if ($fnIdx -lt 0) {
+        return
+    }
+    $pattern = '(?ms)^SET anon\.allow_rules_on_catalog TO TRUE;
+?
+.*?^RESET anon\.allow_rules_on_catalog;
+?
+?'
+    $blockMatches = [regex]::Matches($raw, $pattern)
+    if ($blockMatches.Count -eq 0) {
+        return
+    }
+    $needsMove = $false
+    foreach ($m in $blockMatches) {
+        if ($m.Index -lt $fnIdx) {
+            $needsMove = $true
+            break
+        }
+    }
+    if (-not $needsMove) {
+        return
+    }
+    $movedBlocks = [Collections.Generic.List[string]]::new()
+    foreach ($m in $blockMatches) {
+        if ($m.Index -lt $fnIdx) {
+            $movedBlocks.Add($m.Value.TrimEnd("`r", "`n"))
+        }
+    }
+    $sb = [Text.StringBuilder]::new()
+    $cursor = 0
+    foreach ($m in $blockMatches) {
+        if ($m.Index -lt $fnIdx) {
+            $sb.Append($raw, $cursor, $m.Index - $cursor) | Out-Null
+            $cursor = $m.Index + $m.Length
+        }
+    }
+    $sb.Append($raw, $cursor, $raw.Length - $cursor) | Out-Null
+    $rebuilt = $sb.ToString().TrimEnd("`r", "`n") + "`n`n" + ($movedBlocks -join "`n`n") + "`n"
+    [IO.File]::WriteAllText($SqlPath, $rebuilt, [Text.UTF8Encoding]::new($false))
+    Write-Host "Normalized anon SQL (run #$RunIndex): relocated $($movedBlocks.Count) catalog label block(s) after array_remove_regex."
+}
+
 $validateAnonSql = {
     param([string]$SqlPath, [int]$RunIndex)
     $generatedSql = Get-Content -LiteralPath $SqlPath -Raw
@@ -85,4 +131,5 @@ Invoke-PgrxBuild `
     -ExpectedVersion $expectedVersion `
     -RequiredExports @('Pg_magic_func', '_PG_init') `
     -VerifySqlDeterminismRuns 2 `
+    -NormalizeGeneratedSql $normalizeAnonSql `
     -ValidateGeneratedSql $validateAnonSql
