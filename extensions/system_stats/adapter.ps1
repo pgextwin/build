@@ -28,6 +28,17 @@ if ($LASTEXITCODE -ne 0 -or $actual -cne $expected) {
     throw "Upstream commit mismatch: $actual"
 }
 
+foreach ($patchName in @('fix-network-info-iprow-oob.patch')) {
+    $patchPath = Join-Path $PSScriptRoot ("patches\$patchName")
+    if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
+        throw "Patch missing: $patchPath"
+    }
+    & git -C $UpstreamDir apply --ignore-space-change $patchPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not apply patch: $patchName"
+    }
+}
+
 if ($PostgreSqlMajor -notin @(15, 16, 17, 18, 19)) {
     throw "Unsupported PostgreSQL major: $PostgreSqlMajor"
 }
