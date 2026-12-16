@@ -1,5 +1,5 @@
 diff --git a/src/lib.rs b/src/lib.rs
-index 0f4ac6a..eb55e15 100644
+index 0f4ac6a..3e39fe4 100644
 --- a/src/lib.rs
 +++ b/src/lib.rs
 @@ -20,7 +20,17 @@ mod weighted;
@@ -21,7 +21,7 @@ index 0f4ac6a..eb55e15 100644
  
  // All external functions are defined in the anon schema
  extension_sql!(
-@@ -45,8 +55,18 @@ extension_sql_file!(
+@@ -45,11 +55,25 @@ extension_sql_file!(
  extension_sql_file!("../sql/bindings.sql", requires = ["anon"]);
  extension_sql_file!("../sql/fake.sql", requires = ["init"]);
  extension_sql_file!("../sql/hash.sql", requires = ["init"]);
@@ -37,11 +37,19 @@ index 0f4ac6a..eb55e15 100644
 +);
 +extension_sql_file!(
 +    "../sql/catalog.sql",
++    name = "catalog",
 +    requires = ["anon", masking_functions::array::array_remove_regex]
 +);
  
  #[cfg(not(any(feature = "pg14", feature = "pg15", feature = "pg16")))]
- extension_sql_file!("../sql/catalog_PG17_plus.sql", requires = ["anon"]);
+-extension_sql_file!("../sql/catalog_PG17_plus.sql", requires = ["anon"]);
++extension_sql_file!(
++    "../sql/catalog_PG17_plus.sql",
++    requires = ["anon", "catalog", masking_functions::array::array_remove_regex]
++);
+ 
+ // GCOVR_EXCL_STOP
+ 
 diff --git a/src/masking/replica_masking.rs b/src/masking/replica_masking.rs
 index fd99688..c2d3a3c 100644
 --- a/src/masking/replica_masking.rs

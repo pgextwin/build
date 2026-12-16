@@ -159,7 +159,10 @@ function Invoke-PgrxBuild {
         [int]$VerifySqlDeterminismRuns = 0,
 
         [Parameter(Mandatory = $false)]
-        [scriptblock]$ValidateGeneratedSql = $null
+        [scriptblock]$ValidateGeneratedSql = $null,
+
+        [Parameter(Mandatory = $false)]
+        [scriptblock]$NormalizeGeneratedSql = $null
     )
 
     . (Join-Path $PSScriptRoot "msvc-direct-build.ps1")
@@ -254,6 +257,10 @@ function Invoke-PgrxBuild {
             }
         }
 
+        if ($null -ne $NormalizeGeneratedSql) {
+            & $NormalizeGeneratedSql $sql.FullName 0
+        }
+
         if ($null -ne $ValidateGeneratedSql) {
             & $ValidateGeneratedSql $sql.FullName 0
         }
@@ -278,6 +285,9 @@ function Invoke-PgrxBuild {
                     $repeatSql = Get-ChildItem -LiteralPath $repeatRoot -Recurse -Filter $sqlName -File | Select-Object -First 1
                     if (-not $repeatSql) {
                         throw "Repeated SQL determinism run #$runIdx did not produce $sqlName."
+                    }
+                    if ($null -ne $NormalizeGeneratedSql) {
+                        & $NormalizeGeneratedSql $repeatSql.FullName $runIdx
                     }
                     if ($null -ne $ValidateGeneratedSql) {
                         & $ValidateGeneratedSql $repeatSql.FullName $runIdx
