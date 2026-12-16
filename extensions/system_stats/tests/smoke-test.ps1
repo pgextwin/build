@@ -85,9 +85,9 @@ DO $$ BEGIN
     END IF;
     IF EXISTS (
         SELECT 1 FROM pg_sys_network_info()
-        WHERE ipv4_address IS NULL OR ipv4_address !~ '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'
+        WHERE ip_address IS NULL OR ip_address !~ '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'
     ) THEN
-        RAISE EXCEPTION 'pg_sys_network_info() returned malformed ipv4_address';
+        RAISE EXCEPTION 'pg_sys_network_info() returned malformed ip_address';
     END IF;
 END $$;
 -- Standalone per-function queries (including repeated network_info before os_info to catch heap corruption)
