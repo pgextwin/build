@@ -38,7 +38,7 @@ if ($LASTEXITCODE -ne 0 -or $actualCommit -cne $expectedCommit) {
     throw "Upstream commit mismatch: expected $expectedCommit, got $actualCommit"
 }
 
-foreach ($patchName in @('win32-msvc-compat.patch')) {
+foreach ($patchName in @('win32-msvc-compat.patch', 'fix-pgrx-sql-graph-cycle.patch')) {
     $patchPath = Join-Path $PSScriptRoot ("patches\$patchName")
     if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
         throw "Patch missing: $patchPath"
