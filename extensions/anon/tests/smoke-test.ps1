@@ -92,6 +92,14 @@ BEGIN
     IF dummy_name IS NULL OR length(dummy_name) = 0 THEN
         RAISE EXCEPTION 'anon.dummy_first_name() returned empty';
     END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'anon' AND p.proname = 'array_remove_regex'
+    ) THEN
+        RAISE EXCEPTION 'anon.array_remove_regex() missing from anon schema';
+    END IF;
 END
 $anon_check$;
 
@@ -177,6 +185,34 @@ DROP TABLE public.smoke_people;
 REVOKE pg_read_all_data FROM smoke_masked;
 DROP ROLE smoke_masked;
 ALTER DATABASE postgres RESET anon.transparent_dynamic_masking;
+DROP EXTENSION anon;
+
+DO $reinstall_check$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'anon') THEN
+        RAISE EXCEPTION 'anon extension still present after DROP EXTENSION';
+    END IF;
+END
+$reinstall_check$;
+
+-- Verify clean reinstall + static masking + drop cycle
+CREATE EXTENSION anon;
+CREATE TABLE public.smoke_reinstall (id integer PRIMARY KEY, label text NOT NULL);
+INSERT INTO public.smoke_reinstall VALUES (1, 'Secret Value');
+SECURITY LABEL FOR anon ON COLUMN public.smoke_reinstall.label IS 'MASKED WITH VALUE ''MASKED_AGAIN''';
+SET anon.nosuperuser = off;
+SELECT anon.anonymize_table('public.smoke_reinstall');
+DO $reinstall_mask_check$
+DECLARE
+    v text;
+BEGIN
+    SELECT label INTO v FROM public.smoke_reinstall WHERE id = 1;
+    IF v IS DISTINCT FROM 'MASKED_AGAIN' THEN
+        RAISE EXCEPTION 'Reinstall static masking failed, got: %', v;
+    END IF;
+END
+$reinstall_mask_check$;
+DROP TABLE public.smoke_reinstall;
 DROP EXTENSION anon;
 '@
     Set-Content -LiteralPath $cleanupSqlFile -Value $cleanupBody -Encoding utf8NoBOM

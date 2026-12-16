@@ -83,7 +83,26 @@ DO $$ BEGIN
     IF (SELECT count(*) FROM pg_sys_cpu_memory_by_process()) < 1 THEN
         RAISE EXCEPTION 'pg_sys_cpu_memory_by_process() returned no rows';
     END IF;
+    IF EXISTS (
+        SELECT 1 FROM pg_sys_network_info()
+        WHERE ip_address IS NULL OR ip_address !~ '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'
+    ) THEN
+        RAISE EXCEPTION 'pg_sys_network_info() returned malformed ip_address';
+    END IF;
 END $$;
+-- Standalone per-function queries (including repeated network_info before os_info to catch heap corruption)
+SELECT count(*) AS network_rows_1 FROM pg_sys_network_info();
+SELECT count(*) AS network_rows_2 FROM pg_sys_network_info();
+SELECT count(*) AS os_rows FROM pg_sys_os_info();
+SELECT count(*) AS cpu_rows FROM pg_sys_cpu_info();
+SELECT count(*) AS memory_rows FROM pg_sys_memory_info();
+SELECT count(*) AS disk_rows FROM pg_sys_disk_info();
+SELECT count(*) AS load_avg_rows FROM pg_sys_load_avg_info();
+SELECT count(*) AS cpu_usage_rows FROM pg_sys_cpu_usage_info();
+SELECT count(*) AS io_analysis_rows FROM pg_sys_io_analysis_info();
+SELECT count(*) AS process_rows FROM pg_sys_process_info();
+SELECT count(*) AS proc_mem_rows FROM pg_sys_cpu_memory_by_process();
+-- Combined multi-function query
 SELECT 'pg_sys_os_info' AS fn, count(*) AS rows FROM pg_sys_os_info()
 UNION ALL SELECT 'pg_sys_cpu_info', count(*) FROM pg_sys_cpu_info()
 UNION ALL SELECT 'pg_sys_memory_info', count(*) FROM pg_sys_memory_info()

@@ -153,7 +153,13 @@ function Invoke-PgrxBuild {
         [string[]]$ExtraFeatures = @(),
 
         [Parameter(Mandatory = $false)]
-        [bool]$NoDefaultFeatures = $true
+        [bool]$NoDefaultFeatures = $true,
+
+        [Parameter(Mandatory = $false)]
+        [int]$VerifySqlDeterminismRuns = 0,
+
+        [Parameter(Mandatory = $false)]
+        [scriptblock]$ValidateGeneratedSql = $null
     )
 
     . (Join-Path $PSScriptRoot "msvc-direct-build.ps1")
@@ -233,6 +239,63 @@ function Invoke-PgrxBuild {
         if (-not $dll) { throw "Generated $dllName not found under '$pkgRoot'" }
         if (-not $control) { throw "Generated $controlName not found under '$pkgRoot'" }
         if (-not $sql) { throw "Generated $sqlName not found under '$pkgRoot'" }
+
+        $getCanonicalLinesHash = {
+            param([string]$FilePath)
+            $lines = [IO.File]::ReadAllLines($FilePath, [Text.UTF8Encoding]::new($false))
+            [Array]::Sort($lines, [StringComparer]::Ordinal)
+            $joined = [string]::Join("`n", $lines)
+            $bytes = [Text.UTF8Encoding]::new($false).GetBytes($joined)
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try {
+                return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant()
+            } finally {
+                $sha.Dispose()
+            }
+        }
+
+        if ($null -ne $ValidateGeneratedSql) {
+            & $ValidateGeneratedSql $sql.FullName 0
+        }
+
+        if ($VerifySqlDeterminismRuns -gt 0) {
+            $primaryRawHash = (Get-FileHash -LiteralPath $sql.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $primaryCanonicalHash = & $getCanonicalLinesHash $sql.FullName
+            $rawMatches = 0
+            Push-Location -LiteralPath $UpstreamDir
+            try {
+                for ($runIdx = 1; $runIdx -le $VerifySqlDeterminismRuns; $runIdx++) {
+                    $repeatRoot = Join-Path $workRoot ("package-repeat-" + $runIdx)
+                    $repeatArgs = @("pgrx", "package", "--pg-config", $pgConfig, "--out-dir", $repeatRoot)
+                    if ($NoDefaultFeatures) {
+                        $repeatArgs += "--no-default-features"
+                    }
+                    $repeatArgs += @("--features", ($featureList -join ","))
+                    & cargo @repeatArgs
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Repeated SQL determinism run #$runIdx failed for $ExtensionName ($pgFeature)."
+                    }
+                    $repeatSql = Get-ChildItem -LiteralPath $repeatRoot -Recurse -Filter $sqlName -File | Select-Object -First 1
+                    if (-not $repeatSql) {
+                        throw "Repeated SQL determinism run #$runIdx did not produce $sqlName."
+                    }
+                    if ($null -ne $ValidateGeneratedSql) {
+                        & $ValidateGeneratedSql $repeatSql.FullName $runIdx
+                    }
+                    $repeatCanonicalHash = & $getCanonicalLinesHash $repeatSql.FullName
+                    if ($repeatCanonicalHash -cne $primaryCanonicalHash) {
+                        throw "Repeated SQL content drift detected for $ExtensionName ($pgFeature) on run #${runIdx}: expected canonical SHA256 $primaryCanonicalHash, got $repeatCanonicalHash"
+                    }
+                    $repeatRawHash = (Get-FileHash -LiteralPath $repeatSql.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                    if ($repeatRawHash -ceq $primaryRawHash) {
+                        $rawMatches++
+                    }
+                }
+            } finally {
+                Pop-Location
+            }
+            Write-Host "Verified repeated SQL generation for $ExtensionName ($pgFeature) across $($VerifySqlDeterminismRuns + 1) runs (canonical_lines_sha256=$primaryCanonicalHash, raw_byte_matches=$rawMatches/$VerifySqlDeterminismRuns)."
+        }
 
         $controlText = Get-Content -LiteralPath $control.FullName -Raw
         if ($controlText -match '@CARGO_VERSION@') {
