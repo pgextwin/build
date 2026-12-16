@@ -1,0 +1,79 @@
+diff --git a/windows/network_info.c b/windows/network_info.c
+index 1a6ad03..2bd7ec6 100644
+--- a/windows/network_info.c
++++ b/windows/network_info.c
+@@ -77,6 +77,7 @@ void ReadNetworkInformations(Tuplestorestate *tupstore, TupleDesc tupdesc)
+ 		if (ip_rows == NULL)
+ 		{
+ 			ereport(DEBUG1, (errmsg("[ReadNetworkInformations]: Failed to allocate the memory")));
++			free(ip_addr_table);
+ 			return;
+ 		}
+ 
+@@ -85,22 +86,23 @@ void ReadNetworkInformations(Tuplestorestate *tupstore, TupleDesc tupdesc)
+ 	else
+ 	{
+ 		ereport(DEBUG1, (errmsg("[ReadNetworkInformations]: No valid interface available")));
++		free(ip_addr_table);
+ 		return;
+ 	}
+ 
+-	for (int iter = 0; iter < (int)ip_addr_table->dwNumEntries; iter++)
++	int row_idx = 0;
++	for (int iter = 0; iter < (int)ip_addr_table->dwNumEntries && row_idx < allocate_buffer_cnt; iter++)
+ 	{
+ 		if ((ip_addr_table->table[iter].wType & MIB_IPADDR_PRIMARY) || (ip_addr_table->table[iter].wType & MIB_IPADDR_DYNAMIC))
+ 		{
+-			int index = sizeof(IPROW) * iter;
+-			int ip_index = index + sizeof(int);
+ 			IN_ADDR IPAddr;
+ 
+-			int val = ip_addr_table->table[iter].dwIndex;
++			ip_rows[row_idx].indx = (int)ip_addr_table->table[iter].dwIndex;
+ 			IPAddr.S_un.S_addr = (u_long)ip_addr_table->table[iter].dwAddr;
+ 			char *ip_val = inet_ntoa(IPAddr);
+-			memcpy((ip_rows + index), (int *)&val, sizeof(int));
+-			memcpy((ip_rows + ip_index), (char *)ip_val, IP_ADDR_SIZE);
++			if (ip_val != NULL)
++				snprintf(ip_rows[row_idx].addr, IP_ADDR_SIZE, "%s", ip_val);
++			row_idx++;
+ 		}
+ 	}
+ 
+@@ -117,6 +119,7 @@ void ReadNetworkInformations(Tuplestorestate *tupstore, TupleDesc tupdesc)
+ 	}
+ 
+ 	/* Make an initial call to GetIfTable to get the necessary size into bufsize */
++	bufsize = sizeof(MIB_IFTABLE);
+ 	if (GetIfTable(if_table, (PULONG)&bufsize, FALSE) == ERROR_INSUFFICIENT_BUFFER)
+ 	{
+ 		free(if_table);
+@@ -143,10 +146,7 @@ void ReadNetworkInformations(Tuplestorestate *tupstore, TupleDesc tupdesc)
+ 		for (int i_index = 0; i_index < (int)if_table->dwNumEntries; i_index++)
+ 		{
+ 			MIB_IFROW *if_row = (MIB_IFROW *)& if_table->table[i_index];
+-			int index = sizeof(IPROW) * o_index;
+-			int ip_index = index + sizeof(int);
+-
+-			int val = *(int*)(ip_rows + index);
++			int val = ip_rows[o_index].indx;
+ 
+ 			if (val == if_row->dwIndex)
+ 			{
+@@ -174,6 +174,7 @@ void ReadNetworkInformations(Tuplestorestate *tupstore, TupleDesc tupdesc)
+ 						nulls[Anum_net_interface_name] = true;
+ 					else
+ 					{
++						nulls[Anum_net_interface_name] = false;
+ 						dst = (char *)malloc(wstr_length + 10);
+ 						memset(dst, 0x00, (wstr_length + 10));
+ 						wcstombs_s(&charsConverted, dst, wstr_length + 10, if_row->wszName, wstr_length);
+@@ -181,7 +182,7 @@ void ReadNetworkInformations(Tuplestorestate *tupstore, TupleDesc tupdesc)
+ 						free(dst);
+ 					}
+ 
+-					values[Anum_net_ipv4_address] = CStringGetTextDatum((char *)(ip_rows + ip_index));
++					values[Anum_net_ipv4_address] = CStringGetTextDatum(ip_rows[o_index].addr);
+ 					values[Anum_net_tx_packets] = UInt64GetDatum((uint64)(if_row->dwOutUcastPkts + if_row->dwOutNUcastPkts));
+ 					values[Anum_net_rx_packets] = UInt64GetDatum((uint64)(if_row->dwInUcastPkts + if_row->dwInNUcastPkts));
+ 					values[Anum_net_tx_bytes] = UInt64GetDatum((uint64)if_row->dwOutOctets);
