@@ -125,6 +125,12 @@ PILOT_SMOKE_EXTENSIONS = ("pg_permissions", "pg_bigm", "pgaudit")
 # selects the representative smoke set by default.
 SHARED_ROOTS = frozenset({"scripts", "windows", "schema", "tests", ".github", "metadata"})
 
+# Repository roots whose contents are non-build operational tooling or
+# recorded evidence (manifests, audit artifacts, collab scripts).  Changes
+# under these roots still run the resolver and Python validation tests in
+# validate.yml, but do not require building all 52 Windows extensions.
+NON_BUILD_ROOTS = frozenset({"tools", "evidence"})
+
 
 class RouterError(Exception):
     """The change list cannot be routed (extraction failure)."""
@@ -243,7 +249,7 @@ def classify_path(path, *, registered, smoke):
     """Classify one changed path.
 
     Returns ``(kind, targets, name)`` where kind is one of
-    ``extension``, ``documentation``, ``shared`` or ``unclassified``,
+    ``extension``, ``documentation``, ``non-build``, ``shared`` or ``unclassified``,
     targets is a frozenset of extension names the path selects, and
     name is the ``extensions/<name>`` component the path was judged
     under (``None`` for other roots).  The name is reported even when
@@ -291,6 +297,8 @@ def classify_path(path, *, registered, smoke):
         return "unclassified", frozenset(registered), name
     if root in SHARED_ROOTS:
         return "shared", frozenset(smoke), None
+    if root in NON_BUILD_ROOTS:
+        return "non-build", frozenset(), None
     if root == "docs" or (len(parts) == 1 and path.lower().endswith(".md")):
         return "documentation", frozenset(), None
     return "unclassified", frozenset(registered), None
