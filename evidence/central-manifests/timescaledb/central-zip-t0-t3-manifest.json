@@ -1,0 +1,210 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 4324894,
+        "catalogCommit": "df284b1270a587a2c82ce14a1692326367cd1655",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/timescaledb-2.32.2-pg16-windows-x64.zip",
+        "sha256": "6d297a62ecdfb8e9f97f77c376168b5f0bb4c817e97d7a0c84c7ab3cb74e8fc0",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 3
+      },
+      "extension": "timescaledb",
+      "fileName": "timescaledb-2.32.2-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "6d297a62ecdfb8e9f97f77c376168b5f0bb4c817e97d7a0c84c7ab3cb74e8fc0",
+          "size": 4324894,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "6d297a62ecdfb8e9f97f77c376168b5f0bb4c817e97d7a0c84c7ab3cb74e8fc0",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "6d297a62ecdfb8e9f97f77c376168b5f0bb4c817e97d7a0c84c7ab3cb74e8fc0",
+          "size": 4324894,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "6d297a62ecdfb8e9f97f77c376168b5f0bb4c817e97d7a0c84c7ab3cb74e8fc0",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "6d297a62ecdfb8e9f97f77c376168b5f0bb4c817e97d7a0c84c7ab3cb74e8fc0",
+          "size": 4324894,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 869894253,
+        "assetName": "timescaledb-2.32.2-pg16-windows-x64.zip",
+        "assetSha256": "6d297a62ecdfb8e9f97f77c376168b5f0bb4c817e97d7a0c84c7ab3cb74e8fc0",
+        "assetSize": 4324894,
+        "publishedAt": "2026-12-12T11:50:37Z",
+        "releaseId": 479428744,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/timescaledb/v2.32.2-windows.1",
+        "tag": "timescaledb/v2.32.2-windows.1"
+      },
+      "sha256": "6d297a62ecdfb8e9f97f77c376168b5f0bb4c817e97d7a0c84c7ab3cb74e8fc0",
+      "size": 4324894
+    },
+    {
+      "cliReceipt": {
+        "bytes": 4323072,
+        "catalogCommit": "df284b1270a587a2c82ce14a1692326367cd1655",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/timescaledb-2.32.2-pg17-windows-x64.zip",
+        "sha256": "fcbf1b1d18a38e72537d7b1e08c9323bfe6016623794fcb32818e265b99e73c5",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 3
+      },
+      "extension": "timescaledb",
+      "fileName": "timescaledb-2.32.2-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "fcbf1b1d18a38e72537d7b1e08c9323bfe6016623794fcb32818e265b99e73c5",
+          "size": 4323072,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "fcbf1b1d18a38e72537d7b1e08c9323bfe6016623794fcb32818e265b99e73c5",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "fcbf1b1d18a38e72537d7b1e08c9323bfe6016623794fcb32818e265b99e73c5",
+          "size": 4323072,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "fcbf1b1d18a38e72537d7b1e08c9323bfe6016623794fcb32818e265b99e73c5",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "fcbf1b1d18a38e72537d7b1e08c9323bfe6016623794fcb32818e265b99e73c5",
+          "size": 4323072,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 869894306,
+        "assetName": "timescaledb-2.32.2-pg17-windows-x64.zip",
+        "assetSha256": "fcbf1b1d18a38e72537d7b1e08c9323bfe6016623794fcb32818e265b99e73c5",
+        "assetSize": 4323072,
+        "publishedAt": "2026-12-12T11:50:37Z",
+        "releaseId": 479428744,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/timescaledb/v2.32.2-windows.1",
+        "tag": "timescaledb/v2.32.2-windows.1"
+      },
+      "sha256": "fcbf1b1d18a38e72537d7b1e08c9323bfe6016623794fcb32818e265b99e73c5",
+      "size": 4323072
+    },
+    {
+      "cliReceipt": {
+        "bytes": 4324435,
+        "catalogCommit": "df284b1270a587a2c82ce14a1692326367cd1655",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/timescaledb-2.32.2-pg18-windows-x64.zip",
+        "sha256": "15e0c425b697003813b0fcd74399cbc56a3d08bac0984cf149d5cd774c057205",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 3
+      },
+      "extension": "timescaledb",
+      "fileName": "timescaledb-2.32.2-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "15e0c425b697003813b0fcd74399cbc56a3d08bac0984cf149d5cd774c057205",
+          "size": 4324435,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "15e0c425b697003813b0fcd74399cbc56a3d08bac0984cf149d5cd774c057205",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "15e0c425b697003813b0fcd74399cbc56a3d08bac0984cf149d5cd774c057205",
+          "size": 4324435,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "timescaledb",
+          "fileName": "timescaledb-2.32.2-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "15e0c425b697003813b0fcd74399cbc56a3d08bac0984cf149d5cd774c057205",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "15e0c425b697003813b0fcd74399cbc56a3d08bac0984cf149d5cd774c057205",
+          "size": 4324435,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 869894345,
+        "assetName": "timescaledb-2.32.2-pg18-windows-x64.zip",
+        "assetSha256": "15e0c425b697003813b0fcd74399cbc56a3d08bac0984cf149d5cd774c057205",
+        "assetSize": 4324435,
+        "publishedAt": "2026-12-12T11:50:37Z",
+        "releaseId": 479428744,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/timescaledb/v2.32.2-windows.1",
+        "tag": "timescaledb/v2.32.2-windows.1"
+      },
+      "sha256": "15e0c425b697003813b0fcd74399cbc56a3d08bac0984cf149d5cd774c057205",
+      "size": 4324435
+    }
+  ],
+  "expectedTargetCount": 3,
+  "extension": "timescaledb",
+  "od01Tag": "timescaledb/v2.32.2-windows.1",
+  "protectedMainSha": "1d6cf9aae334884464aff287e5df84b160efdcdb",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48965951854,
+  "stageStatus": "COMPLETE_T0_T3"
+}
