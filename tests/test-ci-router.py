@@ -310,11 +310,29 @@ class RoutingTypeTests(unittest.TestCase):
                 self.assertEqual(result["targets"], SMOKE)
                 self.assertEqual(result["classified"][0]["kind"], "shared")
 
-    def test_markdown_outside_docs_and_root_is_unclassified(self):
+    def test_non_build_roots_have_no_extension_targets_but_succeed(self):
+        # P0-2: tools/** and evidence/** are explicitly classified as
+        # non-build areas so manifest or collab-tooling updates do not
+        # trigger all 52 extension builds.
+        for path in (
+            "tools/collab/m1_m2_turn_ledger_validator.py",
+            "tools/notes.md",
+            "evidence/central-manifests/all/central-zip-t0-t3-manifest.json",
+            "evidence/j10-central-audit/report.json",
+        ):
+            with self.subTest(path=path):
+                result = route([{"filename": path, "status": "modified"}])
+                self.assertEqual(result["targets"], [])
+                self.assertEqual(result["matrix"], {"include": []})
+                self.assertFalse(result["has_targets"])
+                self.assertEqual(result["resolver_conclusion"], "success")
+                self.assertEqual(result["classified"][0]["kind"], "non-build")
+
+    def test_markdown_outside_docs_non_build_and_root_is_unclassified(self):
         # B2-M2: documentation is limited to docs/** and Markdown at
-        # the repository root; a Markdown file anywhere else falls
-        # back to the safety side instead of selecting nothing.
-        result = route([{"filename": "tools/notes.md", "status": "added"}])
+        # the repository root; a Markdown file under an unknown root
+        # still falls back to the safety side instead of selecting nothing.
+        result = route([{"filename": "misc/notes.md", "status": "added"}])
         self.assertEqual(result["targets"], REGISTERED)
         self.assertEqual(result["classified"][0]["kind"], "unclassified")
 
