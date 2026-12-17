@@ -249,6 +249,18 @@ class CentralSigningBoundary(unittest.TestCase):
         self.assertEqual((ROOT / auth.REUSABLE).read_bytes(), pinned)
         contract = importlib.import_module("central-publisher-contract")
         self.assertEqual(sha, contract.PIN)
+        # On full-history checkouts, ensure the pinned reusable workflow SHA is an ancestor of HEAD
+        # (on main lineage, not an orphaned or non-main commit).
+        shallow = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"],
+            text=True,
+        ).strip()
+        if shallow == "false":
+            res = subprocess.run(
+                ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", sha, "HEAD"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"reusable pin {sha} must be an ancestor of HEAD")
         pinned_build = subprocess.check_output(
             ["git", "show", f"{sha}:scripts/invoke-central-build.ps1"],
             cwd=ROOT, text=True, encoding="utf-8",
