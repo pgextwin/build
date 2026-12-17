@@ -1,0 +1,210 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 257340,
+        "catalogCommit": "4026a21ca105b244a1fd50f30ab05e33fd8d4a40",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/pg_textsearch-v1.6.1-pg17-windows-x64.zip",
+        "sha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 3
+      },
+      "extension": "pg_textsearch",
+      "fileName": "pg_textsearch-v1.6.1-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+          "size": 257340,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+          "size": 257340,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+          "size": 257340,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 851151898,
+        "assetName": "pg_textsearch-v1.6.1-pg17-windows-x64.zip",
+        "assetSha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+        "assetSize": 257340,
+        "publishedAt": "2026-12-08T15:55:10Z",
+        "releaseId": 473972584,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_textsearch/v1.6.1-windows.1",
+        "tag": "pg_textsearch/v1.6.1-windows.1"
+      },
+      "sha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+      "size": 257340
+    },
+    {
+      "cliReceipt": {
+        "bytes": 257774,
+        "catalogCommit": "4026a21ca105b244a1fd50f30ab05e33fd8d4a40",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/pg_textsearch-v1.6.1-pg18-windows-x64.zip",
+        "sha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 3
+      },
+      "extension": "pg_textsearch",
+      "fileName": "pg_textsearch-v1.6.1-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+          "size": 257774,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+          "size": 257774,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+          "size": 257774,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 851151951,
+        "assetName": "pg_textsearch-v1.6.1-pg18-windows-x64.zip",
+        "assetSha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+        "assetSize": 257774,
+        "publishedAt": "2026-12-08T15:55:10Z",
+        "releaseId": 473972584,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_textsearch/v1.6.1-windows.1",
+        "tag": "pg_textsearch/v1.6.1-windows.1"
+      },
+      "sha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+      "size": 257774
+    },
+    {
+      "cliReceipt": {
+        "bytes": 258344,
+        "catalogCommit": "4026a21ca105b244a1fd50f30ab05e33fd8d4a40",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/pg_textsearch-v1.6.1-pg19-windows-x64.zip",
+        "sha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 3
+      },
+      "extension": "pg_textsearch",
+      "fileName": "pg_textsearch-v1.6.1-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+          "size": 258344,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+          "size": 258344,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "pg_textsearch",
+          "fileName": "pg_textsearch-v1.6.1-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+          "size": 258344,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 851152025,
+        "assetName": "pg_textsearch-v1.6.1-pg19-windows-x64.zip",
+        "assetSha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+        "assetSize": 258344,
+        "publishedAt": "2026-12-08T15:55:10Z",
+        "releaseId": 473972584,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/pg_textsearch/v1.6.1-windows.1",
+        "tag": "pg_textsearch/v1.6.1-windows.1"
+      },
+      "sha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+      "size": 258344
+    }
+  ],
+  "expectedTargetCount": 3,
+  "extension": "pg_textsearch",
+  "od01Tag": "pg_textsearch/v1.6.1-windows.1",
+  "protectedMainSha": "c935b4e7b897934e1426d44c3300db099ddf1d35",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 48096135453,
+  "stageStatus": "COMPLETE_T0_T3"
+}
