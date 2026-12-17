@@ -445,6 +445,11 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: python -m unittest -v tests/test-central-postmerge-audit.py
 
+      - name: Verify M1-M6 operational collaboration tooling (tools/collab)
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest -v tests/test-collab-tools.py
+
       - name: Route selective CI targets for this change (F21-02)
         id: route
         env:
