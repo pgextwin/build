@@ -334,6 +334,28 @@ def candidate_run_link(repo, run, label):
     return label
 
 
+OBSERVATION_LABELS = {
+    "watch": "Watch observation unavailable",
+    "main": "Protected-main schedule observation unavailable",
+    "issue": "Update Issue observation unavailable",
+    "pr": "Candidate PR observation unavailable",
+    "ci": "Candidate CI observation unavailable",
+    "other": "Other observation unavailable",
+}
+
+
+def observation_codes(errors):
+    # Publish fixed categories only: underlying exceptions and subprocess output
+    # may contain local paths, request details, or other sensitive diagnostics.
+    prefixes = (("watch: ", "watch"), ("protected-main schedule: ", "main"),
+                ("upstream issue: ", "issue"), ("candidate PR: ", "pr"),
+                ("multiple active owned candidate PRs", "pr"), ("candidate CI: ", "ci"))
+    return tuple(dict.fromkeys(
+        next((code for prefix, code in prefixes if error.startswith(prefix)), "other")
+        for error in errors
+    ))
+
+
 def render(state):
     lines = [
         "# pgextwin Fleet Automation Status", "",
@@ -350,18 +372,21 @@ def render(state):
     for s in state["extensions"]:
         repo = s["repository"]
         name = inline(s["extension"])
-        errors = s.get("errors", [])
-        failed_to_read_watch = any(error.startswith("watch: ") for error in errors)
+        errors = observation_codes(s.get("errors", []))
+        failed_to_read_watch = "watch" in errors
         w = s["lastWatch"]
         watch = "INDETERMINATE" if failed_to_read_watch else (
             inline(w.get("conclusion") or w.get("status") or "INDETERMINATE") if w else "NOT_RUN")
         watch = candidate_run_link(repo, w, watch)
         current = ("INDETERMINATE" if failed_to_read_watch else
                    inline(s.get("currentMainScheduleStatus", "INDETERMINATE")))
-        candidate = (s["detectedCandidate"] or {}).get("title")
+        title = (s["detectedCandidate"] or {}).get("title")
+        candidate = ("INDETERMINATE" if "issue" in errors else inline(title[:70]) if title else "—")
         candidate_pr = s.get("candidatePrUrl")
         expected = "https://github.com/" + repo + "/pull/"
-        if report_repo(repo) and candidate_pr and candidate_pr.startswith(expected) and re.fullmatch(
+        if "pr" in errors:
+            queue = "INDETERMINATE (candidate PR unavailable)"
+        elif report_repo(repo) and candidate_pr and candidate_pr.startswith(expected) and re.fullmatch(
             r"[1-9][0-9]*", candidate_pr[len(expected):]
         ):
             queue = "[Review candidate PR](" + candidate_pr + ")"
@@ -369,17 +394,23 @@ def render(state):
             queue = "INDETERMINATE (unexpected PR URL)"
         else:
             queue = "—"
-        ci = candidate_run_link(repo, s.get("lastWindowsCi"), inline(s["lastCandidateStatus"]))
+        run = s.get("lastWindowsCi")
+        ci = candidate_run_link(repo, run, inline(s["lastCandidateStatus"]))
+        historical = s.get("candidateCiMode") == "LEGACY_DISPATCH" and run
+        if "pr" in errors:
+            ci = "INDETERMINATE" + (f"; historical: {ci}" if historical else "")
+        elif historical:
+            ci = f"Historical: {ci}"
         success = (s["lastSuccessfulCandidate"] or {}).get("packagingCommit") or "—"
         lines.append(f"| {name} | {inline(s['mode'])} | {watch} | {current} | "
-                     f"{inline(candidate[:70]) if candidate else '—'} | {queue} | {ci} | {inline(success)} |")
+                     f"{candidate} | {queue} | {ci} | {inline(success)} |")
         if errors:
             diagnostics.append((name, errors))
     if diagnostics:
         lines.extend(["", f"## Observation errors ({len(diagnostics)} affected extensions)", ""])
         for name, errors in diagnostics:
-            for error in errors:
-                lines.append(f"- **{name}**: {inline(error[:350])}")
+            for code in errors:
+                lines.append(f"- **{name}**: {OBSERVATION_LABELS[code]}")
     queue = state.get("hourlyChatQueue")
     if queue is not None:
         lines.extend(["", "## Hourly Chat task queue (nonpublishing)", "",
@@ -405,9 +436,11 @@ def main():
     if args.from_status is not None:
         if any(arg is not None for arg in (args.policy, args.lifecycle, args.json)):
             p.error("--from-status cannot be combined with live observation arguments")
-        if args.from_status.resolve() == args.markdown.resolve():
-            p.error("--from-status and --markdown must be different files")
         try:
+            if args.from_status.resolve() == args.markdown.resolve() or (
+                args.markdown.exists() and args.from_status.samefile(args.markdown)
+            ):
+                p.error("--from-status and --markdown must be different files")
             snapshot = json.loads(args.from_status.read_text(encoding="utf-8"))
             if (not isinstance(snapshot, dict) or type(snapshot.get("schemaVersion")) is not int
                     or snapshot["schemaVersion"] != 1
@@ -416,7 +449,10 @@ def main():
             report = render(snapshot)
         except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
             p.error(f"cannot render fleet snapshot: {exc}")
-        args.markdown.write_text(report, encoding="utf-8")
+        try:
+            args.markdown.write_text(report, encoding="utf-8")
+        except OSError as exc:
+            p.error(f"cannot write fleet report: {exc}")
         return 0
     if not all((args.policy, args.lifecycle, args.json)):
         p.error("live observation requires --policy, --lifecycle and --json")

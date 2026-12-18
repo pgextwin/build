@@ -47,8 +47,10 @@ python scripts/fleet-status.py --from-status fleet-status.json --markdown fleet-
 
 The timestamp and evidence are retained from the snapshot, not refreshed.
 `NOT_RUN` means no run was observed; `INDETERMINATE` and the
-**Observation errors** section explain missing evidence. Follow links to the
-specific attempt when available. A candidate Issue can be stale, and the last
+**Observation errors** section show which observation was unavailable without
+printing raw error messages. Follow links to the specific attempt when available.
+A historical candidate CI result is not evidence about an active PR. A candidate
+Issue can be stale, and the last
 verified packaging SHA may belong to an earlier candidate. Neither one grants
 permission to merge, download, or release anything.
 
