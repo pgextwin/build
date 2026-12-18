@@ -49,6 +49,7 @@ UNREGISTERED = (
     "pgextwin/timescaledb",
     "pgextwin/anon",
     "pgextwin/pglogical",
+    "pgextwin/tdigest",
 )
 COHORT = tuple(repo for repo in ROSTER if repo not in UNREGISTERED)
 HEAD = "a" * 40
@@ -82,7 +83,7 @@ def run(repo, pin, *, dry="true", confirm="", expected="", actor="ShutenOishi",
 class SharedUpdateTests(unittest.TestCase):
     def test_all_seventeen_exact_live_roster_positive(self):
         self.assertEqual(len(ROSTER), len(set(ROSTER)))
-        self.assertEqual(len(ROSTER), 52)
+        self.assertEqual(len(ROSTER), 53)
         self.assertEqual(len(COHORT), 17)
         for repo in COHORT:
             with self.subTest(repo=repo):

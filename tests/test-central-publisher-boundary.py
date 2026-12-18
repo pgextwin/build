@@ -752,12 +752,14 @@ class Boundary(unittest.TestCase):
         self.assertEqual(f.writes, [])
         self.assertFalse(f.args.recovery_file.exists())
         # Armed extensions (pg_permissions, pg_bigm, pgaudit, pg_track_settings, pgtap, pg_profile, hypopg, pg_wait_sampling, pg_failover_slots, wal2json, set_user, pg_qualstats, pg_show_plans, odbc_fdw, pg_squeeze, pg_partman, pg_variables, pg_store_plans, pg_cron, plpgsql_check, pg_ivm, orafce, pg_stat_monitor, pldebugger, pg_hint_plan, pg_repack, pg_textsearch, pgmq, system_stats, h3, duckdb_fdw, powa, index_advisor, rum, http, credcheck, roaringbitmap, pg_tle, pg_incremental, vector, timeseries, pg_dbms_metadata, pgfr_record, pgfr_analyze, pg_statviz, pgfaceting, pgbouncer_fdw, pgq, sslutils, timescaledb, anon, pglogical) pass check_policy via checked-in
-        # 52-extension fleet (52 armed) and P5-protected metadata/central-publisher.json.
+        # 53-extension fleet (52 armed, tdigest unarmed) and P5-protected metadata/central-publisher.json.
         for ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_qualstats", "pg_show_plans", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries", "pg_dbms_metadata", "pgfr_record", "pgfr_analyze", "pg_statviz", "pgfaceting", "pgbouncer_fdw", "pgq", "sslutils", "timescaledb", "anon", "pglogical"):
             with self.subTest(case="armed-pilot", extension=ext):
                 armed = c.check_policy(ROOT / c.k3.FLEET_PATH, ext,
                                        ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
                 self.assertIn(c.REPOSITORY, {row["repository"] for row in armed["entries"]})
+        self.denied(c.POLICY, c.check_policy, ROOT / c.k3.FLEET_PATH, "tdigest",
+                    ROOT / c.CENTRAL_PUBLISHER_POLICY_PATH)
         self.assertEqual(c.k3.local_auth_central.classify_central_path(c.CENTRAL_PUBLISHER_POLICY_PATH),
                          ("P5", None))
         for label, bad_policy in (
