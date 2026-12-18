@@ -16,7 +16,7 @@ spec.loader.exec_module(p)
 
 class ProofTests(unittest.TestCase):
     def exercise(self, bad=None, event="workflow_dispatch", extra_member=False,
-                 release_policy="manual-only", explicit=False):
+                 release_policy="manual-only", explicit=False, failed_stage=None, failed_http=None):
         fleet = {"schemaVersion": 1, "releasePolicy": "manual-only", "entries": [
             {"repository": "pgextwin/future_extension", "mode": "BUILD",
              "candidateEnabled": True, "releasePolicy": "manual-only"}]}
@@ -52,10 +52,16 @@ class ProofTests(unittest.TestCase):
                     raise HTTPError("https://api.github.com", 403 if bad=="revocation-403"
                                     else 401, "revoked", {}, None)
                 return {"total_count": 2 if bad == "scope" else 1,
-                        "repositories":[{"full_name":selected_repository}]}
+                        "repositories":[{"full_name":selected_repository,
+                                         "archived":bad=="archived"}]}
             if path.endswith("/git/blobs"):
                 if bad == "write":
                     raise ValueError("synthetic-private-token-never-print")
+                if bad == "write-http":
+                    raise HTTPError("https://api.github.com/synthetic-private-token", 403,
+                                    "synthetic-private-token", {}, None)
+                if bad == "wrong-blob":
+                    return {"sha":"0"*40}
                 import base64, hashlib
                 data=base64.b64decode(body["content"])
                 return {"sha":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()}
@@ -96,6 +102,16 @@ class ProofTests(unittest.TestCase):
                     report=json.loads(Path("publisher-app-proof.json").read_text())
                     self.assertIs(report["publicationAuthorized"],False)
                     self.assertTrue(all(row["tokenRevoked"] for row in report["repositories"]))
+                    self.assertTrue(all("failureStage" not in row and "httpStatus" not in row
+                                        for row in report["repositories"]))
+                if failed_stage:
+                    report=json.loads(Path("publisher-app-proof.json").read_text())
+                    self.assertIs(report["publicationAuthorized"], False)
+                    row, = report["repositories"]
+                    self.assertEqual(row["status"], "DENY")
+                    self.assertIs(row["tokenRevoked"], False)
+                    self.assertEqual(row["failureStage"], failed_stage)
+                    self.assertEqual(row.get("httpStatus"), failed_http)
                 self.assertNotIn("synthetic-private-token", output.getvalue())
                 self.assertNotIn("synthetic-key", output.getvalue())
             finally: os.chdir(previous)
@@ -178,8 +194,26 @@ class ProofTests(unittest.TestCase):
         calls=self.exercise("scope")
         self.assertIn(("DELETE","/installation/token"),calls)
         self.assertFalse(any(path.endswith("/git/blobs") for _,path in calls))
-    def test_write_failure_revokes(self):
-        self.assertIn(("DELETE","/installation/token"),self.exercise("write"))
+    def test_denials_report_only_fixed_stages_and_safe_numeric_http_status(self):
+        for bad, stage, status in (
+            ("scope", "SCOPED_TOKEN_ADMISSION", None),
+            ("write", "GIT_BLOB_WRITE", None),
+            ("write-http", "GIT_BLOB_WRITE", 403),
+            ("wrong-blob", "GIT_BLOB_PROOF", None),
+            ("revocation-403", "TOKEN_REVOCATION", None),
+        ):
+            with self.subTest(stage=stage, bad=bad):
+                calls=self.exercise(bad, failed_stage=stage, failed_http=status)
+                self.assertEqual(calls[-2:], [("DELETE", "/installation/token"),
+                                             ("GET", "/installation/repositories?per_page=100")])
+
+    def test_archived_target_denies_without_blob_attempt_and_revokes(self):
+        calls=self.exercise("archived", event="push", explicit=True,
+                            release_policy="automatic-signed-schedule",
+                            failed_stage="REPOSITORY_ARCHIVED")
+        self.assertFalse(any(path.endswith("/git/blobs") for _, path in calls))
+        self.assertEqual(calls[-2:], [("DELETE", "/installation/token"),
+                                     ("GET", "/installation/repositories?per_page=100")])
     def test_empty_and_duplicate_fleet_denied(self):
         for rows in ([],[{"repository":[]}]):
             with self.assertRaises(ValueError):
