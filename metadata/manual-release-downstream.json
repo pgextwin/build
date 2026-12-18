@@ -54,6 +54,7 @@
     "set_user",
     "sslutils",
     "system_stats",
+    "tdigest",
     "timescaledb",
     "timeseries",
     "vector",

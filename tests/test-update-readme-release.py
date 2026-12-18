@@ -41,9 +41,9 @@ def copy_readmes(tmp: Path) -> tuple[Path, Path]:
 
 
 class UpdateReadmeReleaseTests(unittest.TestCase):
-    def test_all_52_fleet_extensions_exist_and_match_in_live_readmes(self):
+    def test_all_53_fleet_extensions_exist_and_match_in_live_readmes(self):
         known = updater.load_known_extensions(FLEET)
-        self.assertEqual(len(known), 52)
+        self.assertEqual(len(known), 53)
         en_text = README_EN.read_text(encoding="utf-8")
         ja_text = README_JA.read_text(encoding="utf-8")
         for ext in sorted(known):
@@ -141,6 +141,14 @@ class UpdateReadmeReleaseTests(unittest.TestCase):
                     en, ja = copy_readmes(Path(tmpdir))
                     before_en = en.read_bytes()
                     before_ja = ja.read_bytes()
+                    # A release can eventually catch up to this test-only tag.
+                    # Keep the target different so the test still exercises a write.
+                    _, current, _ = updater.extract_release_cell(
+                        before_en.decode("utf-8"), ext, path_label=en.name, allow_unpublished=True,
+                    )
+                    if current == new_version:
+                        base, revision = new_version.rsplit("-windows.", 1)
+                        new_version = f"{base}-windows.{int(revision) + 1}"
 
                     result = updater.update_readme_files(
                         f"{ext}/{new_version}",
