@@ -28,21 +28,32 @@ $includes = @('include\server\port\win32_msvc', 'include\server\port\win32', 'in
     ForEach-Object { '/I' + (Join-Path $PgRoot $_) }
 $cstd = if ($PostgreSqlMajor -ge 19) { '/std:c17' } else { '/std:c11' }
 $objects = @()
-$symbols = @('Pg_magic_func')
+$defined = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 foreach ($relative in $sources) {
     $path = Join-Path $UpstreamDir $relative
     $obj = Join-Path $BuildOutputDir ([IO.Path]::GetFileNameWithoutExtension($path) + '.obj')
-    $source = Get-Content -LiteralPath $path -Raw
-    foreach ($m in [regex]::Matches($source, '(?m)^\s*PG_FUNCTION_INFO_V1\(\s*([A-Za-z_][A-Za-z_0-9]*)\s*\)')) {
-        $symbol = $m.Groups[1].Value
-        $symbols += @($symbol, "pg_finfo_$symbol")
-    }
     & $compilerCommand.Source /nologo /O2 /fp:strict /MD /TC $cstd /DWIN32 /DWIN32_NO_STATUS /D__WINDOWS__ /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS @includes /c $path "/Fo$obj"
     if ($LASTEXITCODE -ne 0) { throw "Failed to compile $relative for PostgreSQL $PostgreSqlMajor" }
     $objects += $obj
+    # Inspect defined external COFF symbols, not C text. The disabled
+    # code and platform guards must not add nonexistent symbols to the DEF.
+    $objectSymbols = @(& dumpbin.exe /nologo /symbols $obj)
+    if ($LASTEXITCODE -ne 0) { throw "dumpbin /symbols failed for $relative" }
+    foreach ($line in $objectSymbols) {
+        if ($line -match '^\s*[0-9A-F]+\s+[0-9A-F]+\s+SECT[0-9A-F]+\s+.*?\bExternal\s+\|\s+([A-Za-z_][A-Za-z0-9_]*)\s*$') {
+            [void]$defined.Add($Matches[1])
+        }
+    }
 }
-if ($symbols.Count -lt 3) { throw 'No SQL function exports found in pinned source' }
-$symbols = @($symbols | Sort-Object -Unique)
+if (-not $defined.Contains('Pg_magic_func')) { throw 'The x64 objects did not define Pg_magic_func' }
+$finfo = @($defined | Where-Object { $_ -cmatch '^pg_finfo_[A-Za-z0-9_]+$' } | Sort-Object)
+if ($finfo.Count -eq 0) { throw 'The x64 objects did not define PostgreSQL function information exports' }
+$symbols = @('Pg_magic_func')
+foreach ($infoSymbol in $finfo) {
+    $function = $infoSymbol.Substring('pg_finfo_'.Length)
+    if (-not $defined.Contains($function)) { throw "No function definition for $infoSymbol" }
+    $symbols += @($function, $infoSymbol)
+}
 $defPath = Join-Path $BuildOutputDir "$name.def"
 [IO.File]::WriteAllLines($defPath, [string[]](@("LIBRARY $name", 'EXPORTS') + $symbols), [Text.Encoding]::ASCII)
 $dll = Join-Path $BuildOutputDir "$name.dll"
