@@ -49,14 +49,15 @@ In `scripts/central-publisher-contract.py`, `admit()` runs `check_main()`, `chec
 ## 2. (a) Fleet & Central Publisher Arming Changes
 
 ### Why `pgextwin/build` must NOT be added to `metadata/automation-fleet.json`
-PR-B9 (`#722`) established that `metadata/automation-fleet.json` is strictly a 26-extension registry. Adding a `pgextwin/build` row breaks consumers regardless of `mode`:
-- **`mode: "BUILD"` (`candidateEnabled: true`)**: Breaks 21 existing test suites (`fleet-policy.central_policy` exact-set match against `metadata/release-promotion.json`, `automatic-postmerge-audit-bridge` / `bind-native-candidate-audit-live` exact-set match against `UPSTREAMS`, `fleet-upstream-watch` fetching `pgextwin/build/config/extension.json` -> 404 `INDETERMINATE` halting all 26-extension candidate generation, `fleet-candidate`, `ci-router`, `test-central-k3-admission.py` TC-19b).
+PR-B9 (`#722`) established that `metadata/automation-fleet.json` is strictly an extension registry. Adding a `pgextwin/build` row breaks consumers regardless of `mode`:
+- **`mode: "BUILD"` (`candidateEnabled: true`)**: Breaks 21 existing test suites (`fleet-policy.central_policy` exact-set match against `metadata/release-promotion.json`, `automatic-postmerge-audit-bridge` / `bind-native-candidate-audit-live` exact-set match against `UPSTREAMS`, `fleet-upstream-watch` fetching `pgextwin/build/config/extension.json` -> 404 `INDETERMINATE` halting fleet candidate generation, `fleet-candidate`, `ci-router`, `test-central-k3-admission.py` TC-19b).
 - **`mode: "OFF"` (`candidateEnabled: false`)**: Breaks 25 existing test suites **and** causes `publisher-scoped-token.py::valid_fleet()` (`fleet_policy.members(fleet, require_build=True)`) to fail with `"complete BUILD opt-in is required"`, preventing `publish-central` itself from passing `check_policy()`.
 
 ### Exact arming changes in this repository
 1. **`metadata/automation-fleet.json`**:
-   - Keep the 26-extension entries unchanged (no `pgextwin/build` row).
-   - Update the target extension's entry `"reason"` to `"Central publication enabled"` (currently armed: `pgextwin/pg_permissions`, `pgextwin/pg_bigm`, `pgextwin/pgaudit`, `pgextwin/pg_track_settings`, `pgextwin/pgtap`, `pgextwin/pg_profile`, `pgextwin/hypopg`, `pgextwin/pg_wait_sampling`, `pgextwin/pg_failover_slots`, `pgextwin/wal2json`, `pgextwin/set_user`, `pgextwin/pg_qualstats`, `pgextwin/pg_show_plans`, `pgextwin/odbc_fdw`, `pgextwin/pg_squeeze`, `pgextwin/pg_partman`, `pgextwin/pg_variables`, `pgextwin/pg_store_plans`, `pgextwin/pg_cron`, `pgextwin/plpgsql_check`, `pgextwin/pg_ivm`, `pgextwin/orafce`, `pgextwin/pg_hint_plan`, `pgextwin/pg_repack`, `pgextwin/pg_textsearch`, `pgextwin/pgmq`, `pgextwin/system_stats`, `pgextwin/h3`, `pgextwin/duckdb_fdw`, `pgextwin/powa`, `pgextwin/index_advisor`, `pgextwin/rum`, `pgextwin/http`, `pgextwin/credcheck`, `pgextwin/roaringbitmap`, `pgextwin/pg_tle`, `pgextwin/pg_incremental`, `pgextwin/vector`, `pgextwin/timeseries`, `pgextwin/pg_dbms_metadata`, `pgextwin/pgfr_record`, `pgextwin/pgfr_analyze`, `pgextwin/pg_statviz`, `pgextwin/pgfaceting`, `pgextwin/pgbouncer_fdw`, `pgextwin/pgq`, `pgextwin/sslutils`, `pgextwin/timescaledb`, `pgextwin/anon`, `pgextwin/pglogical`).
+   - Keep every unrelated extension entry unchanged; do not add a `pgextwin/build` row.
+   - Change only the target extension's entry `"reason"` to `"Central publication enabled"`. Read the currently armed extensions from that file rather than maintaining a separate list in this guide.
+   - Verify the existing main-branch **Nonpublishing Publisher App proof** before enabling a new extension. A denied proof is a stop condition; do not replace it with a real publication attempt.
 2. **`metadata/central-publisher.json`** (P5-protected policy under `metadata/`):
    ```json
    {
