@@ -1,0 +1,45 @@
+{
+  "contractVersion": 2,
+  "extension": "ip4r",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "ip4r-functional",
+      "description": "Create extension; verify IPv4 and IPv6 canonical I/O and containment; confirm a GiST index plan over mixed-family ranges.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ],
+      "postgresqlMajors": [
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    }
+  ]
+}
