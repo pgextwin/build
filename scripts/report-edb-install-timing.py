@@ -36,7 +36,7 @@ def analyze_lines(lines, major: int) -> dict:
     step_buffers_output = False
     buffered = False
 
-    for line in lines:
+    for line_number, line in enumerate(lines):
         match = STAMP.match(line.removeprefix('\ufeff'))
         if not match:
             continue
@@ -62,15 +62,22 @@ def analyze_lines(lines, major: int) -> dict:
             continue
         for key, pattern in patterns.items():
             # The hash line is generic, so only attribute it within the target phase.
-            if key == "verify_end" and (not matches["download_end"] or matches["install_start"]):
+            if key == "verify_end" and (not matches["download_end"] or matches["install_end"]):
                 continue
             # Two markers already make this boundary ambiguous.
             if len(matches[key]) < 2 and pattern.search(message):
-                matches[key].append(stamp)
+                matches[key].append((stamp, line_number))
+
+    def boundary(key):
+        markers = matches[key]
+        return markers[0] if len(markers) == 1 else None
+
+    def precedes(a, b):
+        return a[0] <= b[0] and a[1] < b[1]
 
     def elapsed(start, end):
-        a, b = matches[start], matches[end]
-        if len(a) != 1 or len(b) != 1 or b[0] < a[0]:
+        a, b = boundary(start), boundary(end)
+        if a is None or b is None or not precedes(a, b):
             return None
         return round((b[0] - a[0]).total_seconds(), 3)
 
@@ -80,8 +87,14 @@ def analyze_lines(lines, major: int) -> dict:
         "installer_seconds": elapsed("install_start", "install_end"),
         "total_phase_seconds": None,
     }
-    boundaries = [marks[0] for marks in matches.values() if len(marks) == 1]
-    if len(boundaries) == len(MARKERS) and boundaries == sorted(boundaries):
+    verify_end, install_start = boundary("verify_end"), boundary("install_start")
+    if verify_end is not None and install_start is not None and not precedes(verify_end, install_start):
+        # A contradictory shared ordering invalidates both phases, not only their total.
+        durations["verification_seconds"] = durations["installer_seconds"] = None
+    boundaries = [boundary(key) for key in MARKERS]
+    if all(mark is not None for mark in boundaries) and all(
+        precedes(a, b) for a, b in zip(boundaries, boundaries[1:])
+    ):
         durations["total_phase_seconds"] = elapsed("download_start", "install_end")
     if buffered or attempts != 1 or not initial_attempt:
         durations = dict.fromkeys(durations)

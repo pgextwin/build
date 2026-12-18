@@ -61,7 +61,18 @@ assert retry_only["timing_status"] == "attempt-ambiguous"
 assert all(v == "UNKNOWN" for v in retry_only["phases"].values())
 misordered = mod.analyze(fixture(19).replace("00:00:19.000Z Hashes match.", "00:00:21.000Z Hashes match."), 19)
 assert misordered["phases"]["total_phase_seconds"] == "UNKNOWN"
-assert misordered["phases"]["installer_seconds"] == 130
+assert misordered["phases"]["verification_seconds"] == misordered["phases"]["installer_seconds"] == "UNKNOWN"
+assert misordered["phases"]["download_seconds"] == 4
+# Reversing log lines is invalid even when their embedded timestamps remain increasing.
+lines = fixture(19).splitlines()
+lines[1], lines[2] = lines[2], lines[1]
+wrong_lines = mod.analyze("\n".join(lines), 19)
+assert wrong_lines["phases"]["download_seconds"] == wrong_lines["phases"]["total_phase_seconds"] == "UNKNOWN"
+lines = fixture(19).splitlines()
+lines[3], lines[4] = lines[4], lines[3]
+wrong_lines = mod.analyze("\n".join(lines), 19)
+assert all(wrong_lines["phases"][key] == "UNKNOWN" for key in
+           ("verification_seconds", "installer_seconds", "total_phase_seconds"))
 assert mod.analyze(fixture(19).replace("Hashes match.", "No hash"), 19)["timing_status"] == "incomplete"
 # Run both documented command-line entry points using identical offline input.
 with TemporaryDirectory() as directory:
