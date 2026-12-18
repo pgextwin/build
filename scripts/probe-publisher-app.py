@@ -114,11 +114,13 @@ def run():
         # Diagnostics must never turn an incomplete proof into success or
         # echo exception text, API bodies, URLs, or authorization values.
         stage = "SCOPED_TOKEN_ADMISSION"
+        revocation = scope_token.RevocationEvidence()
         try:
             with scope_token.single_repository_token(
                     api=api, jwt=jwt, key=key, app=app, installation=installation,
                     repository=name, fleet=fleet,
-                    release_policy=fleet["releasePolicy"]) as (token, minted, scoped):
+                    release_policy=fleet["releasePolicy"],
+                    revocation_evidence=revocation) as (token, minted, scoped):
                 # The lifecycle already authenticated this exact repository.
                 # A known archive is read-only, never evidence of CONTENTS WRITE.
                 if scoped["repositories"][0].get("archived") is True:
@@ -146,6 +148,10 @@ def run():
             row["tokenRevoked"] = True
         except Exception:
             row.update(status="DENY", failureStage=stage)
+        finally:
+            # Report this independently: successful cleanup does not convert
+            # an earlier error into a successful proof (or vice versa).
+            row["revocationStatus"] = revocation.status
     Path("publisher-app-proof.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     require(all(row["status"] == "SCOPED_CONTENTS_WRITE_PROVEN" and row["tokenRevoked"]

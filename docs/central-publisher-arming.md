@@ -74,7 +74,9 @@ release admission. Overall success requires scope, the expected Git blob SHA
 and verified revocation. A same-token HTTP 401 after revocation can appear in a
 denied run if another step failed. Inspect the fixed `failureStage` in its report:
 `SCOPED_TOKEN_ADMISSION`, `REPOSITORY_ARCHIVED`, `GIT_BLOB_WRITE`,
-`GIT_BLOB_PROOF` or `TOKEN_REVOCATION`. A known archive cannot prove WRITE;
+`GIT_BLOB_PROOF` or `TOKEN_REVOCATION`. Read `revocationStatus` separately:
+`verified`, `not_verified`, or `not_attempted`. This observation does not
+override an earlier failure or grant release authority. A known archive cannot prove WRITE;
 do not unarchive it or treat the denial as a completed proof just to enable a
 release. Have the maintainers review a proof aimed at the current, already
 authorized central publication repository. Keep scopes, real WRITE validation

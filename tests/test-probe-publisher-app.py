@@ -16,7 +16,8 @@ spec.loader.exec_module(p)
 
 class ProofTests(unittest.TestCase):
     def exercise(self, bad=None, event="workflow_dispatch", extra_member=False,
-                 release_policy="manual-only", explicit=False, failed_stage=None, failed_http=None):
+                 release_policy="manual-only", explicit=False, failed_stage=None,
+                 failed_http=None, revocation="verified"):
         fleet = {"schemaVersion": 1, "releasePolicy": "manual-only", "entries": [
             {"repository": "pgextwin/future_extension", "mode": "BUILD",
              "candidateEnabled": True, "releasePolicy": "manual-only"}]}
@@ -42,6 +43,8 @@ class ProofTests(unittest.TestCase):
                     "repository_selection":"all","permissions":{"contents":"write","metadata":"read"}}
             if path.endswith("/access_tokens"):
                 from datetime import datetime, timezone, timedelta
+                if bad == "mint":
+                    raise ValueError("synthetic-private-token-never-print")
                 revoked = False
                 selected_repository = "pgextwin/" + body["repositories"][0]
                 return {"token":"synthetic-private-token-never-print","repository_selection":"selected",
@@ -49,13 +52,14 @@ class ProofTests(unittest.TestCase):
                     "expires_at":(datetime.now(timezone.utc)+timedelta(minutes=30)).isoformat().replace("+00:00", "Z")}
             if path.startswith("/installation/repositories"):
                 if revoked:
-                    raise HTTPError("https://api.github.com", 403 if bad=="revocation-403"
-                                    else 401, "revoked", {}, None)
+                    raise HTTPError("https://api.github.com",
+                                    403 if bad in ("revocation-403", "write-and-revocation") else 401,
+                                    "revoked", {}, None)
                 return {"total_count": 2 if bad == "scope" else 1,
                         "repositories":[{"full_name":selected_repository,
                                          "archived":bad=="archived"}]}
             if path.endswith("/git/blobs"):
-                if bad == "write":
+                if bad in ("write", "write-and-revocation"):
                     raise ValueError("synthetic-private-token-never-print")
                 if bad == "write-http":
                     raise HTTPError("https://api.github.com/synthetic-private-token", 403,
@@ -94,14 +98,15 @@ class ProofTests(unittest.TestCase):
                     if bad == "identity-control": pilot_policy["controls"]["requireTrustedCandidateMergeIdentity"] = False
                 Path("metadata/unattended-publication.json").write_text(json.dumps(pilot_policy))
                 output=io.StringIO()
-                with patch.dict(os.environ,env), patch.object(p,"jwt",return_value="synthetic-jwt"), patch.object(p,"api",side_effect=api), contextlib.redirect_stdout(output):
+                with patch.dict(os.environ,env), patch.object(p,"jwt",return_value="synthetic-jwt"), patch.object(p,"api",side_effect=api), contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
                     if bad or event not in ("workflow_dispatch", "schedule", "push"):
                         with self.assertRaises(ValueError): p.run()
                     else: p.run()
                 if not bad and event in ("workflow_dispatch","schedule","push"):
                     report=json.loads(Path("publisher-app-proof.json").read_text())
                     self.assertIs(report["publicationAuthorized"],False)
-                    self.assertTrue(all(row["tokenRevoked"] for row in report["repositories"]))
+                    self.assertTrue(all(row["tokenRevoked"] and row["revocationStatus"] == "verified"
+                                        for row in report["repositories"]))
                     self.assertTrue(all("failureStage" not in row and "httpStatus" not in row
                                         for row in report["repositories"]))
                 if failed_stage:
@@ -112,6 +117,7 @@ class ProofTests(unittest.TestCase):
                     self.assertIs(row["tokenRevoked"], False)
                     self.assertEqual(row["failureStage"], failed_stage)
                     self.assertEqual(row.get("httpStatus"), failed_http)
+                    self.assertEqual(row["revocationStatus"], revocation)
                 self.assertNotIn("synthetic-private-token", output.getvalue())
                 self.assertNotIn("synthetic-key", output.getvalue())
             finally: os.chdir(previous)
@@ -195,17 +201,25 @@ class ProofTests(unittest.TestCase):
         self.assertIn(("DELETE","/installation/token"),calls)
         self.assertFalse(any(path.endswith("/git/blobs") for _,path in calls))
     def test_denials_report_only_fixed_stages_and_safe_numeric_http_status(self):
-        for bad, stage, status in (
-            ("scope", "SCOPED_TOKEN_ADMISSION", None),
-            ("write", "GIT_BLOB_WRITE", None),
-            ("write-http", "GIT_BLOB_WRITE", 403),
-            ("wrong-blob", "GIT_BLOB_PROOF", None),
-            ("revocation-403", "TOKEN_REVOCATION", None),
+        for bad, stage, status, revocation in (
+            ("scope", "SCOPED_TOKEN_ADMISSION", None, "verified"),
+            ("write", "GIT_BLOB_WRITE", None, "verified"),
+            ("write-http", "GIT_BLOB_WRITE", 403, "verified"),
+            ("write-and-revocation", "GIT_BLOB_WRITE", None, "not_verified"),
+            ("wrong-blob", "GIT_BLOB_PROOF", None, "verified"),
+            ("revocation-403", "TOKEN_REVOCATION", None, "not_verified"),
         ):
             with self.subTest(stage=stage, bad=bad):
-                calls=self.exercise(bad, failed_stage=stage, failed_http=status)
+                calls=self.exercise(bad, failed_stage=stage, failed_http=status,
+                                    revocation=revocation)
                 self.assertEqual(calls[-2:], [("DELETE", "/installation/token"),
                                              ("GET", "/installation/repositories?per_page=100")])
+
+    def test_no_token_never_reports_attempted_revocation(self):
+        calls=self.exercise("mint", failed_stage="SCOPED_TOKEN_ADMISSION",
+                            revocation="not_attempted")
+        self.assertNotIn(("DELETE", "/installation/token"), calls)
+        self.assertFalse(any(path.endswith("/git/blobs") for _, path in calls))
 
     def test_archived_target_denies_without_blob_attempt_and_revokes(self):
         calls=self.exercise("archived", event="push", explicit=True,
