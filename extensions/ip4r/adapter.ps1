@@ -17,13 +17,16 @@ if ($LASTEXITCODE -ne 0 -or $pgVersion -notmatch ('^PostgreSQL\s+' + $PostgreSql
     throw "Unexpected PostgreSQL build: $pgVersion"
 }
 [void][IO.Directory]::CreateDirectory($BuildOutputDir)
-[void](Initialize-MsvcEnvironment -RequiredTools @('link.exe', 'dumpbin.exe'))
-$compilerCommand = Get-Command -Name $compiler -CommandType Application -ErrorAction SilentlyContinue
-if (-not $compilerCommand -and $compiler -eq 'clang-cl.exe') {
-    $llvm = Join-Path $env:ProgramFiles 'LLVM\bin\clang-cl.exe'
-    if (Test-Path -LiteralPath $llvm -PathType Leaf) { $compilerCommand = Get-Command -Name $llvm -CommandType Application }
+$msvc = Initialize-MsvcEnvironment -RequiredTools @('link.exe', 'dumpbin.exe')
+# Windows runners can expose VS LLVM and standalone LLVM at once. Prefer
+# the compiler from the initialized VS installation, never an array of paths.
+$compilerPath = Join-Path $msvc.Root 'VC\Tools\Llvm\x64\bin\clang-cl.exe'
+if (-not (Test-Path -LiteralPath $compilerPath -PathType Leaf)) {
+    $command = Get-Command -Name $compiler -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $command) { throw "Required compiler is unavailable: $compiler" }
+    $compilerPath = $command.Source
 }
-if (-not $compilerCommand) { throw "Required compiler is unavailable: $compiler" }
+Write-Host "Using ClangCL compiler: $compilerPath"
 $includes = @('include\server\port\win32_msvc', 'include\server\port\win32', 'include\server', 'include') |
     ForEach-Object { '/I' + (Join-Path $PgRoot $_) }
 $cstd = if ($PostgreSqlMajor -ge 19) { '/std:c17' } else { '/std:c11' }
@@ -32,7 +35,7 @@ $defined = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::O
 foreach ($relative in $sources) {
     $path = Join-Path $UpstreamDir $relative
     $obj = Join-Path $BuildOutputDir ([IO.Path]::GetFileNameWithoutExtension($path) + '.obj')
-    & $compilerCommand.Source /nologo /O2 /fp:strict /MD /TC $cstd /DWIN32 /DWIN32_NO_STATUS /D__WINDOWS__ /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS @includes /c $path "/Fo$obj"
+    & $compilerPath /nologo /O2 /fp:strict /MD /TC $cstd /DWIN32 /DWIN32_NO_STATUS /D__WINDOWS__ /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS @includes /c $path "/Fo$obj"
     if ($LASTEXITCODE -ne 0) { throw "Failed to compile $relative for PostgreSQL $PostgreSqlMajor" }
     $objects += $obj
     # Inspect defined external COFF symbols, not C text. The disabled

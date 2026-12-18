@@ -109,7 +109,8 @@
       "Architecture: {architecture}",
       "License: PostgreSQL License; see LICENSE",
       "Copy the lib and share files into the corresponding PostgreSQL directories."
-    ]
+    ],
+    "sqlVersion": "2.4"
   },
   "tests": {
     "contract": "tests/test-contract.json",

@@ -17,13 +17,9 @@ if ($LASTEXITCODE -ne 0 -or $pgVersion -notmatch ('^PostgreSQL\s+' + $PostgreSql
     throw "Unexpected PostgreSQL build: $pgVersion"
 }
 [void][IO.Directory]::CreateDirectory($BuildOutputDir)
-[void](Initialize-MsvcEnvironment -RequiredTools @('link.exe', 'dumpbin.exe'))
-$compilerCommand = Get-Command -Name $compiler -CommandType Application -ErrorAction SilentlyContinue
-if (-not $compilerCommand -and $compiler -eq 'clang-cl.exe') {
-    $llvm = Join-Path $env:ProgramFiles 'LLVM\bin\clang-cl.exe'
-    if (Test-Path -LiteralPath $llvm -PathType Leaf) { $compilerCommand = Get-Command -Name $llvm -CommandType Application }
-}
-if (-not $compilerCommand) { throw "Required compiler is unavailable: $compiler" }
+$msvc = Initialize-MsvcEnvironment -RequiredTools @('link.exe', 'dumpbin.exe')
+$compilerPath = Get-Command -Name $compiler -CommandType Application -ErrorAction Stop |
+    Select-Object -ExpandProperty Source -First 1
 $includes = @('include\server\port\win32_msvc', 'include\server\port\win32', 'include\server', 'include') |
     ForEach-Object { '/I' + (Join-Path $PgRoot $_) }
 $cstd = if ($PostgreSqlMajor -ge 19) { '/std:c17' } else { '/std:c11' }
@@ -37,7 +33,7 @@ foreach ($relative in $sources) {
         $symbol = $m.Groups[1].Value
         $symbols += @($symbol, "pg_finfo_$symbol")
     }
-    & $compilerCommand.Source /nologo /O2 /fp:strict /MD /TC $cstd /DWIN32 /DWIN32_NO_STATUS /D__WINDOWS__ /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS @includes /c $path "/Fo$obj"
+    & $compilerPath /nologo /O2 /fp:strict /MD /TC $cstd /DWIN32 /DWIN32_NO_STATUS /D__WINDOWS__ /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS @includes /c $path "/Fo$obj"
     if ($LASTEXITCODE -ne 0) { throw "Failed to compile $relative for PostgreSQL $PostgreSqlMajor" }
     $objects += $obj
 }
