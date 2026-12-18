@@ -79,6 +79,23 @@ PostgreSQL 14 remains a normal build target through 2026-11-12. It must not be r
 
 PostgreSQL 19 is outside this milestone and is not added to metadata or build matrices here.
 
+## Reading installer phase timings
+
+For saved timestamped Actions logs, run
+`python scripts/report-edb-install-timing.py job.log --major 19` (use `-` instead
+of the file name to read stdin). Choices are the majors recorded in
+`metadata/postgresql.json`, including majors retained for historical logs.
+
+Use the full job log, including its step headers. The current Windows install
+wrapper collects Chocolatey output before writing it to Actions. The timestamps
+on those lines are **print times**, not actual download or installation times.
+For example, the [PostgreSQL 19 job](https://github.com/pgextwin/build/actions/runs/50302642021/job/155161508441)
+printed all five phase markers within milliseconds. The report now shows
+`buffered-output` with `UNKNOWN` durations for that wrapper; it does not
+estimate elapsed phases. Genuinely streamed logs may still be measured:
+each phase needs unique and well-ordered boundaries, and retries are not
+combined. This command reads logs only; no installer is run.
+
 ## Catalog and website boundary
 
 Catalog schema v1 currently uses `postgresql.<major>.available` primarily to describe whether a published asset exists. That is not the same as current community maintenance.
