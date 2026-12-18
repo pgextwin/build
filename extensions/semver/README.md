@@ -4,7 +4,9 @@ Pinned to upstream [pg-semver 0.43.0](https://github.com/theory/pg-semver/releas
 The adapter compiles the original PostgreSQL C module and reproduces the
 Makefile's generated version header and install SQL. The package carries the
 unaltered upstream PostgreSQL license and release history. It requires no
-additional runtime library beyond the PostgreSQL and MSVC runtime installations.
+additional runtime library beyond the PostgreSQL and MSVC runtime installations. For PG15–17, the
+adapter uses the MSVC CRT tokenization alias already provided by upstream
+PostgreSQL 18+ source headers; it does not change the semver source.
 
 ## Before an upgrade
 

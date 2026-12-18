@@ -28,7 +28,7 @@
   "functionalScenarios": [
     {
       "id": "version-and-precedence",
-      "description": "Create semver, verify strict prerelease and metadata validation, and compare indexed version values.",
+      "description": "Create semver, verify strict prerelease, metadata and 31-bit numeric validation, and compare indexed version values.",
       "evidence": [
         "sql-result"
       ]

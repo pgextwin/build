@@ -11,6 +11,12 @@ BEGIN
     IF NOT is_semver('1.0.0-rc.1+build.42') OR is_semver('1.0.0-rc.01') OR is_semver('1.0.0+one..two') THEN
         RAISE EXCEPTION 'semver 0.43.0 parser contract mismatch';
     END IF;
+    IF NOT is_semver('2147483647.0.0')
+       OR is_semver('2147483648.0.0')
+       OR is_semver('1.2147483648.0')
+       OR is_semver('1.2.2147483648') THEN
+        RAISE EXCEPTION 'semver version components must be within the advertised 31-bit range';
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_extension_update_paths('semver')
                    WHERE source = '0.42.0' AND target = '0.43.0' AND path = '0.42.0--0.43.0') THEN
         RAISE EXCEPTION 'missing upstream semver 0.42.0 to 0.43.0 SQL upgrade path';

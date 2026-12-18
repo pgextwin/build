@@ -42,8 +42,11 @@ $dll = Join-Path $BuildOutputDir 'semver.dll'
 $includes = @($BuildOutputDir) + @('include/server/port/win32_msvc','include/server/port/win32','include/server','include' |
     ForEach-Object { Join-Path $PgRoot $_ })
 $std = if ($PostgreSqlMajor -ge 19) { '/std:c17' } else { '/std:c11' }
+# PostgreSQL 18+ win32_port.h maps POSIX strtok_r to the three-argument MSVC
+# strtok_s. Use that same CRT mapping on PG15-17, without modifying upstream.
+$legacyCrtFlags = if ($PostgreSqlMajor -le 17) { @('/Dstrtok_r=strtok_s') } else { @() }
 $clArgs = @('/nologo','/O2','/MD','/TC',$std,'/DWIN32','/DWIN32_NO_STATUS','/D__WINDOWS__','/D_CRT_SECURE_NO_WARNINGS','/D_CRT_NONSTDC_NO_WARNINGS') +
-    @($includes | ForEach-Object { "/I$_" }) + @('/c',$source,"/Fo$obj")
+    @($legacyCrtFlags | Where-Object { $_ }) + @($includes | ForEach-Object { "/I$_" }) + @('/c',$source,"/Fo$obj")
 & cl.exe @clArgs
 if ($LASTEXITCODE -ne 0) { throw "semver cl.exe failed: $LASTEXITCODE" }
 $pgLib = Join-Path $PgRoot 'lib/postgres.lib'
