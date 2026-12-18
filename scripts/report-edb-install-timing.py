@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Read-only EDB phase timing from timestamped GitHub Actions job logs.
+"""Read-only EDB phase timing from timestamped GitHub Actions job logs."""
 
-No installer/Chocolatey behavior is changed. Missing or ambiguous markers => UNKNOWN.
-Usage: python scripts/report-edb-install-timing.py <job-log.txt> --major 17
-"""
 import argparse
 import json
 import re
+import sys
 from datetime import datetime
+from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+MAJORS = tuple(sorted(row["major"] for row in json.loads(
+    (ROOT / "metadata/postgresql.json").read_text(encoding="utf-8")
+)["postgresql"]))
 MARKERS = {
     "download_start": r"Downloading postgresql{major} 64 bit",
     "download_end": r"Download of postgresql-{major}\.[^\r\n]* completed\.",
@@ -17,15 +20,24 @@ MARKERS = {
     "install_end": r"postgresql{major} has been installed\.",
 }
 STAMP = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)\s+(.*)$")
+ATTEMPT = re.compile(r"Installing postgresql(\d+) version .*\(attempt (\d+)/(\d+)\)")
+ACTIONS_RUN = re.compile(r"##\[group\]Run\b")
+BUFFERED_WRAPPER = re.compile(r"\binstall-postgresql\.ps1\b", re.I)
 
 
-def analyze(log: str, major: int) -> dict:
-    if major not in range(14, 19):
-        raise ValueError("major must be PG14..18")
+def analyze_lines(lines, major: int) -> dict:
+    if major not in MAJORS:
+        raise ValueError(f"PostgreSQL major must be one of {MAJORS}")
+    patterns = {key: re.compile(pattern.format(major=major)) for key, pattern in MARKERS.items()}
     matches = {key: [] for key in MARKERS}
     attempts = 0
-    for line in log.splitlines():
-        match = STAMP.match(line)
+    selected = False
+    initial_attempt = True
+    step_buffers_output = False
+    buffered = False
+
+    for line in lines:
+        match = STAMP.match(line.removeprefix('\ufeff'))
         if not match:
             continue
         try:
@@ -33,13 +45,30 @@ def analyze(log: str, major: int) -> dict:
         except ValueError:
             continue
         message = match.group(2)
-        if re.search(rf"Installing postgresql{major} version .*\(attempt \d+/3\)", message):
-            attempts += 1
-        for key, pattern in MARKERS.items():
-            if re.search(pattern.format(major=major), message):
+        if ACTIONS_RUN.search(message):
+            # A new run step ends attribution to the previous installer attempt.
+            selected = False
+            step_buffers_output = bool(BUFFERED_WRAPPER.search(message))
+            continue
+        attempt = ATTEMPT.search(message)
+        if attempt:
+            selected = int(attempt.group(1)) == major
+            if selected:
+                attempts += 1
+                initial_attempt = initial_attempt and int(attempt.group(2)) == 1
+                buffered = buffered or step_buffers_output
+            continue
+        if not selected:
+            continue
+        for key, pattern in patterns.items():
+            # The hash line is generic, so only attribute it within the target phase.
+            if key == "verify_end" and (not matches["download_end"] or matches["install_start"]):
+                continue
+            # Two markers already make this boundary ambiguous.
+            if len(matches[key]) < 2 and pattern.search(message):
                 matches[key].append(stamp)
 
-    def elapsed(start: str, end: str):
+    def elapsed(start, end):
         a, b = matches[start], matches[end]
         if len(a) != 1 or len(b) != 1 or b[0] < a[0]:
             return None
@@ -49,25 +78,40 @@ def analyze(log: str, major: int) -> dict:
         "download_seconds": elapsed("download_start", "download_end"),
         "verification_seconds": elapsed("download_end", "verify_end"),
         "installer_seconds": elapsed("install_start", "install_end"),
-        "total_phase_seconds": elapsed("download_start", "install_end"),
+        "total_phase_seconds": None,
     }
-    # Multiple attempts invalidate attribution of individual phases.
-    if attempts != 1:
+    boundaries = [marks[0] for marks in matches.values() if len(marks) == 1]
+    if len(boundaries) == len(MARKERS) and boundaries == sorted(boundaries):
+        durations["total_phase_seconds"] = elapsed("download_start", "install_end")
+    if buffered or attempts != 1 or not initial_attempt:
         durations = dict.fromkeys(durations)
     return {
         "postgresql_major": major,
         "attempts": attempts,
-        "phases": {k: ("UNKNOWN" if v is None else v) for k, v in durations.items()},
+        "phases": {key: ("UNKNOWN" if value is None else value) for key, value in durations.items()},
+        "timing_status": (
+            "buffered-output" if buffered else
+            "attempt-ambiguous" if attempts != 1 or not initial_attempt else
+            "incomplete" if None in durations.values() else "measured"
+        ),
     }
+
+
+def analyze(log: str, major: int) -> dict:
+    return analyze_lines(log.splitlines(), major)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("log")
-    parser.add_argument("--major", type=int, required=True, choices=range(14, 19))
+    parser.add_argument("log", help="timestamped job log, or - to read stdin")
+    parser.add_argument("--major", type=int, required=True, choices=MAJORS)
     args = parser.parse_args()
-    with open(args.log, encoding="utf-8-sig", errors="replace") as handle:
-        print(json.dumps(analyze(handle.read(), args.major), indent=2))
+    if args.log == "-":
+        result = analyze_lines(sys.stdin, args.major)
+    else:
+        with open(args.log, encoding="utf-8-sig", errors="replace") as handle:
+            result = analyze_lines(handle, args.major)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
