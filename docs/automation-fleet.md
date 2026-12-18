@@ -25,14 +25,16 @@ One authenticated Chat instruction may drive eligible actual updates through ind
 
 ## Read the update-watch summary
 
-In GitHub Actions, open the PostgreSQL Update Watch or an extension's upstream
-watch run and read the **pgextwin update watch** section. Changes to configured
-PostgreSQL versions and newly detected stable majors are separate lines and can
-appear together. A new major is not onboarded by detection alone. Extension
-candidates are shown against the configured ref for each applicable major.
-Entries marked **informational only** (such as prereleases) are not rollout
-decisions. **Indeterminate** means the check did not establish whether an
-update exists: inspect the detection step before treating the package as current.
+In GitHub Actions, open **PostgreSQL Update Watch** and read the
+**pgextwin update watch** section. Changes to configured PostgreSQL versions and
+newly detected stable majors are separate lines and can appear together. A new
+major is not onboarded by detection alone. Pre-releases are informational only.
+**Indeterminate** means the check did not establish whether an update exists:
+inspect the detection step before treating the metadata as current.
+
+The scheduled **Fleet Upstream Watch** uses its own
+**pgextwin registered-fleet stable upstream watch** summary. It does not use
+the PostgreSQL Update Watch summary above.
 
 ## Safe operation and onboarding
 
