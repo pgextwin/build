@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -310,72 +311,136 @@ def one(entry,lifecycle,schedule_utc=None):
         row["lastCandidateStatus"]="INDETERMINATE"
     return row
 
+def inline(value):
+    """Keep observed names and notes on one readable Markdown line."""
+    escaped = escape(" ".join(str(value).split()), quote=False)
+    return escaped.replace("|", "&#124;").replace("[", "&#91;").replace("]", "&#93;")
+
+
+def report_repo(repo):
+    return isinstance(repo, str) and re.fullmatch(r"pgextwin/[A-Za-z0-9_-]+", repo) is not None
+
+
+def candidate_run_link(repo, run, label):
+    if not isinstance(run, dict):
+        return label
+    run_id, attempt = run.get("runId"), run.get("runAttempt")
+    href = f"https://github.com/{repo}/actions/runs/{run_id}"
+    if (report_repo(repo)
+            and type(run_id) is int and run_id > 0 and run.get("url") == href):
+        if type(attempt) is int and attempt > 0:
+            href += f"/attempts/{attempt}"
+        return f"[{label}]({href})"
+    return label
+
+
 def render(state):
-    lines=["# pgextwin Fleet Automation Status","",
-        "Generated "+state["generatedAt"]+"; centralized mode is live policy, GitHub runs are observed state.",
-        "Status is **not** a claim of strict 09:00 execution. Unknown/stale data is not success.","",
-        "## Manual candidate queue (not release approval)","",
+    lines = [
+        "# pgextwin Fleet Automation Status", "",
+        f"Snapshot observed at {inline(state['generatedAt'])}; mode and run results reflect that observation.",
+        "Status is **not** a claim of strict 09:00 execution. Unknown/stale data is not success.", "",
+        "## Manual candidate queue (not release approval)", "",
         "A draft PR link means **manual inspection is required**, even if its latest CI is green.",
-        "Never infer that a candidate is release-ready without checking the matching SHA, run, artifacts, audit and source diff.","",
-        "Current-main schedule SUCCESS proves only an authentic completed first-attempt schedule on the current protected main, not an update, signature, or Release.","",
-        "| Extension | Mode | Last watch | Current-main schedule | Update Issue | Candidate PR (manual queue) | Candidate CI | Last verified SHA |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+        "Never infer that a candidate is release-ready without checking the matching SHA, run, artifacts, audit and source diff.", "",
+        "Current-main schedule SUCCESS proves only an authentic completed first-attempt schedule on the protected main observed in this snapshot, not an update, signature, or Release.", "",
+        "| Extension | Mode | Last watch | Current-main schedule | Update Issue (may be stale) | Candidate PR (manual queue) | Candidate CI | Last verified packaging SHA |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    diagnostics = []
     for s in state["extensions"]:
-        w=s["lastWatch"]
-        watch=(w.get("conclusion") or w.get("status")) if w else "NOT_RUN"
-        candidate=(s["detectedCandidate"] or {}).get("title") or "—"
-        candidate_pr=s.get("candidatePrUrl")
-        expected="https://github.com/"+s["repository"]+"/pull/"
-        if candidate_pr and candidate_pr.startswith(expected) and candidate_pr[len(expected):].isdigit():
-            queue="[Review candidate PR]("+candidate_pr+")"
+        repo = s["repository"]
+        name = inline(s["extension"])
+        errors = s.get("errors", [])
+        failed_to_read_watch = any(error.startswith("watch: ") for error in errors)
+        w = s["lastWatch"]
+        watch = "INDETERMINATE" if failed_to_read_watch else (
+            inline(w.get("conclusion") or w.get("status") or "INDETERMINATE") if w else "NOT_RUN")
+        watch = candidate_run_link(repo, w, watch)
+        current = ("INDETERMINATE" if failed_to_read_watch else
+                   inline(s.get("currentMainScheduleStatus", "INDETERMINATE")))
+        candidate = (s["detectedCandidate"] or {}).get("title")
+        candidate_pr = s.get("candidatePrUrl")
+        expected = "https://github.com/" + repo + "/pull/"
+        if report_repo(repo) and candidate_pr and candidate_pr.startswith(expected) and re.fullmatch(
+            r"[1-9][0-9]*", candidate_pr[len(expected):]
+        ):
+            queue = "[Review candidate PR](" + candidate_pr + ")"
         elif candidate_pr:
-            queue="INDETERMINATE (unexpected PR URL)"
+            queue = "INDETERMINATE (unexpected PR URL)"
         else:
-            queue="—"
-        success=(s["lastSuccessfulCandidate"] or {}).get("packagingCommit") or "—"
-        lines.append("| "+s["extension"]+" | "+s["mode"]+" | "+watch+" | "+s.get("currentMainScheduleStatus","INDETERMINATE")+" | "+candidate.replace("|","/")[:70]+
-                     " | "+queue+" | "+s["lastCandidateStatus"]+" | "+success+" |")
-    queue=state.get("hourlyChatQueue")
+            queue = "—"
+        ci = candidate_run_link(repo, s.get("lastWindowsCi"), inline(s["lastCandidateStatus"]))
+        success = (s["lastSuccessfulCandidate"] or {}).get("packagingCommit") or "—"
+        lines.append(f"| {name} | {inline(s['mode'])} | {watch} | {current} | "
+                     f"{inline(candidate[:70]) if candidate else '—'} | {queue} | {ci} | {inline(success)} |")
+        if errors:
+            diagnostics.append((name, errors))
+    if diagnostics:
+        lines.extend(["", f"## Observation errors ({len(diagnostics)} affected extensions)", ""])
+        for name, errors in diagnostics:
+            for error in errors:
+                lines.append(f"- **{name}**: {inline(error[:350])}")
+    queue = state.get("hourlyChatQueue")
     if queue is not None:
         lines.extend(["", "## Hourly Chat task queue (nonpublishing)", "",
                       "This queue is observational; every PR or CI action needs fresh GitHub GET."])
         for task in queue["actions"]:
-            lines.append("- "+task["repository"]+": "+task["action"]+
-                         " — "+task["reason"])
+            lines.append(f"- {inline(task['repository'])}: {inline(task['action'])} — {inline(task['reason'])}")
         if not queue["actions"]:
             lines.append("- No pending nonpublishing action detected.")
         lines.append("Formal Release authorization: **DENY**. A schedule is never PUBLISH.")
-    lines.extend(["","Latest run failures and missing artifacts remain visible even if an older candidate passed.",
+    lines.extend(["", "Latest run failures and missing artifacts remain visible even if an older candidate passed.",
                   "No item in this report authorizes merging a PR or publishing binaries.",
-                  "Machine-readable state is attached to this Actions run. This status job never publishes binaries."])
-    return "\n".join(lines)+"\n"
+                  "The Actions workflow attaches the machine-readable snapshot and never publishes binaries."])
+    return "\n".join(lines) + "\n"
 
 def main():
-    p=argparse.ArgumentParser()
-    p.add_argument("--policy",required=True)
-    p.add_argument("--lifecycle",required=True)
-    p.add_argument("--json",required=True)
-    p.add_argument("--markdown",required=True)
-    args=p.parse_args()
-    policy=json.loads(Path(args.policy).read_text())
-    f=Path(__file__).with_name("fleet-control.py")
-    spec=spec_from_file_location("fleet_control",f)
-    module=module_from_spec(spec);spec.loader.exec_module(module)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--policy")
+    p.add_argument("--lifecycle")
+    p.add_argument("--json")
+    p.add_argument("--markdown", required=True, type=Path)
+    p.add_argument("--from-status", type=Path, help="render an existing fleet-status.json offline")
+    args = p.parse_args()
+    if args.from_status is not None:
+        if any(arg is not None for arg in (args.policy, args.lifecycle, args.json)):
+            p.error("--from-status cannot be combined with live observation arguments")
+        if args.from_status.resolve() == args.markdown.resolve():
+            p.error("--from-status and --markdown must be different files")
+        try:
+            snapshot = json.loads(args.from_status.read_text(encoding="utf-8"))
+            if (not isinstance(snapshot, dict) or type(snapshot.get("schemaVersion")) is not int
+                    or snapshot["schemaVersion"] != 1
+                    or not isinstance(snapshot.get("extensions"), list)):
+                raise ValueError("expected a schemaVersion 1 fleet snapshot")
+            report = render(snapshot)
+        except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
+            p.error(f"cannot render fleet snapshot: {exc}")
+        args.markdown.write_text(report, encoding="utf-8")
+        return 0
+    if not all((args.policy, args.lifecycle, args.json)):
+        p.error("live observation requires --policy, --lifecycle and --json")
+    policy = json.loads(Path(args.policy).read_text(encoding="utf-8"))
+    f = Path(__file__).with_name("fleet-control.py")
+    spec = spec_from_file_location("fleet_control", f)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
     module.validate(policy)
-    lifecycle=json.loads(Path(args.lifecycle).read_text())
-    results=[one(entry,lifecycle,policy["scheduleUtc"]) for entry in policy["entries"]]
-    status={"schemaVersion":1,"generatedAt":datetime.now(timezone.utc).isoformat(),
-            "policyRelease":policy["releasePolicy"],"extensions":results}
-    task_spec=spec_from_file_location("hourly_chat_task", Path(__file__).with_name("chat-task-queue.py"))
-    task_module=module_from_spec(task_spec)
+    lifecycle = json.loads(Path(args.lifecycle).read_text(encoding="utf-8"))
+    results = [one(entry, lifecycle, policy["scheduleUtc"]) for entry in policy["entries"]]
+    status = {"schemaVersion": 1, "generatedAt": datetime.now(timezone.utc).isoformat(),
+              "policyRelease": policy["releasePolicy"], "extensions": results}
+    task_spec = spec_from_file_location("hourly_chat_task", Path(__file__).with_name("chat-task-queue.py"))
+    task_module = module_from_spec(task_spec)
     task_spec.loader.exec_module(task_module)
-    status["hourlyChatQueue"]=task_module.plan(policy,status)
-    Path(args.json).write_text(json.dumps(status,indent=2)+"\n")
-    Path(args.markdown).write_text(render(status))
-    errors=[s["extension"] for s in results if s["errors"]]
+    status["hourlyChatQueue"] = task_module.plan(policy, status)
+    Path(args.json).write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
+    report = render(status)
+    args.markdown.write_text(report, encoding="utf-8")
+    errors = [s["extension"] for s in results if s["errors"]]
     if errors:
-        print("WARN: indeterminate fleet rows: "+", ".join(errors))
-    print(render(status))
+        print("WARN: indeterminate fleet rows: " + ", ".join(errors))
+    print(report)
     return 0
 
 if __name__=="__main__":

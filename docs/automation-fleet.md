@@ -36,6 +36,22 @@ The scheduled **Fleet Upstream Watch** uses its own
 **pgextwin registered-fleet stable upstream watch** summary. It does not use
 the PostgreSQL Update Watch summary above.
 
+## Read the Fleet status report offline
+
+Download the `fleet-status` artifact from **Aggregate fleet automation status**
+and render its JSON without contacting GitHub:
+
+```text
+python scripts/fleet-status.py --from-status fleet-status.json --markdown fleet-status.md
+```
+
+The timestamp and evidence are retained from the snapshot, not refreshed.
+`NOT_RUN` means no run was observed; `INDETERMINATE` and the
+**Observation errors** section explain missing evidence. Follow links to the
+specific attempt when available. A candidate Issue can be stale, and the last
+verified packaging SHA may belong to an earlier candidate. Neither one grants
+permission to merge, download, or release anything.
+
 ## Safe operation and onboarding
 
 Use `schema/central-extension.schema.json`, `schema/test-contract.schema.json`, `scripts/fleet-control.py`, `scripts/fleet-upstream-watch.py` and the central Windows manifest and adapters. For an additional extension, first prove the regression fixture, then submit a narrow protected Fleet/declaration/adapter PR; require exact-head CI, postmerge and functional proof before treating that slice of [#510](https://github.com/pgextwin/build/issues/510) as complete. Avoid bulk identity rewrites, new per-extension secrets, dummy releases, fake `schedule`/`push` events and disabled safety gates. For eligible central publication, follow [central Publisher arming](central-publisher-arming.md) and the applicable live policies.

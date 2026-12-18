@@ -2,6 +2,8 @@
 import importlib.util
 from pathlib import Path
 import json
+import subprocess
+from tempfile import TemporaryDirectory
 import sys
 from urllib.parse import quote
 r=Path(__file__).resolve().parents[1]
@@ -25,6 +27,41 @@ assert "[Review candidate PR](https://github.com/pgextwin/test/pull/123)" in out
 assert "No item in this report authorizes merging" in output
 state["extensions"][0]["candidatePrUrl"]="https://example.invalid/malicious"
 assert "INDETERMINATE (unexpected PR URL)" in m.render(state)
+
+# The report must diagnose unavailable observations without changing the saved decision.
+base_row = {**state["extensions"][0], "candidatePrUrl": None,
+    "currentMainScheduleStatus": "NOT_YET_OBSERVED", "lastWatch": None,
+    "detectedCandidate": {"title": "vendor | upstream\nnew build"}, "errors": []}
+attempt = {"runId": 42, "runAttempt": 2, "status": "completed", "conclusion": "failure",
+           "url": "https://github.com/pgextwin/test/actions/runs/42"}
+snapshot = {"schemaVersion": 1, "generatedAt": state["generatedAt"], "extensions": [
+    base_row,
+    {**base_row, "extension": "partial", "errors": ["watch: unavailable\n再試行"],
+     "lastWindowsCi": attempt},
+    {**base_row, "extension": "linked", "lastWatch": attempt,
+     "lastWindowsCi": {**attempt, "url": "https://github.com/pgextwin/other/actions/runs/42"}},
+]}
+rendered = m.render(snapshot)
+assert "| test | WATCH | NOT_RUN | NOT_YET_OBSERVED |" in rendered
+assert "| partial | WATCH | INDETERMINATE | INDETERMINATE |" in rendered
+assert "[FAILED](https://github.com/pgextwin/test/actions/runs/42/attempts/2)" in rendered
+assert "[failure](https://github.com/pgextwin/test/actions/runs/42/attempts/2)" in rendered
+assert "pgextwin/other/actions" not in rendered
+assert "vendor &#124; upstream new build" in rendered
+assert "**partial**: watch: unavailable 再試行" in rendered
+assert "Update Issue (may be stale)" in rendered and "Last verified packaging SHA" in rendered
+assert snapshot["extensions"][1]["currentMainScheduleStatus"] == "NOT_YET_OBSERVED"
+with TemporaryDirectory() as folder:
+    data, report = Path(folder) / "fleet-status.json", Path(folder) / "fleet-status.md"
+    raw = json.dumps(snapshot, ensure_ascii=False)
+    data.write_text(raw, encoding="utf-8")
+    command = [sys.executable, r / "scripts/fleet-status.py", "--from-status", data]
+    subprocess.run([*command, "--markdown", report], check=True)
+    assert report.read_text(encoding="utf-8") == rendered
+    for extra in (["--markdown", data], ["--markdown", report, "--policy", "not-read"]):
+        denied = subprocess.run([*command, *extra], capture_output=True)
+        assert denied.returncode == 2, denied
+    assert data.read_text(encoding="utf-8") == raw
 
 # The update-watch.yml workflow also runs on completed Windows CI.
 # A normal skipped workflow_run must never overwrite the true schedule status.
