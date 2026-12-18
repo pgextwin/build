@@ -23,6 +23,17 @@ The policy's `scheduleUtc` is `0 * * * *`; the actual central `.github/workflows
 
 One authenticated Chat instruction may drive eligible actual updates through independent gates, but it cannot turn `action_required` or `SKIPPED` into SUCCESS. Original event type, actor and run attempt must remain exact. Existing published tags/assets are immutable; successful Runs are never repeated merely for extra evidence.
 
+## Read the update-watch summary
+
+In GitHub Actions, open the PostgreSQL Update Watch or an extension's upstream
+watch run and read the **pgextwin update watch** section. Changes to configured
+PostgreSQL versions and newly detected stable majors are separate lines and can
+appear together. A new major is not onboarded by detection alone. Extension
+candidates are shown against the configured ref for each applicable major.
+Entries marked **informational only** (such as prereleases) are not rollout
+decisions. **Indeterminate** means the check did not establish whether an
+update exists: inspect the detection step before treating the package as current.
+
 ## Safe operation and onboarding
 
 Use `schema/central-extension.schema.json`, `schema/test-contract.schema.json`, `scripts/fleet-control.py`, `scripts/fleet-upstream-watch.py` and the central Windows manifest and adapters. For an additional extension, first prove the regression fixture, then submit a narrow protected Fleet/declaration/adapter PR; require exact-head CI, postmerge and functional proof before treating that slice of [#510](https://github.com/pgextwin/build/issues/510) as complete. Avoid bulk identity rewrites, new per-extension secrets, dummy releases, fake `schedule`/`push` events and disabled safety gates. For eligible central publication, follow [central Publisher arming](central-publisher-arming.md) and the applicable live policies.
