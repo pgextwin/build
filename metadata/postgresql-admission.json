@@ -52,6 +52,7 @@
     "pgq",
     "sslutils",
     "anon",
-    "pglogical"
+    "pglogical",
+    "tdigest"
   ]
 }

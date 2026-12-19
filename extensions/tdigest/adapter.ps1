@@ -1,0 +1,53 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)][string]$PgRoot,
+    [Parameter(Mandatory = $true)][string]$UpstreamDir,
+    [Parameter(Mandatory = $true)][string]$BuildOutputDir,
+    [Parameter(Mandatory = $true)][int]$PostgreSqlMajor
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '..\..\scripts\msvc-direct-build.ps1')
+if ($PostgreSqlMajor -notin @(15, 16, 17, 18, 19)) { throw 'Unexpected PostgreSQL major' }
+$name = 'tdigest'
+$compiler = 'cl.exe'
+$sources = @('tdigest.c')
+$pgVersion = (& (Join-Path $PgRoot 'bin\pg_config.exe') --version).Trim()
+if ($LASTEXITCODE -ne 0 -or $pgVersion -notmatch ('^PostgreSQL\s+' + $PostgreSqlMajor + '\.[0-9]+(?:\s|$)')) {
+    throw "Unexpected PostgreSQL build: $pgVersion"
+}
+[void][IO.Directory]::CreateDirectory($BuildOutputDir)
+$msvc = Initialize-MsvcEnvironment -RequiredTools @('link.exe', 'dumpbin.exe')
+$compilerPath = Get-Command -Name $compiler -CommandType Application -ErrorAction Stop |
+    Select-Object -ExpandProperty Source -First 1
+$includes = @('include\server\port\win32_msvc', 'include\server\port\win32', 'include\server', 'include') |
+    ForEach-Object { '/I' + (Join-Path $PgRoot $_) }
+$cstd = if ($PostgreSqlMajor -ge 19) { '/std:c17' } else { '/std:c11' }
+$objects = @()
+$symbols = @('Pg_magic_func')
+foreach ($relative in $sources) {
+    $path = Join-Path $UpstreamDir $relative
+    $obj = Join-Path $BuildOutputDir ([IO.Path]::GetFileNameWithoutExtension($path) + '.obj')
+    $source = Get-Content -LiteralPath $path -Raw
+    foreach ($m in [regex]::Matches($source, '(?m)^\s*PG_FUNCTION_INFO_V1\(\s*([A-Za-z_][A-Za-z_0-9]*)\s*\)')) {
+        $symbol = $m.Groups[1].Value
+        $symbols += @($symbol, "pg_finfo_$symbol")
+    }
+    & $compilerPath /nologo /O2 /fp:strict /MD /TC $cstd /DWIN32 /DWIN32_NO_STATUS /D__WINDOWS__ /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS @includes /c $path "/Fo$obj"
+    if ($LASTEXITCODE -ne 0) { throw "Failed to compile $relative for PostgreSQL $PostgreSqlMajor" }
+    $objects += $obj
+}
+if ($symbols.Count -lt 3) { throw 'No SQL function exports found in pinned source' }
+$symbols = @($symbols | Sort-Object -Unique)
+$defPath = Join-Path $BuildOutputDir "$name.def"
+[IO.File]::WriteAllLines($defPath, [string[]](@("LIBRARY $name", 'EXPORTS') + $symbols), [Text.Encoding]::ASCII)
+$dll = Join-Path $BuildOutputDir "$name.dll"
+$lib = Join-Path $PgRoot 'lib\postgres.lib'
+& link.exe /nologo /DLL /MACHINE:X64 "/OUT:$dll" "/DEF:$defPath" @objects $lib
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $dll -PathType Leaf)) { throw 'DLL link failed' }
+$dump = @(& dumpbin.exe /nologo /exports $dll) -join [Environment]::NewLine
+if ($LASTEXITCODE -ne 0) { throw 'dumpbin /exports failed' }
+foreach ($symbol in $symbols) {
+    if ($dump -notmatch ('(?m)\s' + [regex]::Escape($symbol) + '\s*$')) { throw "Missing DLL export: $symbol" }
+}
+Write-Host "Built $name for PostgreSQL $PostgreSqlMajor; verified $($symbols.Count) exports."
