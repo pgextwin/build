@@ -478,7 +478,7 @@
       "scheduleUtc": "0 * * * *",
       "candidateEnabled": true,
       "releasePolicy": "automatic-signed-schedule",
-      "reason": "tdigest 1.4.7 initial candidate registration; not armed for publication."
+      "reason": "Central publication enabled"
     }
   ]
 }
