@@ -1,0 +1,342 @@
+{
+  "entries": [
+    {
+      "cliReceipt": {
+        "bytes": 31757,
+        "catalogCommit": "ed3bb84425a054553fbd6738ca74fac24061bdf3",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg15/tdigest-v1.4.7-pg15-windows-x64.zip",
+        "sha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "tdigest",
+      "fileName": "tdigest-v1.4.7-pg15-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+          "size": 31757,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+          "size": 31757,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg15-windows-x64.zip",
+          "pgMajor": 15,
+          "previousSha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+          "size": 31757,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 15,
+      "release": {
+        "assetId": 904502861,
+        "assetName": "tdigest-v1.4.7-pg15-windows-x64.zip",
+        "assetSha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+        "assetSize": 31757,
+        "publishedAt": "2026-12-19T05:07:45Z",
+        "releaseId": 488795455,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/tdigest/v1.4.7-windows.1",
+        "tag": "tdigest/v1.4.7-windows.1"
+      },
+      "sha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+      "size": 31757
+    },
+    {
+      "cliReceipt": {
+        "bytes": 31744,
+        "catalogCommit": "ed3bb84425a054553fbd6738ca74fac24061bdf3",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg16/tdigest-v1.4.7-pg16-windows-x64.zip",
+        "sha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "tdigest",
+      "fileName": "tdigest-v1.4.7-pg16-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+          "size": 31744,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+          "size": 31744,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg16-windows-x64.zip",
+          "pgMajor": 16,
+          "previousSha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+          "size": 31744,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 16,
+      "release": {
+        "assetId": 904502906,
+        "assetName": "tdigest-v1.4.7-pg16-windows-x64.zip",
+        "assetSha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+        "assetSize": 31744,
+        "publishedAt": "2026-12-19T05:07:45Z",
+        "releaseId": 488795455,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/tdigest/v1.4.7-windows.1",
+        "tag": "tdigest/v1.4.7-windows.1"
+      },
+      "sha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+      "size": 31744
+    },
+    {
+      "cliReceipt": {
+        "bytes": 31744,
+        "catalogCommit": "ed3bb84425a054553fbd6738ca74fac24061bdf3",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg17/tdigest-v1.4.7-pg17-windows-x64.zip",
+        "sha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "tdigest",
+      "fileName": "tdigest-v1.4.7-pg17-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+          "size": 31744,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+          "size": 31744,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg17-windows-x64.zip",
+          "pgMajor": 17,
+          "previousSha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+          "size": 31744,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 17,
+      "release": {
+        "assetId": 904502940,
+        "assetName": "tdigest-v1.4.7-pg17-windows-x64.zip",
+        "assetSha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+        "assetSize": 31744,
+        "publishedAt": "2026-12-19T05:07:45Z",
+        "releaseId": 488795455,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/tdigest/v1.4.7-windows.1",
+        "tag": "tdigest/v1.4.7-windows.1"
+      },
+      "sha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+      "size": 31744
+    },
+    {
+      "cliReceipt": {
+        "bytes": 31745,
+        "catalogCommit": "ed3bb84425a054553fbd6738ca74fac24061bdf3",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg18/tdigest-v1.4.7-pg18-windows-x64.zip",
+        "sha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "tdigest",
+      "fileName": "tdigest-v1.4.7-pg18-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+          "size": 31745,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+          "size": 31745,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg18-windows-x64.zip",
+          "pgMajor": 18,
+          "previousSha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+          "size": 31745,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 18,
+      "release": {
+        "assetId": 904502981,
+        "assetName": "tdigest-v1.4.7-pg18-windows-x64.zip",
+        "assetSha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+        "assetSize": 31745,
+        "publishedAt": "2026-12-19T05:07:45Z",
+        "releaseId": 488795455,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/tdigest/v1.4.7-windows.1",
+        "tag": "tdigest/v1.4.7-windows.1"
+      },
+      "sha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+      "size": 31745
+    },
+    {
+      "cliReceipt": {
+        "bytes": 31769,
+        "catalogCommit": "ed3bb84425a054553fbd6738ca74fac24061bdf3",
+        "distributionAuthorized": false,
+        "installAuthorized": false,
+        "provenanceVerified": false,
+        "publicationAuthorized": false,
+        "relativePath": "pg19/tdigest-v1.4.7-pg19-windows-x64.zip",
+        "sha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+        "signatureVerified": false,
+        "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+        "verificationLevel": "INTEGRITY_ONLY",
+        "zipCount": 5
+      },
+      "extension": "tdigest",
+      "fileName": "tdigest-v1.4.7-pg19-windows-x64.zip",
+      "handoffs": {
+        "T0": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": null,
+          "previousStage": null,
+          "schemaVersion": 1,
+          "sha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+          "size": 31769,
+          "stage": "T0"
+        },
+        "T1": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+          "previousStage": "T0",
+          "schemaVersion": 1,
+          "sha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+          "size": 31769,
+          "stage": "T1"
+        },
+        "T2": {
+          "extension": "tdigest",
+          "fileName": "tdigest-v1.4.7-pg19-windows-x64.zip",
+          "pgMajor": 19,
+          "previousSha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+          "previousStage": "T1",
+          "schemaVersion": 1,
+          "sha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+          "size": 31769,
+          "stage": "T2"
+        }
+      },
+      "pgMajor": 19,
+      "release": {
+        "assetId": 904503013,
+        "assetName": "tdigest-v1.4.7-pg19-windows-x64.zip",
+        "assetSha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+        "assetSize": 31769,
+        "publishedAt": "2026-12-19T05:07:45Z",
+        "releaseId": 488795455,
+        "releaseUrl": "https://github.com/pgextwin/build/releases/tag/tdigest/v1.4.7-windows.1",
+        "tag": "tdigest/v1.4.7-windows.1"
+      },
+      "sha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+      "size": 31769
+    }
+  ],
+  "expectedTargetCount": 5,
+  "extension": "tdigest",
+  "od01Tag": "tdigest/v1.4.7-windows.1",
+  "protectedMainSha": "a7281b5476b0a2d3a7c2a61cb8403a44a31bd20d",
+  "schemaVersion": 1,
+  "signingRunAttempt": 1,
+  "signingRunId": 50444007913,
+  "stageStatus": "COMPLETE_T0_T3"
+}

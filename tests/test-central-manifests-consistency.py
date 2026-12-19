@@ -8,6 +8,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,12 +18,9 @@ readme_release = importlib.import_module("update-readme-release")
 REL_MANIFESTS = Path("evidence/central-manifests")
 MANIFEST_NAME = "central-zip-t0-t3-manifest.json"
 HOST = Path(".github/workflows/central-manifest-host.yml")
-# Every other declaration retains the original mandatory coverage. This entry
-# is an explicit, pinned first-release preparation, not an implicit exception
-# for missing evidence. Remove it when the first public receipt is registered.
-PENDING_FIRST_RELEASE = {
-    "tdigest": ("tvondra/tdigest", "v1.4.7", "c0af713163e78fe7d7717559fd4862adcb8162d7"),
-}
+# Only explicitly pinned unpublished declarations may be pending.
+# Remove a pin when the first public receipt is registered.
+PENDING_FIRST_RELEASE = {}
 HOST_PATH = re.compile(
     r"(?m)^\s+path: evidence/central-manifests/([a-z][a-z0-9_]*)/central-zip-t0-t3-manifest\.json\s*$"
 )
@@ -96,6 +94,11 @@ class CentralManifestsConsistencyTests(unittest.TestCase):
 
 class FirstReleaseStageTests(unittest.TestCase):
     def setUp(self):
+        pending_pin = patch.dict(PENDING_FIRST_RELEASE, {
+            "tdigest": ("tvondra/tdigest", "v1.4.7", "c0af713163e78fe7d7717559fd4862adcb8162d7"),
+        }, clear=True)
+        pending_pin.start()
+        self.addCleanup(pending_pin.stop)
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
