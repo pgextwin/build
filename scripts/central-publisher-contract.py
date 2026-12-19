@@ -28,6 +28,7 @@ identity = import_module("fleet-release-identity")
 k3 = import_module("verify-central-k3-admission")
 package = import_module("central-package")
 scope = import_module("publisher-scoped-token")
+target_policy = import_module("central-publisher-policy")
 trigger = import_module("publisher-trigger-auth")
 issuance = import_module("local-auth-issuance")
 
@@ -36,7 +37,7 @@ REPOSITORY = auth.REPOSITORY
 REPO = f"repos/{REPOSITORY}"
 PIN = "01c62a8f2c4ef29354641733c11bea5a4072a805"
 API = "https://api.github.com"
-CENTRAL_PUBLISHER_POLICY_PATH = "metadata/central-publisher.json"
+CENTRAL_PUBLISHER_POLICY_PATH = target_policy.CENTRAL_PUBLISHER_PATH
 PREFIX = "/pgextwin publish-central "
 MARKER = "PGEXTWIN_CENTRAL_SIGNED_PROVENANCE_V1 "
 EXTENSION = r"[a-z][a-z0-9_-]{0,63}"
@@ -257,14 +258,8 @@ def signing_run(api, request):
 
 
 def check_central_publisher_policy(path):
-    doc = read_json(path, POLICY)
-    require(isinstance(doc, dict)
-            and set(doc) == {"schemaVersion", "repository", "enabled", "reason"}
-            and type(doc["schemaVersion"]) is int and doc["schemaVersion"] == 1
-            and doc["repository"] == REPOSITORY
-            and doc["enabled"] is True
-            and doc["reason"] == "Central Publisher enabled", POLICY)
-    return doc
+    with reject_as(POLICY):
+        return target_policy.validate_central_publisher_policy(read_json(path, POLICY))
 
 
 def check_policy(path, extension, central_policy_path=None):
@@ -282,21 +277,9 @@ def check_policy(path, extension, central_policy_path=None):
             effective_fleet = fleet
         else:
             policy_path = ROOT / CENTRAL_PUBLISHER_POLICY_PATH if central_policy_path is None else central_policy_path
-            check_central_publisher_policy(policy_path)
-            effective_fleet = {
-                **fleet,
-                "entries": [
-                    *fleet["entries"],
-                    {
-                        "repository": REPOSITORY,
-                        "mode": "BUILD",
-                        "scheduleUtc": fleet["scheduleUtc"],
-                        "candidateEnabled": True,
-                        "releasePolicy": fleet["releasePolicy"],
-                        "reason": "Central Publisher enabled",
-                    },
-                ],
-            }
+            effective_fleet = target_policy.central_publisher_scope(
+                fleet, check_central_publisher_policy(policy_path),
+                armed_repository=f"pgextwin/{extension}")
         scope.valid_fleet(effective_fleet, REPOSITORY, release_policy=fleet["releasePolicy"])
         return effective_fleet
 

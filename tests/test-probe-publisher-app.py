@@ -38,6 +38,9 @@ class ProofTests(unittest.TestCase):
                 row["reason"] = "not armed" if bad == "unarmed" else "Central publication enabled"
         if bad == "mixed-fleet":
             fleet["entries"][0]["releasePolicy"] = "unsupported"
+        if bad in ("fleet-central-row", "fleet-central-row-no-p5"):
+            fleet["entries"].append({**fleet["entries"][0],
+                "repository":"pgextwin/build", "reason":"Central Publisher enabled"})
         calls = []
         revoked = False
         selected_repository = None
@@ -92,7 +95,10 @@ class ProofTests(unittest.TestCase):
             try:
                 os.chdir(tmp)
                 Path("metadata").mkdir()
-                Path("metadata/automation-fleet.json").write_text(json.dumps(fleet))
+                fleet_json = json.dumps(fleet)
+                if bad == "fleet-duplicate-key":
+                    fleet_json = '{"schemaVersion":1,' + fleet_json[1:]
+                Path("metadata/automation-fleet.json").write_text(fleet_json)
                 pilot_policy = p.unattended.with_explicit_merge_identities(
                     manual_policy("unattended-publication.json"))
                 if release_policy == "automatic-signed-schedule":
@@ -109,8 +115,11 @@ class ProofTests(unittest.TestCase):
                 if bad == "central-disabled": central["enabled"] = False
                 if bad == "central-other-repo": central["repository"] = "pgextwin/other"
                 if bad == "central-extra": central["unexpected"] = True
-                if bad != "central-missing":
-                    Path("metadata/central-publisher.json").write_text(json.dumps(central))
+                if bad not in ("central-missing", "fleet-central-row-no-p5"):
+                    central_json = json.dumps(central)
+                    if bad == "central-duplicate-key":
+                        central_json = '{"enabled":true,' + central_json[1:]
+                    Path("metadata/central-publisher.json").write_text(central_json)
                 output=io.StringIO()
                 with patch.dict(os.environ,env), patch.object(p,"jwt",return_value="synthetic-jwt"), patch.object(p,"api",side_effect=api), contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
                     if bad or event not in ("workflow_dispatch", "schedule", "push"):
@@ -164,7 +173,8 @@ class ProofTests(unittest.TestCase):
 
     def test_protected_policy_denials_bypass_neither_app_nor_scope_gates(self):
         for bad in ("central-missing", "central-disabled", "central-other-repo",
-                    "central-extra", "unarmed", "mixed-fleet"):
+                    "central-extra", "central-duplicate-key", "unarmed", "mixed-fleet",
+                    "fleet-duplicate-key", "fleet-central-row", "fleet-central-row-no-p5"):
             for event in ("push", "workflow_dispatch"):
                 with self.subTest(bad=bad, event=event):
                     self.assertEqual(self.exercise(bad=bad, event=event), [])

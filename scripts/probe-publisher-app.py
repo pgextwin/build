@@ -61,21 +61,23 @@ def jwt(key, app):
     return (message + b"." + b64(result.stdout)).decode()
 
 def audit_target():
-    # Reuse, without altering, the formally protected central target check.
-    # Validate the existing pilot declaration, but do not write to its old mirror.
-    contract = import_module("central-publisher-contract")
-    require(contract.REPOSITORY == "pgextwin/build")
-    fleet_path = Path("metadata/automation-fleet.json")
-    fleet = scope_token.fleet_policy.read(fleet_path)
-    policy = scope_token.fleet_policy.read("metadata/unattended-publication.json")
+    # Share the real central scope check without loading release code or extra
+    # dependencies in the key-bearing job. Never accept a pre-existing fleet
+    # row as central authority: the separate P5 policy is always required.
+    target_policy = import_module("central-publisher-policy")
+    policy_api = scope_token.fleet_policy
+    fleet = policy_api.read("metadata/automation-fleet.json")
+    policy = policy_api.read("metadata/unattended-publication.json")
     decision = unattended.evaluate(policy, fleet)
     require(decision.get("automaticPublicationAuthorized") is False)
-    pilot = policy["pilotRepository"]
-    effective = contract.check_policy(
-        fleet_path, pilot.removeprefix("pgextwin/"),
-        Path(contract.CENTRAL_PUBLISHER_POLICY_PATH),
+    repository = target_policy.CENTRAL_PUBLISHER_REPOSITORY
+    require(repository == "pgextwin/build")
+    effective = target_policy.central_publisher_scope(
+        fleet, policy_api.read(target_policy.CENTRAL_PUBLISHER_PATH),
+        armed_repository=policy["pilotRepository"],
     )
-    return contract.REPOSITORY, effective
+    scope_token.valid_fleet(effective, repository, release_policy=effective["releasePolicy"])
+    return repository, effective
 
 
 def run():
