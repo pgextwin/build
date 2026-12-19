@@ -25,6 +25,12 @@ _policy_spec.loader.exec_module(fleet_policy)
 class Denied(ValueError):
     pass
 
+class RevocationEvidence:
+    """In-process, nonsecret observation; never affects token admission."""
+
+    def __init__(self):
+        self.status = "not_attempted"
+
 def require(ok, reason):
     if not ok:
         raise Denied(reason)
@@ -65,7 +71,7 @@ def issuer(api, jwt, key, app, installation):
 @contextmanager
 def single_repository_token(*, api, jwt, key, app, installation,
                             repository, fleet, now=None,
-                            release_policy="manual-only"):
+                            release_policy="manual-only", revocation_evidence=None):
     """Yield token + live scope only within one isolated job; ALWAYS revoke.
 
     No token is emitted to logs or artifacts. Even a successful scope proof is
@@ -109,6 +115,8 @@ def single_repository_token(*, api, jwt, key, app, installation,
         yield token, minted, scoped
     finally:
         if type(token) is str and token:
+            if revocation_evidence is not None:
+                revocation_evidence.status = "not_verified"
             # DELETE acceptance alone cannot establish token invalidation.
             # Independently require the SAME scoped token to receive 401 from
             # its former authorized read endpoint. Any 403, transport failure
@@ -133,6 +141,8 @@ def single_repository_token(*, api, jwt, key, app, installation,
                     if exc.code == 401:
                         # Same just-revoked token, same formerly authorized endpoint.
                         # A fixed marker exposes the real HTTP outcome without secrets.
+                        if revocation_evidence is not None:
+                            revocation_evidence.status = "verified"
                         print("PUBLISHER_REVOKE_SAME_TOKEN_HTTP_401; NO_RELEASE",
                               file=sys.stderr)
                         break

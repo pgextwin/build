@@ -111,13 +111,30 @@ def run():
     for name in names:
         row = {"repository": name, "status": "DENY", "tokenRevoked": False}
         report["repositories"].append(row)
+        # Diagnostics must never turn an incomplete proof into success or
+        # echo exception text, API bodies, URLs, or authorization values.
+        stage = "SCOPED_TOKEN_ADMISSION"
+        revocation = scope_token.RevocationEvidence()
         try:
             with scope_token.single_repository_token(
                     api=api, jwt=jwt, key=key, app=app, installation=installation,
                     repository=name, fleet=fleet,
-                    release_policy=fleet["releasePolicy"]) as (token, minted, scoped):
-                blob = api("POST", "/repos/" + name + "/git/blobs", token,
-                    {"content": base64.b64encode(payload).decode(), "encoding": "base64"})
+                    release_policy=fleet["releasePolicy"],
+                    revocation_evidence=revocation) as (token, minted, scoped):
+                # The lifecycle already authenticated this exact repository.
+                # A known archive is read-only, never evidence of CONTENTS WRITE.
+                if scoped["repositories"][0].get("archived") is True:
+                    stage = "REPOSITORY_ARCHIVED"
+                    raise ValueError("Publisher proof target is archived")
+                stage = "GIT_BLOB_WRITE"
+                try:
+                    blob = api("POST", "/repos/" + name + "/git/blobs", token,
+                        {"content": base64.b64encode(payload).decode(), "encoding": "base64"})
+                except urllib.error.HTTPError as error:
+                    if type(error.code) is int and 400 <= error.code <= 599:
+                        row["httpStatus"] = error.code
+                    raise
+                stage = "GIT_BLOB_PROOF"
                 proof = scope.validate_live_scope(
                     minted, scoped, blob, repository=name,
                     observed_at=datetime.now(timezone.utc), expected_blob_sha=expected)
@@ -127,9 +144,14 @@ def run():
                     expiresAt=minted["expires_at"],
                     scopedRepositoryCount=proof["scopedRepositoryCount"],
                     permissions=minted["permissions"], blobSha=proof["blobSha"])
+                stage = "TOKEN_REVOCATION"
             row["tokenRevoked"] = True
         except Exception:
-            row["status"] = "DENY"
+            row.update(status="DENY", failureStage=stage)
+        finally:
+            # Report this independently: successful cleanup does not convert
+            # an earlier error into a successful proof (or vice versa).
+            row["revocationStatus"] = revocation.status
     Path("publisher-app-proof.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     require(all(row["status"] == "SCOPED_CONTENTS_WRITE_PROVEN" and row["tokenRevoked"]
