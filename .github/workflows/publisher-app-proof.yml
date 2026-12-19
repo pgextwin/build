@@ -1,7 +1,7 @@
 name: Nonpublishing Publisher App proof
 on:
   workflow_dispatch:
-  # Explicit dispatch audits all registered extensions; no periodic canary.
+  # Push and explicit dispatch audit the same central publication repository.
   push:
     branches: [main]
     paths:
