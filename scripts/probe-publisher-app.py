@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import importlib.util
+from importlib import import_module
 from datetime import datetime, timezone
 import json
 import os
@@ -59,16 +60,25 @@ def jwt(key, app):
             input=message, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True)
     return (message + b"." + b64(result.stdout)).decode()
 
-def repositories(fleet):
-    # The nonpublishing canary must survive an explicitly approved future
-    # fleet transition. Reuse the actual token lifecycle's membership gate;
-    # neither supported policy grants this probe Release authority.
-    require(type(fleet) is dict and type(fleet.get("entries")) is list
-            and bool(fleet["entries"]) and type(fleet["entries"][0]) is dict)
-    scope_token.valid_fleet(fleet,fleet["entries"][0].get("repository"),
-                           release_policy=fleet.get("releasePolicy"))
-    names = [row["repository"] for row in fleet["entries"]]
-    return names
+def audit_target():
+    # Share the real central scope check without loading release code or extra
+    # dependencies in the key-bearing job. Never accept a pre-existing fleet
+    # row as central authority: the separate P5 policy is always required.
+    target_policy = import_module("central-publisher-policy")
+    policy_api = scope_token.fleet_policy
+    fleet = policy_api.read("metadata/automation-fleet.json")
+    policy = policy_api.read("metadata/unattended-publication.json")
+    decision = unattended.evaluate(policy, fleet)
+    require(decision.get("automaticPublicationAuthorized") is False)
+    repository = target_policy.CENTRAL_PUBLISHER_REPOSITORY
+    require(repository == "pgextwin/build")
+    effective = target_policy.central_publisher_scope(
+        fleet, policy_api.read(target_policy.CENTRAL_PUBLISHER_PATH),
+        armed_repository=policy["pilotRepository"],
+    )
+    scope_token.valid_fleet(effective, repository, release_policy=effective["releasePolicy"])
+    return repository, effective
+
 
 def run():
     event = os.environ.get("GITHUB_EVENT_NAME")
@@ -78,26 +88,8 @@ def run():
     app = int(os.environ["PUBLISHER_APP_ID"])
     installation = int(os.environ["PUBLISHER_INSTALLATION_ID"])
     require(app == 5451798 and installation == 174720074 and app != 15368)
-    fleet = json.loads(Path("metadata/automation-fleet.json").read_text())
-    names = repositories(fleet)
-    if event != "workflow_dispatch":
-        # Nonpublishing automatic canary: no need to mint 17 tokens daily.
-        # The existing protected registry supplies the pilot; no new allowlist.
-        pilot_policy = json.loads(
-            Path("metadata/unattended-publication.json").read_text("utf-8"))
-        pilot = pilot_policy.get("pilotRepository")
-        schema = pilot_policy.get("schemaVersion")
-        if type(schema) is int and schema == 2:
-            # Exact shared shape/actor/controls validation happens before key
-            # access. A valid new declaration is still not Release authority.
-            decision = unattended.evaluate(pilot_policy, fleet)
-            require(decision.get("automaticPublicationAuthorized") is False)
-        else:
-            # Preserve the historical minimal nonpublishing canary contract.
-            require(type(schema) is int and schema == 1
-                    and pilot_policy.get("defaultAction") == "DENY")
-        require(type(pilot) is str and pilot in names)
-        names = [pilot]
+    repository, fleet = audit_target()
+    names = (repository,)
     key = os.environ.pop("PUBLISHER_PRIVATE_KEY")
     # One central code path validates the authenticated issuer + installation
     # and scopes every fresh token. No App key is sent to Signer jobs.
