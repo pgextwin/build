@@ -4,35 +4,44 @@ import importlib.util
 import io
 import json
 import os
+import sys
 from pathlib import Path
 import tempfile
 import unittest
 from urllib.error import HTTPError
 from unittest.mock import patch
 from publication_policy_fixtures import manual_policy
-spec = importlib.util.spec_from_file_location("probe", Path(__file__).resolve().parents[1] / "scripts/probe-publisher-app.py")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+spec = importlib.util.spec_from_file_location("probe", ROOT / "scripts/probe-publisher-app.py")
 p = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(p)
 
 class ProofTests(unittest.TestCase):
     def exercise(self, bad=None, event="workflow_dispatch", extra_member=False,
-                 release_policy="manual-only", explicit=False, failed_stage=None,
+                 release_policy="manual-only", use_frozen_fleet=False, failed_stage=None,
                  failed_http=None, revocation="verified"):
-        fleet = {"schemaVersion": 1, "releasePolicy": "manual-only", "entries": [
-            {"repository": "pgextwin/future_extension", "mode": "BUILD",
-             "candidateEnabled": True, "releasePolicy": "manual-only"}]}
+        fleet = {"schemaVersion": 1, "scheduleUtc": "0 * * * *",
+                 "releasePolicy": release_policy, "entries": [
+            {"repository": "pgextwin/plpgsql_check", "mode": "BUILD",
+             "candidateEnabled": True, "scheduleUtc": "0 * * * *",
+             "releasePolicy": release_policy, "reason": "Central publication enabled"}]}
         if extra_member:
             fleet["entries"].append({
-                "repository": "pgextwin/second_extension", "mode": "BUILD",
-                "candidateEnabled": True, "releasePolicy": "manual-only"})
-        if explicit:
+                **fleet["entries"][0], "repository": "pgextwin/second_extension"})
+        if use_frozen_fleet:
             fleet = manual_policy("automation-fleet.json")
-        fleet["releasePolicy"]=release_policy
+        fleet["releasePolicy"] = release_policy
         for row in fleet["entries"]:
-            row["releasePolicy"]=release_policy
+            row["releasePolicy"] = release_policy
+            if row["repository"] == "pgextwin/plpgsql_check":
+                row["reason"] = "not armed" if bad == "unarmed" else "Central publication enabled"
+        if bad == "mixed-fleet":
+            fleet["entries"][0]["releasePolicy"] = "unsupported"
         calls = []
         revoked = False
-        selected_repository = "pgextwin/future_extension"
+        selected_repository = None
+        token_requests = []
         def api(method, path, token, body=None):
             nonlocal revoked, selected_repository
             calls.append((method, path))
@@ -43,6 +52,7 @@ class ProofTests(unittest.TestCase):
                     "repository_selection":"all","permissions":{"contents":"write","metadata":"read"}}
             if path.endswith("/access_tokens"):
                 from datetime import datetime, timezone, timedelta
+                token_requests.append(body)
                 if bad == "mint":
                     raise ValueError("synthetic-private-token-never-print")
                 revoked = False
@@ -55,8 +65,9 @@ class ProofTests(unittest.TestCase):
                     raise HTTPError("https://api.github.com",
                                     403 if bad in ("revocation-403", "write-and-revocation") else 401,
                                     "revoked", {}, None)
+                inventory = "pgextwin/other" if bad == "wrong-repository" else selected_repository
                 return {"total_count": 2 if bad == "scope" else 1,
-                        "repositories":[{"full_name":selected_repository,
+                        "repositories":[{"full_name":inventory,
                                          "archived":bad=="archived"}]}
             if path.endswith("/git/blobs"):
                 if bad in ("write", "write-and-revocation"):
@@ -82,29 +93,35 @@ class ProofTests(unittest.TestCase):
                 os.chdir(tmp)
                 Path("metadata").mkdir()
                 Path("metadata/automation-fleet.json").write_text(json.dumps(fleet))
-                pilot_policy = {
-                    "schemaVersion":1,"mode":"OBSERVE","defaultAction":"DENY",
-                    "pilotRepository":"pgextwin/unknown_pilot" if bad=="pilot"
-                                      else "pgextwin/future_extension"}
-                if explicit:
-                    pilot_policy = p.unattended.with_explicit_merge_identities(
-                        manual_policy("unattended-publication.json"))
-                    if release_policy == "automatic-signed-schedule":
-                        pilot_policy["mode"] = "UNATTENDED"
-                        pilot_policy["controls"] = {name: True for name in pilot_policy["controls"]}
-                    if bad == "schema": pilot_policy["schemaVersion"] = 3
-                    if bad == "mode": pilot_policy["mode"] = "UNKNOWN"
-                    if bad == "actor": pilot_policy["candidateMergeIdentity"]["actors"] = ["other-operator"]
-                    if bad == "identity-control": pilot_policy["controls"]["requireTrustedCandidateMergeIdentity"] = False
+                pilot_policy = p.unattended.with_explicit_merge_identities(
+                    manual_policy("unattended-publication.json"))
+                if release_policy == "automatic-signed-schedule":
+                    pilot_policy["mode"] = "UNATTENDED"
+                    pilot_policy["controls"] = dict.fromkeys(pilot_policy["controls"], True)
+                if bad == "pilot": pilot_policy["pilotRepository"] = "pgextwin/unknown_pilot"
+                if bad == "schema": pilot_policy["schemaVersion"] = 3
+                if bad == "mode": pilot_policy["mode"] = "UNKNOWN"
+                if bad == "actor": pilot_policy["candidateMergeIdentity"]["actors"] = ["other-operator"]
+                if bad == "identity-control": pilot_policy["controls"]["requireTrustedCandidateMergeIdentity"] = False
                 Path("metadata/unattended-publication.json").write_text(json.dumps(pilot_policy))
+                central = {"schemaVersion": 1, "repository": "pgextwin/build", "enabled": True,
+                           "reason": "Central Publisher enabled"}
+                if bad == "central-disabled": central["enabled"] = False
+                if bad == "central-other-repo": central["repository"] = "pgextwin/other"
+                if bad == "central-extra": central["unexpected"] = True
+                if bad != "central-missing":
+                    Path("metadata/central-publisher.json").write_text(json.dumps(central))
                 output=io.StringIO()
                 with patch.dict(os.environ,env), patch.object(p,"jwt",return_value="synthetic-jwt"), patch.object(p,"api",side_effect=api), contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
                     if bad or event not in ("workflow_dispatch", "schedule", "push"):
-                        with self.assertRaises(ValueError): p.run()
+                        with self.assertRaises((ValueError, OSError)): p.run()
                     else: p.run()
                 if not bad and event in ("workflow_dispatch","schedule","push"):
                     report=json.loads(Path("publisher-app-proof.json").read_text())
                     self.assertIs(report["publicationAuthorized"],False)
+                    self.assertEqual(report["checkedRepositoryCount"], 1)
+                    self.assertEqual([row["repository"] for row in report["repositories"]],
+                                     ["pgextwin/build"])
                     self.assertTrue(all(row["tokenRevoked"] and row["revocationStatus"] == "verified"
                                         for row in report["repositories"]))
                     self.assertTrue(all("failureStage" not in row and "httpStatus" not in row
@@ -121,11 +138,16 @@ class ProofTests(unittest.TestCase):
                 self.assertNotIn("synthetic-private-token", output.getvalue())
                 self.assertNotIn("synthetic-key", output.getvalue())
             finally: os.chdir(previous)
+        self.assertTrue(all(body == {"repositories": ["build"],
+            "permissions": {"contents": "write", "metadata": "read"}}
+            for body in token_requests))
+        self.assertFalse(any(path.startswith("/repos/") and path != "/repos/pgextwin/build/git/blobs"
+                             for _, path in calls))
         return calls
 
     def test_live_shape_fixture_and_future_membership(self):
         calls=self.exercise()
-        self.assertIn(("POST","/repos/pgextwin/future_extension/git/blobs"), calls)
+        self.assertIn(("POST","/repos/pgextwin/build/git/blobs"), calls)
         self.assertIn(("DELETE","/installation/token"), calls)
         self.assertFalse(any("/releases" in path or "/refs" in path for _,path in calls))
 
@@ -140,13 +162,13 @@ class ProofTests(unittest.TestCase):
                 self.assertEqual(calls[-2:],[("DELETE","/installation/token"),
                     ("GET","/installation/repositories?per_page=100")])
 
-    def test_shared_fleet_contract_rejects_mixed_and_unknown_policies(self):
-        for policy in ("automatic-signed-schedule","manual-only","automatic",None):
-            fleet={"schemaVersion":1,"releasePolicy":policy,"entries":[
-                {"repository":"pgextwin/future_extension","mode":"BUILD",
-                 "candidateEnabled":True,"releasePolicy":"unapproved"}]}
-            with self.subTest(policy=policy),self.assertRaises(ValueError):
-                p.repositories(fleet)
+    def test_protected_policy_denials_bypass_neither_app_nor_scope_gates(self):
+        for bad in ("central-missing", "central-disabled", "central-other-repo",
+                    "central-extra", "unarmed", "mixed-fleet"):
+            for event in ("push", "workflow_dispatch"):
+                with self.subTest(bad=bad, event=event):
+                    self.assertEqual(self.exercise(bad=bad, event=event), [])
+
     def test_live_token_revocation_is_confirmed(self):
         calls=self.exercise()
         self.assertEqual(calls[-2:],[
@@ -157,13 +179,13 @@ class ProofTests(unittest.TestCase):
         calls=self.exercise("revocation-403")
         self.assertIn(("DELETE","/installation/token"),calls)
 
-    def test_protected_push_and_schedule_only_probe_existing_pilot(self):
-        for event in ("push", "schedule"):
+    def test_protected_events_probe_only_the_central_repository(self):
+        for event in ("push", "schedule", "workflow_dispatch"):
             with self.subTest(event=event):
                 calls=self.exercise(event=event,extra_member=True)
                 self.assertEqual([path for method,path in calls if
                     method=="POST" and path.endswith("/git/blobs")],
-                    ["/repos/pgextwin/future_extension/git/blobs"])
+                    ["/repos/pgextwin/build/git/blobs"])
                 self.assertEqual(sum(1 for method,path in calls
                     if method=="POST" and path.endswith("/access_tokens")),1)
                 self.assertEqual(calls[-2:],[
@@ -180,26 +202,28 @@ class ProofTests(unittest.TestCase):
         for event in ("push", "schedule"):
             for release_policy in ("manual-only", "automatic-signed-schedule"):
                 with self.subTest(event=event, release_policy=release_policy):
-                    calls = self.exercise(event=event, explicit=True, release_policy=release_policy)
+                    calls = self.exercise(event=event, use_frozen_fleet=True, release_policy=release_policy)
                     self.assertEqual([path for method, path in calls
                                       if method == "POST" and path.endswith("/git/blobs")],
-                                     ["/repos/pgextwin/plpgsql_check/git/blobs"])
+                                     ["/repos/pgextwin/build/git/blobs"])
                     self.assertEqual(calls[-2:], [("DELETE", "/installation/token"),
                         ("GET", "/installation/repositories?per_page=100")])
 
     def test_unknown_explicit_policy_is_denied_before_key_or_app_use(self):
         for bad in ("schema", "mode", "actor", "identity-control"):
             with self.subTest(bad=bad):
-                calls = self.exercise(bad=bad, event="push", explicit=True,
+                calls = self.exercise(bad=bad, event="push", use_frozen_fleet=True,
                                       release_policy="automatic-signed-schedule")
                 self.assertEqual(calls, [])
 
     def test_wrong_identity_never_mints(self):
         self.assertFalse(any(path.endswith("/access_tokens") for _,path in self.exercise("identity")))
     def test_expanded_scope_rejected_and_revoked(self):
-        calls=self.exercise("scope")
-        self.assertIn(("DELETE","/installation/token"),calls)
-        self.assertFalse(any(path.endswith("/git/blobs") for _,path in calls))
+        for fault in ("scope", "wrong-repository"):
+            with self.subTest(fault=fault):
+                calls=self.exercise(fault)
+                self.assertIn(("DELETE","/installation/token"),calls)
+                self.assertFalse(any(path.endswith("/git/blobs") for _,path in calls))
     def test_denials_report_only_fixed_stages_and_safe_numeric_http_status(self):
         for bad, stage, status, revocation in (
             ("scope", "SCOPED_TOKEN_ADMISSION", None, "verified"),
@@ -222,15 +246,10 @@ class ProofTests(unittest.TestCase):
         self.assertFalse(any(path.endswith("/git/blobs") for _, path in calls))
 
     def test_archived_target_denies_without_blob_attempt_and_revokes(self):
-        calls=self.exercise("archived", event="push", explicit=True,
+        calls=self.exercise("archived", event="push", use_frozen_fleet=True,
                             release_policy="automatic-signed-schedule",
                             failed_stage="REPOSITORY_ARCHIVED")
         self.assertFalse(any(path.endswith("/git/blobs") for _, path in calls))
         self.assertEqual(calls[-2:], [("DELETE", "/installation/token"),
                                      ("GET", "/installation/repositories?per_page=100")])
-    def test_empty_and_duplicate_fleet_denied(self):
-        for rows in ([],[{"repository":[]}]):
-            with self.assertRaises(ValueError):
-                p.repositories({"schemaVersion":1,"releasePolicy":"manual-only","entries":rows})
-
 if __name__=="__main__": unittest.main()
