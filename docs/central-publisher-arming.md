@@ -70,6 +70,19 @@ PR-B9 (`#722`) established that `metadata/automation-fleet.json` is strictly an 
    - `scripts/central-publisher-contract.py::check_policy()` strictly validates both `metadata/automation-fleet.json` (extension opt-in `reason == "Central publication enabled"`) and `metadata/central-publisher.json` (`schemaVersion == 1`, `repository == "pgextwin/build"`, `enabled is True`, `reason == "Central Publisher enabled"`), then validates the combined target via `publisher-scoped-token.py::valid_fleet()`.
    - Setting `"enabled": false` in `metadata/central-publisher.json` immediately re-engages fail-closed (`CPUB_POLICY_NOT_ENABLED`).
 
+The existing **Nonpublishing Publisher App proof** is an operational check, not
+release admission. Overall success requires scope, the expected Git blob SHA
+and verified revocation. A same-token HTTP 401 after revocation can appear in a
+denied run if another step failed. Inspect the fixed `failureStage` in its report:
+`SCOPED_TOKEN_ADMISSION`, `REPOSITORY_ARCHIVED`, `GIT_BLOB_WRITE`,
+`GIT_BLOB_PROOF` or `TOKEN_REVOCATION`. Read `revocationStatus` separately:
+`verified`, `not_verified`, or `not_attempted`. This observation does not
+override an earlier failure or grant release authority. A known archive cannot prove WRITE;
+do not unarchive it or treat the denial as a completed proof just to enable a
+release. Have the maintainers review a proof aimed at the current, already
+authorized central publication repository. Keep scopes, real WRITE validation
+and the revocation check unchanged.
+
 ---
 
 ## 3. (b) Issuance Policy Generation Procedure
