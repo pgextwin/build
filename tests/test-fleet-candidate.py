@@ -31,7 +31,7 @@ UPDATE_SHA = "c" * 40
 UPSTREAM = f"example/{EXTENSION}"
 DEFAULT_PILOTS = direct.PILOTS
 WRITER = (direct.origin.BOT, direct.origin.APP["botUserId"])
-CREATE_GITHUB_APP_TOKEN_USES = "actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc"
+CREATE_GITHUB_APP_TOKEN_USES = "actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e"
 CHECKED_IN_REGISTRY = json.loads((ROOT / "metadata/automation-fleet.json").read_text(encoding="utf-8"))
 SYNTHETIC_ENTRY = {
     "repository": REPO,
