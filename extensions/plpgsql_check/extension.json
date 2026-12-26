@@ -3,9 +3,9 @@
   "name": "plpgsql_check",
   "upstream": {
     "repository": "okbob/plpgsql_check",
-    "ref": "v2.12.1",
-    "version": "2.12.1",
-    "commit": "12c9e748218eac6c04a5dd57b4a6974826fbbf6d"
+    "ref": "v2.12.2",
+    "version": "2.12.2",
+    "commit": "fe945c992c945635c12f31920771ff27fcc39cae"
   },
   "postgresql": {
     "majors": [
@@ -85,7 +85,7 @@
       "PostgreSQL tested:   {pgTested}",
       "Architecture:        Windows x64",
       "Compiler:            MSVC x64",
-      "License:             BSD 3-Clause; see LICENSE"
+      "License:             MIT; see LICENSE"
     ]
   },
   "license": {
