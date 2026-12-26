@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "name": "semver",
+  "upstream": {
+    "repository": "theory/pg-semver",
+    "ref": "v0.43.0",
+    "version": "0.43.0",
+    "commit": "4f3f390f6062c252b7e3b74cc3fe3167bda0d68d"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "semver.dll",
+        "destination": "lib/semver.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "semver.control",
+        "destination": "share/extension/semver.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "semver--0.43.0.sql",
+        "destination": "share/extension/semver--0.43.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/semver--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 24,
+        "requiredMatches": [
+          "semver--0.10.0--0.11.0.sql",
+          "semver--0.11.0--0.12.0.sql",
+          "semver--0.12.0--0.13.0.sql",
+          "semver--0.13.0--0.15.0.sql",
+          "semver--0.15.0--0.16.0.sql",
+          "semver--0.16.0--0.17.0.sql",
+          "semver--0.17.0--0.20.0.sql",
+          "semver--0.2.1--0.2.4.sql",
+          "semver--0.2.4--0.3.0.sql",
+          "semver--0.20.0--0.21.0.sql",
+          "semver--0.21.0--0.22.0.sql",
+          "semver--0.22.0--0.30.0.sql",
+          "semver--0.3.0--0.4.0.sql",
+          "semver--0.30.0--0.31.0.sql",
+          "semver--0.31.0--0.31.1.sql",
+          "semver--0.31.1--0.31.2.sql",
+          "semver--0.31.2--0.32.0.sql",
+          "semver--0.32.0--0.32.1.sql",
+          "semver--0.32.1--0.40.0.sql",
+          "semver--0.40.0--0.41.0.sql",
+          "semver--0.41.0--0.42.0.sql",
+          "semver--0.42.0--0.43.0.sql",
+          "semver--0.5.0--0.10.0.sql",
+          "semver--unpackaged--0.2.1.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "Changes",
+        "destination": "UPSTREAM-CHANGES.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "0.43.0",
+    "packageInfo": [
+      "semver Windows x64 (unofficial pgextwin package)",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "Compiler: MSVC x64",
+      "License: PostgreSQL License (see LICENSE).",
+      "Read PGEXTWIN-README.md and UPSTREAM-CHANGES.txt before an upgrade."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

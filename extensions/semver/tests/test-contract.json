@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "semver",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "version-and-precedence",
+      "description": "Create semver, verify strict prerelease, metadata and 31-bit numeric validation, and compare indexed version values.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "upgrade-path-inventory",
+      "description": "Verify the upstream 0.42.0 to 0.43.0 SQL edge is installed; not an old-binary migration test.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
