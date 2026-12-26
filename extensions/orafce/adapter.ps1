@@ -4,8 +4,8 @@
     Builds the orafce Windows package for one PostgreSQL major.
 
 .DESCRIPTION
-    Builds upstream orafce VERSION_4_17_3 (version 4.17.3, commit
-    c03eefe5fcfe59c4a5b564676be3ffb33e191e5d) with MSVC x64 and the pinned
+    Builds upstream orafce VERSION_4_17_4 (version 4.17.4, commit
+    273288a02a6996882ff1b32b325241e9c85fc861) with MSVC x64 and the pinned
     Meson 1.8.3 and Ninja 1.11.1.4 installed from PyPI, following the
     upstream Meson route
     (python -m mesonbuild.mesonmain setup --buildtype release --backend ninja,
@@ -59,9 +59,9 @@ $ErrorActionPreference = 'Stop'
 
 $script:PinnedName = 'orafce'
 $script:PinnedUpstreamRepository = 'orafce/orafce'
-$script:PinnedUpstreamRef = 'VERSION_4_17_3'
-$script:PinnedUpstreamVersion = '4.17.3'
-$script:PinnedUpstreamCommit = 'c03eefe5fcfe59c4a5b564676be3ffb33e191e5d'
+$script:PinnedUpstreamRef = 'VERSION_4_17_4'
+$script:PinnedUpstreamVersion = '4.17.4'
+$script:PinnedUpstreamCommit = '273288a02a6996882ff1b32b325241e9c85fc861'
 $script:PinnedSqlVersion = '4.17'
 $script:ExpectedSqlFileCount = 42
 $script:MesonVersion = '1.8.3'
@@ -485,8 +485,8 @@ function Test-ModuleMagicAndInit {
     if ($magicContent -notmatch '"orafce"') {
         Fail 'The module name "orafce" was not found in magic.c.'
     }
-    if ($magicContent -notmatch '"4\.17\.3"') {
-        Fail 'The module version "4.17.3" was not found in magic.c.'
+    if ($magicContent -notmatch '"4\.17\.4"') {
+        Fail 'The module version "4.17.4" was not found in magic.c.'
     }
     if ($magicContent -notmatch '#elif\s+defined\s+PG_MODULE_MAGIC' -or $magicContent -notmatch 'PG_MODULE_MAGIC;') {
         Fail 'The fallback PG_MODULE_MAGIC branch was not found in magic.c.'
@@ -790,4 +790,4 @@ finally {
     }
 }
 
-Write-Host "Built orafce 4.17.3 for PostgreSQL $PostgreSqlMajor."
+Write-Host "Built orafce 4.17.4 for PostgreSQL $PostgreSqlMajor."
