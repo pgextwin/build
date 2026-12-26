@@ -1,0 +1,51 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_incremental",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-guc-and-sequence-pipeline",
+      "description": "Runs CREATE EXTENSION pg_incremental without preloading, verifies SQL version 1.6 (resolved via the bundled 1.0 -> 1.6 upgrade chain), verifies incremental.default_file_list_function GUC, and exercises incremental.create_sequence_pipeline, incremental.execute_pipeline, incremental.reset_pipeline, and incremental.drop_pipeline with schedule => NULL.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "time-interval-and-file-list-pipelines",
+      "description": "Exercises incremental.create_time_interval_pipeline, incremental.create_file_list_pipeline with a custom SQL list function, incremental.skip_file, incremental.alter_file_list_pipeline, parallel job execution via CALL incremental.execute_pipeline(name, job_index), and clean DROP EXTENSION pg_incremental.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "upgrade-1-4-to-1-6",
+      "description": "Installs pg_incremental VERSION '1.4', runs ALTER EXTENSION pg_incremental UPDATE TO '1.5' and UPDATE TO '1.6', verifies upgraded columns and parallel file list pipeline execution, and cleans up with DROP EXTENSION pg_incremental.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

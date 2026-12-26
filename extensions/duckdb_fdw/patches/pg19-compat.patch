@@ -1,0 +1,12 @@
+diff --git a/connection.c b/connection.c
+index 1d44b05..6f97bb3 100644
+--- a/connection.c
++++ b/connection.c
+@@ -1,6 +1,7 @@
+ #include "postgres.h"
+ #include "duckdb_fdw.h"
+ #include "miscadmin.h"
++#include "access/htup_details.h"
+ #include "access/xact.h"
+ #include "utils/hsearch.h"
+ #include "utils/memutils.h"

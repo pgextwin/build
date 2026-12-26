@@ -1,0 +1,1123 @@
+{
+  "schema": "pgextwin.final-ten-adapter-input-lock/v1",
+  "extension": "rum",
+  "sourceCommit": "d66640112d88572d21dc93ff873cafe3b11c9521",
+  "sourceFiles": {
+    ".dockerignore": {
+      "bytes": 118,
+      "sha256": "d288a6c577b95dea1834fa79fedfc80572db94262f09eb866f162293243000e6"
+    },
+    ".gitignore": {
+      "bytes": 129,
+      "sha256": "a9b286d711630a03d6cb6c7d2c0431caee376f4b86270b5f92bc1306e05bd885"
+    },
+    ".travis.yml": {
+      "bytes": 643,
+      "sha256": "b1727f74010f49f020bfd1efabd8c64ae27a8d6b7b0c417f7585833aa104482d"
+    },
+    "LICENSE": {
+      "bytes": 1244,
+      "sha256": "5c83a299b5a7f0d98fd2d746bf17c58366f974818eb2c0b5102cb3c337f74306"
+    },
+    "META.json": {
+      "bytes": 1715,
+      "sha256": "3b44faec53e1e36e4100b766ab780d72f9133fa85622687013dc17de39990444"
+    },
+    "Makefile": {
+      "bytes": 2938,
+      "sha256": "7eaa027eafc466d19dc243141d4f3ce9988b88c03809c563bd49fdc59af62977"
+    },
+    "README.md": {
+      "bytes": 10836,
+      "sha256": "75486a4b959ebedaaafe4ecb22aaec15b1462b98a7c5a659d7545ffcc5a34fce"
+    },
+    "TODO": {
+      "bytes": 360,
+      "sha256": "59d952bb49e2fda9c558b22b712b70f59651efb667988139276787babb8cda1a"
+    },
+    "data/rum.data": {
+      "bytes": 3239,
+      "sha256": "a2a26c71268cf590cd7e77127cd183fab58ad5af5c18d76f522a391d24f1fbce"
+    },
+    "data/rum_array.data": {
+      "bytes": 98543,
+      "sha256": "e905588dc9ea3316f06ab61757692a9a1a012c69b865b52bea296560e9bf5f29"
+    },
+    "data/rum_weight.data": {
+      "bytes": 3788,
+      "sha256": "2d3aa27ffed26cc664708b4e35ab9cda4fac7268784cd1ce6c048b9a2285f415"
+    },
+    "data/tsts.data": {
+      "bytes": 159733,
+      "sha256": "d6a315c8b505af659e2d77e6aba857fab3f03df9a371be75316f18a8252d4709"
+    },
+    "expected/altorder.out": {
+      "bytes": 21717,
+      "sha256": "746741635328e78b9f18c77cc57beaae38d7c7d7cc1daf2f1a2a62f3922c9242"
+    },
+    "expected/altorder_1.out": {
+      "bytes": 21250,
+      "sha256": "60e185bc276e78ecc2653ce07f1d97d92ccd7cac5698b46350bb9c4af986a497"
+    },
+    "expected/altorder_2.out": {
+      "bytes": 21514,
+      "sha256": "47e7a671ae1660efe1ddbf0daa3f037257af3bbbf07348294da023b204f99d3a"
+    },
+    "expected/altorder_hash.out": {
+      "bytes": 12601,
+      "sha256": "7a8b7917c227e1a4feb487824c5b6a6eb59d09f831668516ffba99fc8e44a740"
+    },
+    "expected/altorder_hash_1.out": {
+      "bytes": 12155,
+      "sha256": "2752756f417fadecc4b12e6bb40fd8e6a0a35495cdd0266a621efba1d5f68719"
+    },
+    "expected/altorder_hash_2.out": {
+      "bytes": 12395,
+      "sha256": "2d95a6d5d0989eb136e3d9a619d27fbef91cfd7600ab4db1993b4c80a581d1ea"
+    },
+    "expected/array.out": {
+      "bytes": 23585,
+      "sha256": "6bb1a2134f5c8b5d5d911ac4885229e418e7c7c7432bdfb86ca3c6c3320d5675"
+    },
+    "expected/array_1.out": {
+      "bytes": 23408,
+      "sha256": "a15a4f1b2bef9213bf6dcc769363c7c7965792c72cc0386ce6df4bedd1118533"
+    },
+    "expected/array_2.out": {
+      "bytes": 23603,
+      "sha256": "bce9adf7a1be7ec3880c2f6a59153cd16d9733cb0cef3545bcc5e6266d7af2f8"
+    },
+    "expected/array_3.out": {
+      "bytes": 23426,
+      "sha256": "1218b205a8f6d427f8685abeffdbdd64499c031864849f978a5e30339c13ac88"
+    },
+    "expected/bit.out": {
+      "bytes": 647,
+      "sha256": "5f5f23424780760a94899590d71f990e519f63cc6819fa5a3f7e2fad216d864a"
+    },
+    "expected/bytea.out": {
+      "bytes": 750,
+      "sha256": "d1e2393e8ef27a661177676fe29234fe7cc2690d98f65b4e5df89ddc6df5ac6e"
+    },
+    "expected/char.out": {
+      "bytes": 567,
+      "sha256": "f22beb95af701fffd789f9b00637ea16548206a5c7124a26d219b72b35a84b61"
+    },
+    "expected/cidr.out": {
+      "bytes": 873,
+      "sha256": "3a6448dcaf4358ccc8ba2809f9df805d14167e28c631dcdd17b8cbb5ac96d765"
+    },
+    "expected/date.out": {
+      "bytes": 906,
+      "sha256": "b5c1e85b0db5302baaae44cd792a8d54fd3a078ac3303cf7c46bb8937190c1d8"
+    },
+    "expected/expr.out": {
+      "bytes": 1134,
+      "sha256": "db3274a61c7760cc1860b5f96f43a0237a9911f44948e3ba613c0d3933fbba30"
+    },
+    "expected/float4.out": {
+      "bytes": 1549,
+      "sha256": "877438a6b7df3d0324b874943496013a1e46dcd79472e13f9cc440064d6286f5"
+    },
+    "expected/float8.out": {
+      "bytes": 1818,
+      "sha256": "de542e695126b21c66d212ff9afe5e205f94b8570b6eb8b89c150dad7b707342"
+    },
+    "expected/float8_1.out": {
+      "bytes": 1725,
+      "sha256": "7c4b7bc5552018657927c600301e37ca1f0a9a9037b1310c44c9a2a4cc0b11dd"
+    },
+    "expected/inet.out": {
+      "bytes": 906,
+      "sha256": "d22e89ec1e7e43f5f60b4b2d981dfe41f028d917dfe1f1986fa3b5976e597372"
+    },
+    "expected/int2.out": {
+      "bytes": 1479,
+      "sha256": "1c470a785a7ed45bcbd6a2bcaa1992909409eed17b5b27348d6029b25e9d0e82"
+    },
+    "expected/int4.out": {
+      "bytes": 17415,
+      "sha256": "f1ef5bb8b791e000fe81cff261d03a52b3e9fdf5519e3f492fa6d59f33d8d677"
+    },
+    "expected/int8.out": {
+      "bytes": 18414,
+      "sha256": "52cb92012ff0b03a9e6f702056233226aba0842fc965341b9cd2ed2293671157"
+    },
+    "expected/int8_1.out": {
+      "bytes": 17781,
+      "sha256": "d5307f096b0cce3fc1e7f0cd4084dfc05a872a9004d05e6a7ed1d8580a32d8f0"
+    },
+    "expected/int8_2.out": {
+      "bytes": 18129,
+      "sha256": "05ff2923ecd14d8231fe3853de3000fa1176c2a697df69150100505af506cf01"
+    },
+    "expected/interval.out": {
+      "bytes": 1272,
+      "sha256": "32f673dc1ebeab5abef2d5419db6fe7dc4017da437180ef70beec8b56fb1872a"
+    },
+    "expected/limits.out": {
+      "bytes": 3115,
+      "sha256": "cf81b5ccd217dff6f877f9bc9a3dbfbc00bf3f552b51475bc96620829f396927"
+    },
+    "expected/macaddr.out": {
+      "bytes": 1189,
+      "sha256": "907cbce522d9b1bea07e12ceca21cc87cc77ea3c5a8fd9d1bdac3121449f5b59"
+    },
+    "expected/money.out": {
+      "bytes": 1908,
+      "sha256": "1b7a76481897901261d675a608a873d4a610795dd958674baf1e49784e6272ba"
+    },
+    "expected/money_1.out": {
+      "bytes": 1763,
+      "sha256": "ca3836a71b3186c95e8c7b0ef1fa96d22851a1b15174da52029f8a82730cf029"
+    },
+    "expected/numeric.out": {
+      "bytes": 622,
+      "sha256": "c0f9346e5e0ae0eba86bdc64f45600cd7c7db3964837dc424e1ad95103756a49"
+    },
+    "expected/oid.out": {
+      "bytes": 1368,
+      "sha256": "90f35dd6524c6e677cd397d94fdaad519aebbd598ad68d9921e2b7169269625a"
+    },
+    "expected/orderby.out": {
+      "bytes": 22940,
+      "sha256": "3d13c318d76bfce267904a2fe5cdffdda9e1c0e3b4dd85d31b8cd6e9a9892158"
+    },
+    "expected/orderby_1.out": {
+      "bytes": 21241,
+      "sha256": "63efda2af02dc46fcd2e0e6da8dfa1848d84bc53a346f3d3453971649a8e5fd3"
+    },
+    "expected/orderby_hash.out": {
+      "bytes": 22740,
+      "sha256": "81c35670e231c58abc2019ac12da66627f398dcc602be95480bfbd42af22102e"
+    },
+    "expected/orderby_hash_1.out": {
+      "bytes": 21038,
+      "sha256": "08e6c0c4deaa712910cbd4eb16d5111370a09e04983474d1aa0db9d8c1f1f2eb"
+    },
+    "expected/predicate-rum-2.out": {
+      "bytes": 27333,
+      "sha256": "a445879ae51d35cb953f9b1a738d6ec8006b37ce70ebcaa523122630bf35ad92"
+    },
+    "expected/predicate-rum.out": {
+      "bytes": 23388,
+      "sha256": "c66f1f1e254f738c7ea56d32c49f5dba1709c12fff853cd19a34874d5a4dd5e8"
+    },
+    "expected/rum.out": {
+      "bytes": 20689,
+      "sha256": "beafd315daeb9b83899d19047fd477ad6d8ac401c6dd5b4145b911ed30d11f2a"
+    },
+    "expected/rum_hash.out": {
+      "bytes": 13170,
+      "sha256": "e8ff54107a58031dac86206f24ac81133d2edeefd5c0d82080bb85b34aeadcda"
+    },
+    "expected/rum_validate.out": {
+      "bytes": 5022,
+      "sha256": "3d7eb13b723477556c07f37dc0a09699528a562186ac80a6592a7c5fe815bf18"
+    },
+    "expected/rum_weight.out": {
+      "bytes": 3379,
+      "sha256": "6ccb8cf1d8f3acbbe4f61ae1543bbe7f3d65d1dd01952507fba891b2e8e8d88f"
+    },
+    "expected/ruminv.out": {
+      "bytes": 7303,
+      "sha256": "3fc16e50f3932ace4fd5d7845094d95e1420de383b703ef16933151278203011"
+    },
+    "expected/security.out": {
+      "bytes": 630,
+      "sha256": "67a00c529e2e43ac3dce60e2f82bbadc7cce3ee03439e3c689fa299b71acc4a5"
+    },
+    "expected/security_1.out": {
+      "bytes": 820,
+      "sha256": "9130b3af6b7673e0f0f3c816ccc32e41223040823822d38b5db3d1c9d0680cb4"
+    },
+    "expected/text.out": {
+      "bytes": 7476,
+      "sha256": "a5edd7740ac453867f9ccdb27b197681c1fa1277c75fd7eecce62e4db00d7328"
+    },
+    "expected/text_1.out": {
+      "bytes": 7620,
+      "sha256": "d72d7fe0d399f20f9d8d859166d89c2bb823b2672d13cdf24a17cbe3c2fc7bbc"
+    },
+    "expected/time.out": {
+      "bytes": 838,
+      "sha256": "123142bc88a4449a2c956aca315a00c5a4285e1c96d42a5b769d4e79887e1b2c"
+    },
+    "expected/timestamp.out": {
+      "bytes": 9492,
+      "sha256": "58fde670704588935352cc9780d7e38f26180e8d30e09058eb6642344d2dc7a7"
+    },
+    "expected/timestamp_1.out": {
+      "bytes": 8604,
+      "sha256": "9d3612df59bc70c1ce996dc0874fd9ff52a4488db7dcfeffd9a8c35e62b1cce3"
+    },
+    "expected/timetz.out": {
+      "bytes": 1003,
+      "sha256": "453c4ecfbb1a26a209072e89c9cdcaa18d4b3d60ed0ec7ac5ca0ecdf32718ffc"
+    },
+    "expected/varbit.out": {
+      "bytes": 674,
+      "sha256": "d3d0949c7c6872700bcaa783a9f20446064d55cc6dd042549e5eea5e7893da10"
+    },
+    "expected/varchar.out": {
+      "bytes": 680,
+      "sha256": "51b7a501ae35fe581a03a778bcabf45432c30e32ec9102357905a11ee5f9c0a6"
+    },
+    "img/PGpro-logo.svg": {
+      "bytes": 8562,
+      "sha256": "7c545f2675435fa759b796f13366ebf41b3f67a7f6b60ed3ab7b98faf2d0ef2f"
+    },
+    "img/gin_rum.svg": {
+      "bytes": 104755,
+      "sha256": "771b12e4209e951b0387afa78b6771364a9d229c94ebb4f481e194b89ca23532"
+    },
+    "logical.conf": {
+      "bytes": 46,
+      "sha256": "5a7e0fd1d7e8e502f703cbbf22bca70228dca72450c4da83550e20df79ac6134"
+    },
+    "meson.build": {
+      "bytes": 2206,
+      "sha256": "3362cbbc9eb4f7a70fb18b043ea2a18a6a9ed37f01229b87badb91eafeb10734"
+    },
+    "rum--1.0--1.1.sql": {
+      "bytes": 31282,
+      "sha256": "2b9452dfcc6242ae5d2a33a45278fae8305514d42778c62959a009b50c022cf6"
+    },
+    "rum--1.1--1.2.sql": {
+      "bytes": 5661,
+      "sha256": "329306556da12c011b108f8458b9ef382258ceb8b4d1576a2f2dfc63fe795bf8"
+    },
+    "rum--1.2--1.3.sql": {
+      "bytes": 439,
+      "sha256": "c1d9f979b2abcbd11990b4f593ed9f818d19a1bac31a5e3bf919ab2c8f17e815"
+    },
+    "rum.control": {
+      "bytes": 127,
+      "sha256": "16ea585d85e313ddd238d9c79b42310584f1b319181dd6d977685d6137381ade"
+    },
+    "rum_init.sql": {
+      "bytes": 53134,
+      "sha256": "f1196e894c65f9409766474d874f45615687295871cb5a4aca92654ff55bfa35"
+    },
+    "specs/predicate-rum-2.spec": {
+      "bytes": 1681,
+      "sha256": "ecd81ee04c42358328f97d15de77f88b184e8200f02ca145ff7a6e025c14f543"
+    },
+    "specs/predicate-rum.spec": {
+      "bytes": 2495,
+      "sha256": "8c3f84867ae28489e4814764bea24d784987a00dafd3e1b79028a48e2fc6d6bf"
+    },
+    "sql/altorder.sql": {
+      "bytes": 4386,
+      "sha256": "b81ecda1a30e7e23537490a8428b1191d7732665079d412e2a705ada746c2032"
+    },
+    "sql/altorder_hash.sql": {
+      "bytes": 4091,
+      "sha256": "395754b20067db41992a208784bfd0f726d35a14a396cf948bae832e718b5b3e"
+    },
+    "sql/array.sql": {
+      "bytes": 10399,
+      "sha256": "d474ad793ccda2081501292381959ac3447392cdfc113cd914f327bf6181926a"
+    },
+    "sql/bit.sql": {
+      "bytes": 477,
+      "sha256": "78ea964be71dcd613b98416e66089b11e200022e21da1c81c1e935cebff9e049"
+    },
+    "sql/bytea.sql": {
+      "bytes": 586,
+      "sha256": "79016676111d1ddd6b2b933d50d17e3df4df8d9330112e33774071b94f488b00"
+    },
+    "sql/char.sql": {
+      "bytes": 464,
+      "sha256": "bbdadde916324b0dbe8a9469219b63b03b48d61277b97b8188787e1f7ec26f47"
+    },
+    "sql/cidr.sql": {
+      "bytes": 542,
+      "sha256": "ed49ed15f49b2b940f0051979239dd3e4ce256472220527969a6a3c2936c08ad"
+    },
+    "sql/date.sql": {
+      "bytes": 575,
+      "sha256": "9a7fa1499e4aafb9f2e74a95f0e12385fbb5256a06a7036c792d0355a4aaa354"
+    },
+    "sql/expr.sql": {
+      "bytes": 739,
+      "sha256": "f85573bc1a8996e59c846d6e9193b51933099019f5677ab3c78868c56bb93ca6"
+    },
+    "sql/float4.sql": {
+      "bytes": 816,
+      "sha256": "0fe731b473db5ef408df12720ea52152ba0fd9d35903261e7ff5585f7ac52400"
+    },
+    "sql/float8.sql": {
+      "bytes": 1051,
+      "sha256": "7d4cc4ba54836b2a036a9974557858bc874fc0d3ce75306ac3a78363b15fe024"
+    },
+    "sql/inet.sql": {
+      "bytes": 575,
+      "sha256": "c5198962a009897bdc0f4afc4d22dd156f23e247616462c7cc5a2b2b858f8c4c"
+    },
+    "sql/int2.sql": {
+      "bytes": 758,
+      "sha256": "a88f880c7d2beffc594b1351702acee48cf770695b94d208a12d1e25ae4dc5ca"
+    },
+    "sql/int4.sql": {
+      "bytes": 7058,
+      "sha256": "83f2eb89c97f2e8d956f2a935c519b7c09913f62f6c8a0e1d8d76e114579d4db"
+    },
+    "sql/int8.sql": {
+      "bytes": 7610,
+      "sha256": "918f08156e02cff7f0bdd2ae7ecc9d67d4de8d3f52f18495b4e031dd485b776c"
+    },
+    "sql/interval.sql": {
+      "bytes": 613,
+      "sha256": "a323f1560c73b1afe80ddfdefe42a9b257b5df1b36a8899cfbce0892e80da140"
+    },
+    "sql/limits.sql": {
+      "bytes": 2284,
+      "sha256": "c1b710d864ed14bb722388818d5167e5e8b1c27996086f1e62ec86818ec76b31"
+    },
+    "sql/macaddr.sql": {
+      "bytes": 697,
+      "sha256": "66e2afd367ccb781a757eae722a08ce6f36d40c44f2babd510816cf5064344a3"
+    },
+    "sql/money.sql": {
+      "bytes": 1042,
+      "sha256": "4dac8cd6f07128b16984674da133b830023ae9b257222568b7855f17861ba993"
+    },
+    "sql/numeric.sql": {
+      "bytes": 487,
+      "sha256": "a238df527ddf137935f2a710100da5173e58b975aefee43510b28c896fa2af2d"
+    },
+    "sql/oid.sql": {
+      "bytes": 727,
+      "sha256": "27c3345f7fd007aeed0f3fc9244f6049377f7419f1911d776b0b9b3c98b74961"
+    },
+    "sql/orderby.sql": {
+      "bytes": 6782,
+      "sha256": "9c7ce73c1c1d85489b5d576bbab57a05eecea60040e5d641c45fdad7c67f0cef"
+    },
+    "sql/orderby_hash.sql": {
+      "bytes": 6607,
+      "sha256": "6b66e6d7cb4bc3361556993d8bad5a9a2aa28ad021dc7a8dd91f95d35d283b01"
+    },
+    "sql/rum.sql": {
+      "bytes": 7477,
+      "sha256": "1c37e3a31a4cf79dc1e6ae0686f777d4e58a0cb8b8541a296a0222354f198e93"
+    },
+    "sql/rum_hash.sql": {
+      "bytes": 6492,
+      "sha256": "38749c7adf249e1e2367339142101646cc86c6ae33c5844c056adf9c983dd6b7"
+    },
+    "sql/rum_validate.sql": {
+      "bytes": 2702,
+      "sha256": "a04838852e759755c4f2cd653a60597a2dbda9223e964982b9eaccfa325fc0d6"
+    },
+    "sql/rum_weight.sql": {
+      "bytes": 2747,
+      "sha256": "6e03be57d05851b45c24f080cf88ff9899ba7dcd506c0669d052770a77d2d602"
+    },
+    "sql/ruminv.sql": {
+      "bytes": 2346,
+      "sha256": "77db877105b76c6b2a7062cb67ddca85289ebb10a469ecac242edaf62ed71b78"
+    },
+    "sql/security.sql": {
+      "bytes": 552,
+      "sha256": "024511637678df3b0b50a2cdb2397d1db18f342b9266ddd6b4c53d8373c0577f"
+    },
+    "sql/text.sql": {
+      "bytes": 3653,
+      "sha256": "55f5146f879615312ffb9c3917cdf4aba6e0d25c319c7f4d0e57be5ac4da4c50"
+    },
+    "sql/time.sql": {
+      "bytes": 553,
+      "sha256": "e150d64b15d301aa4e8ec5ec299d1c52f09644c03bb0ac13eb042379d35604cd"
+    },
+    "sql/timestamp.sql": {
+      "bytes": 3320,
+      "sha256": "a37328539e3a7a613d8c338bf6ab58a6917ad815c293e3bfa1c5bd695e06cf0a"
+    },
+    "sql/timetz.sql": {
+      "bytes": 649,
+      "sha256": "e36fd8d9e2451e20c69da0b80952cd047beb0a5d6b358129937cfe0448cd6d6f"
+    },
+    "sql/varbit.sql": {
+      "bytes": 504,
+      "sha256": "5cc6aefc6a8a89651a9d659d3368303218e544382d3ac82bc8997e540aaf7ca8"
+    },
+    "sql/varchar.sql": {
+      "bytes": 516,
+      "sha256": "2878cc20e17c3e74b91eb1a120e0051a7c325839c696044cefbe208932842fcc"
+    },
+    "src/btree_rum.c": {
+      "bytes": 17780,
+      "sha256": "b24cebd3f1b57b4fa0551428ac728a1b368a559db31bd169dee096088bdfd806"
+    },
+    "src/disable_core_macro.h": {
+      "bytes": 813,
+      "sha256": "4b74322f4cea11af1627185732238435c67a3363e6c42164f7a30586a83061e8"
+    },
+    "src/qsort_tuple.c": {
+      "bytes": 7749,
+      "sha256": "6d0f84b4ff344f658f242f79b13ededd2a4322a9111061754933da8da08e1819"
+    },
+    "src/rum.h": {
+      "bytes": 35460,
+      "sha256": "cf6aac2fcee42efb259875c45c9a3c04b1b44c5e69e6a6179b33de0674833898"
+    },
+    "src/rum_arr_utils.c": {
+      "bytes": 19100,
+      "sha256": "ce1bec05fab1658f64a303fd6da6b6fed4d0ffe009099eba87631477bb1eebc4"
+    },
+    "src/rum_ts_utils.c": {
+      "bytes": 57455,
+      "sha256": "5e73582986110fe1df5179dc0ac6917882cfb752bc865c890ee2a53c8d746364"
+    },
+    "src/rumbtree.c": {
+      "bytes": 16043,
+      "sha256": "8a37f1503453efc37b4f48fef191b4bed341612aa87a01be4bf72ac462bb0d12"
+    },
+    "src/rumbulk.c": {
+      "bytes": 9618,
+      "sha256": "dbb17531874e1facfcc4a4d66de729f442095b3e05709f7c794834e71bb33a29"
+    },
+    "src/rumdatapage.c": {
+      "bytes": 39414,
+      "sha256": "9a23e0d9c78802d458b67fa282e086187cf3055e907c5a803a71f81ae41995ac"
+    },
+    "src/rumentrypage.c": {
+      "bytes": 14204,
+      "sha256": "21bfb0e13e140a7a80b65fea62e2bbaa17269dedc800a74d0e913eaa5a8ec6e2"
+    },
+    "src/rumget.c": {
+      "bytes": 61637,
+      "sha256": "1a1098784d6256ef2479c6c5f26cc442c6650cd52df7b008aeb60dcf59cde77e"
+    },
+    "src/ruminsert.c": {
+      "bytes": 22872,
+      "sha256": "d1e3ddfab76248e36d820aa26fed40f2f1e4206135a4a7ca81d062c0d0cdbea5"
+    },
+    "src/rumscan.c": {
+      "bytes": 20331,
+      "sha256": "a69223352be824bd1eac69493cd43342385e973018375c5cf1f47aa1113a1b85"
+    },
+    "src/rumsort.c": {
+      "bytes": 15296,
+      "sha256": "06783e839f2491e3e56a6f32ead0f34b8aa5c36cdbc01349e1fd4f2e630fb3d1"
+    },
+    "src/rumsort.h": {
+      "bytes": 1898,
+      "sha256": "32d68c49e29fbcd68ea687598bc6d390a903af87983adb8ccafe5b77e2704fc1"
+    },
+    "src/rumtsquery.c": {
+      "bytes": 12319,
+      "sha256": "aa614b4a93b3e115fed436afbc340ceed50c25ea796ee44af4908c721af0792d"
+    },
+    "src/rumutil.c": {
+      "bytes": 30836,
+      "sha256": "12b114ced270036bee1c9b0ecfdfa99efe5a09c3981cae04f61813dcf6c2d168"
+    },
+    "src/rumvacuum.c": {
+      "bytes": 20708,
+      "sha256": "1796805a3fc617936c93d7aa32b6417a2aee2b110c96919f7a1b317d8ada5025"
+    },
+    "src/rumvalidate.c": {
+      "bytes": 11611,
+      "sha256": "20f1a1e18d9196cce3fe1cf5e8a27005aeedc537c52347be7b9f70b35ac4806d"
+    },
+    "src/tuplesort10.c": {
+      "bytes": 139167,
+      "sha256": "97fa55bdf6097bd5139ffd83db3442ef738977477e468be79812fafaf03a1f5f"
+    },
+    "src/tuplesort11.c": {
+      "bytes": 140016,
+      "sha256": "c69899e9a0479c069be03dc8a9be652a43c486c6f009108c8a5404b6c2fb5e26"
+    },
+    "src/tuplesort12.c": {
+      "bytes": 140129,
+      "sha256": "257990fa49c87608d3a0dc2f263dd9345606ed976278bf04ac203d26c1f78541"
+    },
+    "src/tuplesort13.c": {
+      "bytes": 143452,
+      "sha256": "20125b48920e1437dc73f42267397c2707398fb3328ca6ba1d4372d880b9f11b"
+    },
+    "src/tuplesort14.c": {
+      "bytes": 145523,
+      "sha256": "2114aa0677df7f1a818b114949451a64100dc2fc116d7d6fa07672f7ac6d2da6"
+    },
+    "src/tuplesort15.c": {
+      "bytes": 149613,
+      "sha256": "24c61db306a187aee116215313ddcc2909d217452166092ac1fcce054dcfad47"
+    },
+    "src/tuplesort96.c": {
+      "bytes": 155514,
+      "sha256": "780e4ff14fe73e7a0c495439356bcabaa715e6f2e4af0c6be5b02fc63aeb6caf"
+    },
+    "t/001_wal.pl": {
+      "bytes": 4056,
+      "sha256": "2fcd88ae56ec06752bf245489056d97d9a511ec09e66bb00b999053dc3b1f6d6"
+    },
+    "t/002_pglist.pl": {
+      "bytes": 5192,
+      "sha256": "9d0a81d66eb52fcf9ca8c91e2ea376328be722dec891ced13307a1f522e377ad"
+    },
+    "travis/Dockerfile.in": {
+      "bytes": 823,
+      "sha256": "12e3efdc194f617e62d5b42af909446996093376bb8a9dfcc56ae0ce9bca4c49"
+    },
+    "travis/docker-compose.yml": {
+      "bytes": 32,
+      "sha256": "abf0b9146662102228b0cb7a81c3e57ab7c6e13e72b8a8f6a43fc7baea736161"
+    },
+    "travis/mk_dockerfile.sh": {
+      "bytes": 274,
+      "sha256": "2003921e9763c9ed365007111bd42ccb033e3b1471429113d00543e37e084a44"
+    },
+    "travis/run_tests.sh": {
+      "bytes": 2406,
+      "sha256": "56244b0239da4b0bd93c208002dfec1feaaed4e457ef3d1c98bc26390554cecb"
+    }
+  },
+  "sourceTar": {
+    "bytes": 558950,
+    "sha256": "2f8d691ae675c8caaaefe20b67c14a0c3976b45b7b3b32f1e1f450050094041b"
+  },
+  "patch": {
+    "path": "patches/final-ten.PROPOSAL.patch",
+    "bytes": 31019,
+    "sha256": "9931ec09685abcf1752bb6a56758558de4c6b6a8ad8dba279fe1d228f5bc4cfb",
+    "postimages": {
+      "src/rum.h": {
+        "oldBytes": 35460,
+        "oldSha256": "cf6aac2fcee42efb259875c45c9a3c04b1b44c5e69e6a6179b33de0674833898",
+        "newBytes": 36046,
+        "newSha256": "74f9eedebaa572f52f14e33bf2659e60787f3bf919c54d611f65bbc460897dbb"
+      },
+      "src/rumscan.c": {
+        "oldBytes": 20331,
+        "oldSha256": "a69223352be824bd1eac69493cd43342385e973018375c5cf1f47aa1113a1b85",
+        "newBytes": 36868,
+        "newSha256": "207cffe2c867635d089629bea80921b104ef08fa9974b8f89d7410e105ff03f4"
+      },
+      "src/rumget.c": {
+        "oldBytes": 61637,
+        "oldSha256": "1a1098784d6256ef2479c6c5f26cc442c6650cd52df7b008aeb60dcf59cde77e",
+        "newBytes": 67797,
+        "newSha256": "4d5d2073c07a4de7623cf3e3afc602b22b5adebc821f567e36f25327ecbd9efb"
+      },
+      "src/rum_ts_utils.c": {
+        "oldBytes": 57455,
+        "oldSha256": "5e73582986110fe1df5179dc0ac6917882cfb752bc865c890ee2a53c8d746364",
+        "newBytes": 57502,
+        "newSha256": "f597c57abfffdc4fe9ded9a330602de3259edf56893d87c5bf5a9b4c8cd6dd1d"
+      }
+    },
+    "hunks": 21
+  },
+  "pg19Compat": {
+    "patchPath": "patches/pg19-compat.patch",
+    "bytes": 15965,
+    "sha256": "c9ac6b88009f12190339720c33c180ec014ad337b3fab6a90a269c229ae4fb57",
+    "gitBlob": "2962088b387d71f54b3a0daae855c882b24fcb0b",
+    "hunks": 35,
+    "changed": [
+      "src/rum.h",
+      "src/rum_ts_utils.c",
+      "src/rumdatapage.c",
+      "src/rumentrypage.c",
+      "src/rumget.c",
+      "src/ruminsert.c",
+      "src/rumsort.c",
+      "src/rumutil.c",
+      "src/rumvacuum.c"
+    ],
+    "stackPostimages": {
+      "src/rum.h": {
+        "oldBytes": 35460,
+        "oldSha256": "cf6aac2fcee42efb259875c45c9a3c04b1b44c5e69e6a6179b33de0674833898",
+        "baseBytes": 36046,
+        "baseSha256": "74f9eedebaa572f52f14e33bf2659e60787f3bf919c54d611f65bbc460897dbb",
+        "newBytes": 36000,
+        "newSha256": "84b0eb3e0a8e29d41f82096cd04c16320e1701a019601c631d28c5d4ab6858cb"
+      },
+      "src/rum_ts_utils.c": {
+        "oldBytes": 57455,
+        "oldSha256": "5e73582986110fe1df5179dc0ac6917882cfb752bc865c890ee2a53c8d746364",
+        "baseBytes": 57502,
+        "baseSha256": "f597c57abfffdc4fe9ded9a330602de3259edf56893d87c5bf5a9b4c8cd6dd1d",
+        "newBytes": 57561,
+        "newSha256": "6953b26bdbb7c9eea65c51ecaaad7f33a2f64ccf8b46e68c138d0bc3be4c2c8e"
+      },
+      "src/rumdatapage.c": {
+        "oldBytes": 39414,
+        "oldSha256": "9a23e0d9c78802d458b67fa282e086187cf3055e907c5a803a71f81ae41995ac",
+        "baseBytes": 39414,
+        "baseSha256": "9a23e0d9c78802d458b67fa282e086187cf3055e907c5a803a71f81ae41995ac",
+        "newBytes": 39399,
+        "newSha256": "f18034d3bf81484746e1de4b3f240cc7f2fa4aa11462670475826b01ddff14e4"
+      },
+      "src/rumentrypage.c": {
+        "oldBytes": 14204,
+        "oldSha256": "21bfb0e13e140a7a80b65fea62e2bbaa17269dedc800a74d0e913eaa5a8ec6e2",
+        "baseBytes": 14204,
+        "baseSha256": "21bfb0e13e140a7a80b65fea62e2bbaa17269dedc800a74d0e913eaa5a8ec6e2",
+        "newBytes": 14797,
+        "newSha256": "ea7f0fba2deccb4108c3e7cbe436889eea9797d6635dd99594870c3de94741db"
+      },
+      "src/rumget.c": {
+        "oldBytes": 61637,
+        "oldSha256": "1a1098784d6256ef2479c6c5f26cc442c6650cd52df7b008aeb60dcf59cde77e",
+        "baseBytes": 67797,
+        "baseSha256": "4d5d2073c07a4de7623cf3e3afc602b22b5adebc821f567e36f25327ecbd9efb",
+        "newBytes": 67802,
+        "newSha256": "36568d59db84cea41a91a9b58e4e6500732259cc2c0d7c6c883defebb70e19c3"
+      },
+      "src/ruminsert.c": {
+        "oldBytes": 22872,
+        "oldSha256": "d1e3ddfab76248e36d820aa26fed40f2f1e4206135a4a7ca81d062c0d0cdbea5",
+        "baseBytes": 22872,
+        "baseSha256": "d1e3ddfab76248e36d820aa26fed40f2f1e4206135a4a7ca81d062c0d0cdbea5",
+        "newBytes": 22870,
+        "newSha256": "7ee5669c448846c8e14647c7493b2feaad24204c4a953aa8d25409e95c6355f1"
+      },
+      "src/rumscan.c": {
+        "oldBytes": 20331,
+        "oldSha256": "a69223352be824bd1eac69493cd43342385e973018375c5cf1f47aa1113a1b85",
+        "baseBytes": 36868,
+        "baseSha256": "207cffe2c867635d089629bea80921b104ef08fa9974b8f89d7410e105ff03f4",
+        "newBytes": 36868,
+        "newSha256": "207cffe2c867635d089629bea80921b104ef08fa9974b8f89d7410e105ff03f4"
+      },
+      "src/rumsort.c": {
+        "oldBytes": 15296,
+        "oldSha256": "06783e839f2491e3e56a6f32ead0f34b8aa5c36cdbc01349e1fd4f2e630fb3d1",
+        "baseBytes": 15296,
+        "baseSha256": "06783e839f2491e3e56a6f32ead0f34b8aa5c36cdbc01349e1fd4f2e630fb3d1",
+        "newBytes": 15329,
+        "newSha256": "d64c599b341429bc13c20b5de7f0d9e0358efbf40741a466fa8f8dd0a098d41d"
+      },
+      "src/rumutil.c": {
+        "oldBytes": 30836,
+        "oldSha256": "12b114ced270036bee1c9b0ecfdfa99efe5a09c3981cae04f61813dcf6c2d168",
+        "baseBytes": 30836,
+        "baseSha256": "12b114ced270036bee1c9b0ecfdfa99efe5a09c3981cae04f61813dcf6c2d168",
+        "newBytes": 30986,
+        "newSha256": "56fc95dc979bb7e0e7d9cd3469bb1c577866dd09bcc8288c779c833dba16cbd9"
+      },
+      "src/rumvacuum.c": {
+        "oldBytes": 20708,
+        "oldSha256": "1796805a3fc617936c93d7aa32b6417a2aee2b110c96919f7a1b317d8ada5025",
+        "baseBytes": 20708,
+        "baseSha256": "1796805a3fc617936c93d7aa32b6417a2aee2b110c96919f7a1b317d8ada5025",
+        "newBytes": 20819,
+        "newSha256": "d642e389d771f22308a18cbda9fc937549558167171bf2e4c2fb402cea798341"
+      }
+    }
+  },
+  "translationUnits": [
+    "src/btree_rum.c",
+    "src/rum_arr_utils.c",
+    "src/rum_ts_utils.c",
+    "src/rumbtree.c",
+    "src/rumbulk.c",
+    "src/rumdatapage.c",
+    "src/rumentrypage.c",
+    "src/rumget.c",
+    "src/ruminsert.c",
+    "src/rumscan.c",
+    "src/rumsort.c",
+    "src/rumtsquery.c",
+    "src/rumutil.c",
+    "src/rumvacuum.c",
+    "src/rumvalidate.c"
+  ],
+  "exports": [
+    "Pg_magic_func",
+    "_PG_init",
+    "pg_finfo_rum_anyarray_config",
+    "pg_finfo_rum_anyarray_consistent",
+    "pg_finfo_rum_anyarray_distance",
+    "pg_finfo_rum_anyarray_ordering",
+    "pg_finfo_rum_anyarray_similar",
+    "pg_finfo_rum_bit_compare_prefix",
+    "pg_finfo_rum_bit_extract_query",
+    "pg_finfo_rum_bit_extract_value",
+    "pg_finfo_rum_btree_consistent",
+    "pg_finfo_rum_bytea_compare_prefix",
+    "pg_finfo_rum_bytea_extract_query",
+    "pg_finfo_rum_bytea_extract_value",
+    "pg_finfo_rum_char_compare_prefix",
+    "pg_finfo_rum_char_extract_query",
+    "pg_finfo_rum_char_extract_value",
+    "pg_finfo_rum_cidr_compare_prefix",
+    "pg_finfo_rum_cidr_extract_query",
+    "pg_finfo_rum_cidr_extract_value",
+    "pg_finfo_rum_date_compare_prefix",
+    "pg_finfo_rum_date_extract_query",
+    "pg_finfo_rum_date_extract_value",
+    "pg_finfo_rum_extract_anyarray",
+    "pg_finfo_rum_extract_anyarray_query",
+    "pg_finfo_rum_extract_tsquery",
+    "pg_finfo_rum_extract_tsquery_hash",
+    "pg_finfo_rum_extract_tsvector",
+    "pg_finfo_rum_extract_tsvector_hash",
+    "pg_finfo_rum_float4_compare_prefix",
+    "pg_finfo_rum_float4_config",
+    "pg_finfo_rum_float4_distance",
+    "pg_finfo_rum_float4_extract_query",
+    "pg_finfo_rum_float4_extract_value",
+    "pg_finfo_rum_float4_key_distance",
+    "pg_finfo_rum_float4_left_distance",
+    "pg_finfo_rum_float4_outer_distance",
+    "pg_finfo_rum_float4_right_distance",
+    "pg_finfo_rum_float8_compare_prefix",
+    "pg_finfo_rum_float8_config",
+    "pg_finfo_rum_float8_distance",
+    "pg_finfo_rum_float8_extract_query",
+    "pg_finfo_rum_float8_extract_value",
+    "pg_finfo_rum_float8_key_distance",
+    "pg_finfo_rum_float8_left_distance",
+    "pg_finfo_rum_float8_outer_distance",
+    "pg_finfo_rum_float8_right_distance",
+    "pg_finfo_rum_inet_compare_prefix",
+    "pg_finfo_rum_inet_extract_query",
+    "pg_finfo_rum_inet_extract_value",
+    "pg_finfo_rum_int2_compare_prefix",
+    "pg_finfo_rum_int2_config",
+    "pg_finfo_rum_int2_distance",
+    "pg_finfo_rum_int2_extract_query",
+    "pg_finfo_rum_int2_extract_value",
+    "pg_finfo_rum_int2_key_distance",
+    "pg_finfo_rum_int2_left_distance",
+    "pg_finfo_rum_int2_outer_distance",
+    "pg_finfo_rum_int2_right_distance",
+    "pg_finfo_rum_int4_compare_prefix",
+    "pg_finfo_rum_int4_config",
+    "pg_finfo_rum_int4_distance",
+    "pg_finfo_rum_int4_extract_query",
+    "pg_finfo_rum_int4_extract_value",
+    "pg_finfo_rum_int4_key_distance",
+    "pg_finfo_rum_int4_left_distance",
+    "pg_finfo_rum_int4_outer_distance",
+    "pg_finfo_rum_int4_right_distance",
+    "pg_finfo_rum_int8_compare_prefix",
+    "pg_finfo_rum_int8_config",
+    "pg_finfo_rum_int8_distance",
+    "pg_finfo_rum_int8_extract_query",
+    "pg_finfo_rum_int8_extract_value",
+    "pg_finfo_rum_int8_key_distance",
+    "pg_finfo_rum_int8_left_distance",
+    "pg_finfo_rum_int8_outer_distance",
+    "pg_finfo_rum_int8_right_distance",
+    "pg_finfo_rum_interval_compare_prefix",
+    "pg_finfo_rum_interval_extract_query",
+    "pg_finfo_rum_interval_extract_value",
+    "pg_finfo_rum_macaddr_compare_prefix",
+    "pg_finfo_rum_macaddr_extract_query",
+    "pg_finfo_rum_macaddr_extract_value",
+    "pg_finfo_rum_money_compare_prefix",
+    "pg_finfo_rum_money_config",
+    "pg_finfo_rum_money_distance",
+    "pg_finfo_rum_money_extract_query",
+    "pg_finfo_rum_money_extract_value",
+    "pg_finfo_rum_money_key_distance",
+    "pg_finfo_rum_money_left_distance",
+    "pg_finfo_rum_money_outer_distance",
+    "pg_finfo_rum_money_right_distance",
+    "pg_finfo_rum_numeric_cmp",
+    "pg_finfo_rum_numeric_compare_prefix",
+    "pg_finfo_rum_numeric_extract_query",
+    "pg_finfo_rum_numeric_extract_value",
+    "pg_finfo_rum_oid_compare_prefix",
+    "pg_finfo_rum_oid_config",
+    "pg_finfo_rum_oid_distance",
+    "pg_finfo_rum_oid_extract_query",
+    "pg_finfo_rum_oid_extract_value",
+    "pg_finfo_rum_oid_key_distance",
+    "pg_finfo_rum_oid_left_distance",
+    "pg_finfo_rum_oid_outer_distance",
+    "pg_finfo_rum_oid_right_distance",
+    "pg_finfo_rum_text_compare_prefix",
+    "pg_finfo_rum_text_extract_query",
+    "pg_finfo_rum_text_extract_value",
+    "pg_finfo_rum_time_compare_prefix",
+    "pg_finfo_rum_time_extract_query",
+    "pg_finfo_rum_time_extract_value",
+    "pg_finfo_rum_timestamp_compare_prefix",
+    "pg_finfo_rum_timestamp_config",
+    "pg_finfo_rum_timestamp_consistent",
+    "pg_finfo_rum_timestamp_distance",
+    "pg_finfo_rum_timestamp_extract_query",
+    "pg_finfo_rum_timestamp_extract_value",
+    "pg_finfo_rum_timestamp_key_distance",
+    "pg_finfo_rum_timestamp_left_distance",
+    "pg_finfo_rum_timestamp_outer_distance",
+    "pg_finfo_rum_timestamp_right_distance",
+    "pg_finfo_rum_timestamptz_compare_prefix",
+    "pg_finfo_rum_timestamptz_config",
+    "pg_finfo_rum_timestamptz_distance",
+    "pg_finfo_rum_timestamptz_extract_query",
+    "pg_finfo_rum_timestamptz_extract_value",
+    "pg_finfo_rum_timestamptz_key_distance",
+    "pg_finfo_rum_timestamptz_left_distance",
+    "pg_finfo_rum_timestamptz_outer_distance",
+    "pg_finfo_rum_timestamptz_right_distance",
+    "pg_finfo_rum_timetz_compare_prefix",
+    "pg_finfo_rum_timetz_extract_query",
+    "pg_finfo_rum_timetz_extract_value",
+    "pg_finfo_rum_ts_distance_td",
+    "pg_finfo_rum_ts_distance_tt",
+    "pg_finfo_rum_ts_distance_ttf",
+    "pg_finfo_rum_ts_join_pos",
+    "pg_finfo_rum_ts_score_td",
+    "pg_finfo_rum_ts_score_tt",
+    "pg_finfo_rum_ts_score_ttf",
+    "pg_finfo_rum_tsquery_consistent",
+    "pg_finfo_rum_tsquery_distance",
+    "pg_finfo_rum_tsquery_pre_consistent",
+    "pg_finfo_rum_tsquery_timestamp_consistent",
+    "pg_finfo_rum_tsvector_config",
+    "pg_finfo_rum_varbit_compare_prefix",
+    "pg_finfo_rum_varbit_extract_query",
+    "pg_finfo_rum_varbit_extract_value",
+    "pg_finfo_rumhandler",
+    "pg_finfo_ruminv_extract_tsquery",
+    "pg_finfo_ruminv_extract_tsvector",
+    "pg_finfo_ruminv_tsquery_config",
+    "pg_finfo_ruminv_tsvector_consistent",
+    "pg_finfo_tsquery_to_distance_query",
+    "rum_anyarray_config",
+    "rum_anyarray_consistent",
+    "rum_anyarray_distance",
+    "rum_anyarray_ordering",
+    "rum_anyarray_similar",
+    "rum_bit_compare_prefix",
+    "rum_bit_extract_query",
+    "rum_bit_extract_value",
+    "rum_btree_consistent",
+    "rum_bytea_compare_prefix",
+    "rum_bytea_extract_query",
+    "rum_bytea_extract_value",
+    "rum_char_compare_prefix",
+    "rum_char_extract_query",
+    "rum_char_extract_value",
+    "rum_cidr_compare_prefix",
+    "rum_cidr_extract_query",
+    "rum_cidr_extract_value",
+    "rum_date_compare_prefix",
+    "rum_date_extract_query",
+    "rum_date_extract_value",
+    "rum_extract_anyarray",
+    "rum_extract_anyarray_query",
+    "rum_extract_tsquery",
+    "rum_extract_tsquery_hash",
+    "rum_extract_tsvector",
+    "rum_extract_tsvector_hash",
+    "rum_float4_compare_prefix",
+    "rum_float4_config",
+    "rum_float4_distance",
+    "rum_float4_extract_query",
+    "rum_float4_extract_value",
+    "rum_float4_key_distance",
+    "rum_float4_left_distance",
+    "rum_float4_outer_distance",
+    "rum_float4_right_distance",
+    "rum_float8_compare_prefix",
+    "rum_float8_config",
+    "rum_float8_distance",
+    "rum_float8_extract_query",
+    "rum_float8_extract_value",
+    "rum_float8_key_distance",
+    "rum_float8_left_distance",
+    "rum_float8_outer_distance",
+    "rum_float8_right_distance",
+    "rum_inet_compare_prefix",
+    "rum_inet_extract_query",
+    "rum_inet_extract_value",
+    "rum_int2_compare_prefix",
+    "rum_int2_config",
+    "rum_int2_distance",
+    "rum_int2_extract_query",
+    "rum_int2_extract_value",
+    "rum_int2_key_distance",
+    "rum_int2_left_distance",
+    "rum_int2_outer_distance",
+    "rum_int2_right_distance",
+    "rum_int4_compare_prefix",
+    "rum_int4_config",
+    "rum_int4_distance",
+    "rum_int4_extract_query",
+    "rum_int4_extract_value",
+    "rum_int4_key_distance",
+    "rum_int4_left_distance",
+    "rum_int4_outer_distance",
+    "rum_int4_right_distance",
+    "rum_int8_compare_prefix",
+    "rum_int8_config",
+    "rum_int8_distance",
+    "rum_int8_extract_query",
+    "rum_int8_extract_value",
+    "rum_int8_key_distance",
+    "rum_int8_left_distance",
+    "rum_int8_outer_distance",
+    "rum_int8_right_distance",
+    "rum_interval_compare_prefix",
+    "rum_interval_extract_query",
+    "rum_interval_extract_value",
+    "rum_macaddr_compare_prefix",
+    "rum_macaddr_extract_query",
+    "rum_macaddr_extract_value",
+    "rum_money_compare_prefix",
+    "rum_money_config",
+    "rum_money_distance",
+    "rum_money_extract_query",
+    "rum_money_extract_value",
+    "rum_money_key_distance",
+    "rum_money_left_distance",
+    "rum_money_outer_distance",
+    "rum_money_right_distance",
+    "rum_numeric_cmp",
+    "rum_numeric_compare_prefix",
+    "rum_numeric_extract_query",
+    "rum_numeric_extract_value",
+    "rum_oid_compare_prefix",
+    "rum_oid_config",
+    "rum_oid_distance",
+    "rum_oid_extract_query",
+    "rum_oid_extract_value",
+    "rum_oid_key_distance",
+    "rum_oid_left_distance",
+    "rum_oid_outer_distance",
+    "rum_oid_right_distance",
+    "rum_text_compare_prefix",
+    "rum_text_extract_query",
+    "rum_text_extract_value",
+    "rum_time_compare_prefix",
+    "rum_time_extract_query",
+    "rum_time_extract_value",
+    "rum_timestamp_compare_prefix",
+    "rum_timestamp_config",
+    "rum_timestamp_consistent",
+    "rum_timestamp_distance",
+    "rum_timestamp_extract_query",
+    "rum_timestamp_extract_value",
+    "rum_timestamp_key_distance",
+    "rum_timestamp_left_distance",
+    "rum_timestamp_outer_distance",
+    "rum_timestamp_right_distance",
+    "rum_timestamptz_compare_prefix",
+    "rum_timestamptz_config",
+    "rum_timestamptz_distance",
+    "rum_timestamptz_extract_query",
+    "rum_timestamptz_extract_value",
+    "rum_timestamptz_key_distance",
+    "rum_timestamptz_left_distance",
+    "rum_timestamptz_outer_distance",
+    "rum_timestamptz_right_distance",
+    "rum_timetz_compare_prefix",
+    "rum_timetz_extract_query",
+    "rum_timetz_extract_value",
+    "rum_ts_distance_td",
+    "rum_ts_distance_tt",
+    "rum_ts_distance_ttf",
+    "rum_ts_join_pos",
+    "rum_ts_score_td",
+    "rum_ts_score_tt",
+    "rum_ts_score_ttf",
+    "rum_tsquery_consistent",
+    "rum_tsquery_distance",
+    "rum_tsquery_pre_consistent",
+    "rum_tsquery_timestamp_consistent",
+    "rum_tsvector_config",
+    "rum_varbit_compare_prefix",
+    "rum_varbit_extract_query",
+    "rum_varbit_extract_value",
+    "rumhandler",
+    "ruminv_extract_tsquery",
+    "ruminv_extract_tsvector",
+    "ruminv_tsquery_config",
+    "ruminv_tsvector_consistent",
+    "tsquery_to_distance_query"
+  ],
+  "expectedCount": 53,
+  "pgSdk": {
+    "15": {
+      "version": "15.20",
+      "releaseFilename": "postgresql-15.20-4-windows-x64-binaries.zip",
+      "archiveSha256": "7a46d3448bc08273fad5006a66d3ec1d93ceaf3690ab6a2cf5a3b1de937ec911",
+      "archiveBytes": 376090444,
+      "sourcePinBlob": "e4ab17cd95dee20c561e7f8012dbfa19985d8789",
+      "sourceRef": "ec69cb6222ca72ebec5dba8ace53e64e283cb2b0",
+      "importLibrary": {
+        "bytes": 2225402,
+        "sha256": "04cb49073449ba183073d775737a310767c4fcbd5b136bf1d77d4d05e8ead610"
+      },
+      "postgresExe": {
+        "bytes": 8126584,
+        "sha256": "215f388e35d111761596e9556e0d85b5e264805f6db3b95b720447eaec7b3d50"
+      }
+    },
+    "16": {
+      "version": "16.16",
+      "releaseFilename": "postgresql-16.16-4-windows-x64-binaries.zip",
+      "archiveSha256": "0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96",
+      "archiveBytes": 378074150,
+      "sourcePinBlob": "fde022bae7af588bbb56114c3f0ff041b06602a5",
+      "sourceRef": "c4275865d3827411e5b5d367469865ce8b26d19b",
+      "importLibrary": {
+        "bytes": 2295918,
+        "sha256": "1ae1a3e05fc8fa879300c63a5e056177207b4d544da43f874f0908a10a254367"
+      },
+      "postgresExe": {
+        "bytes": 8737912,
+        "sha256": "eb0a3b04161ba2f5756dbe443286a60a8e0ec3006f0a64d56ccf6efffd36891b"
+      }
+    },
+    "17": {
+      "version": "17.12",
+      "releaseFilename": "postgresql-17.12-4-windows-x64-binaries.zip",
+      "archiveSha256": "a8cc32b7b87f849fe02f53a07a08f5f3fea1941bd607d347f1454e0502806a08",
+      "archiveBytes": 386261230,
+      "sourcePinBlob": "3bc26a6a34d9e8c9aca4c7a53a8e4f50b3ca815e",
+      "sourceRef": "54a3c7dfe179e8b58718f2daaf603cd1243f60a0",
+      "importLibrary": {
+        "bytes": 2355874,
+        "sha256": "115829b6accf4820b5c90d4a3bdab5214cda2e81e39af41585969dd68b613957"
+      },
+      "postgresExe": {
+        "bytes": 9996920,
+        "sha256": "5add888b6226f47f8d9f33993eb85dc1131844fc8acd0ffb261d4a5482dc472c"
+      }
+    },
+    "18": {
+      "version": "18.7",
+      "releaseFilename": "postgresql-18.7-4-windows-x64-binaries.zip",
+      "archiveSha256": "c9bf7cec5fc3943bd89a3212db22d23394b1b14fa021432395bd1cbd05e77347",
+      "archiveBytes": 389514203,
+      "sourcePinBlob": "5fd463bf3ef92ca90d07c503fe2e441d0ba20587",
+      "sourceRef": "efd31a6ef2aaaefe8626dc7dc666a153ec23c6d8",
+      "importLibrary": {
+        "bytes": 2449616,
+        "sha256": "1833a8504c5c23b4af4a7fc04c9eedd88bb92c953e8c1a816ffe304d9ab145d2"
+      },
+      "postgresExe": {
+        "bytes": 10325624,
+        "sha256": "c8eda3a509db83f95c0dcb40bd5f861790c50cc50c5cbf8d2f837ba26a7e9ffd"
+      }
+    },
+    "19": {
+      "version": "19.0",
+      "releaseFilename": "postgresql-19.0-4-windows-x64-binaries.zip",
+      "archiveSha256": "f46b3a4e94a932a3627e0ebc88935a13ed61cee9f6c476b6860635a76eb37e80",
+      "archiveBytes": 68540492,
+      "sourcePinBlob": "938da9e028c3d8d1672d8f4a63ca8df265f5ac6f",
+      "sourceRef": "596b1dafef83b736e8e36ce6561e8a1cf2ff9fc7",
+      "importLibrary": {
+        "bytes": 2498350,
+        "sha256": "7c2527a29485e5fa5e47b434af812694051ccec39d21df4e1b8e29f110626f67"
+      },
+      "postgresExe": {
+        "bytes": 10703480,
+        "sha256": "2e6aca1f152413d69c8e519ab845786465c73e8c351bf9c4da44d7b83eb2fdf0"
+      }
+    }
+  }
+}

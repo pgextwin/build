@@ -1,0 +1,53 @@
+diff --git a/duckdb_fdw.c b/duckdb_fdw.c
+index 4ab6685..cbbead0 100644
+--- a/duckdb_fdw.c
++++ b/duckdb_fdw.c
+@@ -3156,9 +3156,48 @@ duckdb_fdw_check_unsupported_pg_duckdb_coexistence(bool *newval, void **extra, G
+ 	return true;
+ }
+ 
++#ifdef _WIN32
++#include <wchar.h>
++
++static void
++duckdb_fdw_preload_windows_lib(void)
++{
++	HMODULE		self = NULL;
++	wchar_t		path[MAX_PATH];
++	DWORD		len;
++	wchar_t	   *slash;
++
++	if (!GetModuleHandleExW(
++			GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
++			GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
++			(LPCWSTR) &duckdb_fdw_preload_windows_lib,
++			&self))
++		return;
++
++	len = GetModuleFileNameW(self, path, MAX_PATH);
++	if (len == 0 || len >= MAX_PATH)
++		return;
++
++	slash = wcsrchr(path, L'\\');
++	if (slash == NULL)
++		slash = wcsrchr(path, L'/');
++	if (slash == NULL)
++		return;
++
++	if ((size_t) (slash - path + 1) + wcslen(L"duckdb.dll") + 1 > MAX_PATH)
++		return;
++
++	wcscpy(slash + 1, L"duckdb.dll");
++	(void) LoadLibraryExW(path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
++}
++#endif
++
+ void
+ _PG_init(void)
+ {
++#ifdef _WIN32
++	duckdb_fdw_preload_windows_lib();
++#endif
+ 	DefineCustomBoolVariable(
+ 		"duckdb_fdw.allow_unsupported_pg_duckdb_coexistence",
+ 		"Allow duckdb_fdw to continue in an unsupported backend-local pg_duckdb coexistence state.",

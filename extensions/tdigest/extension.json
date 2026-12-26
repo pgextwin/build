@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "name": "tdigest",
+  "upstream": {
+    "repository": "tvondra/tdigest",
+    "ref": "v1.4.7",
+    "version": "1.4.7",
+    "commit": "c0af713163e78fe7d7717559fd4862adcb8162d7"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "tdigest.dll",
+        "destination": "lib/tdigest.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest.control",
+        "destination": "share/extension/tdigest.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.0.0--1.0.1.sql",
+        "destination": "share/extension/tdigest--1.0.0--1.0.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.0.0.sql",
+        "destination": "share/extension/tdigest--1.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.0.1--1.2.0.sql",
+        "destination": "share/extension/tdigest--1.0.1--1.2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.2.0--1.3.0.sql",
+        "destination": "share/extension/tdigest--1.2.0--1.3.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.3.0--1.4.0.sql",
+        "destination": "share/extension/tdigest--1.3.0--1.4.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.4.0--1.4.1.sql",
+        "destination": "share/extension/tdigest--1.4.0--1.4.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.4.1--1.4.2.sql",
+        "destination": "share/extension/tdigest--1.4.1--1.4.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.4.2--1.4.3.sql",
+        "destination": "share/extension/tdigest--1.4.2--1.4.3.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.4.3--1.4.4.sql",
+        "destination": "share/extension/tdigest--1.4.3--1.4.4.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.4.4--1.4.5.sql",
+        "destination": "share/extension/tdigest--1.4.4--1.4.5.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.4.5--1.4.6.sql",
+        "destination": "share/extension/tdigest--1.4.5--1.4.6.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "tdigest--1.4.6--1.4.7.sql",
+        "destination": "share/extension/tdigest--1.4.6--1.4.7.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "tdigest unofficial Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "License: PostgreSQL License; see LICENSE",
+      "Copy the lib and share files into the corresponding PostgreSQL directories."
+    ],
+    "sqlVersion": "1.4.7",
+    "sqlInstallPath": [
+      "1.0.0",
+      "1.0.1",
+      "1.2.0",
+      "1.3.0",
+      "1.4.0",
+      "1.4.1",
+      "1.4.2",
+      "1.4.3",
+      "1.4.4",
+      "1.4.5",
+      "1.4.6",
+      "1.4.7"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "files": [
+    {
+      "path": "bin/recovery.c",
+      "original": "dcfaeadef7ce40e90a2eb2ec0a19796de22640e2809733e95cc927ab152d6f41",
+      "fixed": "65abb68c674f9b6210c23e740ecd7d88eb260f8fe47fd7c2ab2c94304fc4e789",
+      "positions": [
+        {
+          "first": 51,
+          "firstDirective": 52,
+          "last": 57,
+          "expression": "GetSegmentPath",
+          "newLines": 9
+        },
+        {
+          "first": 72,
+          "firstDirective": 73,
+          "last": 80,
+          "expression": "ClearLoadedPage",
+          "newLines": 13
+        },
+        {
+          "first": 205,
+          "firstDirective": 206,
+          "last": 212,
+          "expression": "ClearLoadedPage",
+          "newLines": 11
+        },
+        {
+          "first": 412,
+          "firstDirective": 414,
+          "last": 419,
+          "expression": "ClearLoadedPage",
+          "newLines": 11
+        },
+        {
+          "first": 450,
+          "firstDirective": 451,
+          "last": 456,
+          "expression": "GetSegmentPath",
+          "newLines": 9
+        },
+        {
+          "first": 549,
+          "firstDirective": 550,
+          "last": 555,
+          "expression": "GetSegmentPath",
+          "newLines": 9
+        },
+        {
+          "first": 792,
+          "firstDirective": 793,
+          "last": 796,
+          "expression": "if",
+          "newLines": 8
+        },
+        {
+          "first": 958,
+          "firstDirective": 959,
+          "last": 969,
+          "expression": "PageGetPageSize",
+          "newLines": 19
+        },
+        {
+          "first": 984,
+          "firstDirective": 986,
+          "last": 991,
+          "expression": "GetSegmentPath",
+          "newLines": 11
+        }
+      ]
+    },
+    {
+      "path": "lib/nbtree/nbtsort-common.c",
+      "original": "d26dfed6c11ac9a8af93b77bcd8f04f0c3850085a8bb9f5b031f086c30028579",
+      "fixed": "f6b42851034be56f917c949e62e882dde227430328ba0a94e9a39cedcd1082b7",
+      "positions": [
+        {
+          "first": 17,
+          "firstDirective": 19,
+          "last": 22,
+          "expression": "_bt_spoolinit",
+          "newLines": 10
+        },
+        {
+          "first": 43,
+          "firstDirective": 44,
+          "last": 47,
+          "expression": "tuplesort_begin_index_btree",
+          "newLines": 8
+        }
+      ]
+    },
+    {
+      "path": "lib/parser_function.c",
+      "original": "1659d99972dc7251d75e298a61d0676ca456aa17d5b5db1c56a2e7d025974bd9",
+      "fixed": "7d939b25ca221bdae455fef2567238360f5634d5c1902f216564090c2d916f92",
+      "positions": [
+        {
+          "first": 154,
+          "firstDirective": 155,
+          "last": 160,
+          "expression": "for",
+          "newLines": 9
+        }
+      ]
+    },
+    {
+      "path": "lib/pg_btree.c",
+      "original": "804e3f71b3bcf3950b7976fa9d7a6ae2f671519fccc24b5d75863768b3552412",
+      "fixed": "f1405b8940de7f02965127f2620a8bc7daf0faac38d2bd69dbaad7d64d7f9827",
+      "positions": [
+        {
+          "first": 291,
+          "firstDirective": 293,
+          "last": 296,
+          "expression": "_bt_spoolinit",
+          "newLines": 10
+        },
+        {
+          "first": 623,
+          "firstDirective": 624,
+          "last": 629,
+          "expression": "if",
+          "newLines": 9
+        },
+        {
+          "first": 705,
+          "firstDirective": 706,
+          "last": 711,
+          "expression": "if",
+          "newLines": 9
+        }
+      ]
+    },
+    {
+      "path": "lib/pg_bulkload.c",
+      "original": "1788d382ce525bd03f6273c8faec6221d0bf3770a4b241c09eb9f1483a8d6c00",
+      "fixed": "bef5a716ba8798e4e450365b7339ccd29fe0bc194c3cd145c6a861cc030eec2a",
+      "positions": [
+        {
+          "first": 417,
+          "firstDirective": 418,
+          "last": 423,
+          "expression": "aclcheck_error",
+          "newLines": 9
+        }
+      ]
+    },
+    {
+      "path": "lib/pgut/pgut-ipc.c",
+      "original": "474d1e38d2ed0428398bd0e8862bc6c0f725895d71f0df75bf3da22051ca7f88",
+      "fixed": "dada8d93a6fd59aaa708be2fcb39970900a2c8f3462f582fb5c92b817bfe9e3a",
+      "positions": [
+        {
+          "first": 177,
+          "firstDirective": 178,
+          "last": 181,
+          "expression": "if",
+          "newLines": 8
+        }
+      ]
+    },
+    {
+      "path": "lib/reader.c",
+      "original": "fa7997c43a09fadabe4bae67bded6a6a8be7af1751d7856fbb670611e3230a43",
+      "fixed": "1a3ab771fefddded0d1393ad984b4bcf6f44c6fe45364281472594da53f5950b",
+      "positions": [
+        {
+          "first": 996,
+          "firstDirective": 999,
+          "last": 1002,
+          "expression": "ExecEvalExpr",
+          "newLines": 12
+        }
+      ]
+    },
+    {
+      "path": "lib/writer_direct.c",
+      "original": "0237baaf5178d23b6ea1657f18fe2a0289e6976747e054a4d9664bcb3f8cb4c9",
+      "fixed": "7836eea18368176cd28cb1f0d0e45957b86da411a26371cd9bf61b7c98bace18",
+      "positions": [
+        {
+          "first": 124,
+          "firstDirective": 125,
+          "last": 130,
+          "expression": "open_data_file",
+          "newLines": 9
+        },
+        {
+          "first": 545,
+          "firstDirective": 546,
+          "last": 552,
+          "expression": "log_newpage",
+          "newLines": 11
+        },
+        {
+          "first": 581,
+          "firstDirective": 582,
+          "last": 588,
+          "expression": "open_data_file",
+          "newLines": 11
+        },
+        {
+          "first": 655,
+          "firstDirective": 657,
+          "last": 662,
+          "expression": "open_data_file",
+          "newLines": 11
+        }
+      ]
+    },
+    {
+      "path": "lib/writer_parallel.c",
+      "original": "5d66bd6da61c80c52ae49432c9d07529fc98e53e7afca3f72554522ad6f58239",
+      "fixed": "4a8c6634e3177e4891c37cd820105f50b87e5eecc4cea37e9b484e5818dc3021",
+      "positions": [
+        {
+          "first": 444,
+          "firstDirective": 449,
+          "last": 454,
+          "expression": "PQsetdbLogin",
+          "newLines": 17
+        }
+      ]
+    }
+  ],
+  "sites": 23,
+  "baseline": "exact v5 disposable copy after the original upstream and existing patches"
+}

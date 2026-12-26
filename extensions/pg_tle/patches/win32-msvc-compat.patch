@@ -1,0 +1,123 @@
+diff --git a/include/compatibility.h b/include/compatibility.h
+index 35587d5..cdcf8f1 100644
+--- a/include/compatibility.h
++++ b/include/compatibility.h
+@@ -385,9 +385,23 @@ CastCreate(Oid sourcetypeid, Oid targettypeid, Oid funcid, char castcontext,
+ #endif
+ 
+ #if PG_VERSION_NUM >= 190000
++#include "parser/parse_func.h"
++
++static inline FuncCandidateList
++pg_tle_funcname_get_candidates(List *names, int nargs, List *argnames,
++							   bool expand_variadic, bool expand_defaults,
++							   bool missing_ok)
++{
++	int			_fgc_flags = 0;
++
++	return FuncnameGetCandidates(names, nargs, argnames,
++								 expand_variadic, expand_defaults,
++								 false /* include_out_arguments */,
++								 missing_ok, &_fgc_flags);
++}
++
+ #define FUNCNAME_GET_CANDIDATES(names, nargs, argnames, expand_variadic, expand_defaults, missing_ok) \
+-	({ int _fgc_flags = 0; \
+-	   FuncnameGetCandidates(names, nargs, argnames, expand_variadic, expand_defaults, false /* include_out_arguments */, missing_ok, &_fgc_flags); })
++	pg_tle_funcname_get_candidates(names, nargs, argnames, expand_variadic, expand_defaults, missing_ok)
+ #elif PG_VERSION_NUM >= 140000
+ #define FUNCNAME_GET_CANDIDATES(names, nargs, argnames, expand_variadic, expand_defaults, missing_ok) \
+ 	FuncnameGetCandidates(names, nargs, argnames, expand_variadic, expand_defaults, false /* include_out_arguments */, missing_ok)
+diff --git a/src/tleextension.c b/src/tleextension.c
+index f21cf32..6fd44b5 100644
+--- a/src/tleextension.c
++++ b/src/tleextension.c
+@@ -25,7 +25,9 @@
+ #include <assert.h>
+ #include <dirent.h>
+ #include <limits.h>
++#ifndef _MSC_VER
+ #include <sys/file.h>
++#endif
+ #include <sys/stat.h>
+ #include <unistd.h>
+ 
+@@ -2539,7 +2541,6 @@ tleRemoveExtensionById(Oid extId)
+  * SRF, adding information about whether the extensions are installed in the
+  * current DB.
+  */
+-Datum		pg_tle_available_extensions(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(pg_tle_available_extensions);
+ Datum
+@@ -2760,7 +2761,6 @@ available_extensions_on_or_after_1_5_0(ReturnSetInfo *rsinfo, char *fname)
+  * to this SRF, adding information about which versions are installed in the
+  * current DB.
+  */
+-Datum		pg_tle_available_extension_versions(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(pg_tle_available_extension_versions);
+ Datum
+@@ -2983,7 +2983,6 @@ convert_requires_to_datum(List *requires)
+  * This function reports the version update paths that exist for the
+  * specified extension.
+  */
+-Datum		pg_tle_extension_update_paths(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(pg_tle_extension_update_paths);
+ Datum
+@@ -4567,7 +4566,6 @@ _PU_HOOK
+ 	}
+ }
+ 
+-Datum		pg_tle_install_extension(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(pg_tle_install_extension);
+ Datum
+@@ -4813,7 +4811,6 @@ pg_tle_install_extension(PG_FUNCTION_ARGS)
+ 	PG_RETURN_BOOL(true);
+ }
+ 
+-Datum		pg_tle_install_extension_version_sql(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(pg_tle_install_extension_version_sql);
+ Datum
+@@ -4966,7 +4963,6 @@ pg_tle_install_extension_version_sql(PG_FUNCTION_ARGS)
+ 	PG_RETURN_BOOL(true);
+ }
+ 
+-Datum		pg_tle_install_update_path(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(pg_tle_install_update_path);
+ Datum
+@@ -5085,7 +5081,6 @@ pg_tle_install_update_path(PG_FUNCTION_ARGS)
+ 	PG_RETURN_BOOL(true);
+ }
+ 
+-Datum		pg_tle_set_default_version(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(pg_tle_set_default_version);
+ Datum
+@@ -5228,7 +5223,6 @@ pg_tle_set_default_version(PG_FUNCTION_ARGS)
+ 	PG_RETURN_BOOL(true);
+ }
+ 
+-Datum		pg_tle_set_extension_schema(PG_FUNCTION_ARGS);
+ 
+ /*
+  * Set (or clear) the target schema recorded in an extension's control
+diff --git a/src/uni_api.c b/src/uni_api.c
+index 225d819..f7e1cb4 100644
+--- a/src/uni_api.c
++++ b/src/uni_api.c
+@@ -22,8 +22,8 @@
+ 
+ PG_MODULE_MAGIC;
+ 
+-void		_PG_init(void);
+-void		_PG_fini(void);
++extern PGDLLEXPORT void _PG_init(void);
++extern PGDLLEXPORT void _PG_fini(void);
+ 
+ void
+ _PG_init(void)

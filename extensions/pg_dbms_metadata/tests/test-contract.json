@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_dbms_metadata",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-and-metadata",
+      "description": "Creates pg_dbms_metadata in a fresh PostgreSQL cluster without any native DLL and verifies extversion is 1.1.0, extnamespace is dbms_metadata, and extrelocatable is false.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "ddl-extraction-and-transform-params",
+      "description": "Exercises dbms_metadata.get_ddl (TABLE, VIEW, FUNCTION), dbms_metadata.get_dependent_ddl (INDEX, CONSTRAINT), dbms_metadata.get_granted_ddl (ROLE_GRANT), and dbms_metadata.set_transform_param (SQLTERMINATOR on/DEFAULT), then cleans up with DROP EXTENSION pg_dbms_metadata.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

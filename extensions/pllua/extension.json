@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "name": "pllua",
+  "upstream": {
+    "repository": "pllua/pllua",
+    "commit": "92fe71f07a1ce82e0b75d61167f22b502e758cce",
+    "ref": "REL_2_0_12",
+    "version": "2.0.12"
+  },
+  "postgresql": {
+    "majors": [
+      16
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LUA-5.4.9-COPYRIGHT",
+        "destination": "LICENSES/LUA-5.4.9-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/POSTGRESQL-COPYRIGHT",
+        "destination": "LICENSES/POSTGRESQL-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pllua.control",
+        "destination": "share/extension/pllua.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "scripts/pllua--2.0.sql",
+        "destination": "share/extension/pllua--2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "scripts/pllua--1.0--2.0.sql",
+        "destination": "share/extension/pllua--1.0--2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "plluau.control",
+        "destination": "share/extension/plluau.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "scripts/plluau--2.0.sql",
+        "destination": "share/extension/plluau--2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "scripts/plluau--1.0--2.0.sql",
+        "destination": "share/extension/plluau--1.0--2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pllua.dll",
+        "destination": "lib/pllua.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "2.0",
+    "packageInfo": [
+      "PL/Lua for PostgreSQL 16.16 x64. Two upstream SQL extension names (pllua and plluau) share one DLL containing Lua 5.4.9; see PGEXTWIN-README.md.",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: Windows x64"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/LUA-5.4.9-COPYRIGHT",
+        "origin": "packaging",
+        "sha256": "fe7591799d3e229b3c9640314215dd085777889df9a35d4ea78d1c7aa5c351c6"
+      },
+      {
+        "repositoryPath": "licenses/POSTGRESQL-COPYRIGHT",
+        "origin": "packaging",
+        "sha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+      }
+    ]
+  }
+}

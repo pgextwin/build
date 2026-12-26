@@ -1,0 +1,1 @@
+Extension for running and reading ordinary background SQL jobs. SQL version 2.0. This build compiles the two translation units recorded by the upstream Makefile. Legacy updates are deliberately out of scope: older scripts bind v1 compatibility functions absent from the 2.0 module. The recipe does not edit the PostgreSQL installation headers.

@@ -1,0 +1,37 @@
+{
+  "contractVersion": 2,
+  "extension": "system_stats",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "system-stats-wmi-and-win32-queries",
+      "description": "Creates SQL version 4.0 without preloading, verifies the monitor_system_stats role, and invokes all 10 pg_sys_* monitoring functions on Windows.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

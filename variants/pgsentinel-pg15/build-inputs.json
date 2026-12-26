@@ -1,0 +1,33 @@
+{
+  "name": "pgsentinel",
+  "translationUnits": [
+    "src/get_parsedinfo.c",
+    "src/pgsentinel.c"
+  ],
+  "localIncludeDirs": [
+    "src"
+  ],
+  "exports": [
+    "Pg_magic_func",
+    "_PG_fini",
+    "_PG_init",
+    "get_parsedinfo",
+    "pg_active_session_history",
+    "pg_active_session_history_1_5",
+    "pg_finfo_get_parsedinfo",
+    "pg_finfo_pg_active_session_history",
+    "pg_finfo_pg_active_session_history_1_5",
+    "pg_finfo_pg_stat_statements_history",
+    "pg_stat_statements_history",
+    "pgsentinel_main"
+  ],
+  "sqlBindings": [
+    "get_parsedinfo",
+    "pg_active_session_history",
+    "pg_active_session_history_1_5",
+    "pg_stat_statements_history"
+  ],
+  "targetLibraries": [
+    "postgres.lib"
+  ]
+}

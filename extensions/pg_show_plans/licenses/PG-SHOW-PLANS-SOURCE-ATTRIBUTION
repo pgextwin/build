@@ -1,0 +1,11 @@
+/*
+ * -------------------------------------------------------------------------
+ *
+ * pg_show_plans.c
+ *             Show query plans of all currently running SQL statements
+ *
+ * Copyright (c) 2008-2022, PostgreSQL Global Development Group
+ * Copyright (c) 2019-2023, CYBERTEC PostgreSQL International GmbH
+ *
+ * -------------------------------------------------------------------------
+ */

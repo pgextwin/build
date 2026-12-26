@@ -1,0 +1,10 @@
+/* -------------------------------------------------------------------------
+ *
+ * compatibility.h
+ *
+ * Definitions for maintaining compatibility across Postgres versions.
+ *
+ * Copyright (c) 2010-2022, PostgreSQL Global Development Group
+ *
+ * -------------------------------------------------------------------------
+ */

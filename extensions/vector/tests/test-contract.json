@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "vector",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-and-vector-types",
+      "description": "Runs CREATE EXTENSION vector without preloading, verifies SQL version 1.0.0 and relocatable flag, and exercises vector, halfvec, sparsevec, and bit distance operators, functions (vector_dims, l2_normalize, subvector, binary_quantize), and avg/sum aggregates.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "hnsw-and-ivfflat-index-scans",
+      "description": "Verifies custom GUCs (hnsw.ef_search, ivfflat.probes) registered in _PG_init, builds HNSW (vector, halfvec, sparsevec, bit) and IVFFlat (vector) indexes, executes index-backed nearest-neighbor queries with enable_seqscan = off, and cleans up with DROP EXTENSION vector.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

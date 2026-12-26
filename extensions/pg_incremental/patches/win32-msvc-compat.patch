@@ -1,0 +1,13 @@
+diff --git a/src/init.c b/src/init.c
+index 8e3170b..0e44b91 100644
+--- a/src/init.c
++++ b/src/init.c
+@@ -9,7 +9,7 @@
+ PG_MODULE_MAGIC;
+ 
+ /* function declarations */
+-void		_PG_init(void);
++extern PGDLLEXPORT void _PG_init(void);
+ 
+ 
+ /*

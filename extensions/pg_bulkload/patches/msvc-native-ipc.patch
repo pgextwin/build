@@ -1,0 +1,69 @@
+--- a/lib/pgut/pgut-ipc.c
++++ b/lib/pgut/pgut-ipc.c
+@@ -11,6 +11,7 @@
+ 
+ #include <unistd.h>
+ 
++#ifndef WIN32
+ #if PG_VERSION_NUM >= 160000
+ #include <sys/ipc.h>
+ #include <sys/shm.h>
+@@ -20,6 +21,7 @@
+ #endif
+ #ifdef HAVE_SYS_SHM_H
+ #include <sys/shm.h>
++#endif
+ #endif
+ #endif
+ #ifdef HAVE_KERNEL_OS_H
+@@ -148,21 +150,30 @@
+ #ifdef WIN32
+ 	win32_shmemName(shmemName, lengthof(shmemName), shmemKey);
+ 
++	/* A name collision returns a valid handle to the already-existing object. */
++	SetLastError(ERROR_SUCCESS);
+ 	handle = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0,
+ 								offsetof(QueueHeader, data) + size, shmemName);
+-	if (handle == NULL)
+-	{
+-		if (GetLastError() == ERROR_ALREADY_EXISTS)
+-		{
+-			/* conflicted. retry. */
++	{
++		const DWORD mapError = GetLastError();
++
++		if (handle == NULL)
++			elog(ERROR, "CreateFileMapping(%s) failed: errcode=%lu", shmemName, mapError);
++		if (mapError == ERROR_ALREADY_EXISTS)
++		{
++			if (!CloseHandle(handle))
++				elog(ERROR, "CloseHandle failed: errcode=%lu", GetLastError());
+ 			goto retry;
+ 		}
+-		elog(ERROR, "CreateFileMapping(%s) failed: errcode=%lu", shmemName, GetLastError());
+ 	}
+ 
+ 	header = MapViewOfFile(handle, FILE_MAP_ALL_ACCESS, 0, 0, 0);
+ 	if (header == NULL)
+-		elog(ERROR, "MapViewOfFile failed: errcode=%lu", GetLastError());
++	{
++		const DWORD mapError = GetLastError();
++		CloseHandle(handle);
++		elog(ERROR, "MapViewOfFile failed: errcode=%lu", mapError);
++	}
+ #else
+ 	/* Attempt to create a new shared memory segment with generated key. */
+ 	handle = shmget(shmemKey, offsetof(QueueHeader, data) + size, IPC_CREAT | IPC_EXCL | 0600);
+@@ -233,7 +244,11 @@
+ 
+ 	header = MapViewOfFile(handle, FILE_MAP_ALL_ACCESS, 0, 0, 0);
+ 	if (header == NULL)
+-		elog(ERROR, "MapViewOfFile failed: errcode=%lu", GetLastError());
++	{
++		const DWORD mapError = GetLastError();
++		CloseHandle(handle);
++		elog(ERROR, "MapViewOfFile failed: errcode=%lu", mapError);
++	}
+ #else
+ 	handle = shmget(key, 0, 0);
+ 	if (handle < 0)

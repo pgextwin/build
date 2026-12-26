@@ -1,0 +1,45 @@
+{
+  "compilationScope": {
+    "elogCopyNotCompiled": "The copy from PostgreSQL elog.c is gated by PG_VERSION_NUM < 150000; the required official cohort is PG15\u201319.",
+    "includes": {
+      "include/cron.h": [
+        "include/bitstring.h"
+      ]
+    },
+    "pathnamesUnused": "include/pathnames.h is not referenced by the five Windows translation units or their include chain.",
+    "winMakefileCompiledSources": [
+      "src/entry.c",
+      "src/job_metadata.c",
+      "src/misc.c",
+      "src/pg_cron.c",
+      "src/task_states.c"
+    ],
+    "windowsAdaptation": "PG15 linking changes only a temporary export definition; PG16\u201319 use the official upstream Makefile.win; Windows packaging does not modify previously marked Vixie source changes."
+  },
+  "retainedNotices": {
+    "UC-BERKELEY-BITSTRING-NOTICE.txt": {
+      "bytes": 952,
+      "credit": "The packaged software incorporates bitstring code developed by the University of California, Berkeley. No endorsement is implied.",
+      "sha256": "dab4a38f33fc1811c1821e80b69713adf2a2d2aad4feb4a46dfc8cbc612cb7a5",
+      "sources": [
+        "include/bitstring.h"
+      ]
+    },
+    "VIXIE-CRON-NOTICE.txt": {
+      "bytes": 806,
+      "credit": "Cron parsing and scheduling code from Vixie cron by Paul Vixie. The included upstream notice must remain unchanged.",
+      "sha256": "a4d6f94b48118e33cb782973224db15031dc77b0c56fb3540e3b2093be5d8501",
+      "sources": [
+        "src/entry.c",
+        "src/misc.c",
+        "include/cron.h"
+      ]
+    }
+  },
+  "upstream": {
+    "commit": "5cedfa472ccc83567aa23ec645925ed8489a7797",
+    "ref": "v1.6.8",
+    "repository": "citusdata/pg_cron",
+    "version": "1.6.8"
+  }
+}

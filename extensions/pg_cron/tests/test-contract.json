@@ -1,0 +1,58 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_cron",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": true,
+    "settings": [
+      {
+        "name": "cron.database_name",
+        "value": "postgres"
+      },
+      {
+        "name": "cron.use_background_workers",
+        "value": "on"
+      },
+      {
+        "name": "max_worker_processes",
+        "value": "20"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "covered",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-version-1-6",
+      "description": "Creates extension pg_cron with shared preload and verifies pg_extension.extversion is 1.6.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "one-second-job-inserts-row",
+      "description": "Schedules a one-second job with cron.schedule that inserts a row into a probe table, then polls until the row appears, verifying the background worker runs scheduled jobs in the cron.database_name database.",
+      "evidence": [
+        "sql-result",
+        "background-worker-side-effect"
+      ]
+    }
+  ]
+}

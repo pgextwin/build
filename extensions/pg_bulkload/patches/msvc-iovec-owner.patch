@@ -1,0 +1,18 @@
+--- a/lib/pgut/pgut-ipc.h
++++ b/lib/pgut/pgut-ipc.h
+@@ -11,11 +11,15 @@
+ #define PGUT_IPC_H
+ 
+ #ifdef WIN32
++#if PG_VERSION_NUM >= 140000
++#include "port/pg_iovec.h"
++#else
+ struct iovec
+ {
+ 	void  *iov_base;    /* Starting address */
+ 	size_t iov_len;     /* Number of bytes to transfer */
+ };
++#endif
+ #else
+ #include <sys/uio.h>
+ #endif

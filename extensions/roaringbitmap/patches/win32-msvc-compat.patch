@@ -1,0 +1,81 @@
+diff --git a/roaringbitmap.c b/roaringbitmap.c
+index d31e977..604794b 100644
+--- a/roaringbitmap.c
++++ b/roaringbitmap.c
+@@ -14,8 +14,8 @@ PG_MODULE_MAGIC;
+ /* Created by ZEROMAX on 2017/3/20.*/
+ 
+ #define MAX_BITMAP_RANGE_END UINT64_C(0x100000000)
+-#define INT4_MIN -2147483648
+-#define INT4_MAX 2147483647
++#define INT4_MIN PG_INT32_MIN
++#define INT4_MAX PG_INT32_MAX
+ 
+ /* GUC variables */
+ 
+@@ -69,12 +69,16 @@ static inline void pg_free(void *ptr) {
+     }
+ }
+ 
++static inline void *pg_malloc(size_t size) {
++    return palloc(size);
++}
++
+ static inline void *pg_realloc(void *ptr, size_t size) {
+     return ptr == NULL ? palloc(size) : repalloc(ptr, size);
+ }
+ 
+ static roaring_memory_t rb_memory_hook = {
+-    .malloc = palloc,
++    .malloc = pg_malloc,
+     .realloc = pg_realloc,
+     .calloc = pg_calloc,
+     .free = pg_free,
+@@ -82,7 +86,7 @@ static roaring_memory_t rb_memory_hook = {
+     .aligned_free = pg_aligned_free,
+ };
+ 
+-void        _PG_init(void);
++extern PGDLLEXPORT void _PG_init(void);
+ /*
+  * Module load callback
+  */
+@@ -237,7 +241,7 @@ PG_FUNCTION_INFO_V1(roaringbitmap_in);
+ Datum
+ roaringbitmap_in(PG_FUNCTION_ARGS) {
+     char       *ptr = PG_GETARG_CSTRING(0);
+-    long        l;
++    int64       l;
+     char       *badp;
+     roaring_bitmap_t *r1;
+     size_t expectedsize;
+@@ -289,9 +293,9 @@ roaringbitmap_in(PG_FUNCTION_ARGS) {
+ 
+     if (*ptr != '}') {
+         while (*ptr) {
+-            /* Parse int element */
++            /* Parse int element using strtoll() so 32-bit range checks work on Windows LLP64 */
+             errno = 0;
+-            l = strtol(ptr, &badp, 10);
++            l = strtoll(ptr, &badp, 10);
+ 
+             /* We made no progress parsing the string, so bail out */
+             if (ptr == badp){
+@@ -303,7 +307,7 @@ roaringbitmap_in(PG_FUNCTION_ARGS) {
+             }
+ 
+             if (errno == ERANGE
+-                || l < INT4_MIN || l > INT4_MAX
++                || l < PG_INT32_MIN || l > PG_INT32_MAX
+                 ){
+                     roaring_bitmap_free(r1);
+                     ereport(ERROR,
+@@ -313,7 +317,7 @@ roaringbitmap_in(PG_FUNCTION_ARGS) {
+                 }
+ 
+             /* Add int element to bitmap */
+-            roaring_bitmap_add(r1, l);
++            roaring_bitmap_add(r1, (int32) l);
+ 
+             /* Skip any trailing whitespace after the int element */
+             ptr = badp;

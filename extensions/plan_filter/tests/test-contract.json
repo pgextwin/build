@@ -1,0 +1,37 @@
+{
+  "contractVersion": 2,
+  "extension": "plan_filter",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "not-required",
+    "preload": "optional",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "not-applicable",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "candidate-native-function",
+      "description": "Administrative plan cost filter for PostgreSQL 15–18 only. The module ships a DLL and no SQL extension control file. LOAD plan_filter and configure limits as documented. PostgreSQL 19 is not supported by this pinned release. Assert actual observable operation in a disposable instance.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

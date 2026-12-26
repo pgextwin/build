@@ -1,0 +1,14 @@
+/*-------------------------------------------------------------------------
+ *
+ * hypopg.c: Implementation of hypothetical indexes for PostgreSQL
+ *
+ * Some functions are imported from PostgreSQL source code, these are present
+ * in hypopg_import.* files.
+ *
+ * This program is open source, licensed under the PostgreSQL license.
+ * For license terms, see the LICENSE file.
+ *
+ * Copyright (C) 2015-2026: Julien Rouhaud
+ *
+ *-------------------------------------------------------------------------
+ */

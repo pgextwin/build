@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "orafce",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "check-extension-version",
+      "description": "Verify CREATE EXTENSION orafce reports SQL version 4.17 in pg_extension.extversion.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "oracle-add-months",
+      "description": "Verify oracle.add_months(DATE '2024-01-31', 1) returns DATE '2024-02-29'.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

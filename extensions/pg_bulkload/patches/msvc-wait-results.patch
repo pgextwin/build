@@ -1,0 +1,118 @@
+--- a/lib/pgut/pgut-pthread.c
++++ b/lib/pgut/pgut-pthread.c
+@@ -43,6 +43,34 @@
+ 	return errno;
+ }
+ 
++/*
++ * WaitForSingleObject returns a Win32 wait result, not a BOOL.  LastError
++ * is defined only for WAIT_FAILED; a stale value must not turn a
++ * nonsignaled result into success.
++ */
++static int
++win32_pthread_wait(HANDLE handle)
++{
++	const DWORD result = WaitForSingleObject(handle, INFINITE);
++
++	switch (result)
++	{
++		case WAIT_OBJECT_0:
++			return 0;
++		case WAIT_TIMEOUT:
++			return errno = ETIMEDOUT;
++		case WAIT_FAILED:
++		{
++			const int err = maperr();
++
++			return errno = err != 0 ? err : EIO;
++		}
++		default:
++			/* Thread and event handles cannot be abandoned mutexes. */
++			return errno = EIO;
++	}
++}
++
+ pthread_t
+ pthread_self(void)
+ {
+@@ -98,11 +126,13 @@
+ int
+ pthread_join(pthread_t th, void **thread_return)
+ {
++	int	ret;
++
+ 	if (th == NULL || th->handle == NULL)
+ 		return errno = EINVAL;
+ 
+-	if (WaitForSingleObject(th->handle, INFINITE) != WAIT_OBJECT_0)
+-		return maperr();
++	if ((ret = win32_pthread_wait(th->handle)) != 0)
++		return ret;
+ 
+ 	if (thread_return)
+ 		*thread_return = th->result;
+@@ -197,13 +227,15 @@
+ pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex)
+ {
+ 	int	ret;
++	int	wait_error;
+ 
+ 	if ((ret = pthread_mutex_unlock(mutex)) != 0)
+ 		return ret;
+-	if (WaitForSingleObject(*cond, INFINITE) != WAIT_OBJECT_0)
+-		return maperr();
++	wait_error = win32_pthread_wait(*cond);
+ 	if ((ret = pthread_mutex_lock(mutex)) != 0)
+ 		return ret;
++	if (wait_error != 0)
++		return errno = wait_error;
+ 	return 0;
+ }
+ 
+--- a/bin/pg_bulkload_win32.c
++++ b/bin/pg_bulkload_win32.c
+@@ -121,7 +121,8 @@
+ 	SOCKET		sockets[FD_SETSIZE * 2];
+ 	unsigned	numevents = 0;
+ 	unsigned	i;
+-	int			r;
++	DWORD		r;
++	int			wait_error = 0;
+ 	FD_SET		outreadfds;
+ 	FD_SET		outwritefds;
+ 	int			nummatches = 0;
+@@ -161,7 +162,18 @@
+ 	}
+ 
+ 	r = WaitForMultipleObjectsEx(numevents, events, FALSE, WSA_INFINITE, TRUE);
+-	if (r != WAIT_TIMEOUT && r != WAIT_IO_COMPLETION && r != (WAIT_OBJECT_0 + numevents))
++	if (r == WAIT_FAILED)
++	{
++		_dosmaperr(GetLastError());
++		wait_error = errno != 0 ? errno : EIO;
++	}
++	else if (r != WAIT_TIMEOUT && r != WAIT_IO_COMPLETION &&
++			 r > WAIT_OBJECT_0 + numevents)
++	{
++		/* The wait set contains socket events, not mutexes. */
++		wait_error = EIO;
++	}
++	else if (r < WAIT_OBJECT_0 + numevents)
+ 	{
+ 		/*
+ 		 * We scan all events, even those not signalled, in case more than one
+@@ -198,6 +210,14 @@
+ 		WSACloseEvent(events[i]);
+ 	}
+ 
++	if (wait_error != 0)
++	{
++		if (readfds)
++			FD_ZERO(readfds);
++		errno = wait_error;
++		return -1;
++	}
++
+ 	if (r == WSA_WAIT_TIMEOUT)
+ 	{
+ 		if (readfds)

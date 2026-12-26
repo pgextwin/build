@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "name": "pglogical",
+  "upstream": {
+    "repository": "2ndQuadrant/pglogical",
+    "ref": "REL2_4_8",
+    "version": "2.4.8",
+    "commit": "9a0e182745885ad0152ea387988c95a483396a81"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pglogical.dll",
+        "destination": "lib/pglogical.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pglogical_output.dll",
+        "destination": "lib/pglogical_output.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pglogical_create_subscriber.exe",
+        "destination": "bin/pglogical_create_subscriber.exe",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pglogical.control",
+        "destination": "share/extension/pglogical.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pglogical--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 48,
+        "requiredMatches": [
+          "pglogical--2.4.8.sql",
+          "pglogical--2.4.7--2.4.8.sql"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pglogical_origin.control",
+        "destination": "share/extension/pglogical_origin.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pglogical_origin--1.0.0.sql",
+        "destination": "share/extension/pglogical_origin--1.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/COPYRIGHT",
+        "destination": "COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/POSTGRESQL-COPYRIGHT",
+        "destination": "POSTGRESQL-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/POSTGRESQL-GETOPT-LONG-NOTICE",
+        "destination": "POSTGRESQL-GETOPT-LONG-NOTICE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "docs/README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "2.4.8",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "pglogical Windows package",
+      "=========================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pglogical version:   {version}",
+      "SQL default_version: 2.4.8",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            ClangCL / MSVC x64 (CMake)",
+      "License:             See COPYRIGHT, POSTGRESQL-COPYRIGHT and POSTGRESQL-GETOPT-LONG-NOTICE for component terms.",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official 2ndQuadrant/pglogical source.",
+      "Requires shared_preload_libraries = 'pglogical' and wal_level = logical before running CREATE EXTENSION pglogical;.",
+      "On PostgreSQL minors that expose output_plugin_libraries (15.19+, 16.15+, 17.11+, 18.6+, 19+), add pglogical_output to output_plugin_libraries."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/COPYRIGHT",
+        "upstreamPath": "COPYRIGHT"
+      },
+      {
+        "repositoryPath": "licenses/POSTGRESQL-COPYRIGHT",
+        "origin": "packaging",
+        "sha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+      },
+      {
+        "repositoryPath": "licenses/POSTGRESQL-GETOPT-LONG-NOTICE",
+        "origin": "packaging",
+        "sha256": "20af6cad0b40c0bc8b333de17adb0dcaef729526eb6dab8bcd3161e93b4d8d2f"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "tags",
+    "prereleases": false,
+    "stableTagPattern": "^REL(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+  }
+}

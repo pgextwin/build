@@ -1,0 +1,13 @@
+Q3C Windows x64 (pgextwin) - License and corresponding-source notice
+GPL-2.0-or-later
+Upstream: segasai/q3c v2.0.6 (36a237667878cb8e8ece5fe98cc0d703cb056a28)
+Copyright (C) 2004-2026 Sergey Koposov.
+Q3C is free software under GNU GPL version 2 or (at your option) any later version.
+The complete original GPL text is LICENSE; upstream copyright and permissions are preserved.
+Corresponding source is bundled at
+SOURCES/q3c-2.0.6-corresponding-source.zip, containing original upstream files,
+the actual Windows build controls, exact modified/generated compiler inputs, and rebuild/modification notices.
+The Windows port adds 22 PGDLLEXPORT forward declarations and wraps dump.c macro boundaries;
+the SQL files and upstream original source bytes are unchanged.
+No warranty. This is an unofficial pgextwin build, not endorsed by the upstream author.
+The bundled corresponding source matches the controls used to build this package.

@@ -1,0 +1,172 @@
+--- a/lib/parser_csv.c
++++ b/lib/parser_csv.c
+@@ -694,16 +694,22 @@
+ 								   self->base.parsing_field + 1),
+ 							errdetail("only %d arguments, required %d", self->base.parsing_field, self->former.maxfields)));
+ 		else
++#if PG_VERSION_NUM >= 180000
+ 			ereport(ERROR, (errcode(ERRCODE_INTERNAL_ERROR),
+ 							errmsg("missing data for column \"%s\"",
+-#if PG_VERSION_NUM >= 180000
+ 								   NameStr(TupleDescAttr(self->former.desc, self->former.attnum[self->base.parsing_field])->attname)),
++							errdetail("only %d columns, required %d", self->base.parsing_field, self->former.maxfields)));
+ #elif PG_VERSION_NUM >= 110000
++			ereport(ERROR, (errcode(ERRCODE_INTERNAL_ERROR),
++							errmsg("missing data for column \"%s\"",
+ 								   NameStr(self->former.desc->attrs[self->former.attnum[self->base.parsing_field]].attname)),
++							errdetail("only %d columns, required %d", self->base.parsing_field, self->former.maxfields)));
+ #else
++			ereport(ERROR, (errcode(ERRCODE_INTERNAL_ERROR),
++							errmsg("missing data for column \"%s\"",
+ 								   NameStr(self->former.desc->attrs[self->former.attnum[self->base.parsing_field]]->attname)),
++							errdetail("only %d columns, required %d", self->base.parsing_field, self->former.maxfields)));
+ #endif
+-							errdetail("only %d columns, required %d", self->base.parsing_field, self->former.maxfields)));
+ 
+ 	}
+ 
+--- a/lib/reader.c
++++ b/lib/reader.c
+@@ -624,14 +624,20 @@
+ 
+ 			{
+ 				*parsing_field = i + 1;	/* 1 origin */
++#if PG_VERSION_NUM >= 180000
+ 				ereport(ERROR,
+ 						(errcode(ERRCODE_NOT_NULL_VIOLATION),
+ 						 errmsg("null value in column \"%s\" violates not-null constraint",
+-#if PG_VERSION_NUM >= 180000
+ 						NameStr(TupleDescAttr(desc, i)->attname))));
+ #elif PG_VERSION_NUM >= 110000
++				ereport(ERROR,
++						(errcode(ERRCODE_NOT_NULL_VIOLATION),
++						 errmsg("null value in column \"%s\" violates not-null constraint",
+ 						NameStr(desc->attrs[i].attname))));
+ #else
++				ereport(ERROR,
++						(errcode(ERRCODE_NOT_NULL_VIOLATION),
++						 errmsg("null value in column \"%s\" violates not-null constraint",
+ 						NameStr(desc->attrs[i]->attname))));
+ #endif
+ 			}
+@@ -1227,11 +1233,13 @@
+ 	MemoryContext	context;
+ 	MemoryContext	oldcontext;
+ 
++#if PG_VERSION_NUM >= 90600
+ 	context = AllocSetContextCreate(CurrentMemoryContext,
+ 									"TupleChecker",
+-#if PG_VERSION_NUM >= 90600
+ 									ALLOCSET_DEFAULT_SIZES);
+ #else
++	context = AllocSetContextCreate(CurrentMemoryContext,
++									"TupleChecker",
+ 									ALLOCSET_SMALL_MINSIZE,
+ 									ALLOCSET_SMALL_INITSIZE,
+ 									ALLOCSET_DEFAULT_MAXSIZE);
+--- a/lib/pg_btree.c
++++ b/lib/pg_btree.c
+@@ -529,12 +529,15 @@
+ 	if (merge == -1)
+ 		return false;
+ 
++#if PG_VERSION_NUM >= 170000
+ 	elog(DEBUG1, "pg_bulkload: build \"%s\" %s merge (%s wal)",
+ 		RelationGetRelationName(wstate.index),
+ 		merge ? "with" : "without",
+-#if PG_VERSION_NUM >= 170000
+ 		use_wal ? "with" : "without");
+ #else
++	elog(DEBUG1, "pg_bulkload: build \"%s\" %s merge (%s wal)",
++		RelationGetRelationName(wstate.index),
++		merge ? "with" : "without",
+ 		wstate.btws_use_wal ? "with" : "without");
+ #endif
+ 
+--- a/lib/source.c
++++ b/lib/source.c
+@@ -157,12 +157,15 @@
+ 	self->errmsg[0] = '\0';
+ 
+ 	/* Create a dedicated context for our allocation needs */
++#if PG_VERSION_NUM >= 90600
+ 	self->context = AllocSetContextCreate(
+ 							CurrentMemoryContext,
+ 							"AsyncSource",
+-#if PG_VERSION_NUM >= 90600
+ 									ALLOCSET_DEFAULT_SIZES);
+ #else
++	self->context = AllocSetContextCreate(
++							CurrentMemoryContext,
++							"AsyncSource",
+ 									ALLOCSET_SMALL_MINSIZE,
+ 									ALLOCSET_SMALL_INITSIZE,
+ 									ALLOCSET_DEFAULT_MAXSIZE);
+--- a/lib/writer_binary.c
++++ b/lib/writer_binary.c
+@@ -146,12 +146,15 @@
+ 	self->values = (Datum *) palloc(self->nfield * sizeof(Datum));
+ 	self->nulls = (bool *) palloc(self->nfield * sizeof(bool));
+ 
++#if PG_VERSION_NUM >= 90600
+ 	self->base.context = AllocSetContextCreate(
+ 							CurrentMemoryContext,
+ 							"BinaryWriter",
+-#if PG_VERSION_NUM >= 90600
+ 									ALLOCSET_DEFAULT_SIZES);
+ #else
++	self->base.context = AllocSetContextCreate(
++							CurrentMemoryContext,
++							"BinaryWriter",
+ 									ALLOCSET_SMALL_MINSIZE,
+ 									ALLOCSET_SMALL_INITSIZE,
+ 									ALLOCSET_DEFAULT_MAXSIZE);
+--- a/lib/writer_parallel.c
++++ b/lib/writer_parallel.c
+@@ -123,12 +123,15 @@
+ 		self->base.tchecker = self->writer->tchecker;
+ 	}
+ 
++#if PG_VERSION_NUM >= 90600
+ 	self->base.context = AllocSetContextCreate(
+ 							CurrentMemoryContext,
+ 							"ParallelWriter",
+-#if PG_VERSION_NUM >= 90600
+ 									ALLOCSET_DEFAULT_SIZES);
+ #else
++	self->base.context = AllocSetContextCreate(
++							CurrentMemoryContext,
++							"ParallelWriter",
+ 									ALLOCSET_SMALL_MINSIZE,
+ 									ALLOCSET_SMALL_INITSIZE,
+ 									ALLOCSET_DEFAULT_MAXSIZE);
+--- a/lib/writer_buffered.c
++++ b/lib/writer_buffered.c
+@@ -140,10 +140,11 @@
+ 	{
+ 		ASSERT_ONCE(self->base.output == NULL);
+ 
++#if PG_VERSION_NUM >= 160000
+ 		self->base.relid = RangeVarGetRelid(makeRangeVarFromNameList(
+-#if PG_VERSION_NUM >= 160000
+ 				stringToQualifiedNameList(value, NULL)), NoLock, false);
+ #else
++		self->base.relid = RangeVarGetRelid(makeRangeVarFromNameList(
+ 				stringToQualifiedNameList(value)), NoLock, false);
+ #endif
+ 
+--- a/lib/writer_direct.c
++++ b/lib/writer_direct.c
+@@ -373,10 +373,11 @@
+ 	{
+ 		ASSERT_ONCE(self->base.output == NULL);
+ 
++#if PG_VERSION_NUM >= 160000
+ 		self->base.relid = RangeVarGetRelid(makeRangeVarFromNameList(
+-#if PG_VERSION_NUM >= 160000
+ 						stringToQualifiedNameList(value, NULL)), NoLock, false);
+ #else
++		self->base.relid = RangeVarGetRelid(makeRangeVarFromNameList(
+ 						stringToQualifiedNameList(value)), NoLock, false);
+ #endif
+ 		self->base.output = get_relation_name(self->base.relid);

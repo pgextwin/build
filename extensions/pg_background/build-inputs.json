@@ -1,0 +1,69 @@
+{
+  "name": "pg_background",
+  "translationUnits": [
+    "src/pg_background.c",
+    "src/pg_background_worker.c"
+  ],
+  "localIncludeDirs": [
+    "src",
+    "windows"
+  ],
+  "exports": [
+    "Pg_magic_func",
+    "_PG_init",
+    "pg_background_cancel",
+    "pg_background_cancel_all",
+    "pg_background_detach",
+    "pg_background_detach_all",
+    "pg_background_error_info",
+    "pg_background_full_sql",
+    "pg_background_get_progress",
+    "pg_background_launch",
+    "pg_background_list",
+    "pg_background_record_timeout",
+    "pg_background_report_progress",
+    "pg_background_result",
+    "pg_background_result_info",
+    "pg_background_stats",
+    "pg_background_submit",
+    "pg_background_wait",
+    "pg_background_worker_main",
+    "pg_finfo_pg_background_cancel",
+    "pg_finfo_pg_background_cancel_all",
+    "pg_finfo_pg_background_detach",
+    "pg_finfo_pg_background_detach_all",
+    "pg_finfo_pg_background_error_info",
+    "pg_finfo_pg_background_full_sql",
+    "pg_finfo_pg_background_get_progress",
+    "pg_finfo_pg_background_launch",
+    "pg_finfo_pg_background_list",
+    "pg_finfo_pg_background_record_timeout",
+    "pg_finfo_pg_background_report_progress",
+    "pg_finfo_pg_background_result",
+    "pg_finfo_pg_background_result_info",
+    "pg_finfo_pg_background_stats",
+    "pg_finfo_pg_background_submit",
+    "pg_finfo_pg_background_wait"
+  ],
+  "sqlBindings": [
+    "pg_background_cancel",
+    "pg_background_cancel_all",
+    "pg_background_detach",
+    "pg_background_detach_all",
+    "pg_background_error_info",
+    "pg_background_full_sql",
+    "pg_background_get_progress",
+    "pg_background_launch",
+    "pg_background_list",
+    "pg_background_record_timeout",
+    "pg_background_report_progress",
+    "pg_background_result",
+    "pg_background_result_info",
+    "pg_background_stats",
+    "pg_background_submit",
+    "pg_background_wait"
+  ],
+  "targetLibraries": [
+    "postgres.lib"
+  ]
+}

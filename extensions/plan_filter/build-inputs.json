@@ -1,0 +1,15 @@
+{
+  "name": "plan_filter",
+  "translationUnits": [
+    "plan_filter.c"
+  ],
+  "localIncludeDirs": [],
+  "exports": [
+    "Pg_magic_func",
+    "_PG_init"
+  ],
+  "sqlBindings": [],
+  "targetLibraries": [
+    "postgres.lib"
+  ]
+}

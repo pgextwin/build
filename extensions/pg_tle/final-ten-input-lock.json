@@ -1,0 +1,610 @@
+{
+  "schema": "pgextwin.final-ten-adapter-input-lock/v1",
+  "extension": "pg_tle",
+  "sourceCommit": "6340fd2ef19a806dc0f2588d6aec10a0a12f7e8b",
+  "sourceFiles": {
+    ".github/ISSUE_TEMPLATE/bug_report.md": {
+      "bytes": 535,
+      "sha256": "03d74cc781450d9bdd98a1bfd8c53d441d93ae92f91aedbf0cc11b0998a9ddb3"
+    },
+    ".github/ISSUE_TEMPLATE/feature_request.md": {
+      "bytes": 410,
+      "sha256": "05c6f98d3ed60eca13ee19b29356a7506d8c20d4574a55a1b0f20b851afee141"
+    },
+    ".github/ISSUE_TEMPLATE/support.md": {
+      "bytes": 172,
+      "sha256": "dcb649b4c56c83366c3b7b7535388524fab5f754e2ea4a4194fd4c3570d96cf5"
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "bytes": 164,
+      "sha256": "42ea8208405d946dc30ca9906c21383a35c96dd5f9f1a7e959c97da6c24ced2c"
+    },
+    ".github/workflows/code_coverage.yml": {
+      "bytes": 3643,
+      "sha256": "06a4001a66efb646437fff2fae8d14d00435ed0d463ca6da817dc8452d032740"
+    },
+    ".github/workflows/test.yml": {
+      "bytes": 2803,
+      "sha256": "584aa5574b283b1c294c4a8a2040b8d1cb5d42a6b71d143a42a998d98fa357cf"
+    },
+    ".gitignore": {
+      "bytes": 202,
+      "sha256": "64973142de9e6b195575cf2a692c2148cb2ca1dc397cb7ab55a30c5291203f83"
+    },
+    "CODE_OF_CONDUCT.md": {
+      "bytes": 309,
+      "sha256": "34b6c98d5c23127ae6769e95e483e5bf6d3704ae1f0d3ae4e69d15f4ede118b6"
+    },
+    "CONTRIBUTING.md": {
+      "bytes": 3160,
+      "sha256": "993e7639b93ea44d96be9813b63f5beada0deb2d4677d2e91ea96bc51e15b44b"
+    },
+    "GOVERNANCE.md": {
+      "bytes": 1661,
+      "sha256": "be7bb5677851ef30794ce08c243099982d15fdd657b36408f3ae922b5aef6839"
+    },
+    "LICENSE": {
+      "bytes": 10142,
+      "sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b"
+    },
+    "Makefile": {
+      "bytes": 1330,
+      "sha256": "a3ff2f6558744b03dbfe32f589b64b5a0d3c2155b6be9694ac1c58d248571ca9"
+    },
+    "NOTICE": {
+      "bytes": 119,
+      "sha256": "998b4d010da84e61ef19c7d14a70dce411f07999d596302bc4fe90ace9804d89"
+    },
+    "README.md": {
+      "bytes": 4168,
+      "sha256": "701b756f5dcfc870280c887995e9537e4de907d569a4ac0caa4f5a9406bd1b9f"
+    },
+    "docs/00_intro.md": {
+      "bytes": 2916,
+      "sha256": "93fe5a7cc62161656f4a91694cb6d8f721b8ed2f37e2733efe5a5921f08509b5"
+    },
+    "docs/01_install.md": {
+      "bytes": 5417,
+      "sha256": "ed931a64c405e54040b76109aff9ab0762b81cab6c61c6b2f0cbcf8f06d77f26"
+    },
+    "docs/02_quickstart.md": {
+      "bytes": 5405,
+      "sha256": "f8e11954c7a34e6ec1df9e03c1a7cad3ca7e9299a2ab8cf43df592a69dc2f27a"
+    },
+    "docs/03_managing_extensions.md": {
+      "bytes": 17293,
+      "sha256": "1f25ca7606fce010fe74a036cf5f295e04a3ce825600c8854bfc19240566dac2"
+    },
+    "docs/04_hooks.md": {
+      "bytes": 18084,
+      "sha256": "51571e404e1c7bb7eb201b09181033315430d093b9f2867f6593223c152ec18a"
+    },
+    "docs/05_sql_examples.md": {
+      "bytes": 1019,
+      "sha256": "c5cf3b979dd91a4e6d7ba7cdddf9f2685497d9c72425522e2c23035883b5fda3"
+    },
+    "docs/06_plpgsql_examples.md": {
+      "bytes": 7625,
+      "sha256": "e7e7b9d57cbe98cebe10907bf3c3c8e968301cb9d188ac5d746e6c12742d498d"
+    },
+    "docs/07_plv8_examples.md": {
+      "bytes": 3479,
+      "sha256": "0968d647b5f71a9a0ce6c362200d2a74046351f8ba09f1161454abd2f3cccd16"
+    },
+    "docs/08_plperl_examples.md": {
+      "bytes": 3990,
+      "sha256": "323c556099036b1e079f06d043e8b2ca1c47eb0a154ebb4c7c1a365f103e469b"
+    },
+    "docs/09_datatypes.md": {
+      "bytes": 19205,
+      "sha256": "cbd5bc2bc02cb601a9cf39a8271c12d41f6b23605213e2ef10f2fdd72ad064de"
+    },
+    "docs/20_security.md": {
+      "bytes": 2302,
+      "sha256": "402174dd1d588bbebfdc196245051222ff55d7093987363b23d4006c68e6e729"
+    },
+    "docs/30_architecture.md": {
+      "bytes": 3850,
+      "sha256": "b294be3670433fb75ada11ccc866ca563d965219f823fd651cc8ec7cee6fecef"
+    },
+    "examples/README.md": {
+      "bytes": 1701,
+      "sha256": "4837caf6617dce16d36a3a2887471c95c42624c5f71339954db4cadca9ba086f"
+    },
+    "examples/client_lockout/Makefile": {
+      "bytes": 360,
+      "sha256": "c7f264e829c0aa107194f1b4a268acdfcc98673b54c090ed4c009fc3eff4e1db"
+    },
+    "examples/client_lockout/README.md": {
+      "bytes": 659,
+      "sha256": "dad92988e7a0f8de81cd754a95b1bde51b8110d2d29d8404b1ecdd77066ece4a"
+    },
+    "examples/client_lockout/client_lockout--1.0--1.1.sql": {
+      "bytes": 220,
+      "sha256": "c98dc11ef54b51d79355bdcb8dabeadb6edcd858cc9d5a15a1116aa1f4d428fc"
+    },
+    "examples/client_lockout/client_lockout--1.0.sql": {
+      "bytes": 2271,
+      "sha256": "1fd932e5bbc6bf918bbe5aa79ce736f298873c0909d9783a720c8489e40cf797"
+    },
+    "examples/client_lockout/client_lockout.control": {
+      "bytes": 115,
+      "sha256": "b67255ea122bb858e185e7a38b778e400bf5e53bd1424c0b520f87c65728853e"
+    },
+    "examples/create_pgtle_scripts.sh": {
+      "bytes": 1877,
+      "sha256": "fbe8dc3e5c567a4d29abf241341ddeeb59185f36ffc6f387dda9b94a7e7b1095"
+    },
+    "examples/enforce_password_expiration/Makefile": {
+      "bytes": 373,
+      "sha256": "c8955fa02499d2cbd1ae05d231b83d8716d529dbe8394f69f264f0aaaf434eb8"
+    },
+    "examples/enforce_password_expiration/README.md": {
+      "bytes": 224,
+      "sha256": "36b7d9534bbcc1234fcab13fd30e500592d72f5e69c3de681fb07fd126fdb96e"
+    },
+    "examples/enforce_password_expiration/enforce_password_expiration--1.0.sql": {
+      "bytes": 1080,
+      "sha256": "82fda2b3f3419e12588f64f1c02288e43447b7886f8d9bbea770d3544a7b384c"
+    },
+    "examples/enforce_password_expiration/enforce_password_expiration.control": {
+      "bytes": 91,
+      "sha256": "186bf6d0425f91b2872f63fb6281c0752655d3b948e2c60ad4fa4b4aea0dd7ec"
+    },
+    "examples/env.ini.example": {
+      "bytes": 59,
+      "sha256": "8a0f2874ef5a2916ded340ab4c1f10978b02471d65f5a4f7b0315a959020dc6c"
+    },
+    "examples/ndistinct/README.md": {
+      "bytes": 5986,
+      "sha256": "7ab7db269485639e906c8859efd401d6efddd1e5dcd5deb23e320e33aea21163"
+    },
+    "examples/ndistinct/ndistinct.sql": {
+      "bytes": 10130,
+      "sha256": "6221062a65a61341462c138043fd6f3c3dcd142b2f33fbbe843c28f240689e82"
+    },
+    "examples/pgtle.mk": {
+      "bytes": 504,
+      "sha256": "1b0f80eaa6581f7d8effccd4c1f8bb8934aa0ebd5d4e1eceae23b15f1e9c7fb9"
+    },
+    "examples/uuid_v7/Makefile": {
+      "bytes": 353,
+      "sha256": "d735a1a2c35ef4a03cc3fa1ef286eeb82855939c6f459b00be003a896b7f0c22"
+    },
+    "examples/uuid_v7/README.md": {
+      "bytes": 3157,
+      "sha256": "994b3ca9c143779fd67b2896dcc0eb10b2e048203b3280577cfd79aac56578f7"
+    },
+    "examples/uuid_v7/uuid_v7--1.0.sql": {
+      "bytes": 8817,
+      "sha256": "7dd44af9fa7cc22b8b41e6773be47c85209351279cfabe80fcf18f6c4d5463b2"
+    },
+    "examples/uuid_v7/uuid_v7.control": {
+      "bytes": 97,
+      "sha256": "5b52ca2ce42bf6b4adaea99461851ef5cc8c685e332dcfb93c3cf21164030643"
+    },
+    "include/clientauth.h": {
+      "bytes": 773,
+      "sha256": "e9dbcd94ef744b6681250e7d1e63703acab0745d694c41c37a99997dfe24cf9d"
+    },
+    "include/compatibility.h": {
+      "bytes": 21497,
+      "sha256": "3303e764afa1b45095125fa44aac21721b348d7fc85bdeececcfaf6211e5d35c"
+    },
+    "include/constants.h": {
+      "bytes": 2270,
+      "sha256": "0b4db15880086200265db86aa01b0d19d154606c36b911df882b3762cded2e55"
+    },
+    "include/feature.h": {
+      "bytes": 2477,
+      "sha256": "c840221dc22e42d5e87167371d8b3967047f770e2b891288c7626794c548265a"
+    },
+    "include/passcheck.h": {
+      "bytes": 770,
+      "sha256": "3609956247bb442e5be5c54c8edd3b5d60c4933be241a9a82cdc8d195c90d3f9"
+    },
+    "include/tleextension.h": {
+      "bytes": 2411,
+      "sha256": "87c3ff02570858259fc7180132db1560f49e8bf52e57754b61a734a197ab1724"
+    },
+    "pg_tle--1.0.0--1.0.1.sql": {
+      "bytes": 1765,
+      "sha256": "f0ce90605283b91250626f8a6a9c92dda0bb860757c1656afdf317a25d2b0dfa"
+    },
+    "pg_tle--1.0.0.sql": {
+      "bytes": 13329,
+      "sha256": "5793b2580ea4fff3ba25045212d474a5014fbb0cd421d6cfcf83d25cbc893d13"
+    },
+    "pg_tle--1.0.1--1.0.4.sql": {
+      "bytes": 4028,
+      "sha256": "ffee5c9af75104ad639676ebeeb52dca99ba487234f72bd9a36eafdf76d1b9be"
+    },
+    "pg_tle--1.0.4--1.1.1.sql": {
+      "bytes": 4550,
+      "sha256": "51278c556303888fbd03707a3c27678c7720cb278873ebf9ff97e1a761cf2f73"
+    },
+    "pg_tle--1.0.4.sql": {
+      "bytes": 16680,
+      "sha256": "ecebd6cda4023ebc4dd9c96eb4cd9fd2631784307c1ca871e1ec264a71d6be29"
+    },
+    "pg_tle--1.1.0--1.1.1.sql": {
+      "bytes": 847,
+      "sha256": "29c3fe59f24d6898dd6b07d37c82a92eff047f0fcf44cb9c786db815b303a70c"
+    },
+    "pg_tle--1.1.1--1.2.0.sql": {
+      "bytes": 1199,
+      "sha256": "d798b6f466072c3daec1fd4aeaed09378c291ee5761e5f929e227b590703f84b"
+    },
+    "pg_tle--1.1.1.sql": {
+      "bytes": 19977,
+      "sha256": "28a009fd0e0247b3d072cd9f4e46eacfe98fac78c2372ad7a32efbce58c81ada"
+    },
+    "pg_tle--1.2.0--1.3.0.sql": {
+      "bytes": 843,
+      "sha256": "c0c42658d7bab43bee2e93267b4453d9bd5abb5eb335c3f996fd6f67b4327041"
+    },
+    "pg_tle--1.3.0--1.3.3.sql": {
+      "bytes": 772,
+      "sha256": "76ab285c46d64af651a69a11f89c7d37cdc885d4fc5059de795c82969054f322"
+    },
+    "pg_tle--1.3.3--1.3.4.sql": {
+      "bytes": 772,
+      "sha256": "76ab285c46d64af651a69a11f89c7d37cdc885d4fc5059de795c82969054f322"
+    },
+    "pg_tle--1.3.4--1.4.0.sql": {
+      "bytes": 6183,
+      "sha256": "d0f2f3449737ec914eaa692984603cecdfb0a9285386189ac9b2258e7c0f32ef"
+    },
+    "pg_tle--1.4.0--1.5.0.sql": {
+      "bytes": 2238,
+      "sha256": "70ab2291b10706fbe0de6a705e089ec7aa35e829cd5427578a2fe8917f5add5b"
+    },
+    "pg_tle--1.5.0--1.5.2.sql": {
+      "bytes": 772,
+      "sha256": "76ab285c46d64af651a69a11f89c7d37cdc885d4fc5059de795c82969054f322"
+    },
+    "pg_tle--1.5.2--1.5.3.sql": {
+      "bytes": 7101,
+      "sha256": "3c38409e16a23d436600838b542d18717a89322cd4f5f6a79a94b81efa51bdb7"
+    },
+    "pg_tle.control.in": {
+      "bytes": 180,
+      "sha256": "e5a4a0347a9f92501b0514e3a712414375c2af90cd57fd157ef5545c1c0d635d"
+    },
+    "regress.conf": {
+      "bytes": 652,
+      "sha256": "36299f0d9023b83fc5231481dca3e6fbbb2e504534e5118f4ae20e859fc11dfb"
+    },
+    "src/clientauth.c": {
+      "bytes": 29424,
+      "sha256": "ef26e9815ee18608e80abd9922676032d8e5d9bd4a67ad1526bd04a022bb85a1"
+    },
+    "src/datatype.c": {
+      "bytes": 36299,
+      "sha256": "c2c6e48e59a4a717369dba509cf3324a8bbf53d643904668d8f7bba575f43c7a"
+    },
+    "src/feature.c": {
+      "bytes": 4698,
+      "sha256": "5084654b3b2eb129fa07a2e3f58e5f2ccf03a298af39a2732b54ba45e681fcaa"
+    },
+    "src/guc-file.l": {
+      "bytes": 14254,
+      "sha256": "01b0360a7d580918ab46eb655a5028722d5bb5ed860bf8292a11dbf572b74dee"
+    },
+    "src/passcheck.c": {
+      "bytes": 19056,
+      "sha256": "77543f33bbb60659e6c135d8d1cac8a9c0f72ec8ef2cc3413b6e27e61ff95311"
+    },
+    "src/tleextension.c": {
+      "bytes": 158869,
+      "sha256": "f0c13a8f8eb4bac590fcb00280d02ebf333daa544448704676302651dcfbd28e"
+    },
+    "src/uni_api.c": {
+      "bytes": 933,
+      "sha256": "15b85eb5426f62ccd268bc597b0e856340de8f2fefcdc34b130ddba8490fbf3a"
+    },
+    "test/expected/pg_tle_api.out": {
+      "bytes": 16934,
+      "sha256": "4d7a49de0e0f0e9af675dd03a7e7c3bce6e591efbb14f31919d053ef17b5bc95"
+    },
+    "test/expected/pg_tle_api_clusterwide.out": {
+      "bytes": 12998,
+      "sha256": "2d428ca93743969c35bbf884fc8f9b13662cbda781bf72ebea670e98579a07ce"
+    },
+    "test/expected/pg_tle_datatype.out": {
+      "bytes": 47359,
+      "sha256": "5ad15e60dcbf29d480deec7168f745e20f7f60ee09cbf4343b46cd1125c31d6a"
+    },
+    "test/expected/pg_tle_extension_schema.out": {
+      "bytes": 14031,
+      "sha256": "c270aceb7332c6263674107173036816e62f0e4b41ff5d26370f1f83494da95b"
+    },
+    "test/expected/pg_tle_functions_acl.out": {
+      "bytes": 8788,
+      "sha256": "21541dd43ed4db77ae227300ded76795eb5c23dd3aa259c7a10899c339a91076"
+    },
+    "test/expected/pg_tle_injection.out": {
+      "bytes": 9441,
+      "sha256": "d78fc0e8e69f685ae9de1d6968e3a59c515e629b64e4062ebd3dd73c182e490a"
+    },
+    "test/expected/pg_tle_management.out": {
+      "bytes": 28127,
+      "sha256": "03ec0cbda1ad3e0748de16f40dbda0ab979fce038c92ace82c09604a20f293bb"
+    },
+    "test/expected/pg_tle_perms.out": {
+      "bytes": 8300,
+      "sha256": "8e6640a309da53287d8a8a3e65de90cf10d748cfcf44ea7c61e7d0fe12920564"
+    },
+    "test/expected/pg_tle_perms_1.out": {
+      "bytes": 8386,
+      "sha256": "f7efb6f5afbcdf7b4b175c19e8d902444e97c3c168669c7b276a9340eded24c0"
+    },
+    "test/expected/pg_tle_requires.out": {
+      "bytes": 33485,
+      "sha256": "dbedca60659a5e3570c4b371c9f07081a9ba0b04f52bd6594909efb52ebef96b"
+    },
+    "test/expected/pg_tle_versions.out": {
+      "bytes": 3765,
+      "sha256": "72030856840bcb648722a044c5410ea46ba7addd29bb7efbd93cf4a3c7d70f91"
+    },
+    "test/expected/pg_tle_versions_1.out": {
+      "bytes": 3704,
+      "sha256": "37b2d9988c9d8beb63ea1149f601743727cbd3597f7f2d230e15bbc2991ba168"
+    },
+    "test/sql/pg_tle_api.sql": {
+      "bytes": 11109,
+      "sha256": "8739220a20e3ed200a228ec534691245a96fac97852c903041493d0b4969f0d5"
+    },
+    "test/sql/pg_tle_api_clusterwide.sql": {
+      "bytes": 9669,
+      "sha256": "bff69db4605dcd201d74539c370c6226b3503891d594b437822bc9aeee9592f9"
+    },
+    "test/sql/pg_tle_datatype.sql": {
+      "bytes": 33165,
+      "sha256": "0ed13d19871f655734a26455578be6a946f7803d973e09a96e93698f76d1b4d7"
+    },
+    "test/sql/pg_tle_extension_schema.sql": {
+      "bytes": 8711,
+      "sha256": "6aeeeb828de824937247eb0efd5c0b305632cf90dbe96ecfd69820a244d1802d"
+    },
+    "test/sql/pg_tle_functions_acl.sql": {
+      "bytes": 4688,
+      "sha256": "1dca2b3881026405d82a67b346c19634b095e14210d88802d74ac491b6ea627c"
+    },
+    "test/sql/pg_tle_injection.sql": {
+      "bytes": 6729,
+      "sha256": "fbeb81eaf8e61cfa01661c0e40f33661c8237c39a2a8e057423e0cfae658f394"
+    },
+    "test/sql/pg_tle_management.sql": {
+      "bytes": 16471,
+      "sha256": "6db689290417adc5a828ba88566767dd3461dd81ae86d4698eea5758e42689cd"
+    },
+    "test/sql/pg_tle_perms.sql": {
+      "bytes": 7380,
+      "sha256": "bfe9a358ba8d064e84fa3ce64c8106b9994619e4ec2ca4bbbb3e9a0832c861cf"
+    },
+    "test/sql/pg_tle_requires.sql": {
+      "bytes": 33246,
+      "sha256": "150c13fd9ff309c608c50f170269885c71d0cbd92faa10578b8f4ad072e111dd"
+    },
+    "test/sql/pg_tle_versions.sql": {
+      "bytes": 2700,
+      "sha256": "4315c676aa162f38cb7f9a491c436c035bc06192f546891909b27364ae2de7b8"
+    },
+    "test/t/001_pg_tle_shared_lib.pl": {
+      "bytes": 1225,
+      "sha256": "a930a9677c2de772980545426a69ba34d1d1424a1ff07f7387eaceb204bd7402"
+    },
+    "test/t/002_pg_tle_dump_restore.pl": {
+      "bytes": 14340,
+      "sha256": "ff517625077bc9bc8ac1634203bf2f475a4a19c286288c984a3880373aac0afd"
+    },
+    "test/t/003_pg_tle_no_pu_hook_until_create.pl": {
+      "bytes": 1616,
+      "sha256": "4b1952de0da4379825677ac3f5afc1427dc09fc4d15be54add68f5274efb6001"
+    },
+    "test/t/004_pg_tle_clientauth.pl": {
+      "bytes": 19249,
+      "sha256": "65f9c4b9f6a5887bad03dbdcef3d73adf2d8b307e154df233ae6eacea2c43dcd"
+    },
+    "test/t/005_pg_tle_passcheck_clusterwide.pl": {
+      "bytes": 8917,
+      "sha256": "91587196cb3412960ed186aa8591c150489e6fc8982b95d5783b951bc96351a0"
+    },
+    "tools/pg_tle_manage_local_extension/README.md": {
+      "bytes": 5454,
+      "sha256": "741eb2dcd5f27d5af9403b367f324b40bf53dc7e3c9176e1a25e0a97cd4d0538"
+    },
+    "tools/pg_tle_manage_local_extension/pg_tle_manage_local_extension.sh": {
+      "bytes": 9781,
+      "sha256": "499a4110649014dd8ef66368814a7753893c86284c40ceef700347a686c75b33"
+    }
+  },
+  "sourceTar": {
+    "bytes": 161369,
+    "sha256": "186bbc0c513450b15477bcafc0eee747c89b8c6dc50e11ce1abb06890938ee8a"
+  },
+  "patch": {
+    "path": "patches/final-ten.PROPOSAL.patch",
+    "bytes": 99199,
+    "sha256": "bb4781323129e32d8d7de667919e542211bf5ea3fa374ddc7144abccc0aa5c47",
+    "postimagesSha256": {
+      "include/compatibility.h": "56b39b47321158fb4f97572fa5503fda3e0c9bc450e031182efc713cbdc3d4c2",
+      "src/clientauth.c": "924c48b1ad92a535b2ad3e4621e44583623f2dc4470824d4678fb5d5ae041606",
+      "src/passcheck.c": "6b2cf742d864fa61e25455cd9dbe0fd01f716e165eed24302704d6ea97da11a9",
+      "src/tleextension.c": "295e7922bb7e762e7e2d04fdb9199051a974ee80c2db623423b8312caa272195",
+      "src/uni_api.c": "248e9d85088276e781cd5b46679358a1cf19a9b540ef37752bdedc193a356836"
+    },
+    "hunks": 56,
+    "gitBlob": "5d0057399fc4b02cd9d5ec15a47de195de59fbf7"
+  },
+  "translationUnits": [
+    "src/tleextension.c",
+    "src/guc-file.c",
+    "src/feature.c",
+    "src/passcheck.c",
+    "src/uni_api.c",
+    "src/datatype.c",
+    "src/clientauth.c"
+  ],
+  "exports": [
+    "Pg_magic_func",
+    "_PG_fini",
+    "_PG_init",
+    "clientauth_launcher_main",
+    "passcheck_worker_main",
+    "pg_finfo_pg_tle_available_extension_versions",
+    "pg_finfo_pg_tle_available_extensions",
+    "pg_finfo_pg_tle_base_type_in",
+    "pg_finfo_pg_tle_base_type_out",
+    "pg_finfo_pg_tle_create_base_type",
+    "pg_finfo_pg_tle_create_base_type_with_storage",
+    "pg_finfo_pg_tle_create_operator_func",
+    "pg_finfo_pg_tle_create_shell_type",
+    "pg_finfo_pg_tle_create_shell_type_if_not_exists",
+    "pg_finfo_pg_tle_extension_update_paths",
+    "pg_finfo_pg_tle_install_extension",
+    "pg_finfo_pg_tle_install_extension_version_sql",
+    "pg_finfo_pg_tle_install_update_path",
+    "pg_finfo_pg_tle_operator_func",
+    "pg_finfo_pg_tle_set_default_version",
+    "pg_finfo_pg_tle_set_extension_schema",
+    "pg_tle_available_extension_versions",
+    "pg_tle_available_extensions",
+    "pg_tle_base_type_in",
+    "pg_tle_base_type_out",
+    "pg_tle_create_base_type",
+    "pg_tle_create_base_type_with_storage",
+    "pg_tle_create_operator_func",
+    "pg_tle_create_shell_type",
+    "pg_tle_create_shell_type_if_not_exists",
+    "pg_tle_extension_update_paths",
+    "pg_tle_install_extension",
+    "pg_tle_install_extension_version_sql",
+    "pg_tle_install_update_path",
+    "pg_tle_operator_func",
+    "pg_tle_set_default_version",
+    "pg_tle_set_extension_schema"
+  ],
+  "expectedCount": 12,
+  "flex": {
+    "archive": {
+      "bytes": 1042625,
+      "sha256": "39c6086ce211d5415500acc5ed2d8939861ca1696aee48909c7f6daf5122b505"
+    },
+    "exe": {
+      "bytes": 569344,
+      "machine": "I386",
+      "pathWithinArchive": "win_flex.exe",
+      "sha256": "d370f1880fd7606325aefdf1bc10a0023187d63eb70455630550b609ff06cc46"
+    },
+    "scannerInput": {
+      "bytes": 14254,
+      "sha256": "01b0360a7d580918ab46eb655a5028722d5bb5ed860bf8292a11dbf572b74dee"
+    },
+    "retainedScannerPrior": {
+      "15": {
+        "bytes": 67337,
+        "sha256": "82487362056480ef44546b0ac77e2926895b630ff5cb93aefc3fc85812fa218d"
+      },
+      "16": {
+        "bytes": 67337,
+        "sha256": "c3bb41c3ce48848bb726103114fc46a7f62d7841a7e6d68ffecb0f2de2f8edc8"
+      },
+      "17": {
+        "bytes": 67337,
+        "sha256": "9da7b770bf2245d3a137d110d83319ca6ea3ebf2ba7814bf88ac6d195ac544c5"
+      },
+      "18": {
+        "bytes": 67337,
+        "sha256": "72ea2701b667355dd005e3b06f29f28faed3e7adce4385f25689b40fcfa7c77c"
+      },
+      "19": {
+        "bytes": 67337,
+        "sha256": "8db2ef6ed8582a8c50250822149332f4b5989bc38c9308ed1c642c786bad7a50"
+      }
+    }
+  },
+  "pgSdk": {
+    "15": {
+      "version": "15.20",
+      "releaseFilename": "postgresql-15.20-4-windows-x64-binaries.zip",
+      "archiveSha256": "7a46d3448bc08273fad5006a66d3ec1d93ceaf3690ab6a2cf5a3b1de937ec911",
+      "archiveBytes": 376090444,
+      "importLibrary": {
+        "bytes": 2225402,
+        "sha256": "04cb49073449ba183073d775737a310767c4fcbd5b136bf1d77d4d05e8ead610"
+      },
+      "sourcePinBlob": "c9d1090dee3b6e5772ff581522e56d5f064c7b98",
+      "sourceRef": "71d07faa",
+      "postgresExe": {
+        "bytes": 8126584,
+        "sha256": "215f388e35d111761596e9556e0d85b5e264805f6db3b95b720447eaec7b3d50"
+      }
+    },
+    "16": {
+      "version": "16.16",
+      "releaseFilename": "postgresql-16.16-4-windows-x64-binaries.zip",
+      "archiveSha256": "0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96",
+      "archiveBytes": 378074150,
+      "importLibrary": {
+        "bytes": 2295918,
+        "sha256": "1ae1a3e05fc8fa879300c63a5e056177207b4d544da43f874f0908a10a254367"
+      },
+      "sourcePinBlob": "8e7b223cd510840ce72280a1e8b3880c7155bfd1",
+      "sourceRef": "dc71f420",
+      "postgresExe": {
+        "bytes": 8737912,
+        "sha256": "eb0a3b04161ba2f5756dbe443286a60a8e0ec3006f0a64d56ccf6efffd36891b"
+      }
+    },
+    "17": {
+      "version": "17.12",
+      "releaseFilename": "postgresql-17.12-4-windows-x64-binaries.zip",
+      "archiveSha256": "a8cc32b7b87f849fe02f53a07a08f5f3fea1941bd607d347f1454e0502806a08",
+      "archiveBytes": 386261230,
+      "importLibrary": {
+        "bytes": 2355874,
+        "sha256": "115829b6accf4820b5c90d4a3bdab5214cda2e81e39af41585969dd68b613957"
+      },
+      "sourcePinBlob": "e885638690053fe90aaa648d31153f133dc20afb",
+      "sourceRef": "9b1bf1d02ef8f55ce3c8cb18559d8e41ee27c175",
+      "postgresExe": {
+        "bytes": 9996920,
+        "sha256": "5add888b6226f47f8d9f33993eb85dc1131844fc8acd0ffb261d4a5482dc472c"
+      }
+    },
+    "18": {
+      "version": "18.7",
+      "releaseFilename": "postgresql-18.7-4-windows-x64-binaries.zip",
+      "archiveSha256": "c9bf7cec5fc3943bd89a3212db22d23394b1b14fa021432395bd1cbd05e77347",
+      "archiveBytes": 389514203,
+      "importLibrary": {
+        "bytes": 2449616,
+        "sha256": "1833a8504c5c23b4af4a7fc04c9eedd88bb92c953e8c1a816ffe304d9ab145d2"
+      },
+      "sourcePinBlob": "213cfba0cfd2f689094e0a61b2861f586824bb58",
+      "sourceRef": "14ad4bbd",
+      "postgresExe": {
+        "bytes": 10325624,
+        "sha256": "c8eda3a509db83f95c0dcb40bd5f861790c50cc50c5cbf8d2f837ba26a7e9ffd"
+      }
+    },
+    "19": {
+      "version": "19.0",
+      "releaseFilename": "postgresql-19.0-4-windows-x64-binaries.zip",
+      "archiveSha256": "f46b3a4e94a932a3627e0ebc88935a13ed61cee9f6c476b6860635a76eb37e80",
+      "archiveBytes": 68540492,
+      "importLibrary": {
+        "bytes": 2498350,
+        "sha256": "7c2527a29485e5fa5e47b434af812694051ccec39d21df4e1b8e29f110626f67"
+      },
+      "sourcePinBlob": "2907c30364f5ac0789cd2edf8b4e96fc6d6e8745",
+      "sourceRef": "75271b1ec74ca21d671ee3428d21f7ceeae8cbd3",
+      "postgresExe": {
+        "bytes": 10703480,
+        "sha256": "2e6aca1f152413d69c8e519ab845786465c73e8c351bf9c4da44d7b83eb2fdf0"
+      }
+    }
+  }
+}

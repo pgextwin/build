@@ -1,0 +1,50 @@
+{
+  "contractVersion": 2,
+  "extension": "pgsentinel",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": true,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_stat_statements,pgsentinel"
+      },
+      {
+        "name": "pgsentinel.db_name",
+        "value": "postgres"
+      },
+      {
+        "name": "pgsentinel_pgssh.enable",
+        "value": "true"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "covered",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "candidate-native-function",
+      "description": "Extension for sampling active sessions. A disposable test uses standard pg_stat_statements before pgsentinel in shared_preload_libraries. SQL version 1.5.2 is installed through the exact upstream update chain. Assert actual observable operation in a disposable instance.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

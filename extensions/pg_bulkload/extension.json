@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_bulkload",
+  "upstream": {
+    "repository": "ossc-db/pg_bulkload",
+    "ref": "VERSION3_1_23",
+    "version": "3.1.23",
+    "commit": "7e12cbee7afabf3a0fbdf12d62d6989e294d160e"
+  },
+  "postgresql": {
+    "majors": [
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "license",
+        "path": "licenses/COPYRIGHT",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/POSTGRESQL-COPYRIGHT",
+        "destination": "LICENSES/POSTGRESQL-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "generated/pg_bulkload--3.1.23.sql",
+        "destination": "share/extension/pg_bulkload--3.1.23.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "generated/pg_bulkload.control",
+        "destination": "share/extension/pg_bulkload.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_bulkload.dll",
+        "destination": "lib/pg_bulkload.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_bulkload.exe",
+        "destination": "bin/pg_bulkload.exe",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "3.1.23",
+    "packageInfo": [
+      "pg_bulkload DLL and matching CLI for PostgreSQL 18.7 x64, using buffered CSV loading. Direct writer mode is not included; see PGEXTWIN-README.md.",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: Windows x64"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/COPYRIGHT",
+        "upstreamPath": "COPYRIGHT"
+      },
+      {
+        "repositoryPath": "licenses/POSTGRESQL-COPYRIGHT",
+        "origin": "packaging",
+        "sha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+      }
+    ]
+  }
+}

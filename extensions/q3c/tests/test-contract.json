@@ -1,0 +1,45 @@
+{
+  "contractVersion": 2,
+  "extension": "q3c",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "q3c-spherical-distance-and-wrap",
+      "description": "Check SQL and C versions, radial distances at the RA wrap, pole equality, equivalent angular pixels and angular join membership.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "q3c-expression-index-parity",
+      "description": "Require the expression B-tree and a recorded Index Cond, then compare exact results with a forced sequential scan.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    }
+  ]
+}

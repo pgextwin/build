@@ -1,0 +1,38 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  resolver:
+    name: resolver
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out build repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Resolve every extension matrix
+        shell: pwsh
+        run: |
+          $failed = @()
+          foreach ($config in Get-ChildItem -Path extensions -Directory | Sort-Object Name) {
+            $json = Join-Path $config.FullName "extension.json"
+            if (-not (Test-Path -LiteralPath $json)) { continue }
+            $env:GITHUB_OUTPUT = Join-Path $env:RUNNER_TEMP "resolver-$($config.Name).txt"
+            New-Item -ItemType File -Force -Path $env:GITHUB_OUTPUT | Out-Null
+            try {
+              & "./scripts/resolve-matrix.ps1" -ExtensionConfigPath $json -PostgreSqlConfigPath "metadata/postgresql.json" | Out-Null
+              Write-Host "OK $($config.Name)"
+            } catch {
+              Write-Host "FAIL $($config.Name): $($_.Exception.Message)"
+              $failed += $config.Name
+            }
+          }
+          if ($failed.Count -gt 0) { throw "Matrix resolution failed: $($failed -join ', ')" }

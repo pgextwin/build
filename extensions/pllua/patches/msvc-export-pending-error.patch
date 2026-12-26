@@ -1,0 +1,19 @@
+--- a/src/pllua.h
++++ b/src/pllua.h
+@@ -115,7 +115,7 @@
+ #define ASSERT_PG_CONTEXT Assert(pllua_context == PLLUA_CONTEXT_PG)
+ #define ASSERT_LUA_CONTEXT Assert(pllua_context == PLLUA_CONTEXT_LUA)
+ 
+-void pllua_pending_error_violation(lua_State *L) pg_attribute_noreturn();
++PGDLLEXPORT void pllua_pending_error_violation(lua_State *L) pg_attribute_noreturn();
+ 
+ static inline pllua_context_type
+ pllua_setcontext(lua_State *L, pllua_context_type newctx)
+@@ -646,7 +646,6 @@
+ PGDLLEXPORT int pllua_cpcall(lua_State *L, lua_CFunction func, void* arg);
+ PGDLLEXPORT void pllua_pcall(lua_State *L, int nargs, int nresults, int msgh);
+ PGDLLEXPORT int pllua_trampoline(lua_State *L);
+-PGDLLEXPORT void pllua_pending_error_violation(lua_State *L);
+ 
+ void pllua_initial_protected_call(pllua_interpreter *interp,
+ 								  lua_CFunction func,

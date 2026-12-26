@@ -1,0 +1,48 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_bulkload",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": true,
+      "packagePaths": [
+        "bin/pg_bulkload.exe"
+      ]
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "covered",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "cli-buffered-csv",
+      "description": "Verify the matching CLI against the local extension using an ordinary buffered three-row CSV load.",
+      "evidence": [
+        "sql-result",
+        "client-executable"
+      ]
+    },
+    {
+      "id": "cli-parallel-native-ipc-csv",
+      "description": "Verify the Win32 named file mapping queue on the disposable loopback cluster using two consecutive parallel CSV loads and exact row readback.",
+      "evidence": [
+        "sql-result",
+        "client-executable"
+      ]
+    }
+  ]
+}

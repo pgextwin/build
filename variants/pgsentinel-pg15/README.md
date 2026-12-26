@@ -1,0 +1,1 @@
+Extension for sampling active sessions. A disposable test uses standard pg_stat_statements before pgsentinel in shared_preload_libraries. SQL version 1.5.2 is installed through the exact upstream update chain.

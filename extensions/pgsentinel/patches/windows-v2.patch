@@ -1,0 +1,12 @@
+diff --git a/src/get_parsedinfo.c b/src/get_parsedinfo.c
+index b44bf5d..fdd3f4a 100644
+--- a/src/get_parsedinfo.c
++++ b/src/get_parsedinfo.c
+@@ -27,7 +27,6 @@
+ #include "replication/walsender.h"
+ #include "utils/tuplestore.h"
+ 
+-Datum get_parsedinfo(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(get_parsedinfo);
+ 
+ /* to create queryid in case of utility statements*/

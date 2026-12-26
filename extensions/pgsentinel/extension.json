@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "name": "pgsentinel",
+  "upstream": {
+    "repository": "pgsentinel/pgsentinel",
+    "ref": "v1.5.2",
+    "version": "1.5.2",
+    "commit": "145e73f738821b1fe36575c728635dd7aba26a6a"
+  },
+  "postgresql": {
+    "majors": [
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/SOURCE-COPYRIGHT",
+        "destination": "LICENSES/SOURCE-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/pgsentinel.control",
+        "destination": "share/extension/pgsentinel.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/pgsentinel--1.0--1.3.1.sql",
+        "destination": "share/extension/pgsentinel--1.0--1.3.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/pgsentinel--1.0.sql",
+        "destination": "share/extension/pgsentinel--1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/pgsentinel--1.3.1--1.4.0.sql",
+        "destination": "share/extension/pgsentinel--1.3.1--1.4.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/pgsentinel--1.4.0--1.4.1.sql",
+        "destination": "share/extension/pgsentinel--1.4.0--1.4.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/pgsentinel--1.4.1--1.5.0.sql",
+        "destination": "share/extension/pgsentinel--1.4.1--1.5.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/pgsentinel--1.5.0--1.5.1.sql",
+        "destination": "share/extension/pgsentinel--1.5.0--1.5.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "src/pgsentinel--1.5.1--1.5.2.sql",
+        "destination": "share/extension/pgsentinel--1.5.1--1.5.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pgsentinel.dll",
+        "destination": "lib/pgsentinel.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pgsentinel Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: Windows x64",
+      "See LICENSE."
+    ],
+    "sqlVersion": "1.5.2",
+    "sqlInstallPath": [
+      "1.0",
+      "1.3.1",
+      "1.4.0",
+      "1.4.1",
+      "1.5.0",
+      "1.5.1",
+      "1.5.2"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "origin": "packaging",
+        "repositoryPath": "licenses/SOURCE-COPYRIGHT",
+        "sha256": "0ca999909435303359256886c1ad3035bb425981ea854b00d853d370af195f6c"
+      }
+    ]
+  }
+}

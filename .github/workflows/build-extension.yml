@@ -1,0 +1,211 @@
+name: Build PostgreSQL extension for Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      extension:
+        description: Extension directory name under extensions/
+        required: true
+        type: string
+        default: plpgsql_check
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    name: Resolve extension and PostgreSQL matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.meta.outputs.matrix }}
+      extension_name: ${{ steps.meta.outputs.extension_name }}
+      upstream_host: ${{ steps.meta.outputs.upstream_host }}
+      upstream_repository: ${{ steps.meta.outputs.upstream_repository }}
+      upstream_version: ${{ steps.meta.outputs.upstream_version }}
+    steps:
+      - name: Check out build repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Validate extension input
+        shell: bash
+        env:
+          EXTENSION: ${{ inputs.extension }}
+        run: |
+          if [[ ! "$EXTENSION" =~ ^[a-z0-9_]+$ ]]; then
+            echo "Invalid extension name: $EXTENSION" >&2
+            exit 1
+          fi
+          test -f "extensions/$EXTENSION/extension.json"
+          test -f "extensions/$EXTENSION/tests/test-contract.json"
+
+      - name: Validate test contract
+        shell: bash
+        env:
+          EXTENSION: ${{ inputs.extension }}
+        run: |
+          python3 -m pip install --disable-pip-version-check "jsonschema>=4,<5"
+          python3 scripts/validate-test-contract.py \
+            --schema schema/test-contract.schema.json \
+            --contract "extensions/$EXTENSION/tests/test-contract.json" \
+            --extension-config "extensions/$EXTENSION/extension.json" \
+            --repository-root "extensions/$EXTENSION"
+
+      - name: Resolve maintained PostgreSQL versions
+        id: meta
+        shell: pwsh
+        env:
+          EXTENSION: ${{ inputs.extension }}
+        run: |
+          & "./scripts/resolve-matrix.ps1" `
+            -ExtensionConfigPath "extensions/$env:EXTENSION/extension.json" `
+            -PostgreSqlConfigPath "metadata/postgresql.json"
+
+  build:
+    name: ${{ needs.matrix.outputs.extension_name }} / PostgreSQL ${{ matrix.major }} / Windows x64
+    needs: matrix
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
+    steps:
+      - name: Check out build repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check out pinned upstream source (GitHub)
+        if: needs.matrix.outputs.upstream_host == 'github.com'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ needs.matrix.outputs.upstream_repository }}
+          ref: ${{ matrix.upstreamCommit != '' && matrix.upstreamCommit || matrix.upstreamRef }}
+          path: upstream
+          persist-credentials: false
+
+      - name: Check out pinned upstream source (non-GitHub)
+        if: needs.matrix.outputs.upstream_host != 'github.com'
+        shell: pwsh
+        env:
+          UPSTREAM_HOST: ${{ needs.matrix.outputs.upstream_host }}
+          UPSTREAM_REPOSITORY: ${{ needs.matrix.outputs.upstream_repository }}
+          UPSTREAM_REF: ${{ matrix.upstreamRef }}
+          UPSTREAM_COMMIT: ${{ matrix.upstreamCommit }}
+        run: |
+          python scripts/upstream_source.py checkout `
+            --host $env:UPSTREAM_HOST `
+            --repository $env:UPSTREAM_REPOSITORY `
+            --ref $env:UPSTREAM_REF `
+            --commit $env:UPSTREAM_COMMIT `
+            --dest upstream
+          if ($LASTEXITCODE -ne 0) { throw "Upstream checkout failed." }
+
+      - name: Verify immutable pinned upstream commit
+        if: matrix.upstreamCommit != ''
+        shell: pwsh
+        env:
+          EXPECTED_COMMIT: ${{ matrix.upstreamCommit }}
+        run: |
+          $actual = (& git -C upstream rev-parse HEAD).Trim().ToLowerInvariant()
+          if ($actual -ne $env:EXPECTED_COMMIT) {
+            throw "Upstream SHA mismatch: expected $env:EXPECTED_COMMIT, got $actual"
+          }
+
+      - name: Install PostgreSQL ${{ matrix.major }}
+        shell: pwsh
+        run: |
+          & "./scripts/install-postgresql.ps1" `
+            -Major ([int]"${{ matrix.major }}") `
+            -ChocolateyPackage "${{ matrix.chocolateyPackage }}" `
+            -ChocolateyVersion "${{ matrix.chocolateyVersion }}" `
+            -TestPort ([int]"${{ matrix.testPort }}")
+
+      - name: Install package metadata schema validator
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check "jsonschema>=4,<5"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to install the package metadata schema validator." }
+
+      - name: Build, smoke-test and finalize central package (BuildMode normal)
+        shell: pwsh
+        env:
+          MATRIX_ROW: ${{ toJSON(matrix) }}
+          EXTENSION_NAME: ${{ needs.matrix.outputs.extension_name }}
+          UPSTREAM_REPOSITORY: ${{ needs.matrix.outputs.upstream_repository }}
+        run: |
+          & "./scripts/invoke-central-build.ps1" `
+            -BuildInfraDir $PWD.Path `
+            -SourceDir $PWD.Path `
+            -UpstreamDir (Join-Path $PWD.Path "upstream") `
+            -ExtensionPath "extensions/$env:EXTENSION_NAME" `
+            -ExtensionConfigPath "extensions/$env:EXTENSION_NAME/extension.json" `
+            -ExtensionName $env:EXTENSION_NAME `
+            -UpstreamRepository $env:UPSTREAM_REPOSITORY `
+            -MatrixJson $env:MATRIX_ROW `
+            -PackagingRepository $env:GITHUB_REPOSITORY `
+            -BuildRepository $env:GITHUB_REPOSITORY `
+            -BuildCommit $env:GITHUB_SHA `
+            -BuildMode "normal" `
+            -ReusableWorkflow ".github/workflows/build-extension.yml" `
+            -VerifyLicense $true `
+            -ValidateMetadata
+
+      - name: Validate final package metadata
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check "jsonschema>=4,<5"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to install the package metadata schema validator." }
+          $zipFiles = @(Get-ChildItem -Path "dist" -Filter "*.zip" -File)
+          if ($zipFiles.Count -ne 1) { throw "Expected exactly one final ZIP, found $($zipFiles.Count)." }
+          python scripts/validate-package-metadata.py --schema schema/package-info.schema.json --zip $zipFiles[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw "Final PACKAGE-INFO.json validation failed." }
+
+      - name: Install checksum-pinned Syft
+        shell: pwsh
+        run: |
+          & "./scripts/install-syft.ps1"
+          if ($LASTEXITCODE -ne 0) { throw "Syft installation failed." }
+
+      - name: Generate and validate SPDX 2.3 SBOM
+        shell: pwsh
+        env:
+          EXTENSION_NAME: ${{ needs.matrix.outputs.extension_name }}
+          EXTENSION_VERSION: ${{ matrix.upstreamVersion }}
+        run: |
+          & "./scripts/generate-sbom.ps1" `
+            -SyftPath (Join-Path $PWD.Path ".pgextwin-tools\syft\syft.exe") `
+            -ExtensionName $env:EXTENSION_NAME `
+            -ExtensionVersion $env:EXTENSION_VERSION
+          if ($LASTEXITCODE -ne 0) { throw "SBOM generation failed." }
+          $zipFiles = @(Get-ChildItem -Path "dist" -Filter "*.zip" -File)
+          $sbomFiles = @(Get-ChildItem -Path "dist" -Filter "*.spdx.json" -File)
+          if ($zipFiles.Count -ne 1 -or $sbomFiles.Count -ne 1) { throw "Expected exactly one ZIP and one SBOM." }
+          python scripts/validate-sbom.py `
+            --sbom $sbomFiles[0].FullName `
+            --zip $zipFiles[0].FullName `
+            --expected-extension $env:EXTENSION_NAME `
+            --expected-version $env:EXTENSION_VERSION `
+            --expected-tool-version "1.54.1"
+          if ($LASTEXITCODE -ne 0) { throw "SPDX SBOM validation failed." }
+
+      - name: Write ZIP SHA-256 sidecar
+        shell: pwsh
+        run: |
+          $zip = @(Get-ChildItem -Path "dist" -Filter "*.zip" -File)[0]
+          $hash = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($zip.Name)" | Set-Content -LiteralPath "$($zip.FullName).sha256" -Encoding ascii -NoNewline
+          Write-Host "ZIP SHA-256: $hash  $($zip.Name)"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ needs.matrix.outputs.extension_name }}-pg${{ matrix.major }}-windows-x64
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/*.spdx.json
+          if-no-files-found: error

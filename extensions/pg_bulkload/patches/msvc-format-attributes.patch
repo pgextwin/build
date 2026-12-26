@@ -1,0 +1,40 @@
+--- a/include/logger.h
++++ b/include/logger.h
+@@ -23,7 +23,11 @@
+ 
+ extern void CreateLogger(const char *path, bool verbose, bool writer);
+ extern void LoggerLog(int elevel, const char *fmt,...)
++#if defined(__GNUC__)
+ __attribute__((format(PG_BULKLOAD_PRINTF_ATTRIBUTE, 2, 3)));
++#else
++pg_attribute_printf(2, 3);
++#endif
+ extern void LoggerClose(void);
+ 
+ /*
+--- a/bin/pgut/pgut.h
++++ b/bin/pgut/pgut.h
+@@ -103,7 +103,11 @@
+ 	(pgut_errstart(elevel) ? (pgut_errfinish rest) : (void) 0)
+ 
+ extern void elog(int elevel, const char *fmt, ...)
++#if defined(__GNUC__)
+ __attribute__((format(printf, 2, 3)));
++#else
++pg_attribute_printf(2, 3);
++#endif
+ extern const char *format_elevel(int elevel);
+ extern int parse_elevel(const char *value);
+ extern int errcode_errno(void);
+@@ -155,7 +159,11 @@
+ #define appendBinaryStringInfo	appendBinaryPQExpBuffer
+ 
+ extern bool appendStringInfoVA_c(StringInfo str, const char *fmt, va_list args)
++#if defined(__GNUC__)
+ __attribute__((format(PG_BULKLOAD_PRINTF_ATTRIBUTE, 2, 0)));
++#else
++pg_attribute_printf(2, 0);
++#endif
+ extern int appendStringInfoFile(StringInfo str, FILE *fp);
+ extern int appendStringInfoFd(StringInfo str, int fd);
+ 

@@ -1,0 +1,27 @@
+diff --git a/src/pg_background.c b/src/pg_background.c
+index 1555fe1..f23d50d 100755
+--- a/src/pg_background.c
++++ b/src/pg_background.c
+@@ -485,11 +485,20 @@ pgbg_sleep_with_backoff(long *interval_us, long remaining_us)
+     /*
+      * Add a small (~12.5%) random jitter so concurrent sessions polling the
+      * same workers do not converge to identical wake-up times (thundering
+-     * herd). random() is fine here — we are not doing cryptographic work,
+-     * just decorrelating timing across sessions.
++     * herd). This is polling jitter, not worker-identity generation.
+      */
+     if (*interval_us > 8)
++    {
++#ifdef _WIN32
++        uint32 sample;
++
++        /* The POSIX random() entry point is absent from MSVC. */
++        if (pg_strong_random(&sample, sizeof(sample)))
++            *interval_us += (long) (sample % (*interval_us / 8));
++#else
+         *interval_us += (long) (random() % (*interval_us / 8));
++#endif
++    }
+ }
+ 
+ /*

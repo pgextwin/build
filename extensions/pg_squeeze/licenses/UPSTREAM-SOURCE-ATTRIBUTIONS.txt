@@ -1,0 +1,22 @@
+Upstream source attributions (verbatim copyright lines; upstream LICENSE is supplied separately).
+
+https://github.com/Cybertec-PostgreSQL/pg_squeeze/blob/778d170749988bdb00c1170d2dc5954540368e8b/concurrent.c
+ * Copyright (c) 2016-2024, CYBERTEC PostgreSQL International GmbH
+
+https://github.com/Cybertec-PostgreSQL/pg_squeeze/blob/778d170749988bdb00c1170d2dc5954540368e8b/pg_squeeze.c
+ * Copyright (c) 2016-2024, CYBERTEC PostgreSQL International GmbH
+
+https://github.com/Cybertec-PostgreSQL/pg_squeeze/blob/778d170749988bdb00c1170d2dc5954540368e8b/pg_squeeze.h
+ * Copyright (c) 2016-2024, CYBERTEC PostgreSQL International GmbH
+
+https://github.com/Cybertec-PostgreSQL/pg_squeeze/blob/778d170749988bdb00c1170d2dc5954540368e8b/pgstatapprox.in.c
+ * Copyright (c) 2014-2026, PostgreSQL Global Development Group
+ * Copyright (c) 2016-2026, CYBERTEC PostgreSQL International GmbH
+
+https://github.com/Cybertec-PostgreSQL/pg_squeeze/blob/778d170749988bdb00c1170d2dc5954540368e8b/pgstatapprox.in.old.c
+ * Copyright (c) 2014-2023, PostgreSQL Global Development Group
+ * Copyright (c) 2016-2024, CYBERTEC PostgreSQL International GmbH
+
+https://github.com/Cybertec-PostgreSQL/pg_squeeze/blob/778d170749988bdb00c1170d2dc5954540368e8b/worker.c
+ * Copyright (c) 2016-2024, CYBERTEC PostgreSQL International GmbH
+

@@ -1,0 +1,6 @@
+Source for the standard (unmodified) EnterpriseDB pldebugger v1.11
+This build compiles the unchanged upstream source at the following revision.
+https://github.com/EnterpriseDB/pldebugger/tree/03e01d79e2e96972f543a3209f75ee5aca66957e
+Obtain the source using the repository Download ZIP function, or download the exact revision:
+https://github.com/EnterpriseDB/pldebugger/archive/03e01d79e2e96972f543a3209f75ee5aca66957e.tar.gz
+The source contains the upstream licence notice in README-pldebugger.md.

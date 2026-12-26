@@ -1,0 +1,48 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_textsearch",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_textsearch"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "bm25-index-ranking-and-scan",
+      "description": "Preload pg_textsearch via shared_preload_libraries, run CREATE EXTENSION pg_textsearch, verify pg_textsearch.library_version and the bm25 access method, create a bm25 index with text_config='english', verify BM25 <@> ranking and Boolean @@ filtering return expected documents and EXPLAIN uses an Index Scan on the bm25 index.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ],
+      "postgresqlMajors": [
+        17,
+        18,
+        19
+      ]
+    }
+  ]
+}

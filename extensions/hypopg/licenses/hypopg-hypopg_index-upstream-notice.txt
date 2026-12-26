@@ -1,0 +1,14 @@
+/*-------------------------------------------------------------------------
+ *
+ * hypopg_index.c: Implementation of hypothetical indexes for PostgreSQL
+ *
+ * This file contains all the internal code related to hypothetical indexes
+ * support.
+ *
+ * This program is open source, licensed under the PostgreSQL license.
+ * For license terms, see the LICENSE file.
+ *
+ * Copyright (C) 2015-2026: Julien Rouhaud
+ *
+ *-------------------------------------------------------------------------
+ */

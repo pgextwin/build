@@ -1,0 +1,1 @@
+Administrative plan cost filter for PostgreSQL 15–18 only. The module ships a DLL and no SQL extension control file. LOAD plan_filter and configure limits as documented. PostgreSQL 19 is not supported by this pinned release.

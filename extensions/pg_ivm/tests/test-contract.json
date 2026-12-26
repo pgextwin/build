@@ -1,0 +1,40 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_ivm",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-immv-incremental-view",
+      "description": "元表に 2 行を用意して pg_ivm を読み込み、pgivm.create_immv で増分マテリアライズドビューを作る。元表へ 1 行追加した後、ビューに行数と合計が反映されることを SQL の結果で確認する。",
+      "evidence": ["sql-result"]
+    },
+    {
+      "id": "check-extension-version",
+      "description": "CREATE EXTENSION pg_ivm を実行し、pg_extension の extversion が 1.17 であることを SQL の結果で確認する。",
+      "evidence": ["sql-result"]
+    }
+  ]
+}

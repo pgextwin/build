@@ -1,0 +1,507 @@
+--- a/bin/recovery.c
++++ b/bin/recovery.c
+@@ -48,13 +48,15 @@
+ extern int	LoaderRecoveryMain(void);
+ 
+ 
+-static void GetSegmentPath(char path[MAXPGPATH], 
+-#if PG_VERSION_NUM >= 160000
+-												RelFileLocator rLocator, 
+-#else
+-												RelFileNode rnode, 
+-#endif
++#if PG_VERSION_NUM >= 160000
++static void GetSegmentPath(char path[MAXPGPATH],
++												RelFileLocator rLocator,
+ 												int segno);
++#else
++static void GetSegmentPath(char path[MAXPGPATH],
++												RelFileNode rnode,
++												int segno);
++#endif
+ 
+ /* Determins if the recovery is necessary, and then overwrites data file pages with the vacant one if needed. */
+ static void StartLoaderRecovery(void);
+@@ -69,15 +71,19 @@
+ static void GetLoadStatusInfo(const char *lsfpath, LoadStatus * ls);
+ 
+ /* Overwrite data pages with a vacant page. */
++#if PG_VERSION_NUM >= 160000
+ static void ClearLoadedPage(
+-#if PG_VERSION_NUM >= 160000
+ 							RelFileLocator rLocator,
+-#else
+-							RelFileNode rnode,
+-#endif
+ 
+ 							BlockNumber blkbeg,
+ 							BlockNumber blkend);
++#else
++static void ClearLoadedPage(
++							RelFileNode rnode,
++
++							BlockNumber blkbeg,
++							BlockNumber blkend);
++#endif
+ 
+ /* Tests if the data block is constructed by this loader. */
+ static bool IsPageCreatedByLoader(Page page);
+@@ -202,14 +208,17 @@
+ 			/*
+ 			 * overwrite pages created by the loader by blank pages
+ 			 */
++#if PG_VERSION_NUM >= 160000
+ 			ClearLoadedPage(
+-#if PG_VERSION_NUM >= 160000
+ 							ls.ls.rLocator,
+-#else
+-							ls.ls.rnode,
+-#endif
+ 							ls.ls.exist_cnt,
+ 							ls.ls.exist_cnt + ls.ls.create_cnt);
++#else
++			ClearLoadedPage(
++							ls.ls.rnode,
++							ls.ls.exist_cnt,
++							ls.ls.exist_cnt + ls.ls.create_cnt);
++#endif
+ 
+ 			elog(NOTICE,
+ 				 "Ended pg_bulkload recovery for file \"%s\"",
+@@ -409,14 +418,17 @@
+  * @param blkend [in] Where to end zerofill (excluded)
+  * @return void
+  */
++#if PG_VERSION_NUM >= 160000
+ static void
+ ClearLoadedPage(
+-#if PG_VERSION_NUM >= 160000
+ 			RelFileLocator rLocator,
+-#else
++			BlockNumber blkbeg, BlockNumber blkend)
++#else
++static void
++ClearLoadedPage(
+ 			RelFileNode rnode,
+-#endif
+ 			BlockNumber blkbeg, BlockNumber blkend)
++#endif
+ {
+ 	BlockNumber segno;				/* data file segment no */
+ 	char		segpath[MAXPGPATH];	/* data file name to open */
+@@ -447,13 +459,15 @@
+ 	 *	   set	proper extension.
+ 	 */
+ 	segno = blkbeg / RELSEG_SIZE;
+-	GetSegmentPath(segpath, 
+-#if PG_VERSION_NUM >= 160000
+-					rLocator, 
+-#else
++#if PG_VERSION_NUM >= 160000
++	GetSegmentPath(segpath,
++					rLocator,
++					segno);
++#else
++	GetSegmentPath(segpath,
+ 					rnode,
+-#endif
+ 					segno);
++#endif
+ 
+ 	/*
+ 	 * TODO: consider to use truncate instead of zero-fill to end of file.
+@@ -546,13 +560,15 @@
+ 					 segpath, strerror(errno));
+ 
+ 			++segno;
+-			GetSegmentPath(segpath, 
+-#if PG_VERSION_NUM >= 160000
++#if PG_VERSION_NUM >= 160000
++			GetSegmentPath(segpath,
+ 					rLocator,
+-#else
++					segno);
++#else
++			GetSegmentPath(segpath,
+ 					rnode,
+-#endif
+ 					segno);
++#endif
+ 
+ 			fd = open(segpath, O_RDWR | PG_BINARY, S_IRUSR | S_IWUSR);
+ 			if (fd == -1)
+@@ -789,11 +805,14 @@
+ 		 * Normally kill() will fail with ESRCH if the given PID doesn't
+ 		 * exist. BeOS returns EINVAL for some silly reason, however.
+ 		 */
++#ifndef WIN32
+ 		if (other_pid != my_pid
+-#ifndef WIN32
+ 			&& other_pid != getppid()
+-#endif
+ 			)
++#else
++		if (other_pid != my_pid
++			)
++#endif
+ 		{
+ 			if (kill(other_pid, 0) == 0 || (errno != ESRCH && errno != EPERM))
+ 				/*
+@@ -955,18 +974,25 @@
+ 	/*
+ 	 * Check normal case
+ 	 */
++#if PG_VERSION_NUM >= 160000
+ 	if (PageGetPageSize(
+-#if PG_VERSION_NUM >= 160000
+ 		page) == BLCKSZ && PageGetPageLayoutVersion(page
+-#else
+-		phdr) == BLCKSZ && PageGetPageLayoutVersion(phdr
+-#endif
+ 	 	) == PG_PAGE_LAYOUT_VERSION &&
+ 		phdr->pd_lower >= SizeOfPageHeaderData &&
+ 		phdr->pd_lower <= phdr->pd_upper &&
+ 		phdr->pd_upper <= phdr->pd_special &&
+ 		phdr->pd_special <= BLCKSZ &&
+ 		phdr->pd_special == MAXALIGN(phdr->pd_special))
++#else
++	if (PageGetPageSize(
++		phdr) == BLCKSZ && PageGetPageLayoutVersion(phdr
++	 	) == PG_PAGE_LAYOUT_VERSION &&
++		phdr->pd_lower >= SizeOfPageHeaderData &&
++		phdr->pd_lower <= phdr->pd_upper &&
++		phdr->pd_upper <= phdr->pd_special &&
++		phdr->pd_special <= BLCKSZ &&
++		phdr->pd_special == MAXALIGN(phdr->pd_special))
++#endif
+ 		return true;
+ 
+ 	/*
+@@ -981,14 +1007,17 @@
+ 	return true;
+ }
+ 
++#if PG_VERSION_NUM >= 160000
+ static void
+-GetSegmentPath(char path[MAXPGPATH], 
+-#if PG_VERSION_NUM >= 160000
+-		RelFileLocator rLocator, 
+-#else
+-		RelFileNode rnode, 
+-#endif
++GetSegmentPath(char path[MAXPGPATH],
++		RelFileLocator rLocator,
+ 		int segno)
++#else
++static void
++GetSegmentPath(char path[MAXPGPATH],
++		RelFileNode rnode,
++		int segno)
++#endif
+ {
+ #if PG_VERSION_NUM >= 160000
+ 	if (rLocator.spcOid == GLOBALTABLESPACE_OID)
+--- a/lib/nbtree/nbtsort-common.c
++++ b/lib/nbtree/nbtsort-common.c
+@@ -14,12 +14,16 @@
+ /*
+  * create and initialize a spool structure
+  */
++#if PG_VERSION_NUM >= 150000
+ static BTSpool *
+-_bt_spoolinit(Relation heap, Relation index, bool isunique, 
+-#if PG_VERSION_NUM >= 150000
+-			bool nulls_not_distinct, 
++_bt_spoolinit(Relation heap, Relation index, bool isunique,
++			bool nulls_not_distinct,
++			bool isdead)
++#else
++static BTSpool *
++_bt_spoolinit(Relation heap, Relation index, bool isunique,
++			bool isdead)
+ #endif
+-			bool isdead)
+ {
+ 	BTSpool    *btspool = (BTSpool *) palloc0(sizeof(BTSpool));
+ 	int			btKbytes;
+@@ -40,11 +44,14 @@
+ 	 * work_mem.
+ 	 */
+ 	btKbytes = isdead ? work_mem : maintenance_work_mem;
++#if PG_VERSION_NUM >= 150000
+ 	btspool->sortstate = tuplesort_begin_index_btree(heap, index, isunique,
+-#if PG_VERSION_NUM >= 150000
+ 													nulls_not_distinct,
++													btKbytes, NULL, false);
++#else
++	btspool->sortstate = tuplesort_begin_index_btree(heap, index, isunique,
++													btKbytes, NULL, false);
+ #endif
+-													btKbytes, NULL, false);
+ 
+ 	return btspool;
+ }
+--- a/lib/parser_function.c
++++ b/lib/parser_function.c
+@@ -151,13 +151,15 @@
+ 	self->fcinfo = (FunctionCallInfo) palloc0(SizeForFunctionCallInfo(total_nargs));
+ #endif
+ 
++#if PG_VERSION_NUM >= 80400
+ 	for (i = 0;
+-#if PG_VERSION_NUM >= 80400
+ 		i < nargs - function.nvargs;
+-#else
++		++i)
++#else
++	for (i = 0;
+ 		i < nargs;
+-#endif
+ 		++i)
++#endif
+ 	{
+ 		if (function.args[i] == NULL)
+ 		{
+--- a/lib/pg_btree.c
++++ b/lib/pg_btree.c
+@@ -288,12 +288,16 @@
+ 				RelationGetRelationName(indices[i]));
+ 
+ #if PG_VERSION_NUM >= 90300
++#if PG_VERSION_NUM >= 150000
+ 			spools[i] = _bt_spoolinit(heapRel,indices[i],
+ 					enforceUnique ? indices[i]->rd_index->indisunique: false,
+-#if PG_VERSION_NUM >= 150000
+-					indices[i]->rd_index->indnullsnotdistinct, 
+-#endif
++					indices[i]->rd_index->indnullsnotdistinct,
+ 					false);
++#else
++			spools[i] = _bt_spoolinit(heapRel,indices[i],
++					enforceUnique ? indices[i]->rd_index->indisunique: false,
++					false);
++#endif
+ #else
+ 			spools[i] = _bt_spoolinit(indices[i],
+ 					enforceUnique ? indices[i]->rd_index->indisunique: false,
+@@ -620,13 +624,15 @@
+ 			compare = compare_indextuple(itup, itup2, indexScanKey,
+ 										 keysz, tupdes, &hasnull);
+ 
+-			if (compare == 0 && 
+ #if PG_VERSION_NUM >= 150000
++			if (compare == 0 &&
+ 			(!hasnull || btspool->nulls_not_distinct)
+-#else
+-			!hasnull 
+-#endif		
+ 			&& btspool->isunique)
++#else
++			if (compare == 0 &&
++			!hasnull
++			&& btspool->isunique)
++#endif
+ 			{
+ 				ItemPointerData t_tid2;
+ 
+@@ -702,13 +708,15 @@
+ 
+ 				compare = compare_indextuple(itup, next_itup, indexScanKey,
+ 											 keysz, tupdes, &hasnull);
+-				if (compare < 0 || 
+ #if PG_VERSION_NUM >= 150000
++				if (compare < 0 ||
+ 				(hasnull && !btspool->nulls_not_distinct)
+-#else
++				)
++#else
++				if (compare < 0 ||
+ 				hasnull
+-#endif		
+ 				)
++#endif
+ 					break;
+ 
+ 				if (compare > 0)
+--- a/lib/pg_bulkload.c
++++ b/lib/pg_bulkload.c
+@@ -414,13 +414,15 @@
+ 	aclresult = pg_class_aclmask(
+ 		RelationGetRelid(rel), GetUserId(), required_access, ACLMASK_ALL);
+ 	if (required_access != aclresult)
++#if PG_VERSION_NUM >= 110000
+ 		aclcheck_error(ACLCHECK_NO_PRIV,
+-#if PG_VERSION_NUM >= 110000
+ 					   get_relkind_objtype(rel->rd_rel->relkind),
++					   RelationGetRelationName(rel));
+ #else
++		aclcheck_error(ACLCHECK_NO_PRIV,
+ 					   ACL_KIND_CLASS,
++					   RelationGetRelationName(rel));
+ #endif
+-					   RelationGetRelationName(rel));
+ 
+ #if PG_VERSION_NUM >= 120000
+ 	if (rel->rd_rel->relam != HEAP_TABLE_AM_OID)
+--- a/lib/pgut/pgut-ipc.c
++++ b/lib/pgut/pgut-ipc.c
+@@ -174,11 +174,14 @@
+ 		 * we could get a permission violation instead?  Also, EIDRM might
+ 		 * occur if an old seg is slated for destruction but not gone yet.
+ 		 */
++#ifdef EIDRM
+ 		if (errno == EEXIST || errno == EACCES
+-#ifdef EIDRM
+ 			|| errno == EIDRM
+-#endif
+ 		)
++#else
++		if (errno == EEXIST || errno == EACCES
++		)
++#endif
+ 		{
+ 			/* conflicted. retry. */
+ 			goto retry;
+--- a/lib/reader.c
++++ b/lib/reader.c
+@@ -993,13 +993,18 @@
+ 
+ 			argstate = ExecInitExpr(expr, NULL);
+ 
++#if PG_VERSION_NUM < 100000
+ 			filter->defaultValues[i] = ExecEvalExpr(argstate,
+ 													filter->econtext,
+ 													&filter->defaultIsnull[i]
+-#if PG_VERSION_NUM < 100000
+ 													,&thisArgIsDone
+-#endif
+ 													);
++#else
++			filter->defaultValues[i] = ExecEvalExpr(argstate,
++													filter->econtext,
++													&filter->defaultIsnull[i]
++													);
++#endif
+ 
+ #if PG_VERSION_NUM < 100000
+ 			if (thisArgIsDone != ExprSingleResult)
+--- a/lib/writer_direct.c
++++ b/lib/writer_direct.c
+@@ -121,13 +121,15 @@
+ #define LS_TOTAL_CNT(ls)	((ls)->ls.exist_cnt + (ls)->ls.create_cnt)
+ 
+ /* Signature of static functions */
++#if PG_VERSION_NUM >= 160000
+ static int	open_data_file(
+-#if PG_VERSION_NUM >= 160000
+-			RelFileLocator rLocator, 
+-#else
+-			RelFileNode rnode, 
+-#endif
++			RelFileLocator rLocator,
+ 			bool istemp, BlockNumber blknum);
++#else
++static int	open_data_file(
++			RelFileNode rnode,
++			bool istemp, BlockNumber blknum);
++#endif
+ static void	flush_pages(DirectWriter *loader);
+ static void	close_data_file(DirectWriter *loader);
+ static void	UpdateLSF(DirectWriter *loader, BlockNumber num);
+@@ -542,14 +544,17 @@
+ 	{
+ 		XLogRecPtr	recptr;
+ 
++#if PG_VERSION_NUM >= 160000
+ 		recptr = log_newpage(
+-#if PG_VERSION_NUM >= 160000
+-				&ls->ls.rLocator, 
+-#else
+-				&ls->ls.rnode, 
+-#endif
++				&ls->ls.rLocator,
+ 				MAIN_FORKNUM,
+ 			ls->ls.exist_cnt, loader->blocks);
++#else
++		recptr = log_newpage(
++				&ls->ls.rnode,
++				MAIN_FORKNUM,
++			ls->ls.exist_cnt, loader->blocks);
++#endif
+ 		XLogFlush(recptr);
+ 	}
+ #else
+@@ -578,14 +583,17 @@
+ 		if (relblks % RELSEG_SIZE == 0)
+ 			close_data_file(loader);
+ 		if (loader->datafd == -1)
++#if PG_VERSION_NUM >= 160000
+ 			loader->datafd = open_data_file(
+-#if PG_VERSION_NUM >= 160000
+ 											ls->ls.rLocator,
+-#else
+-											ls->ls.rnode,
+-#endif
+ 											RELATION_IS_LOCAL(loader->base.rel),
+ 											relblks);
++#else
++			loader->datafd = open_data_file(
++											ls->ls.rnode,
++											RELATION_IS_LOCAL(loader->base.rel),
++											relblks);
++#endif
+ 
+ 		/* Number of blocks to be added to the current file. */
+ 		flush_num = Min(num - i, RELSEG_SIZE - relblks % RELSEG_SIZE);
+@@ -652,14 +660,17 @@
+  * @param blknum [in] Block number to seek.
+  * @return File descriptor of the last data file.
+  */
++#if PG_VERSION_NUM >= 160000
+ static int
+ open_data_file(
+-#if PG_VERSION_NUM >= 160000
+-				RelFileLocator rLocator, 
+-#else
+-				RelFileNode rnode, 
+-#endif
++				RelFileLocator rLocator,
+ 				bool istemp, BlockNumber blknum)
++#else
++static int
++open_data_file(
++				RelFileNode rnode,
++				bool istemp, BlockNumber blknum)
++#endif
+ {
+ 	int			fd = -1;
+ 	int			ret;
+--- a/lib/writer_parallel.c
++++ b/lib/writer_parallel.c
+@@ -441,17 +441,23 @@
+ 	snprintf(dbName, lengthof(dbName), "dbname='%s' hostaddr=''",
+ 			 escape_param_str(get_database_name(MyDatabaseId)));
+ 
++#if PG_VERSION_NUM >= 90500
+ 	conn = PQsetdbLogin(
+ 		host,
+ 		GetConfigOption("port", false, false),
+ 		NULL, NULL,
+ 		dbName,
+-#if PG_VERSION_NUM >= 90500
+ 		GetUserNameFromId(GetUserId(), false),
+-#else
++		NULL);
++#else
++	conn = PQsetdbLogin(
++		host,
++		GetConfigOption("port", false, false),
++		NULL, NULL,
++		dbName,
+ 		GetUserNameFromId(GetUserId()),
+-#endif
+ 		NULL);
++#endif
+ 	if (PQstatus(conn) == CONNECTION_BAD)
+ 	{
+ 		ParallelWriter wr;

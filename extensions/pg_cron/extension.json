@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_cron",
+  "upstream": {
+    "repository": "citusdata/pg_cron",
+    "ref": "v1.6.8",
+    "version": "1.6.8",
+    "commit": "5cedfa472ccc83567aa23ec645925ed8489a7797"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_cron.dll",
+        "destination": "lib/pg_cron.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_cron.control",
+        "destination": "share/extension/pg_cron.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_cron--1.0.sql",
+        "destination": "share/extension/pg_cron--1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_cron--*--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 7
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/VIXIE-CRON-NOTICE.txt",
+        "destination": "LICENSES/VIXIE-CRON-NOTICE.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/UC-BERKELEY-BITSTRING-NOTICE.txt",
+        "destination": "LICENSES/UC-BERKELEY-BITSTRING-NOTICE.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD-PARTY-SOURCES.json",
+        "destination": "LICENSES/THIRD-PARTY-SOURCES.json",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.6",
+    "sqlInstallPath": [
+      "1.0",
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.4-1",
+      "1.5",
+      "1.6"
+    ],
+    "packageInfo": [
+      "pg_cron Windows package",
+      "========================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "Upstream version:    {version}",
+      "SQL default_version: 1.6",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL-style permissive; see LICENSE",
+      "",
+      "Requires shared_preload_libraries=pg_cron.",
+      "Includes Vixie cron by Paul Vixie and bitstring code developed by the University of California, Berkeley; see LICENSES/THIRD-PARTY-SOURCES.json and original notices."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/VIXIE-CRON-NOTICE.txt",
+        "origin": "packaging",
+        "sha256": "a4d6f94b48118e33cb782973224db15031dc77b0c56fb3540e3b2093be5d8501"
+      },
+      {
+        "repositoryPath": "licenses/UC-BERKELEY-BITSTRING-NOTICE.txt",
+        "origin": "packaging",
+        "sha256": "dab4a38f33fc1811c1821e80b69713adf2a2d2aad4feb4a46dfc8cbc612cb7a5"
+      },
+      {
+        "repositoryPath": "licenses/THIRD-PARTY-SOURCES.json",
+        "origin": "packaging",
+        "sha256": "d851a69691bd7d3e6215318c89694045df89c44ec4891740db8075dac659b235"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

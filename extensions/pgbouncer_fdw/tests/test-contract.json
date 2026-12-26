@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "pgbouncer_fdw",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "dblink-dependency-and-extension-objects",
+      "description": "Verifies that CREATE EXTENSION pgbouncer_fdw fails when bundled contrib dblink is absent, succeeds via CREATE EXTENSION pgbouncer_fdw CASCADE at version 1.4.0, populates pgbouncer_fdw_targets with the default 'pgbouncer' row, registers all 12 monitoring views, and revokes PUBLIC EXECUTE on all 11 pgbouncer_command_* functions.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "fdw-server-integration-and-view-execution",
+      "description": "Creates a dblink_fdw foreign server and user mapping, verifies target host management in pgbouncer_fdw_targets, executes core monitoring views with active targets disabled to validate PL/pgSQL view execution without a live PgBouncer daemon, and confirms clean teardown.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

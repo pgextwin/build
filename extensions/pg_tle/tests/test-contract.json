@@ -1,0 +1,56 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_tle",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_tle"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-covered",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "preload-create-extension-and-gucs",
+      "description": "Preloads pg_tle via shared_preload_libraries, runs CREATE EXTENSION pg_tle verifying SQL version 1.5.3 (resolved through the bundled upgrade chain from 1.1.1) in schema pgtle, and verifies registered pgtle.* GUCs.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "tle-install-upgrade-and-execute",
+      "description": "Installs a Trusted Language Extension (1.0) and an update path (1.0 -> 1.1) via pgtle.install_extension and pgtle.install_update_path, verifies pgtle.available_extensions() and pgtle.available_extension_versions(), runs CREATE EXTENSION and ALTER EXTENSION ... UPDATE TO, invokes the TLE SQL function, and cleans up with DROP EXTENSION.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "tle-base-type-and-cleanup",
+      "description": "Verifies pgtle.create_shell_type and pgtle.create_base_type custom datatype registration and clean DROP EXTENSION pg_tle.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

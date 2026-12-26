@@ -1,0 +1,38 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_wait_sampling",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": true,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "covered",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-extension-and-query-collector",
+      "description": "Start PostgreSQL with shared_preload_libraries=pg_wait_sampling, create the pg_wait_sampling extension, wait briefly for background worker sampling, and query current, history, and profile views.",
+      "evidence": [
+        "sql-result",
+        "background-worker-side-effect"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "postgresql": [
+    {
+      "major": 15,
+      "minor": "15.20",
+      "chocolateyPackage": "postgresql15",
+      "chocolateyVersion": "15.20.1",
+      "eol": "2027-11-11",
+      "testPort": 15432
+    },
+    {
+      "major": 16,
+      "minor": "16.16",
+      "chocolateyPackage": "postgresql16",
+      "chocolateyVersion": "16.16.1",
+      "eol": "2028-11-09",
+      "testPort": 15432
+    },
+    {
+      "major": 17,
+      "minor": "17.12",
+      "chocolateyPackage": "postgresql17",
+      "chocolateyVersion": "17.12.4",
+      "eol": "2029-11-08",
+      "testPort": 15432
+    },
+    {
+      "major": 18,
+      "minor": "18.7",
+      "chocolateyPackage": "postgresql18",
+      "chocolateyVersion": "18.7.1",
+      "eol": "2030-11-14",
+      "testPort": 15432
+    },
+    {
+      "major": 19,
+      "minor": "19.0",
+      "chocolateyPackage": "postgresql19",
+      "chocolateyVersion": "19.0.1",
+      "eol": "2031-11-19",
+      "testPort": 15432
+    }
+  ]
+}

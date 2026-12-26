@@ -1,0 +1,53 @@
+{
+  "contractVersion": 2,
+  "extension": "pguint",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "uint-roundtrip-and-bounds",
+      "description": "Create the SQL extension uint v0 and round-trip the full boundary values on all integer types. Reject out-of-range, malformed and negative unsigned input.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "uint-operator-and-index",
+      "description": "Check common numeric operations, exact UINT64 output, and indexed lookup at the upper boundary against sequential output.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    },
+    {
+      "id": "uint-mixed-comparison",
+      "description": "All six comparisons in both directions and B-tree comparators for 240 signed/unsigned boundary pairs agree with exact numeric ordering; the cross-type B-tree lookup is verified.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    }
+  ]
+}

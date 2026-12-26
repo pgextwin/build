@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "name": "pguint",
+  "upstream": {
+    "repository": "petere/pguint",
+    "ref": "1.20260630",
+    "version": "1.20260630",
+    "commit": "409259655a66ab51a4de76164ff27607b306361a"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "uint.dll",
+        "destination": "lib/uint.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "uint.control",
+        "destination": "share/extension/uint.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "uint--0.sql",
+        "destination": "share/extension/uint--0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/POSTGRESQL-COPYRIGHT",
+        "destination": "LICENSES/POSTGRESQL-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "WINDOWS-PATCH-NOTICE.md",
+        "destination": "WINDOWS-PATCH-NOTICE.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "0",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "pguint Windows package",
+      "===============================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream version: {version}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "SQL extension: uint (default version 0)",
+      "License: PostgreSQL License; see LICENSE and LICENSES/POSTGRESQL-COPYRIGHT",
+      "Local patch: exact mixed signed/unsigned ordering and equality; see WINDOWS-PATCH-NOTICE.md",
+      "Unofficial pgextwin build; not endorsed by the upstream project."
+    ],
+    "sqlExtensionName": "uint"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "origin": "packaging",
+        "repositoryPath": "licenses/POSTGRESQL-COPYRIGHT",
+        "sha256": "24cfc70cf16b3a23242c49ffce39510683bdd48cbedb8a46fe03976ee5f5c21e"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^(?P<version>[0-9]+\\.[0-9]{8})$"
+  }
+}

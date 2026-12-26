@@ -1,0 +1,17 @@
+/*----------------------------------------------------------
+ *
+ *        foreign-data wrapper for ODBC
+ *
+ * Copyright (c) 2011, PostgreSQL Global Development Group
+ *
+ * This software is released under the PostgreSQL Licence.
+ *
+ * Author: Zheng Yang <zhengyang4k@gmail.com>
+ * Updated to 9.2+ by Gunnar "Nick" Bluth <nick@pro-open.de>
+ *   based on tds_fdw code from Geoff Montee
+ *
+ * IDENTIFICATION
+ *      odbc_fdw/odbc_fdw.c
+ *
+ *----------------------------------------------------------
+ */

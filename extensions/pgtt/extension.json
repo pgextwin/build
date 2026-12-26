@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 1,
+  "name": "pgtt",
+  "upstream": {
+    "repository": "darold/pgtt",
+    "ref": "v4.6",
+    "version": "4.6",
+    "commit": "c8730243ca993de96122641452a138f284ef0437"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "license",
+        "path": "licenses/COPYING",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pgtt.control",
+        "destination": "share/extension/pgtt.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.0.0.sql",
+        "destination": "share/extension/pgtt--2.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.1.0.sql",
+        "destination": "share/extension/pgtt--2.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.10.0.sql",
+        "destination": "share/extension/pgtt--2.10.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.2.0.sql",
+        "destination": "share/extension/pgtt--2.2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.3.0.sql",
+        "destination": "share/extension/pgtt--2.3.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.4.0.sql",
+        "destination": "share/extension/pgtt--2.4.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.5.0.sql",
+        "destination": "share/extension/pgtt--2.5.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.6.0.sql",
+        "destination": "share/extension/pgtt--2.6.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.7.0.sql",
+        "destination": "share/extension/pgtt--2.7.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.8.0.sql",
+        "destination": "share/extension/pgtt--2.8.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--2.9.0.sql",
+        "destination": "share/extension/pgtt--2.9.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--3.0.0.sql",
+        "destination": "share/extension/pgtt--3.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--3.1.0.sql",
+        "destination": "share/extension/pgtt--3.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--3.2.0.sql",
+        "destination": "share/extension/pgtt--3.2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--4.0.0.sql",
+        "destination": "share/extension/pgtt--4.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--4.1.0.sql",
+        "destination": "share/extension/pgtt--4.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--4.2.0.sql",
+        "destination": "share/extension/pgtt--4.2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--4.3.0.sql",
+        "destination": "share/extension/pgtt--4.3.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--4.4.0.sql",
+        "destination": "share/extension/pgtt--4.4.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--4.5.0.sql",
+        "destination": "share/extension/pgtt--4.5.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "sql/pgtt--4.6.0.sql",
+        "destination": "share/extension/pgtt--4.6.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.0.0--2.1.0.sql",
+        "destination": "share/extension/pgtt--2.0.0--2.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.1.0--2.2.0.sql",
+        "destination": "share/extension/pgtt--2.1.0--2.2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.10.0--3.0.0.sql",
+        "destination": "share/extension/pgtt--2.10.0--3.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.2.0--2.3.0.sql",
+        "destination": "share/extension/pgtt--2.2.0--2.3.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.3.0--2.4.0.sql",
+        "destination": "share/extension/pgtt--2.3.0--2.4.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.4.0--2.5.0.sql",
+        "destination": "share/extension/pgtt--2.4.0--2.5.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.5.0--2.6.0.sql",
+        "destination": "share/extension/pgtt--2.5.0--2.6.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.6.0--2.7.0.sql",
+        "destination": "share/extension/pgtt--2.6.0--2.7.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.7.0--2.8.0.sql",
+        "destination": "share/extension/pgtt--2.7.0--2.8.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.8.0--2.9.0.sql",
+        "destination": "share/extension/pgtt--2.8.0--2.9.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--2.9.0--2.10.0.sql",
+        "destination": "share/extension/pgtt--2.9.0--2.10.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--3.0.0--3.1.0.sql",
+        "destination": "share/extension/pgtt--3.0.0--3.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--3.1.0--3.2.0.sql",
+        "destination": "share/extension/pgtt--3.1.0--3.2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--3.2.0--4.0.0.sql",
+        "destination": "share/extension/pgtt--3.2.0--4.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--4.0.0--4.1.0.sql",
+        "destination": "share/extension/pgtt--4.0.0--4.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--4.1.0--4.2.0.sql",
+        "destination": "share/extension/pgtt--4.1.0--4.2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--4.2.0--4.3.0.sql",
+        "destination": "share/extension/pgtt--4.2.0--4.3.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--4.3.0--4.4.0.sql",
+        "destination": "share/extension/pgtt--4.3.0--4.4.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--4.4.0--4.5.0.sql",
+        "destination": "share/extension/pgtt--4.4.0--4.5.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "updates/pgtt--4.5.0--4.6.0.sql",
+        "destination": "share/extension/pgtt--4.5.0--4.6.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pgtt.dll",
+        "destination": "lib/pgtt.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pgtt.md",
+        "destination": "pgtt.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "AUTHORS",
+        "destination": "AUTHORS",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "CONTRIBUTORS",
+        "destination": "CONTRIBUTORS",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pgtt Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: Windows x64",
+      "See LICENSE."
+    ],
+    "sqlVersion": "4.6.0"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/COPYING",
+        "upstreamPath": "COPYING"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+/.gitattributes text eol=lf
+/extensions/*/patches/*.patch text eol=lf
+extensions/q3c/** -text
+scripts/q3c-coff-def.py -text
+scripts/q3c-corresponding-source-v3.py -text
+scripts/q3c-source-byte-join.py -text
+LICENSE -text
+THIRD-PARTY-NOTICES.md -text
+.github/workflows/build-extension.yml -text

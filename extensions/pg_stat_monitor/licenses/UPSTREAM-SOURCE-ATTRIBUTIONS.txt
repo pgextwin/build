@@ -1,0 +1,27 @@
+Upstream source attributions (verbatim copyright lines; upstream LICENSE is supplied separately).
+
+https://github.com/percona/pg_stat_monitor/blob/33eeadf2a4b7bfe9797fbd867d506a4c0cb176db/src/guc.c
+ * Portions Copyright © 2018-2025, Percona LLC and/or its affiliates
+ * Portions Copyright (c) 1996-2025, PostgreSQL Global Development Group
+ * Portions Copyright (c) 1994, The Regents of the University of California
+
+https://github.com/percona/pg_stat_monitor/blob/33eeadf2a4b7bfe9797fbd867d506a4c0cb176db/src/guc.h
+ * Portions Copyright © 2018-2025, Percona LLC and/or its affiliates
+ * Portions Copyright (c) 1996-2025, PostgreSQL Global Development Group
+ * Portions Copyright (c) 1994, The Regents of the University of California
+
+https://github.com/percona/pg_stat_monitor/blob/33eeadf2a4b7bfe9797fbd867d506a4c0cb176db/src/hash_query.c
+ * Portions Copyright © 2018-2025, Percona LLC and/or its affiliates
+ * Portions Copyright (c) 1996-2025, PostgreSQL Global Development Group
+ * Portions Copyright (c) 1994, The Regents of the University of California
+
+https://github.com/percona/pg_stat_monitor/blob/33eeadf2a4b7bfe9797fbd867d506a4c0cb176db/src/hash_query.h
+ * Portions Copyright © 2018-2025, Percona LLC and/or its affiliates
+ * Portions Copyright (c) 1996-2025, PostgreSQL Global Development Group
+ * Portions Copyright (c) 1994, The Regents of the University of California
+
+https://github.com/percona/pg_stat_monitor/blob/33eeadf2a4b7bfe9797fbd867d506a4c0cb176db/src/pg_stat_monitor.c
+ * Portions Copyright © 2018-2025, Percona LLC and/or its affiliates
+ * Portions Copyright (c) 1996-2025, PostgreSQL Global Development Group
+ * Portions Copyright (c) 1994, The Regents of the University of California
+

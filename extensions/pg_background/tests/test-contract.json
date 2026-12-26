@@ -1,0 +1,37 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_background",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": true,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "covered",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "candidate-native-function",
+      "description": "Extension for running and reading ordinary background SQL jobs. SQL version 2.0. This build compiles the two translation units recorded by the upstream Makefile. Legacy updates are deliberately out of scope: older scripts bind v1 compatibility functions absent from the 2.0 module. The recipe does not edit the PostgreSQL installation headers. Assert actual observable operation in a disposable instance.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

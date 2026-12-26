@@ -1,0 +1,11 @@
+--- a/bin/pg_bulkload_win32.c
++++ b/bin/pg_bulkload_win32.c
+@@ -88,7 +88,7 @@
+ 			errno = EINTR;
+ 			break;
+ 		case WSAENOTSOCK:
+-			errno = EBADFD;
++			errno = ENOTSOCK;
+ 			break;
+ 		case WSAEOPNOTSUPP:
+ 			errno = EOPNOTSUPP;

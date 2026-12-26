@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "name": "hypopg",
+  "upstream": {
+    "repository": "HypoPG/hypopg",
+    "ref": "1.4.6",
+    "version": "1.4.6",
+    "commit": "32e0f751ef2bda3fa94ad1385604bf50b968d6f0"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "hypopg.dll",
+        "destination": "lib/hypopg.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "hypopg.control",
+        "destination": "share/extension/hypopg.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "hypopg--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 15,
+        "requiredMatches": [
+          "hypopg--{version}.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/hypopg-hypopg-upstream-notice.txt",
+        "destination": "LICENSES/hypopg-hypopg-upstream-notice.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/hypopg-hypopg_index-upstream-notice.txt",
+        "destination": "LICENSES/hypopg-hypopg_index-upstream-notice.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/hypopg-hypopg_import-upstream-notice.txt",
+        "destination": "LICENSES/hypopg-hypopg_import-upstream-notice.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/hypopg-hypopg_import_index-upstream-notice.txt",
+        "destination": "LICENSES/hypopg-hypopg_import_index-upstream-notice.txt",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfoFinalNewline": false,
+    "packageInfo": [
+      "HypoPG Windows x64 (unofficial pgextwin pilot)",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Version: {version}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "License: PostgreSQL; see LICENSE",
+      "Install by copying lib/hypopg.dll and share/extension files to the respective PostgreSQL directories.",
+      "Then run CREATE EXTENSION hypopg. This is not an official HypoPG release.",
+      "Additional original source copyright notices: LICENSES/; see source paths in the upstream source tree."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/hypopg-hypopg-upstream-notice.txt",
+        "origin": "packaging",
+        "sha256": "7fca2edf8125d00270898678a1a3658c134e7017b1d3a49ad0855af6945e5902"
+      },
+      {
+        "repositoryPath": "licenses/hypopg-hypopg_index-upstream-notice.txt",
+        "origin": "packaging",
+        "sha256": "17a74a680ad255c0d9fe57478e3b83350dc46ab324a81147d3e79a56015acc74"
+      },
+      {
+        "repositoryPath": "licenses/hypopg-hypopg_import-upstream-notice.txt",
+        "origin": "packaging",
+        "sha256": "88e4024ff70de26ae56ced3b67fa25c65c12f8d1c30e1641350642c7ce87ef75"
+      },
+      {
+        "repositoryPath": "licenses/hypopg-hypopg_import_index-upstream-notice.txt",
+        "origin": "packaging",
+        "sha256": "55a4d9a6f3084d8983ef7754c94ddf3bb7fa7b2fd32e8a4d0ac88eac9878f279"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

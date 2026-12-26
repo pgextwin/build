@@ -1,0 +1,37 @@
+{
+  "clientUnits": [
+    "bin/pg_bulkload.c",
+    "bin/recovery.c",
+    "bin/pgut/pgut.c",
+    "bin/pgut/pgut-fe.c",
+    "bin/pgut/pgut-list.c"
+  ],
+  "serverUnits": [
+    "lib/binary.c",
+    "lib/logger.c",
+    "lib/parser_binary.c",
+    "lib/parser_csv.c",
+    "lib/parser_function.c",
+    "lib/parser_tuple.c",
+    "lib/pg_btree.c",
+    "lib/pg_bulkload.c",
+    "lib/pg_strutil.c",
+    "lib/reader.c",
+    "lib/source.c",
+    "lib/writer.c",
+    "lib/writer_binary.c",
+    "lib/writer_buffered.c",
+    "lib/writer_direct.c",
+    "lib/writer_parallel.c",
+    "lib/pgut/pgut-be.c",
+    "lib/pgut/pgut-ipc.c",
+    "lib/pgut/pgut-pthread.c"
+  ],
+  "exports": [
+    "Pg_magic_func",
+    "pg_bulkload",
+    "pg_finfo_pg_bulkload"
+  ],
+  "legacyHeaderOriginalSHA256": "8bc2e567041508a80ecab7196552a8818a39a926b8c9ef7c320db40ae1a9f306",
+  "legacyHeaderPatchedSHA256": "69e1379bf982545c03fc0a3de2b77da1bdee904b8babedb7cabcda3df8ac7031"
+}

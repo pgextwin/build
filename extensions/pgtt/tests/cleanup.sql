@@ -1,0 +1,3 @@
+LOAD 'pgtt';
+DROP TABLE pgextwin_gtt;
+SELECT 'PGTT_SESSION_ISOLATION_OK' AS result;

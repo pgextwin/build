@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "name": "timescaledb",
+  "upstream": {
+    "repository": "timescale/timescaledb",
+    "ref": "2.32.2",
+    "version": "2.32.2",
+    "commit": "7cd6caa4ba4916c2d22cade9c55fbef3035ee770"
+  },
+  "postgresql": {
+    "majors": [
+      16,
+      17,
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "timescaledb.dll",
+        "destination": "lib/timescaledb.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "timescaledb-{version}.dll",
+        "destination": "lib/timescaledb-{version}.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "timescaledb.control",
+        "destination": "share/extension/timescaledb.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "timescaledb--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 79,
+        "requiredMatches": [
+          "timescaledb--{version}.sql",
+          "timescaledb--2.32.1--{version}.sql",
+          "timescaledb--2.9.0--{version}.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/NOTICE",
+        "destination": "NOTICE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "2.32.2",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "timescaledb (Apache-2.0 edition) Windows package",
+      "================================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "timescaledb version: {version}",
+      "SQL default_version: 2.32.2",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64 (CMake, -DAPACHE_ONLY=1)",
+      "License:             Apache-2.0 (Apache-only edition; no TSL code/binaries); see LICENSE and NOTICE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official timescale/timescaledb source with -DAPACHE_ONLY=1.",
+      "No Timescale License (TSL) code or binaries (timescaledb-tsl-*.dll) are included; TSL-only features such as compression and continuous aggregates are disabled.",
+      "Requires shared_preload_libraries = 'timescaledb' (and server restart) before running CREATE EXTENSION timescaledb;",
+      "Key GUCs: timescaledb.license (defaults to 'apache'), timescaledb.telemetry_level, timescaledb.max_background_workers, timescaledb.restoring, timescaledb.default_chunk_time_interval."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE-APACHE"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE",
+        "upstreamPath": "NOTICE"
+      }
+    ]
+  },
+  "watch": {
+    "source": "github",
+    "strategy": "github-releases",
+    "prereleases": false,
+    "stableTagPattern": "^(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

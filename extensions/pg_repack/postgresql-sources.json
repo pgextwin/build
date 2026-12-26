@@ -1,0 +1,27 @@
+{
+  "15.20": {
+    "tag": "REL_15_20",
+    "commit": "6a84c5137e820f46f0123276f546eec5b9a56e70",
+    "copyrightSha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+  },
+  "16.16": {
+    "tag": "REL_16_16",
+    "commit": "c0534eb02de050ac1035ad7b3ad7c3f02980f153",
+    "copyrightSha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+  },
+  "17.12": {
+    "tag": "REL_17_12",
+    "commit": "702b3dc86d35bcc08c8e23cffa3c4d9fe9d32c85",
+    "copyrightSha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+  },
+  "18.7": {
+    "tag": "REL_18_7",
+    "commit": "f5c41f6681c910b3f69951bf6fb97c6d74605d25",
+    "copyrightSha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+  },
+  "19.0": {
+    "tag": "REL_19_0",
+    "commit": "5c839a2a08b9b87a349be97371fac6c5a2873b10",
+    "copyrightSha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+  }
+}

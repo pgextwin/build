@@ -1,0 +1,37 @@
+{
+  "contractVersion": 2,
+  "extension": "pgtt",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "optional",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "session",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "candidate-native-function",
+      "description": "Extension for global temporary tables. SQL version 4.6.0. The module needs to be loaded in the relevant session. See the upstream documentation. Assert actual observable operation in a disposable instance.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "contractVersion": 2,
+  "extension": "credcheck",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": true,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "credcheck"
+      },
+      {
+        "name": "credcheck.lastlog",
+        "value": "on"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "covered",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "preload-policy-and-pg-check-password",
+      "description": "Preloads credcheck via shared_preload_libraries, runs CREATE EXTENSION credcheck verifying SQL version 6.0.0, enforces username and password policy GUCs on CREATE USER and pg_check_password(), and verifies both policy rejection and acceptance.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "password-history-reuse-and-auth-ban",
+      "description": "Verifies Win32 file-mapped password history persistence across a clean server restart (credcheck.password_reuse_history, pg_password_history view, reuse rejection, and pg_password_history_reset()) plus authentication failure tracking (credcheck_record_auth_failure(), credcheck_is_banned(), pg_banned_role, and pg_banned_role_reset()).",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "lastlog-bgworker-and-view",
+      "description": "Enables credcheck.lastlog = on, performs a clean server restart, and verifies pg_lastlog records both boot markers and the shutdown marker written by lastlog_bgworker_main's before_shmem_exit handler backed by the Win32 file-mapped store.",
+      "evidence": [
+        "sql-result",
+        "background-worker-side-effect"
+      ]
+    }
+  ]
+}

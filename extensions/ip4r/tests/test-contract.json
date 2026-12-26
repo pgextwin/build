@@ -1,0 +1,61 @@
+{
+  "contractVersion": 2,
+  "extension": "ip4r",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "ipv4-gist-contains",
+      "description": "IPv4 range containment matches known rows and EXPLAIN uses the exact GiST index condition.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    },
+    {
+      "id": "ipv6-gist-contains",
+      "description": "IPv6 range containment at the upper boundary matches known rows and EXPLAIN uses the GiST index condition.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    },
+    {
+      "id": "dual-family-gist",
+      "description": "Single GiST index verifies IPv4 and IPv6 ranges, overlap, nonmatches, and equivalence to the sequential result.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    },
+    {
+      "id": "portable-netmask-and-ipv6-output",
+      "description": "Validate IPv4 and IPv6 netmask extremes, non-contiguous mask errors, cross-word prefix handling, and longest/leftmost IPv6 zero runs.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

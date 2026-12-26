@@ -1,0 +1,142 @@
+{
+  "files": [
+    {
+      "path": "lib/parser_csv.c",
+      "original": "e2535b0687de3b2c07362478b733655cc002dcd0e8df2782987afd8b24d9484b",
+      "fixed": "e20102e3b345232333ad25949c5627a774aa848efd978bd7a312c8dc08d1c112",
+      "positions": [
+        {
+          "start": 697,
+          "ifStart": 699,
+          "endif": 705,
+          "end": 706,
+          "macro": "ereport",
+          "firstDirective": "#if PG_VERSION_NUM >= 180000",
+          "newLines": 16
+        }
+      ]
+    },
+    {
+      "path": "lib/reader.c",
+      "original": "cf2290bff2ac178963d248c0bce1ceb938d3a5ee26e69b67ca4f5b98ec03d600",
+      "fixed": "fa7997c43a09fadabe4bae67bded6a6a8be7af1751d7856fbb670611e3230a43",
+      "positions": [
+        {
+          "start": 627,
+          "ifStart": 630,
+          "endif": 636,
+          "end": 636,
+          "macro": "ereport",
+          "firstDirective": "#if PG_VERSION_NUM >= 180000",
+          "newLines": 16
+        },
+        {
+          "start": 1230,
+          "ifStart": 1232,
+          "endif": 1238,
+          "end": 1238,
+          "macro": "AllocSetContextCreate",
+          "firstDirective": "#if PG_VERSION_NUM >= 90600",
+          "newLines": 11
+        }
+      ]
+    },
+    {
+      "path": "lib/pg_btree.c",
+      "original": "59407a42a7e698c13bcfc25dddeb7771e07dd644dee0cacf8b4ec16785aa40dd",
+      "fixed": "804e3f71b3bcf3950b7976fa9d7a6ae2f671519fccc24b5d75863768b3552412",
+      "positions": [
+        {
+          "start": 532,
+          "ifStart": 535,
+          "endif": 539,
+          "end": 539,
+          "macro": "elog",
+          "firstDirective": "#if PG_VERSION_NUM >= 170000",
+          "newLines": 11
+        }
+      ]
+    },
+    {
+      "path": "lib/source.c",
+      "original": "f39bab79439afe89ec219f9d8ad8906a142881a448258960acbd7556ad1adc5f",
+      "fixed": "bf94d0c3538c5602480f7f813068a5fd7d6fc9a8f89d40310100c6ba1ebe7417",
+      "positions": [
+        {
+          "start": 160,
+          "ifStart": 163,
+          "endif": 169,
+          "end": 169,
+          "macro": "AllocSetContextCreate",
+          "firstDirective": "#if PG_VERSION_NUM >= 90600",
+          "newLines": 13
+        }
+      ]
+    },
+    {
+      "path": "lib/writer_binary.c",
+      "original": "78a7112ea21ec2b5b8ac3f46495c49e339267db3ff10a851f8dab51218923f11",
+      "fixed": "bf61f3468fd096de3f066eb021fa40ac2aa072ea6d4f90871e9211a83030d5b6",
+      "positions": [
+        {
+          "start": 149,
+          "ifStart": 152,
+          "endif": 158,
+          "end": 158,
+          "macro": "AllocSetContextCreate",
+          "firstDirective": "#if PG_VERSION_NUM >= 90600",
+          "newLines": 13
+        }
+      ]
+    },
+    {
+      "path": "lib/writer_parallel.c",
+      "original": "d8d235e61f81527d5c7c1c0a038f76da0e06b23e28e76d8cddd41d5baf7634b0",
+      "fixed": "5d66bd6da61c80c52ae49432c9d07529fc98e53e7afca3f72554522ad6f58239",
+      "positions": [
+        {
+          "start": 126,
+          "ifStart": 129,
+          "endif": 135,
+          "end": 135,
+          "macro": "AllocSetContextCreate",
+          "firstDirective": "#if PG_VERSION_NUM >= 90600",
+          "newLines": 13
+        }
+      ]
+    },
+    {
+      "path": "lib/writer_buffered.c",
+      "original": "27575f0da80891c35a492d19516df96a8d31c41b8bb86797db03c1655e276e97",
+      "fixed": "dd79231fa8850d4e360b24ef74a1b2b6cb0bd0a9f002443d062ffe9d2a644b90",
+      "positions": [
+        {
+          "start": 143,
+          "ifStart": 144,
+          "endif": 148,
+          "end": 148,
+          "macro": "RangeVarGetRelid",
+          "firstDirective": "#if PG_VERSION_NUM >= 160000",
+          "newLines": 7
+        }
+      ]
+    },
+    {
+      "path": "lib/writer_direct.c",
+      "original": "26e04a2b8d9ad202463a1d67b132287f42a398d52e3b280db0e3f3b4481cf4ac",
+      "fixed": "0237baaf5178d23b6ea1657f18fe2a0289e6976747e054a4d9664bcb3f8cb4c9",
+      "positions": [
+        {
+          "start": 376,
+          "ifStart": 377,
+          "endif": 381,
+          "end": 381,
+          "macro": "RangeVarGetRelid",
+          "firstDirective": "#if PG_VERSION_NUM >= 160000",
+          "newLines": 7
+        }
+      ]
+    }
+  ],
+  "sites": 9
+}

@@ -1,0 +1,42 @@
+{
+  "contractVersion": 2,
+  "extension": "safeupdate",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "not-required",
+    "preload": "optional",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "safeupdate"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "not-applicable",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-covered",
+    "upgrade": "not-applicable"
+  },
+  "functionalScenarios": [
+    {
+      "id": "loopback-functional-rehearsal",
+      "description": "Verify per-session LOAD and shared preload both reject unqualified top-level DML and a modifying CTE and allow qualified DML.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "tdigest",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "tdigest-functional",
+      "description": "Create current extension; verify single and merged percentile estimates against bounded expected values; upgrade a separate schema from 1.0.0 and verify resulting version and estimates.",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    }
+  ]
+}

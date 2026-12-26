@@ -1,0 +1,799 @@
+diff --git a/src/ip4r.c b/src/ip4r.c
+index e02386a..038c407 100644
+--- a/src/ip4r.c
++++ b/src/ip4r.c
+@@ -3,7 +3,6 @@
+ #include "postgres.h"
+ 
+ #include <math.h>
+-#include <sys/socket.h>
+ 
+ #include "fmgr.h"
+ #include "funcapi.h"
+@@ -1353,14 +1352,14 @@ ip4_in_range_ip4(PG_FUNCTION_ARGS)
+ ** GiST support methods
+ */
+ 
+-Datum gip4r_consistent(PG_FUNCTION_ARGS);
+-Datum gip4r_compress(PG_FUNCTION_ARGS);
+-Datum gip4r_decompress(PG_FUNCTION_ARGS);
+-Datum gip4r_penalty(PG_FUNCTION_ARGS);
+-Datum gip4r_picksplit(PG_FUNCTION_ARGS);
+-Datum gip4r_union(PG_FUNCTION_ARGS);
+-Datum gip4r_same(PG_FUNCTION_ARGS);
+-Datum gip4r_fetch(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip4r_consistent(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip4r_compress(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip4r_decompress(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip4r_penalty(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip4r_picksplit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip4r_union(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip4r_same(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip4r_fetch(PG_FUNCTION_ARGS);
+ 
+ static bool gip4r_leaf_consistent(IP4R * key, IP4R * query, StrategyNumber strategy);
+ static bool gip4r_internal_consistent(IP4R * key, IP4R * query, StrategyNumber strategy);
+diff --git a/src/ip4r_funcs.h b/src/ip4r_funcs.h
+index aa5d5cd..1cffef4 100644
+--- a/src/ip4r_funcs.h
++++ b/src/ip4r_funcs.h
+@@ -29,7 +29,7 @@ unsigned masklen(uint32 lo, uint32 hi)
+ 	 * recheck because some non-CIDR ranges will produce the same
+ 	 * results.
+ 	 */
+-	int fbit = ffs(d);
++	int fbit = ip4r_ffs32(d);
+ 	switch (fbit)
+ 	{
+ 		case 0: return (lo == 0 && hi == ~0) ? 0 : ~0;
+@@ -54,7 +54,7 @@ bool ip4_valid_netmask(uint32 mask)
+ 	 *	1 << (32-masklen)	(valid)
+ 	 *	some other value  (invalid)
+ 	 */
+-	int fbit = ffs(d);
++	int fbit = ip4r_ffs32(d);
+ 	switch (fbit)
+ 	{
+ 		case 0:
+diff --git a/src/ip6r.c b/src/ip6r.c
+index 1fad759..84a8a76 100644
+--- a/src/ip6r.c
++++ b/src/ip6r.c
+@@ -3,7 +3,6 @@
+ #include "postgres.h"
+ 
+ #include <math.h>
+-#include <sys/socket.h>
+ 
+ #include "fmgr.h"
+ #include "funcapi.h"
+@@ -1454,14 +1453,14 @@ ip6_in_range_numeric(PG_FUNCTION_ARGS)
+ ** GiST support methods
+ */
+ 
+-Datum gip6r_consistent(PG_FUNCTION_ARGS);
+-Datum gip6r_compress(PG_FUNCTION_ARGS);
+-Datum gip6r_decompress(PG_FUNCTION_ARGS);
+-Datum gip6r_penalty(PG_FUNCTION_ARGS);
+-Datum gip6r_picksplit(PG_FUNCTION_ARGS);
+-Datum gip6r_union(PG_FUNCTION_ARGS);
+-Datum gip6r_same(PG_FUNCTION_ARGS);
+-Datum gip6r_fetch(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip6r_consistent(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip6r_compress(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip6r_decompress(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip6r_penalty(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip6r_picksplit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip6r_union(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip6r_same(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gip6r_fetch(PG_FUNCTION_ARGS);
+ 
+ static bool gip6r_leaf_consistent(IP6R * key, IP6R * query, StrategyNumber strategy);
+ static bool gip6r_internal_consistent(IP6R * key, IP6R * query, StrategyNumber strategy);
+diff --git a/src/ip6r_funcs.h b/src/ip6r_funcs.h
+index 7cb844c..b96cb66 100644
+--- a/src/ip6r_funcs.h
++++ b/src/ip6r_funcs.h
+@@ -67,7 +67,7 @@ unsigned masklen64(uint64 lo, uint64 hi, int offset)
+ 		d >>= 32;
+ 	}
+ 
+-	b = ffs((uint32) d);
++	b = ip4r_ffs32((uint32) d);
+ 	if ((((uint32)1U) << (b-1)) != d)
+ 		return ~0;
+ 
+@@ -119,7 +119,7 @@ bool ip6_valid_netmask(uint64 maskhi, uint64 masklo)
+ 	if (!d)
+ 		return true;
+ 
+-	fbit = ffs((uint32)d);
++	fbit = ip4r_ffs32((uint32)d);
+ 	return ((uint32)(1U) << (fbit-1)) == d;
+ }
+ 
+diff --git a/src/ipaddr.c b/src/ipaddr.c
+index 39a6f25..bd0a5c9 100644
+--- a/src/ipaddr.c
++++ b/src/ipaddr.c
+@@ -3,7 +3,6 @@
+ #include "postgres.h"
+ 
+ #include <math.h>
+-#include <sys/socket.h>
+ 
+ #include "fmgr.h"
+ #include "funcapi.h"
+diff --git a/src/ipr.h b/src/ipr.h
+index 45ef6aa..c48e3b6 100644
+--- a/src/ipr.h
++++ b/src/ipr.h
+@@ -10,7 +10,19 @@
+ #endif
+ 
+ #include <string.h>
++#if defined(_WIN32)
++#include <winsock2.h>
++#else
+ #include <sys/socket.h>
++#endif
++
++#if defined(_MSC_VER) && !defined(__clang__)
++#define IP4R_NORETURN __declspec(noreturn)
++#define IP4R_NOINLINE __declspec(noinline)
++#else
++#define IP4R_NORETURN __attribute__((noreturn))
++#define IP4R_NOINLINE __attribute__((noinline))
++#endif
+ 
+ #include "fmgr.h"
+ 
+@@ -25,6 +37,8 @@
+ /* a copy of the PostgreSQL macro for -Wimplicit-fallthrough level 5 */
+ #if (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L) || (defined(__cplusplus) && __cplusplus >= 201703L)
+ #define pg_fallthrough [[fallthrough]]
++#elif defined(_MSC_VER) && !defined(__clang__)
++#define pg_fallthrough
+ #elif __has_attribute(fallthrough)
+ #define pg_fallthrough __attribute__((fallthrough))
+ #else
+@@ -36,6 +50,25 @@
+ #define PGDLLEXPORT
+ #endif
+ 
++/* ffs semantics on a fixed 32-bit pattern: zero is 0, otherwise use
++ * a one-based index. Do not depend on a POSIX CRT symbol or a server
++ * lookup table export (PostgreSQL 15 and newer differ on MSVC).
++ */
++static inline int
++ip4r_ffs32(uint32 value)
++{
++	int pos = 1;
++
++	if (value == 0)
++		return 0;
++	while ((value & 1U) == 0)
++	{
++		value >>= 1;
++		++pos;
++	}
++	return pos;
++}
++
+ PGDLLEXPORT bool ip4_raw_input(const char *src, uint32 *dst);
+ PGDLLEXPORT bool ip6_raw_input(const char *src, uint64 *dst);
+ PGDLLEXPORT int ip4_raw_output(uint32 ip, char *str, int len);
+@@ -91,7 +124,7 @@ typedef union IP {
+ 
+ typedef void *IP_P;	 /* unaligned! */
+ 
+-PGDLLEXPORT void ipaddr_internal_error(void) __attribute__((noreturn));
++IP4R_NORETURN PGDLLEXPORT void ipaddr_internal_error(void);
+ 
+ static inline
+ int ip_unpack(IP_P in, IP *out)
+diff --git a/src/ipr_internal.h b/src/ipr_internal.h
+index 46da1a5..4326218 100644
+--- a/src/ipr_internal.h
++++ b/src/ipr_internal.h
+@@ -64,271 +64,281 @@ Datum hash_any_extended(register const unsigned char *k,
+ 
+ /* funcs */
+ 
+-Datum ip4_in(PG_FUNCTION_ARGS);
+-Datum ip4_out(PG_FUNCTION_ARGS);
+-Datum ip4_recv(PG_FUNCTION_ARGS);
+-Datum ip4_send(PG_FUNCTION_ARGS);
+-Datum ip4hash(PG_FUNCTION_ARGS);
+-Datum ip4_hash_extended(PG_FUNCTION_ARGS);
+-Datum ip4_cast_to_text(PG_FUNCTION_ARGS);
+-Datum ip4_cast_from_text(PG_FUNCTION_ARGS);
+-Datum ip4_cast_from_bit(PG_FUNCTION_ARGS);
+-Datum ip4_cast_to_bit(PG_FUNCTION_ARGS);
+-Datum ip4_cast_from_bytea(PG_FUNCTION_ARGS);
+-Datum ip4_cast_to_bytea(PG_FUNCTION_ARGS);
+-Datum ip4_cast_from_inet(PG_FUNCTION_ARGS);
+-Datum ip4_cast_to_cidr(PG_FUNCTION_ARGS);
+-Datum ip4_cast_to_bigint(PG_FUNCTION_ARGS);
+-Datum ip4_cast_to_numeric(PG_FUNCTION_ARGS);
+-Datum ip4_cast_from_bigint(PG_FUNCTION_ARGS);
+-Datum ip4_cast_from_numeric(PG_FUNCTION_ARGS);
+-Datum ip4_cast_to_double(PG_FUNCTION_ARGS);
+-Datum ip4_cast_from_double(PG_FUNCTION_ARGS);
+-Datum ip4r_in(PG_FUNCTION_ARGS);
+-Datum ip4r_out(PG_FUNCTION_ARGS);
+-Datum ip4r_recv(PG_FUNCTION_ARGS);
+-Datum ip4r_send(PG_FUNCTION_ARGS);
+-Datum ip4rhash(PG_FUNCTION_ARGS);
+-Datum ip4r_hash_extended(PG_FUNCTION_ARGS);
+-Datum ip4r_cast_to_text(PG_FUNCTION_ARGS);
+-Datum ip4r_cast_from_text(PG_FUNCTION_ARGS);
+-Datum ip4r_cast_from_bit(PG_FUNCTION_ARGS);
+-Datum ip4r_cast_to_bit(PG_FUNCTION_ARGS);
+-Datum ip4r_cast_from_cidr(PG_FUNCTION_ARGS);
+-Datum ip4r_cast_to_cidr(PG_FUNCTION_ARGS);
+-Datum ip4r_cast_from_ip4(PG_FUNCTION_ARGS);
+-Datum ip4r_from_ip4s(PG_FUNCTION_ARGS);
+-Datum ip4r_net_prefix(PG_FUNCTION_ARGS);
+-Datum ip4r_net_mask(PG_FUNCTION_ARGS);
+-Datum ip4r_lower(PG_FUNCTION_ARGS);
+-Datum ip4r_upper(PG_FUNCTION_ARGS);
+-Datum ip4r_is_cidr(PG_FUNCTION_ARGS);
+-Datum ip4r_cidr_split(PG_FUNCTION_ARGS);
+-Datum ip4_netmask(PG_FUNCTION_ARGS);
+-Datum ip4_net_lower(PG_FUNCTION_ARGS);
+-Datum ip4_net_upper(PG_FUNCTION_ARGS);
+-Datum ip4_plus_int(PG_FUNCTION_ARGS);
+-Datum ip4_plus_bigint(PG_FUNCTION_ARGS);
+-Datum ip4_plus_numeric(PG_FUNCTION_ARGS);
+-Datum ip4_minus_int(PG_FUNCTION_ARGS);
+-Datum ip4_minus_bigint(PG_FUNCTION_ARGS);
+-Datum ip4_minus_numeric(PG_FUNCTION_ARGS);
+-Datum ip4_minus_ip4(PG_FUNCTION_ARGS);
+-Datum ip4_and(PG_FUNCTION_ARGS);
+-Datum ip4_or(PG_FUNCTION_ARGS);
+-Datum ip4_xor(PG_FUNCTION_ARGS);
+-Datum ip4_not(PG_FUNCTION_ARGS);
+-Datum ip4_lt(PG_FUNCTION_ARGS);
+-Datum ip4_le(PG_FUNCTION_ARGS);
+-Datum ip4_gt(PG_FUNCTION_ARGS);
+-Datum ip4_ge(PG_FUNCTION_ARGS);
+-Datum ip4_eq(PG_FUNCTION_ARGS);
+-Datum ip4_neq(PG_FUNCTION_ARGS);
+-Datum ip4r_lt(PG_FUNCTION_ARGS);
+-Datum ip4r_le(PG_FUNCTION_ARGS);
+-Datum ip4r_gt(PG_FUNCTION_ARGS);
+-Datum ip4r_ge(PG_FUNCTION_ARGS);
+-Datum ip4r_eq(PG_FUNCTION_ARGS);
+-Datum ip4r_neq(PG_FUNCTION_ARGS);
+-Datum ip4r_overlaps(PG_FUNCTION_ARGS);
+-Datum ip4r_contains(PG_FUNCTION_ARGS);
+-Datum ip4r_contains_strict(PG_FUNCTION_ARGS);
+-Datum ip4r_contained_by(PG_FUNCTION_ARGS);
+-Datum ip4r_contained_by_strict(PG_FUNCTION_ARGS);
+-Datum ip4_contains(PG_FUNCTION_ARGS);
+-Datum ip4_contained_by(PG_FUNCTION_ARGS);
+-Datum ip4r_union(PG_FUNCTION_ARGS);
+-Datum ip4r_inter(PG_FUNCTION_ARGS);
+-Datum ip4r_size(PG_FUNCTION_ARGS);
+-Datum ip4r_size_exact(PG_FUNCTION_ARGS);
+-Datum ip4r_prefixlen(PG_FUNCTION_ARGS);
+-Datum ip4r_cmp(PG_FUNCTION_ARGS);
+-Datum ip4_cmp(PG_FUNCTION_ARGS);
+-Datum ip4_in_range_bigint(PG_FUNCTION_ARGS);
+-Datum ip4_in_range_ip4(PG_FUNCTION_ARGS);
+-Datum ip4r_left_of(PG_FUNCTION_ARGS);
+-Datum ip4r_right_of(PG_FUNCTION_ARGS);
++/* Match the declaration in PG_FUNCTION_INFO_V1 on each supported major.
++ * PG15 does not export the entrypoint in that macro; our object-derived .def
++ * exports it on PG15. PG16+ declares it PGDLLEXPORT in the macro itself.
++ */
++#if PG_VERSION_NUM >= 160000
++#define IP4R_SQL_EXPORT PGDLLEXPORT
++#else
++#define IP4R_SQL_EXPORT
++#endif
++
++extern IP4R_SQL_EXPORT Datum ip4_in(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_out(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_recv(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_send(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4hash(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_hash_extended(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_to_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_from_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_from_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_to_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_from_bytea(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_to_bytea(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_from_inet(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_to_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_to_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_to_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_from_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_from_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_to_double(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cast_from_double(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_in(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_out(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_recv(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_send(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4rhash(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_hash_extended(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cast_to_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cast_from_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cast_from_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cast_to_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cast_from_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cast_to_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cast_from_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_from_ip4s(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_net_prefix(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_net_mask(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_lower(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_upper(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_is_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cidr_split(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_netmask(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_net_lower(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_net_upper(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_plus_int(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_plus_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_plus_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_minus_int(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_minus_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_minus_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_minus_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_and(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_or(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_xor(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_not(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_lt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_le(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_gt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_ge(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_eq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_neq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_lt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_le(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_gt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_ge(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_eq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_neq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_overlaps(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_contains(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_contains_strict(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_contained_by(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_contained_by_strict(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_contains(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_contained_by(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_union(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_inter(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_size(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_size_exact(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_prefixlen(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_cmp(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_cmp(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_in_range_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4_in_range_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_left_of(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip4r_right_of(PG_FUNCTION_ARGS);
+ 
+-Datum ip6_in(PG_FUNCTION_ARGS);
+-Datum ip6_out(PG_FUNCTION_ARGS);
+-Datum ip6_recv(PG_FUNCTION_ARGS);
+-Datum ip6_send(PG_FUNCTION_ARGS);
+-Datum ip6hash(PG_FUNCTION_ARGS);
+-Datum ip6_hash_extended(PG_FUNCTION_ARGS);
+-Datum ip6_cast_to_text(PG_FUNCTION_ARGS);
+-Datum ip6_cast_from_text(PG_FUNCTION_ARGS);
+-Datum ip6_cast_from_bit(PG_FUNCTION_ARGS);
+-Datum ip6_cast_to_bit(PG_FUNCTION_ARGS);
+-Datum ip6_cast_from_bytea(PG_FUNCTION_ARGS);
+-Datum ip6_cast_to_bytea(PG_FUNCTION_ARGS);
+-Datum ip6_cast_from_inet(PG_FUNCTION_ARGS);
+-Datum ip6_cast_to_cidr(PG_FUNCTION_ARGS);
+-Datum ip6_cast_to_numeric(PG_FUNCTION_ARGS);
+-Datum ip6_cast_from_numeric(PG_FUNCTION_ARGS);
+-Datum ip6r_in(PG_FUNCTION_ARGS);
+-Datum ip6r_out(PG_FUNCTION_ARGS);
+-Datum ip6r_recv(PG_FUNCTION_ARGS);
+-Datum ip6r_send(PG_FUNCTION_ARGS);
+-Datum ip6rhash(PG_FUNCTION_ARGS);
+-Datum ip6r_hash_extended(PG_FUNCTION_ARGS);
+-Datum ip6r_cast_to_text(PG_FUNCTION_ARGS);
+-Datum ip6r_cast_from_text(PG_FUNCTION_ARGS);
+-Datum ip6r_cast_from_bit(PG_FUNCTION_ARGS);
+-Datum ip6r_cast_to_bit(PG_FUNCTION_ARGS);
+-Datum ip6r_cast_from_cidr(PG_FUNCTION_ARGS);
+-Datum ip6r_cast_to_cidr(PG_FUNCTION_ARGS);
+-Datum ip6r_cast_from_ip6(PG_FUNCTION_ARGS);
+-Datum ip6r_from_ip6s(PG_FUNCTION_ARGS);
+-Datum ip6r_net_prefix(PG_FUNCTION_ARGS);
+-Datum ip6r_net_mask(PG_FUNCTION_ARGS);
+-Datum ip6r_lower(PG_FUNCTION_ARGS);
+-Datum ip6r_upper(PG_FUNCTION_ARGS);
+-Datum ip6r_is_cidr(PG_FUNCTION_ARGS);
+-Datum ip6r_cidr_split(PG_FUNCTION_ARGS);
+-Datum ip6_netmask(PG_FUNCTION_ARGS);
+-Datum ip6_net_lower(PG_FUNCTION_ARGS);
+-Datum ip6_net_upper(PG_FUNCTION_ARGS);
+-Datum ip6_plus_int(PG_FUNCTION_ARGS);
+-Datum ip6_plus_bigint(PG_FUNCTION_ARGS);
+-Datum ip6_plus_numeric(PG_FUNCTION_ARGS);
+-Datum ip6_minus_int(PG_FUNCTION_ARGS);
+-Datum ip6_minus_bigint(PG_FUNCTION_ARGS);
+-Datum ip6_minus_numeric(PG_FUNCTION_ARGS);
+-Datum ip6_minus_ip6(PG_FUNCTION_ARGS);
+-Datum ip6_and(PG_FUNCTION_ARGS);
+-Datum ip6_or(PG_FUNCTION_ARGS);
+-Datum ip6_xor(PG_FUNCTION_ARGS);
+-Datum ip6_not(PG_FUNCTION_ARGS);
+-Datum ip6_lt(PG_FUNCTION_ARGS);
+-Datum ip6_le(PG_FUNCTION_ARGS);
+-Datum ip6_gt(PG_FUNCTION_ARGS);
+-Datum ip6_ge(PG_FUNCTION_ARGS);
+-Datum ip6_eq(PG_FUNCTION_ARGS);
+-Datum ip6_neq(PG_FUNCTION_ARGS);
+-Datum ip6r_lt(PG_FUNCTION_ARGS);
+-Datum ip6r_le(PG_FUNCTION_ARGS);
+-Datum ip6r_gt(PG_FUNCTION_ARGS);
+-Datum ip6r_ge(PG_FUNCTION_ARGS);
+-Datum ip6r_eq(PG_FUNCTION_ARGS);
+-Datum ip6r_neq(PG_FUNCTION_ARGS);
+-Datum ip6r_overlaps(PG_FUNCTION_ARGS);
+-Datum ip6r_contains(PG_FUNCTION_ARGS);
+-Datum ip6r_contains_strict(PG_FUNCTION_ARGS);
+-Datum ip6r_contained_by(PG_FUNCTION_ARGS);
+-Datum ip6r_contained_by_strict(PG_FUNCTION_ARGS);
+-Datum ip6_contains(PG_FUNCTION_ARGS);
+-Datum ip6_contained_by(PG_FUNCTION_ARGS);
+-Datum ip6r_union(PG_FUNCTION_ARGS);
+-Datum ip6r_inter(PG_FUNCTION_ARGS);
+-Datum ip6r_size(PG_FUNCTION_ARGS);
+-Datum ip6r_size_exact(PG_FUNCTION_ARGS);
+-Datum ip6r_prefixlen(PG_FUNCTION_ARGS);
+-Datum ip6r_cmp(PG_FUNCTION_ARGS);
+-Datum ip6_cmp(PG_FUNCTION_ARGS);
+-Datum ip6_in_range_bigint(PG_FUNCTION_ARGS);
+-Datum ip6_in_range_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_in(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_out(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_recv(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_send(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6hash(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_hash_extended(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_to_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_from_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_from_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_to_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_from_bytea(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_to_bytea(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_from_inet(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_to_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_to_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cast_from_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_in(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_out(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_recv(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_send(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6rhash(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_hash_extended(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cast_to_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cast_from_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cast_from_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cast_to_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cast_from_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cast_to_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cast_from_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_from_ip6s(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_net_prefix(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_net_mask(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_lower(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_upper(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_is_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cidr_split(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_netmask(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_net_lower(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_net_upper(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_plus_int(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_plus_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_plus_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_minus_int(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_minus_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_minus_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_minus_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_and(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_or(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_xor(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_not(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_lt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_le(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_gt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_ge(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_eq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_neq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_lt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_le(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_gt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_ge(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_eq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_neq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_overlaps(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_contains(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_contains_strict(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_contained_by(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_contained_by_strict(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_contains(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_contained_by(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_union(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_inter(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_size(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_size_exact(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_prefixlen(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6r_cmp(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_cmp(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_in_range_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ip6_in_range_ip6(PG_FUNCTION_ARGS);
+ #if 0
+ Datum ip6_in_range_numeric(PG_FUNCTION_ARGS);
+ #endif
+ Datum ip6r_left_of(PG_FUNCTION_ARGS);
+ Datum ip6r_right_of(PG_FUNCTION_ARGS);
+ 
+-Datum ipaddr_in(PG_FUNCTION_ARGS);
+-Datum ipaddr_out(PG_FUNCTION_ARGS);
+-Datum ipaddr_recv(PG_FUNCTION_ARGS);
+-Datum ipaddr_send(PG_FUNCTION_ARGS);
+-Datum ipaddr_hash(PG_FUNCTION_ARGS);
+-Datum ipaddr_hash_extended(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_to_text(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_from_text(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_from_bit(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_to_bit(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_from_bytea(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_to_bytea(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_from_inet(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_to_cidr(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_to_numeric(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_from_ip4(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_from_ip6(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_to_ip4(PG_FUNCTION_ARGS);
+-Datum ipaddr_cast_to_ip6(PG_FUNCTION_ARGS);
+-Datum ipaddr_net_lower(PG_FUNCTION_ARGS);
+-Datum ipaddr_net_upper(PG_FUNCTION_ARGS);
+-Datum ipaddr_family(PG_FUNCTION_ARGS);
+-Datum ipaddr_plus_int(PG_FUNCTION_ARGS);
+-Datum ipaddr_plus_bigint(PG_FUNCTION_ARGS);
+-Datum ipaddr_plus_numeric(PG_FUNCTION_ARGS);
+-Datum ipaddr_minus_int(PG_FUNCTION_ARGS);
+-Datum ipaddr_minus_bigint(PG_FUNCTION_ARGS);
+-Datum ipaddr_minus_numeric(PG_FUNCTION_ARGS);
+-Datum ipaddr_minus_ipaddr(PG_FUNCTION_ARGS);
+-Datum ipaddr_and(PG_FUNCTION_ARGS);
+-Datum ipaddr_or(PG_FUNCTION_ARGS);
+-Datum ipaddr_xor(PG_FUNCTION_ARGS);
+-Datum ipaddr_not(PG_FUNCTION_ARGS);
+-Datum ipaddr_lt(PG_FUNCTION_ARGS);
+-Datum ipaddr_le(PG_FUNCTION_ARGS);
+-Datum ipaddr_gt(PG_FUNCTION_ARGS);
+-Datum ipaddr_ge(PG_FUNCTION_ARGS);
+-Datum ipaddr_eq(PG_FUNCTION_ARGS);
+-Datum ipaddr_neq(PG_FUNCTION_ARGS);
+-Datum ipaddr_cmp(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_in(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_out(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_recv(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_send(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_hash(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_hash_extended(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_to_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_from_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_from_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_to_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_from_bytea(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_to_bytea(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_from_inet(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_to_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_to_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_from_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_from_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_to_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cast_to_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_net_lower(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_net_upper(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_family(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_plus_int(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_plus_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_plus_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_minus_int(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_minus_bigint(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_minus_numeric(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_minus_ipaddr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_and(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_or(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_xor(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_not(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_lt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_le(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_gt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_ge(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_eq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_neq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum ipaddr_cmp(PG_FUNCTION_ARGS);
+ 
+-Datum iprange_in(PG_FUNCTION_ARGS);
+-Datum iprange_out(PG_FUNCTION_ARGS);
+-Datum iprange_recv(PG_FUNCTION_ARGS);
+-Datum iprange_send(PG_FUNCTION_ARGS);
+-Datum iprange_hash(PG_FUNCTION_ARGS);
+-Datum iprange_hash_new(PG_FUNCTION_ARGS);
+-Datum iprange_hash_extended(PG_FUNCTION_ARGS);
+-Datum iprange_cast_to_text(PG_FUNCTION_ARGS);
+-Datum iprange_cast_from_text(PG_FUNCTION_ARGS);
+-Datum iprange_cast_from_cidr(PG_FUNCTION_ARGS);
+-Datum iprange_cast_to_cidr(PG_FUNCTION_ARGS);
+-Datum iprange_cast_to_bit(PG_FUNCTION_ARGS);
+-Datum iprange_cast_from_ip4(PG_FUNCTION_ARGS);
+-Datum iprange_cast_from_ip6(PG_FUNCTION_ARGS);
+-Datum iprange_cast_from_ipaddr(PG_FUNCTION_ARGS);
+-Datum iprange_cast_from_ip4r(PG_FUNCTION_ARGS);
+-Datum iprange_cast_from_ip6r(PG_FUNCTION_ARGS);
+-Datum iprange_cast_to_ip4r(PG_FUNCTION_ARGS);
+-Datum iprange_cast_to_ip6r(PG_FUNCTION_ARGS);
+-Datum iprange_from_ip4s(PG_FUNCTION_ARGS);
+-Datum iprange_from_ip6s(PG_FUNCTION_ARGS);
+-Datum iprange_from_ipaddrs(PG_FUNCTION_ARGS);
+-Datum iprange_net_prefix_ip4(PG_FUNCTION_ARGS);
+-Datum iprange_net_prefix_ip6(PG_FUNCTION_ARGS);
+-Datum iprange_net_prefix(PG_FUNCTION_ARGS);
+-Datum iprange_net_mask_ip4(PG_FUNCTION_ARGS);
+-Datum iprange_net_mask_ip6(PG_FUNCTION_ARGS);
+-Datum iprange_net_mask(PG_FUNCTION_ARGS);
+-Datum iprange_lower(PG_FUNCTION_ARGS);
+-Datum iprange_upper(PG_FUNCTION_ARGS);
+-Datum iprange_is_cidr(PG_FUNCTION_ARGS);
+-Datum iprange_family(PG_FUNCTION_ARGS);
+-Datum iprange_cidr_split(PG_FUNCTION_ARGS);
+-Datum iprange_lt(PG_FUNCTION_ARGS);
+-Datum iprange_le(PG_FUNCTION_ARGS);
+-Datum iprange_gt(PG_FUNCTION_ARGS);
+-Datum iprange_ge(PG_FUNCTION_ARGS);
+-Datum iprange_eq(PG_FUNCTION_ARGS);
+-Datum iprange_neq(PG_FUNCTION_ARGS);
+-Datum iprange_overlaps(PG_FUNCTION_ARGS);
+-Datum iprange_contains(PG_FUNCTION_ARGS);
+-Datum iprange_contains_strict(PG_FUNCTION_ARGS);
+-Datum iprange_contained_by(PG_FUNCTION_ARGS);
+-Datum iprange_contained_by_strict(PG_FUNCTION_ARGS);
+-Datum iprange_contains_ip(PG_FUNCTION_ARGS);
+-Datum iprange_contains_ip4(PG_FUNCTION_ARGS);
+-Datum iprange_contains_ip6(PG_FUNCTION_ARGS);
+-Datum iprange_ip_contained_by(PG_FUNCTION_ARGS);
+-Datum iprange_ip4_contained_by(PG_FUNCTION_ARGS);
+-Datum iprange_ip6_contained_by(PG_FUNCTION_ARGS);
+-Datum iprange_union(PG_FUNCTION_ARGS);
+-Datum iprange_inter(PG_FUNCTION_ARGS);
+-Datum iprange_size(PG_FUNCTION_ARGS);
+-Datum iprange_size_exact(PG_FUNCTION_ARGS);
+-Datum iprange_prefixlen(PG_FUNCTION_ARGS);
+-Datum iprange_cmp(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_in(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_out(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_recv(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_send(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_hash(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_hash_new(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_hash_extended(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_to_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_from_text(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_from_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_to_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_to_bit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_from_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_from_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_from_ipaddr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_from_ip4r(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_from_ip6r(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_to_ip4r(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cast_to_ip6r(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_from_ip4s(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_from_ip6s(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_from_ipaddrs(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_net_prefix_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_net_prefix_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_net_prefix(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_net_mask_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_net_mask_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_net_mask(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_lower(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_upper(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_is_cidr(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_family(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cidr_split(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_lt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_le(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_gt(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_ge(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_eq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_neq(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_overlaps(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_contains(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_contains_strict(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_contained_by(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_contained_by_strict(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_contains_ip(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_contains_ip4(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_contains_ip6(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_ip_contained_by(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_ip4_contained_by(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_ip6_contained_by(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_union(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_inter(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_size(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_size_exact(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_prefixlen(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum iprange_cmp(PG_FUNCTION_ARGS);
+ 
+ #endif
+diff --git a/src/iprange.c b/src/iprange.c
+index 8f3e279..ad22f21 100644
+--- a/src/iprange.c
++++ b/src/iprange.c
+@@ -3,7 +3,6 @@
+ #include "postgres.h"
+ 
+ #include <math.h>
+-#include <sys/socket.h>
+ 
+ #include "fmgr.h"
+ #include "funcapi.h"
+@@ -33,8 +32,8 @@
+ 
+ #define XINIT(_i) = _i
+ 
+-static void iprange_internal_error(void) __attribute__((noreturn,noinline));
+-static void iprange_af_mismatch(void) __attribute__((noreturn,noinline));
++static IP4R_NORETURN IP4R_NOINLINE void iprange_internal_error(void);
++static IP4R_NORETURN IP4R_NOINLINE void iprange_af_mismatch(void);
+ 
+ static
+ void iprange_internal_error(void)
+@@ -1687,14 +1686,14 @@ iprange_cmp(PG_FUNCTION_ARGS)
+ ** GiST support methods
+ */
+ 
+-Datum gipr_consistent(PG_FUNCTION_ARGS);
+-Datum gipr_compress(PG_FUNCTION_ARGS);
+-Datum gipr_decompress(PG_FUNCTION_ARGS);
+-Datum gipr_penalty(PG_FUNCTION_ARGS);
+-Datum gipr_picksplit(PG_FUNCTION_ARGS);
+-Datum gipr_union(PG_FUNCTION_ARGS);
+-Datum gipr_same(PG_FUNCTION_ARGS);
+-Datum gipr_fetch(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gipr_consistent(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gipr_compress(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gipr_decompress(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gipr_penalty(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gipr_picksplit(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gipr_union(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gipr_same(PG_FUNCTION_ARGS);
++extern IP4R_SQL_EXPORT Datum gipr_fetch(PG_FUNCTION_ARGS);
+ 
+ typedef struct {
+ 	int32 vl_len_;
+diff --git a/src/raw_io.c b/src/raw_io.c
+index 155648b..3ebbd68 100644
+--- a/src/raw_io.c
++++ b/src/raw_io.c
+@@ -190,8 +190,8 @@ int ip6_raw_output(uint64 *ip, char *str, int len)
+ 	for (i = 0; i < 8; ++i)
+ 		flags |= (tmp[i] ? (1 << i) : 0);
+ 	for (i = 0; i < 8; ++i, flags >>= 1)
+-		if ((flags & 1) == 0 && (ffs(flags)-1) > best_len)
+-			best = i, best_len = ffs(flags)-1;
++		if ((flags & 1) == 0 && (ip4r_ffs32(flags)-1) > best_len)
++			best = i, best_len = ip4r_ffs32(flags)-1;
+ 
+ 	best_end = best + best_len - 1;
+ 

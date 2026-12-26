@@ -1,0 +1,6 @@
+Notice from the exact upstream source headers, preserved in addition to the full upstream LICENSE:
+
+Copyright (c) 2018-2026, PgSentinel
+
+https://github.com/pgsentinel/pgsentinel/blob/145e73f738821b1fe36575c728635dd7aba26a6a/src/get_parsedinfo.c
+https://github.com/pgsentinel/pgsentinel/blob/145e73f738821b1fe36575c728635dd7aba26a6a/src/pgsentinel.c

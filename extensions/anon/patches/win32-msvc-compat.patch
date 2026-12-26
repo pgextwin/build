@@ -1,0 +1,31 @@
+diff --git a/src/hooks.rs b/src/hooks.rs
+index 513635e..edfd2a1 100644
+--- a/src/hooks.rs
++++ b/src/hooks.rs
+@@ -122,7 +122,7 @@ pub unsafe fn register_hooks() {
+         pstmt: *mut pg_sys::PlannedStmt,
+         query_string: *const c_char,
+         read_only_tree: bool,
+-        context: u32,
++        context: pg_sys::ProcessUtilityContext::Type,
+         params: *mut pg_sys::ParamListInfoData,
+         query_env: *mut pg_sys::QueryEnvironment,
+         dest: *mut pg_sys::DestReceiver,
+@@ -195,7 +195,7 @@ pub unsafe fn register_hooks() {
+ 
+     #[pg_guard]
+     unsafe extern "C-unwind" fn fmgr_hook(
+-        event: u32,
++        event: pg_sys::FmgrHookEventType::Type,
+         flinfo: *mut pg_sys::FmgrInfo,
+         arg: *mut pg_sys::Datum,
+     ) {
+@@ -563,7 +563,7 @@ fn needs_fmgr_check_fct(fn_oid: pg_sys::Oid) -> bool {
+ /// * insufficient_privilege: transaparent data masking is on, the user is
+ ///   masked and the function has a SQL Standard body.
+ fn fmgr_block_sql_standard_body_functions(
+-    event: u32,
++    event: pg_sys::FmgrHookEventType::Type,
+     flinfo: *mut pg_sys::FmgrInfo,
+     _arg: *mut pg_sys::Datum,
+ ) {
