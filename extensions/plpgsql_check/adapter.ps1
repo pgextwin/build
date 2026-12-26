@@ -12,7 +12,7 @@
 
     The export surface is a checked-in audit, not a scan of whatever the
     source happens to declare: the adapter selects the audited SQL-callable C
-    function list for the declared pin (23 for v2.11.3, 25 for v2.12.1),
+    function list for the declared pin (23 for v2.11.3, 25 for v2.12.1 or v2.12.2),
     cross-checks each one against the
     PG_FUNCTION_INFO_V1() declarations in src/*.c and against the install
     SQL, and audits the hook callbacks registered by _PG_init. It fails on
@@ -34,7 +34,7 @@
     for packaging. The control file and the install SQL are shipped from
     the pinned upstream checkout by the packaging step, not by this
     adapter; this adapter only verifies that they report the pinned SQL
-    version (2.11 for v2.11.3, 2.12 for v2.12.1).
+    version (2.11 for v2.11.3, 2.12 for v2.12.1 or v2.12.2).
 #>
 [CmdletBinding()]
 param(
@@ -100,7 +100,10 @@ $script:AuditedFunctionsV2113 = @(
 # 25 declarations, 25 unique, all 25 referenced in SQL
 # (+2 in src/tablefunc.c: plpgsql_profiler_function_branches_tb,
 # plpgsql_profiler_function_branches_tb_name).
-# Do not carry this list forward to another pin without regenerating and reviewing it.
+# Re-audited independently for v2.12.2 / fe945c992c945635c12f31920771ff27fcc39cae:
+# all 20 src/*.c, 25/25 declarations, 25/25 SQL references, no new or removed entry.
+# The reviewed v2.12.2 set is exactly identical, so reuse this explicit array.
+# Do not carry it forward to another pin without regenerating and reviewing it.
 $script:AuditedFunctionsV2121 = @(
     'plpgsql_check_function',
     'plpgsql_check_function_name',
@@ -132,7 +135,7 @@ $script:AuditedFunctionsV2121 = @(
 $script:AuditedFunctions = $script:AuditedFunctionsV2113
 
 # Exported function-pointer callbacks registered by _PG_init for the exact
-# audited v2.11.3 and v2.12.1 pins. PostgreSQL 15+ requires both profiler
+# audited v2.11.3, v2.12.1 and v2.12.2 pins. PostgreSQL 15+ requires both profiler
 # shmem hooks to be reachable outside the DLL. Keep this list in sync with
 # the audited assignments in src/plpgsql_check.c.
 $script:AuditedHookCallbacks = @(
@@ -184,16 +187,24 @@ function Confirm-PinnedExtensionIdentity {
     if ($Declaration.upstream.repository -ne $script:PinnedUpstreamRepository) {
         Fail "Upstream repository '$($Declaration.upstream.repository)' does not match the pinned repository '$script:PinnedUpstreamRepository'."
     }
-    # Select the next audited pin only as an exact ref/version/commit tuple.
-    # Keep the current main pin (v2.11.3 / SQL 2.11 / 23 functions) usable until
-    # the genuine manifest-only candidate (v2.12.1 / SQL 2.12 / 25 functions)
-    # is regenerated on a protected main containing this housing change.
+    # Select each separately audited pin only as an exact ref/version/commit tuple.
+    # Preserve the legacy v2.11.3 and v2.12.1 routes; v2.12.2 is a separate
+    # candidate pin with the independently re-audited 25-function SQL 2.12 set.
     if ($Declaration.upstream.ref -ceq 'v2.12.1' -and
         $Declaration.upstream.version -ceq '2.12.1' -and
         $Declaration.upstream.commit -ceq '12c9e748218eac6c04a5dd57b4a6974826fbbf6d') {
         $script:PinnedUpstreamRef = 'v2.12.1'
         $script:PinnedUpstreamVersion = '2.12.1'
         $script:PinnedUpstreamCommit = '12c9e748218eac6c04a5dd57b4a6974826fbbf6d'
+        $script:PinnedSqlVersion = '2.12'
+        $script:AuditedFunctions = $script:AuditedFunctionsV2121
+    }
+    elseif ($Declaration.upstream.ref -ceq 'v2.12.2' -and
+        $Declaration.upstream.version -ceq '2.12.2' -and
+        $Declaration.upstream.commit -ceq 'fe945c992c945635c12f31920771ff27fcc39cae') {
+        $script:PinnedUpstreamRef = 'v2.12.2'
+        $script:PinnedUpstreamVersion = '2.12.2'
+        $script:PinnedUpstreamCommit = 'fe945c992c945635c12f31920771ff27fcc39cae'
         $script:PinnedSqlVersion = '2.12'
         $script:AuditedFunctions = $script:AuditedFunctionsV2121
     }

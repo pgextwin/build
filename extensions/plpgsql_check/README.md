@@ -8,5 +8,5 @@ Central pgextwin Windows x64 declaration for [okbob/plpgsql_check](https://githu
 - Build: Meson adapter (`adapter.ps1`) with a checked-in export audit for the pinned commit (23 SQL-callable C functions plus `Pg_magic_func` and `_PG_init`); the adapter generates `pgextwin.exports.def` and inserts `vs_module_defs` into the upstream Meson `shared_module(...)` block in a disposable source copy. PostgreSQL 19 is built with `-Dc_std=c11`. No persistent source patch is applied.
 - Runtime requirements: none for `CREATE EXTENSION plpgsql_check` and `plpgsql_check_function`; see the upstream documentation for the profiler and tracer features, which need the module preloaded.
 - Usage: `CREATE EXTENSION plpgsql_check;` then, for example, `SELECT * FROM plpgsql_check_function('my_function()'::regprocedure);`
-- License: see [licenses/LICENSE](licenses/LICENSE) (the upstream license, byte-identical to the pinned upstream `LICENSE`)
+- License: see [licenses/LICENSE](licenses/LICENSE) (the MIT license text, byte-identical to the pinned upstream `LICENSE`; upstream `META.json` labels its license `bsd`, which does not describe that text)
 - Upstream documentation: [okbob/plpgsql_check](https://github.com/okbob/plpgsql_check) (its `README.md` is shipped in the package as `UPSTREAM-README.md`)
