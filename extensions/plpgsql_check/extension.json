@@ -85,7 +85,7 @@
       "PostgreSQL tested:   {pgTested}",
       "Architecture:        Windows x64",
       "Compiler:            MSVC x64",
-      "License:             BSD 3-Clause; see LICENSE"
+      "License:             MIT; see LICENSE"
     ]
   },
   "license": {
