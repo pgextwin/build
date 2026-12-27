@@ -40,14 +40,14 @@ function Assert-FinalTenInput {
 }
 function Invoke-FinalTenPatch {
     param([string]$ExtensionDir,[string]$UpstreamDir,[int]$PgMajor)
-    $py=(Get-Command python.exe -CommandType Application -ErrorAction Stop).Source
+    $py=(Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $scriptPath=$script:FinalTenPatchHelper
     $raw=Invoke-FinalTenNative $py @($scriptPath,'--extension-dir',$ExtensionDir,'--source',$UpstreamDir,'--pg',[string]$PgMajor,'--apply') 'PATCH_EXACT'
     return ($raw | ConvertFrom-Json -AsHashtable)
 }
 function Invoke-FinalTenPatchedVerification {
     param([string]$ExtensionDir,[string]$UpstreamDir,[int]$PgMajor)
-    $py=(Get-Command python.exe -CommandType Application -ErrorAction Stop).Source
+    $py=(Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $scriptPath=$script:FinalTenPatchHelper
     $raw=Invoke-FinalTenNative $py @($scriptPath,'--extension-dir',$ExtensionDir,'--source',$UpstreamDir,'--pg',[string]$PgMajor,'--verify-applied') 'PATCH_SOURCE_VERIFY'
     return ($raw | ConvertFrom-Json -AsHashtable)

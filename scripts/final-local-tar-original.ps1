@@ -26,7 +26,7 @@ function Assert-LocalFixedOriginalPath {
 function Get-FinalLocalTarReceipt {
     param([string]$Archive,[ValidateSet('curl','pg-core')][string]$Kind,[string]$PgVersion='')
     Assert-LocalFixedOriginalPath $Archive
-    $py=(Get-Command python.exe -CommandType Application -ErrorAction Stop).Source
+    $py=(Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $argsList=@($script:FinalLocalTarVerifier,'--original',$Archive,'--kind',$Kind)
     if ($PgVersion) { $argsList+=@('--pg-version',$PgVersion) }
     $raw=@(& $py @argsList 2>&1)

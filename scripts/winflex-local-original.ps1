@@ -6,7 +6,7 @@ $script:WinFlexOriginalVerifier = Join-Path $PSScriptRoot 'verify-winflex-local-
 
 function Get-WinFlexOriginalStaticReceipt {
     param([string]$Archive)
-    $py=(Get-Command python.exe -CommandType Application -ErrorAction Stop).Source
+    $py=(Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $raw=@(& $py $script:WinFlexOriginalVerifier '--original' $Archive 2>&1)
     if ($LASTEXITCODE -ne 0) { throw 'HOLD_WIN_FLEX_ORIGINAL_IDENTITY' }
     $result=($raw -join "`n") | ConvertFrom-Json -AsHashtable
