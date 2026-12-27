@@ -263,6 +263,31 @@ $declaration["packaging"] | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath 
 $licensesRoot = Join-Path $licenses.stage $normExtPath
 $plan = Resolve-WindowsPackage $map $extension $UpstreamDir $build $licensesRoot $licenses.verified $tokens `
     -LicenseSourceStage $licenses.sourceStage
+
+# #651 compares this reviewed notice to the fixed upstream Git blob, not
+# Windows checkout filters. Use the original blob for this exact v2.12.1
+# ZIP-only README member; leave the checkout, manifest and other files intact.
+if ($tokens.extensionName -ceq 'plpgsql_check' -and
+    $tokens.upstreamRepository -ceq 'okbob/plpgsql_check' -and
+    $tokens.upstreamCommit -ceq '12c9e748218eac6c04a5dd57b4a6974826fbbf6d') {
+    $readmePlan = @($plan.files | Where-Object { $_.destination -ceq 'UPSTREAM-README.md' })
+    if ($readmePlan.Count -ne 1) { throw 'Expected the existing plpgsql_check README package-map entry.' }
+    $rawReadme = Join-Path $work 'plpgsql-check-readme.raw'
+    $readmeScript = @'
+from pathlib import Path
+import subprocess
+import sys
+
+repo, commit, output = sys.argv[1:]
+raw = subprocess.check_output(["git", "-C", repo, "cat-file", "blob", f"{commit}:README.md"])
+Path(output).write_bytes(raw)
+'@
+    $readmeScriptFile = Join-Path $work 'stage-plpgsql-check-readme.py'
+    Set-Content -LiteralPath $readmeScriptFile -Value $readmeScript -Encoding utf8NoBOM
+    python $readmeScriptFile $UpstreamDir $tokens.upstreamCommit $rawReadme
+    if ($LASTEXITCODE -ne 0) { throw 'Could not stage the pinned plpgsql_check README blob.' }
+    $readmePlan[0]['source'] = $rawReadme
+}
 Copy-PackageFiles $plan $env:PGROOT install
 
 if (-not $declaration["tests"]) { throw "Central packages require a declared smoke test." }
