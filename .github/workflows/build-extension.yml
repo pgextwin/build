@@ -80,6 +80,15 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
     steps:
+      # Preserve upstream bytes exactly: the Windows git default
+      # (core.autocrlf=true) rewrites LF sources to CRLF, breaking exact
+      # patch application and SHA-256 pins over upstream files.
+      - name: Preserve exact source bytes
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.symlinks false
+
       - name: Check out build repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

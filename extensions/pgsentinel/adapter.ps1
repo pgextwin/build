@@ -10,11 +10,19 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '../../scripts/msvc-direct-build.ps1')
 $spec=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'build-inputs.json') | ConvertFrom-Json
-if ($PostgreSqlMajor -notin (16..19)) { throw 'PG15 was already accepted under v1; only PG16 through PG19 are allowed here' }
+if ($PostgreSqlMajor -notin (15..19)) { throw 'Only PG15 through PG19 are allowed' }
 $pc=Join-Path $PgRoot 'bin/pg_config.exe'
 $v = & $pc --version
 if ($LASTEXITCODE -or $v -cnotmatch ('^PostgreSQL '+$PostgreSqlMajor+'\.[0-9]+$')) { throw "Unexpected PostgreSQL version: $v" }
 if ((& git -C $UpstreamDir rev-parse HEAD) -cne '145e73f738821b1fe36575c728635dd7aba26a6a' -or $LASTEXITCODE) { throw 'Wrong official source checkout' }
+
+if ($PostgreSqlMajor -ge 16) {
+ $patch = Join-Path $PSScriptRoot 'patches/windows-v2.patch'
+ & git -C $UpstreamDir apply --check $patch
+ if ($LASTEXITCODE) { throw 'Windows portability patch does not apply exactly' }
+ & git -C $UpstreamDir apply $patch
+ if ($LASTEXITCODE) { throw 'Windows portability patch could not be applied' }
+}
 
 New-Item -ItemType Directory -Path $BuildOutputDir -Force | Out-Null
 [void](Initialize-MsvcEnvironment -RequiredTools @('cl.exe','link.exe','dumpbin.exe'))

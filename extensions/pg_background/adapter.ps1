@@ -26,6 +26,12 @@ $after=Get-FileHash -LiteralPath $proc -Algorithm SHA256
 if ($before.Hash -cne $after.Hash) {throw 'PostgreSQL header changed unexpectedly'}
 Write-Host "STANDARD_PG_HEADERS_OK pg=$PostgreSqlMajor proc_sha=$($before.Hash.ToLowerInvariant())"
 
+$patch = Join-Path $PSScriptRoot 'patches/windows-v2.patch'
+& git -C $UpstreamDir apply --check $patch
+if ($LASTEXITCODE) { throw 'Windows portability patch does not apply exactly' }
+& git -C $UpstreamDir apply $patch
+if ($LASTEXITCODE) { throw 'Windows portability patch could not be applied' }
+
 New-Item -ItemType Directory -Path $BuildOutputDir -Force | Out-Null
 [void](Initialize-MsvcEnvironment -RequiredTools @('cl.exe','link.exe','dumpbin.exe'))
 $dirs=@('include/server/port/win32_msvc','include/server/port/win32','include/server','include')

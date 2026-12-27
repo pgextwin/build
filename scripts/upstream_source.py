@@ -23,8 +23,6 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
 from urllib.request import Request, urlopen
 
-import github_contents
-
 DEFAULT_HOST = "github.com"
 SUPPORTED_HOSTS = ("github.com", "gitlab.com")
 STRATEGIES = ("releases", "tags", "releases-per-postgresql")
@@ -272,7 +270,41 @@ def fetch_file_bytes(
 
     url = f"https://api.github.com/repos/{r}/contents/{quote(path, safe='/')}?ref={sha}"
     obj = fetch(url)
-    return github_contents.decode_file(obj, path)
+    return _decode_github_contents_file(obj, path)
+
+
+def _decode_github_contents_file(source: Any, expected_path: str) -> bytes:
+    """Decode a GitHub Contents payload, verifying the Git blob digest."""
+    if (
+        not isinstance(source, dict)
+        or source.get("path") != expected_path
+        or source.get("encoding") != "base64"
+        or not isinstance(source.get("sha"), str)
+        or not SHA40_RE.fullmatch(source["sha"])
+        or not isinstance(source.get("content"), str)
+        or not 0 < len(source["content"]) <= 2 * 1024 * 1024
+    ):
+        raise UpstreamSourceError("invalid GitHub Contents file identity")
+    compact = source["content"].replace("\r", "").replace("\n", "")
+    try:
+        raw = base64.b64decode(compact, validate=True)
+    except ValueError as exc:
+        raise UpstreamSourceError("invalid GitHub Contents base64 bytes") from exc
+    if (
+        not 0 < len(raw) <= 1024 * 1024
+        or base64.b64encode(raw).decode("ascii") != compact
+    ):
+        raise UpstreamSourceError("invalid GitHub Contents base64 bytes")
+    if "size" in source and (
+        not isinstance(source["size"], int) or source["size"] != len(raw)
+    ):
+        raise UpstreamSourceError("GitHub Contents file size mismatch")
+    blob = hashlib.sha1(
+        b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw
+    ).hexdigest()
+    if blob != source["sha"]:
+        raise UpstreamSourceError("GitHub Contents Git blob digest mismatch")
+    return raw
 
 
 def fetch_file_text(
