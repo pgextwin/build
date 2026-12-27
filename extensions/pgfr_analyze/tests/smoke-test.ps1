@@ -13,8 +13,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# Standalone runs must not bypass the integrated dependency hold.
-throw 'DEPENDENCY_RUNTIME_HOLD: this smoke test requires a reviewed private bridge.'
+# Standalone runs still require the trusted host's reviewed dependency stage.
+. (Join-Path $PSScriptRoot "../../../scripts/clean-bridge-smoke.ps1")
 
 if ($PostgreSqlMajor -notin @(15, 16, 17, 18)) {
     throw "Unsupported PostgreSQL major for pgfr_analyze: $PostgreSqlMajor"
@@ -82,52 +82,9 @@ $installedDepFiles = [Collections.Generic.List[string]]::new()
 $started = $false
 
 try {
-    # Stage only the same-PG immutable pg_cron original fetched and validated by the workflow.
-    . (Join-Path $PSScriptRoot "../../../scripts/pgfr-cron-smoke.ps1")
-    Install-PgfrLockedCron -PgRoot $PgRoot -PostgreSqlMajor $PostgreSqlMajor -InstalledFiles $installedDepFiles
-    $shareExtDir = Join-Path $PgRoot "share/extension"
-
-    # 2. Stage pgfr_record temporarily from the same commit-verified upstream checkout.
-    $upstreamDir = Resolve-PinnedUpstreamDir -ExpectedSha $expectedCommit
-    $recordSourceDir = Join-Path $upstreamDir "pgfr_record"
-    $recordControlSrc = Join-Path $recordSourceDir "extension.control"
-    $recordInstallSrc = Join-Path $recordSourceDir "install.sql"
-    $utf8NoBom = [Text.UTF8Encoding]::new($false)
-
-    $recordControlText = [regex]::Replace(
-        [IO.File]::ReadAllText($recordControlSrc, $utf8NoBom).Replace("`r`n", "`n"),
-        "(?m)^default_version\s*=\s*'0\.0\.0'\s*$",
-        "default_version = '$sqlVersion'"
-    )
-
-    $sb = [Text.StringBuilder]::new()
-    [void]$sb.AppendLine("-- Temporary pgfr_record $sqlVersion staged for pgfr_analyze smoke test")
-    foreach ($line in [IO.File]::ReadAllLines($recordInstallSrc, $utf8NoBom)) {
-        if ($line -match '^\s*\\ir\s+(\S+)\s*$') {
-            $relPath = $Matches[1]
-            $fragmentPath = Join-Path $recordSourceDir ($relPath -replace '/', [IO.Path]::DirectorySeparatorChar)
-            if (-not (Test-Path -LiteralPath $fragmentPath)) {
-                throw "Missing pgfr_record SQL fragment: $fragmentPath"
-            }
-            [void]$sb.AppendLine([IO.File]::ReadAllText($fragmentPath, $utf8NoBom).Replace("`r`n", "`n"))
-        }
-        elseif ($line -match '^\s*\\') {
-            throw "Unhandled psql metacommand in ${recordInstallSrc}: $line"
-        }
-        else {
-            [void]$sb.AppendLine($line)
-        }
-    }
-
-    $recordControlDest = Join-Path $shareExtDir "pgfr_record.control"
-    $recordSqlDest = Join-Path $shareExtDir "pgfr_record--$sqlVersion.sql"
-    if ((Test-Path -LiteralPath $recordControlDest) -or (Test-Path -LiteralPath $recordSqlDest)) {
-        throw "Unexpected pre-existing pgfr_record dependency in disposable PG installation."
-    }
-    [IO.File]::WriteAllText($recordControlDest, $recordControlText, $utf8NoBom)
-    $installedDepFiles.Add($recordControlDest)
-    [IO.File]::WriteAllText($recordSqlDest, $sb.ToString().Replace("`r`n", "`n"), $utf8NoBom)
-    $installedDepFiles.Add($recordSqlDest)
+    # Use the actual reviewed same-major provider outputs, never regenerate record from source here.
+    Install-CleanBridgeProvider -Consumer pgfr_analyze -Name pg_cron -PgRoot $PgRoot -PostgreSqlMajor $PostgreSqlMajor -InstalledFiles $installedDepFiles
+    Install-CleanBridgeProvider -Consumer pgfr_analyze -Name pgfr_record -PgRoot $PgRoot -PostgreSqlMajor $PostgreSqlMajor -InstalledFiles $installedDepFiles
 
     & $initdb -D $dataDir -U postgres -A trust --encoding=UTF8 --no-locale
     if ($LASTEXITCODE -ne 0) {

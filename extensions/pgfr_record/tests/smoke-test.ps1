@@ -13,8 +13,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# Standalone runs must not bypass the integrated dependency hold.
-throw 'DEPENDENCY_RUNTIME_HOLD: this smoke test requires a reviewed private bridge.'
+# Standalone runs still require the trusted host's reviewed dependency stage.
+. (Join-Path $PSScriptRoot "../../../scripts/clean-bridge-smoke.ps1")
 
 if ($PostgreSqlMajor -notin @(15, 16, 17, 18)) {
     throw "Unsupported PostgreSQL major for pgfr_record: $PostgreSqlMajor"
@@ -58,9 +58,7 @@ $installedDepFiles = [Collections.Generic.List[string]]::new()
 $started = $false
 
 try {
-    # Stage only the same-PG immutable pg_cron original fetched and validated by the workflow.
-    . (Join-Path $PSScriptRoot "../../../scripts/pgfr-cron-smoke.ps1")
-    Install-PgfrLockedCron -PgRoot $PgRoot -PostgreSqlMajor $PostgreSqlMajor -InstalledFiles $installedDepFiles
+    Install-CleanBridgeProvider -Consumer pgfr_record -Name pg_cron -PgRoot $PgRoot -PostgreSqlMajor $PostgreSqlMajor -InstalledFiles $installedDepFiles
     $shareExtDir = Join-Path $PgRoot "share/extension"
 
     & $initdb -D $dataDir -U postgres -A trust --encoding=UTF8 --no-locale

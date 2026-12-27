@@ -13,19 +13,14 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# Standalone runs must not bypass the integrated dependency hold.
-throw 'DEPENDENCY_RUNTIME_HOLD: this smoke test requires a reviewed private bridge.'
+# Standalone runs still require the trusted host's reviewed dependency stage.
+. (Join-Path $PSScriptRoot "../../../scripts/clean-bridge-smoke.ps1")
 
 if ($PostgreSqlMajor -notin @(15, 16, 17, 18)) {
     throw "Unsupported PostgreSQL major for timeseries: $PostgreSqlMajor"
 }
 
-# Only files prepared from the two authenticated, same-PG Private artifacts are accepted.
-. (Join-Path $PSScriptRoot '../../../scripts/f07-timeseries-context.ps1')
-Assert-F07IsolatedContext
-$depStage = [Environment]::GetEnvironmentVariable('F07_VERIFIED_STAGE','Process')
-if ([string]::IsNullOrEmpty($depStage) -or -not [IO.Path]::IsPathFullyQualified($depStage)) { throw 'Verified F07 dependency stage missing' }
-$depStage = (Get-Item -LiteralPath $depStage).FullName
+# Existing strict same-major stage is verified by the common local installer.
 
 $initdb = Join-Path $PgRoot "bin\initdb.exe"
 $pgCtl = Join-Path $PgRoot "bin\pg_ctl.exe"
@@ -65,40 +60,8 @@ $installedDependencyFiles = [Collections.Generic.List[string]]::new()
 $started = $false
 
 try {
-    # Refuse pre-existing target files; every byte must be installed from the verified stage.
-    $witnessPath = Join-Path $depStage 'F07-DEPENDENCIES.json'
-    $witness = Get-Content -LiteralPath $witnessPath -Raw | ConvertFrom-Json -AsHashtable -Depth 24
-    if ($witness.schema -cne 'pgextwin.f07-timeseries-stage/v1' -or
-        $witness.lockSHA256 -cne $env:F07_VERIFIED_LOCK -or
-        $witness.pgMajor -ne $PostgreSqlMajor -or $witness.publicationAuthorized -ne $false -or
-        @($witness.providers.Keys).Count -ne 2 -or
-        -not $witness.providers.Contains('pg_cron') -or -not $witness.providers.Contains('pg_partman')) {
-        throw 'Invalid verified F07 dependency stage identity'
-    }
-    foreach ($name in @('pg_cron','pg_partman')) {
-        $provider = $witness.providers[$name]
-        $native = if ($name -ceq 'pg_cron') { 'lib/pg_cron.dll' } else { 'lib/pg_partman_bgw.dll' }
-        $requiredCount = if ($name -ceq 'pg_cron') { 10 } else { 104 }
-        if ($provider.files.Count -ne $requiredCount -or -not $provider.files.Contains($native)) {
-            throw "Wrong exact F07 dependency file count or DLL for $name"
-        }
-        foreach ($p in $provider.files.Keys) {
-            $shape = '^share/extension/' + [regex]::Escape($name) + '(?:[.]control|--[0-9A-Za-z._-]+[.]sql)$'
-            if ($p -cne $native -and $p -cnotmatch $shape) { throw "Unexpected F07 dependency path for $name" }
-            $source = Get-Item -LiteralPath (Join-Path (Join-Path $depStage $name) $p)
-            if ($source.PSIsContainer -or ($source.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-                (Get-FileHash -LiteralPath $source.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $provider.files[$p]) {
-                throw "F07 dependency source bytes differ for $p"
-            }
-            $dest = Join-Path $PgRoot $p
-            if (Test-Path -LiteralPath $dest) { throw "F07 dependency path exists before smoke: $p" }
-            $installedDependencyFiles.Add($dest)
-            Copy-Item -LiteralPath $source.FullName -Destination $dest
-            if ((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant() -cne $provider.files[$p]) {
-                throw "F07 installed dependency bytes differ for $p"
-            }
-        }
-    }
+    Install-CleanBridgeProvider -Consumer timeseries -Name pg_cron -PgRoot $PgRoot -PostgreSqlMajor $PostgreSqlMajor -InstalledFiles $installedDependencyFiles
+    Install-CleanBridgeProvider -Consumer timeseries -Name pg_partman -PgRoot $PgRoot -PostgreSqlMajor $PostgreSqlMajor -InstalledFiles $installedDependencyFiles
 
     & $initdb -D $dataDir -U postgres -A trust --encoding=UTF8 --no-locale
     if ($LASTEXITCODE -ne 0) {

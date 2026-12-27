@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: ""
+      bridge_providers:
+        description: Reviewed same-major provider Run, artifact, HEAD and digest references for a single bridge consumer
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -76,6 +81,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
@@ -170,6 +176,24 @@ jobs:
           python -m pip install --disable-pip-version-check "jsonschema>=4,<5"
           if ($LASTEXITCODE -ne 0) { throw "Failed to install the package metadata schema validator." }
 
+      - name: Prepare verified same-major bridge providers
+        if: contains(fromJSON('["pgfr_record","pgfr_analyze","timeseries"]'), needs.matrix.outputs.extension_name)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXTENSION_NAME: ${{ needs.matrix.outputs.extension_name }}
+          PG_MAJOR: ${{ matrix.major }}
+          PG_VERSION: ${{ matrix.minor }}
+          BRIDGE_PROVIDERS: ${{ inputs.bridge_providers }}
+        run: |
+          $owned = Join-Path $env:RUNNER_TEMP "pgextwin-clean-bridge"
+          $receipt = python scripts/prepare-clean-bridge.py --root $PWD.Path --consumer $env:EXTENSION_NAME `
+            --pg-major $env:PG_MAJOR --pg-version $env:PG_VERSION --providers $env:BRIDGE_PROVIDERS --out $owned
+          if ($LASTEXITCODE -ne 0) { throw "Reviewed bridge provider staging failed." }
+          $hash = (Get-FileHash -LiteralPath (Join-Path $owned 'BRIDGE-DEPENDENCIES.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          "PGEXTWIN_BRIDGE_STAGE=$owned" >> $env:GITHUB_ENV
+          "PGEXTWIN_BRIDGE_RECEIPT_SHA256=$hash" >> $env:GITHUB_ENV
+
       - name: Fetch pinned supply archive
         if: contains(fromJSON('["pg_tle", "pg_hint_plan", "http"]'), needs.matrix.outputs.extension_name)
         shell: pwsh
@@ -183,6 +207,30 @@ jobs:
             --dest-dir (Join-Path $env:RUNNER_TEMP "pgextwin-pinned-supply")
           if ($LASTEXITCODE -ne 0) { throw "Pinned supply fetch failed." }
 
+      - name: Stage reviewed Q3C build inputs
+        if: needs.matrix.outputs.extension_name == 'q3c'
+        shell: pwsh
+        env:
+          Q3C_LOCK_BASE64: ${{ secrets.Q3C_LOCK_BASE64 }}
+          Q3C_LOCK_SHA256: ${{ secrets.Q3C_LOCK_SHA256 }}
+          Q3C_FRAME_BASE64: ${{ secrets.Q3C_FRAME_BASE64 }}
+          Q3C_FRAME_SHA256: ${{ secrets.Q3C_FRAME_SHA256 }}
+        run: |
+          $owned = Join-Path $env:RUNNER_TEMP "pgextwin-q3c-reviewed-input"
+          if (Test-Path -LiteralPath $owned) { throw "Q3C input directory already exists." }
+          [void][IO.Directory]::CreateDirectory($owned)
+          foreach ($item in @(
+            @{ Name = "lock"; Raw = $env:Q3C_LOCK_BASE64; Sha = $env:Q3C_LOCK_SHA256 },
+            @{ Name = "frame"; Raw = $env:Q3C_FRAME_BASE64; Sha = $env:Q3C_FRAME_SHA256 }
+          )) {
+            if (-not $item.Raw -or $item.Sha -cnotmatch '^[a-f0-9]{64}$') { throw "Q3C reviewed input not supplied." }
+            $path = Join-Path $owned ($item.Name + ".json")
+            [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($item.Raw))
+            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $item.Sha) { throw "Q3C reviewed input SHA mismatch." }
+            [IO.File]::WriteAllText((Join-Path $owned ($item.Name + ".sha256")), $item.Sha, [Text.Encoding]::ASCII)
+          }
+          "PGEXTWIN_Q3C_INPUT_ROOT=$owned" >> $env:GITHUB_ENV
+
       - name: Build, smoke-test and finalize central package (BuildMode normal)
         shell: pwsh
         env:
@@ -191,9 +239,20 @@ jobs:
           UPSTREAM_REPOSITORY: ${{ needs.matrix.outputs.upstream_repository }}
         run: |
           $supplyArgs = @{}
+          if ($env:PGEXTWIN_BRIDGE_STAGE) {
+            $supplyArgs.BridgeStage = $env:PGEXTWIN_BRIDGE_STAGE
+            $supplyArgs.BridgeReceiptSha256 = $env:PGEXTWIN_BRIDGE_RECEIPT_SHA256
+          }
           if ($env:PGEXTWIN_PINNED_SUPPLY_PARAMETER) {
             $supplyArgs[$env:PGEXTWIN_PINNED_SUPPLY_PARAMETER] = $env:PGEXTWIN_PINNED_SUPPLY_PATH
             Write-Host "Pinned supply $env:PGEXTWIN_PINNED_SUPPLY_KEY passed as $env:PGEXTWIN_PINNED_SUPPLY_PARAMETER"
+          }
+          if ($env:EXTENSION_NAME -ceq 'q3c') {
+            $q = $env:PGEXTWIN_Q3C_INPUT_ROOT
+            $supplyArgs.Q3CControlLockPath = Join-Path $q 'lock.json'
+            $supplyArgs.Q3CControlLockSha256 = [IO.File]::ReadAllText((Join-Path $q 'lock.sha256'))
+            $supplyArgs.Q3CFramePath = Join-Path $q 'frame.json'
+            $supplyArgs.Q3CFrameSha256 = [IO.File]::ReadAllText((Join-Path $q 'frame.sha256'))
           }
           & "./scripts/invoke-central-build.ps1" @supplyArgs `
             -BuildInfraDir $PWD.Path `
@@ -212,6 +271,14 @@ jobs:
             -VerifyLicense $true `
             -ValidateMetadata
 
+      - name: Upload reviewed bridge dependency receipt
+        if: contains(fromJSON('["pgfr_record","pgfr_analyze","timeseries"]'), needs.matrix.outputs.extension_name)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ needs.matrix.outputs.extension_name }}-pg${{ matrix.major }}-bridge-dependencies
+          path: ${{ runner.temp }}/pgextwin-clean-bridge/BRIDGE-DEPENDENCIES.json
+          if-no-files-found: error
+
       - name: Remove pinned supply archive
         if: always() && env.PGEXTWIN_PINNED_SUPPLY_PATH != ''
         shell: pwsh
@@ -228,6 +295,13 @@ jobs:
             throw "Pinned supply archive was not removed."
           }
           Write-Host "Pinned supply archive removed: $env:PGEXTWIN_PINNED_SUPPLY_KEY"
+
+      - name: Remove owned bridge provider stage
+        if: always() && contains(fromJSON('["pgfr_record","pgfr_analyze","timeseries"]'), needs.matrix.outputs.extension_name)
+        shell: pwsh
+        run: |
+          $owned = Join-Path $env:RUNNER_TEMP "pgextwin-clean-bridge"
+          if (Test-Path -LiteralPath $owned) { Remove-Item -LiteralPath $owned -Recurse -Force }
 
       - name: Validate final package metadata
         shell: pwsh
@@ -284,6 +358,21 @@ jobs:
             dist/*.zip.sha256
             dist/*.spdx.json
           if-no-files-found: error
+
+      - name: Upload Q3C same-build join receipt
+        if: needs.matrix.outputs.extension_name == 'q3c'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: q3c-pg${{ matrix.major }}-same-build-join
+          path: dist/q3c-source-byte-join.json
+          if-no-files-found: error
+
+      - name: Remove reviewed Q3C input
+        if: always() && needs.matrix.outputs.extension_name == 'q3c'
+        shell: pwsh
+        run: |
+          $owned = Join-Path $env:RUNNER_TEMP "pgextwin-q3c-reviewed-input"
+          if (Test-Path -LiteralPath $owned) { Remove-Item -LiteralPath $owned -Recurse -Force }
 
       - name: Remove owned pg_tle SDK
         if: always() && env.PGEXTWIN_OWNED_PG_TLE_SDK != ''

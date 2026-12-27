@@ -52,6 +52,10 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$ReusableWorkflow,
 
+    [string]$BridgeStage = "",
+
+    [string]$BridgeReceiptSha256 = "",
+
     [Parameter(Mandatory = $false)]
     [bool]$VerifyLicense = $true,
 
@@ -74,18 +78,35 @@ param(
     [string]$PinnedPgCoreSourceArchivePath = "",
 
     [Parameter(Mandatory = $false)]
-    [string]$PinnedCurlSourceArchivePath = ""
+    [string]$PinnedCurlSourceArchivePath = "",
+
+    [string]$Q3CControlLockPath = "",
+    [string]$Q3CControlLockSha256 = "",
+    [string]$Q3CFramePath = "",
+    [string]$Q3CFrameSha256 = ""
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# No public-release fallback for the three runtime-dependent recipes.
-# Enable only with separately reviewed dependency-input and smoke-runtime wiring.
+# Preserve the standalone hold unless the trusted host supplied the existing
+# reviewed same-major provider stage and its receipt digest.
 $dependencyExtensions = @('pgfr_record', 'pgfr_analyze', 'timeseries')
 $dependencyPath = $ExtensionPath.Trim().Replace('\', '/').TrimEnd('/')
-if ($dependencyExtensions -contains $ExtensionName.Trim() -or $dependencyPath -match '(?:^|/)(pgfr_record|pgfr_analyze|timeseries)$') {
-    throw 'DEPENDENCY_RUNTIME_HOLD: use the private retained-originals review; the integrated smoke bridge is not yet wired.'
+$bridgeRequired = $dependencyExtensions -contains $ExtensionName.Trim() -or $dependencyPath -match '(?:^|/)(pgfr_record|pgfr_analyze|timeseries)$'
+if ($bridgeRequired) {
+    if ($ExtensionName -cnotin $dependencyExtensions -or
+        $dependencyPath -cne "extensions/$ExtensionName" -or
+        [string]::IsNullOrWhiteSpace($BridgeStage) -or -not [IO.Path]::IsPathFullyQualified($BridgeStage) -or
+        $BridgeReceiptSha256 -cnotmatch '^[a-f0-9]{64}$') {
+        throw 'DEPENDENCY_RUNTIME_HOLD: reviewed bridge inputs not supplied.'
+    }
+    $bridgeReceiptPath = Join-Path $BridgeStage 'BRIDGE-DEPENDENCIES.json'
+    if ((Get-FileHash -LiteralPath $bridgeReceiptPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $BridgeReceiptSha256) {
+        throw 'DEPENDENCY_RUNTIME_HOLD: bridge receipt mismatch.'
+    }
+} elseif ($BridgeStage -or $BridgeReceiptSha256) {
+    throw 'Bridge inputs supplied to an unrelated extension.'
 }
 
 $infraRoot = (Resolve-Path -LiteralPath $BuildInfraDir).Path
@@ -196,6 +217,36 @@ if ($declaration["build"] -and $declaration["build"].ContainsKey("toolchain")) {
     }
 }
 
+$q3cOwned = ""
+if ($ExtensionName -ceq 'q3c') {
+    # Preserve the independently reviewed, same-slot identities. Never create
+    # the lock or the frame here or send their contents to the artifact.
+    foreach ($reviewed in @(
+        @{ Path = $Q3CControlLockPath; Sha = $Q3CControlLockSha256 },
+        @{ Path = $Q3CFramePath; Sha = $Q3CFrameSha256 }
+    )) {
+        if (-not (Test-Path -LiteralPath $reviewed.Path -PathType Leaf) -or
+            $reviewed.Sha -cnotmatch '^[a-f0-9]{64}$' -or
+            (Get-FileHash -LiteralPath $reviewed.Path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $reviewed.Sha) {
+            throw 'Q3C existing reviewed inputs not supplied or mismatched'
+        }
+    }
+    $q3cFrame = Get-Content -LiteralPath $Q3CFramePath -Raw | ConvertFrom-Json
+    $q3cLock = Get-Content -LiteralPath $Q3CControlLockPath -Raw | ConvertFrom-Json
+    if ($q3cFrame.candidate_source_head -cne $BuildCommit -or $q3cLock.candidateSourceHead -cne $BuildCommit -or
+        $q3cFrame.slot_key -cne "q3c|$($row.major)") { throw 'Q3C reviewed frame/lock not for this build' }
+    $q3cOwned = Join-Path $work 'q3c-same-build'
+    [void][IO.Directory]::CreateDirectory($q3cOwned)
+    $adapterExtraEnvFile = Join-Path $work 'adapter-extra-env.json'
+    [ordered]@{
+        PGEXTWIN_Q3C_CONTROL_LOCK = (Resolve-Path -LiteralPath $Q3CControlLockPath).Path
+        PGEXTWIN_Q3C_CONTROL_LOCK_SHA256 = $Q3CControlLockSha256
+        PGEXTWIN_Q3C_FRAME_PATH = (Resolve-Path -LiteralPath $Q3CFramePath).Path
+        PGEXTWIN_Q3C_FRAME_SHA256 = $Q3CFrameSha256
+        PGEXTWIN_Q3C_OWNED_ROOT = $q3cOwned
+    } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $adapterExtraEnvFile -Encoding utf8NoBOM
+}
+
 $runScript = @'
 import importlib
 import json
@@ -291,8 +342,16 @@ Path(output).write_bytes(raw)
 Copy-PackageFiles $plan $env:PGROOT install
 
 if (-not $declaration["tests"]) { throw "Central packages require a declared smoke test." }
-# Smoke tests never receive build-toolchain extras.
-python $scriptFile $infraScripts "" (Join-Path $extension $declaration["tests"]["smokeTest"]) $extension `
+# Only reviewed provider stage paths and digest cross the credential-free smoke boundary.
+$smokeExtra = ""
+if ($bridgeRequired) {
+    $smokeExtra = Join-Path $work 'bridge-smoke-extra.json'
+    [ordered]@{
+        PGEXTWIN_BRIDGE_STAGE = $BridgeStage
+        PGEXTWIN_BRIDGE_RECEIPT_SHA256 = $BridgeReceiptSha256
+    } | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath $smokeExtra -Encoding utf8NoBOM
+}
+python $scriptFile $infraScripts $smokeExtra (Join-Path $extension $declaration["tests"]["smokeTest"]) $extension `
     -PgRoot $env:PGROOT -PgPort $env:PGPORT -PostgreSqlMajor $row.major
 if ($LASTEXITCODE -ne 0) { throw "Central smoke test failed." }
 
@@ -329,6 +388,26 @@ $finalizer = Get-PackageFinalizerInputs $tokens $SourceDir $UpstreamDir $Packagi
     $BuildRepository $BuildCommit $BuildMode $ReusableWorkflow
 $asset = Get-WindowsPackageAssetName $tokens
 & (Join-Path $infraScripts "finalize-package.ps1") @finalizer -StageDir $stage -AssetName $asset -VerifiedLicenseList $licenseList
+
+if ($ExtensionName -ceq 'q3c') {
+    # Copy actual finalized outputs into the same owned context as the
+    # compiler checkpoint; compare their bytes against the installed DLL.
+    $q3cSource = Join-Path $q3cOwned 'q3c-2.0.6-corresponding-source.zip'
+    $q3cZip = Join-Path $q3cOwned $asset
+    $q3cDll = Join-Path $q3cOwned 'q3c.dll'
+    [IO.File]::Copy((Join-Path $build 'q3c-2.0.6-corresponding-source.zip'), $q3cSource, $false)
+    [IO.File]::Copy((Resolve-Path -LiteralPath "dist/$asset").Path, $q3cZip, $false)
+    [IO.File]::Copy((Join-Path $build 'q3c.dll'), $q3cDll, $false)
+    $receipt = python (Join-Path $infraScripts 'q3c-source-byte-join.py') post-finalize `
+        --root $infraRoot --manifest (Join-Path $extension 'corresponding-source.json') `
+        --control-lock $Q3CControlLockPath --control-lock-sha $Q3CControlLockSha256 `
+        --private-frame $Q3CFramePath --private-frame-sha $Q3CFrameSha256 --upstream $UpstreamDir `
+        --owned-work $q3cOwned --generated-dir (Join-Path $q3cOwned 'q3c-generated') `
+        --checkpoint (Join-Path $q3cOwned 'q3c-checkpoint.json') --source-zip $q3cSource `
+        --final-zip $q3cZip --built-dll $q3cDll --pg-root $env:PGROOT
+    if ($LASTEXITCODE -ne 0) { throw 'Q3C same-build source/DLL join failed' }
+    $receipt | Set-Content -LiteralPath 'dist/q3c-source-byte-join.json' -Encoding utf8NoBOM
+}
 
 if ($ValidateMetadata) {
     python (Join-Path $infraScripts "validate-package-metadata.py") `

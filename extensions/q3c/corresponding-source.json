@@ -76,7 +76,6 @@
   "correspondingBuildFiles": [
     ".gitattributes",
     ".github/workflows/build-extension.yml",
-    ".github/workflows/central-extension-attested.yml",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md",
     "extensions/q3c/adapter.ps1",
@@ -107,6 +106,8 @@
     "scripts/verify-license-bytes.py",
     "scripts/windows-package.ps1",
     "scripts/q3c-source-byte-join.py",
-    "scripts/invoke-final-private-diagnostic.ps1"
+    "scripts/fetch-pinned-supply.py",
+    "scripts/upstream_source.py",
+    "scripts/stage-pg-tle-locked-sdk.py"
   ]
 }

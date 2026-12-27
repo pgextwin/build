@@ -9,7 +9,8 @@ PREFIX="q3c-2.0.6/"
 SOURCE="SOURCES/q3c-2.0.6-corresponding-source.zip"
 EPOCH=(1980,1,1,0,0,0)
 VERSION=b'#define Q3C_VERSION "2.0.6"\n'
-ROUTES={".github/workflows/build-extension.yml",".github/workflows/central-extension-attested.yml"}
+# This clean candidate implements the normal producer only.
+ROUTES={".github/workflows/build-extension.yml"}
 FORBIDDEN={".github/workflows/fleet-rehearsal.yml","metadata/q3c-rehearsal.json","scripts/q3c-rehearsal.py"}
 def need(ok,reason):
     if not ok: raise ValueError(reason)

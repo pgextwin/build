@@ -16,7 +16,7 @@ import re
 GENERATED=("q3c.c","dump.c","q3c-version.h")
 SOURCE="SOURCES/q3c-2.0.6-corresponding-source.zip"
 VERSION="36a237667878cb8e8ece5fe98cc0d703cb056a28"
-ROUTES=(".github/workflows/build-extension.yml",".github/workflows/central-extension-attested.yml")
+ROUTES=(".github/workflows/build-extension.yml",)
 SHA64=r"[0-9a-f]{64}"
 SHA40=r"[0-9a-f]{40}"
 
@@ -138,8 +138,7 @@ def main():
     p.add_argument("--built-dll",type=pathlib.Path)
     p.add_argument("--pg-root",type=pathlib.Path)
     a=p.parse_args()
-    # Reuse #600 exact reviewed production profile. The existing candidate
-    # still lacks both standard routes; these cannot be synthesized here.
+    # Reuse the reviewed clean profile and independently supplied lock/frame.
     helper=load_helper(a.root)
     manifest,controls,date=helper["profile"](a.root,a.manifest,a.control_lock,a.control_lock_sha)
     lock=json.loads(a.control_lock.read_bytes())
