@@ -140,6 +140,18 @@ jobs:
             -ChocolateyVersion "${{ matrix.chocolateyVersion }}" `
             -TestPort ([int]"${{ matrix.testPort }}")
 
+      - name: Select reviewed pg_tle SDK revision
+        if: needs.matrix.outputs.extension_name == 'pg_tle' && matrix.major != 17
+        shell: pwsh
+        run: |
+          python scripts/stage-pg-tle-locked-sdk.py `
+            --pg-major "${{ matrix.major }}" `
+            --prior $env:PGROOT `
+            --lock extensions/pg_tle/final-ten-input-lock.json `
+            --owned (Join-Path $env:RUNNER_TEMP "pgextwin-pg-tle-locked-sdk") `
+            --test-port "${{ matrix.testPort }}"
+          if ($LASTEXITCODE -ne 0) { throw "Pinned pg_tle SDK revision failed." }
+
       - name: Install package metadata schema validator
         shell: pwsh
         run: |
@@ -260,3 +272,12 @@ jobs:
             dist/*.zip.sha256
             dist/*.spdx.json
           if-no-files-found: error
+
+      - name: Remove owned pg_tle SDK
+        if: always() && env.PGEXTWIN_OWNED_PG_TLE_SDK != ''
+        shell: pwsh
+        run: |
+          $owned = Join-Path $env:RUNNER_TEMP "pgextwin-pg-tle-locked-sdk"
+          if ($env:PGEXTWIN_OWNED_PG_TLE_SDK -cne $owned) { throw "Unexpected pg_tle SDK root." }
+          Remove-Item -LiteralPath $owned -Recurse -Force
+          if (Test-Path -LiteralPath $owned) { throw "Owned pg_tle SDK was not removed." }
