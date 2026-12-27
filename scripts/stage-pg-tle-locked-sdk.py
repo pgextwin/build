@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Select the reviewed same-Run EDB -4 SDK for the four pg_tle revisions."""
+"""Select the reviewed same-Run EDB -4 SDK for affected pg_tle and RUM revisions."""
 import argparse
 import hashlib
 import json
@@ -100,11 +100,15 @@ def main():
     parser.add_argument("--owned", type=pathlib.Path, required=True)
     parser.add_argument("--test-port", type=int, required=True)
     args = parser.parse_args()
-    row = selected(json.loads(args.lock.read_text(encoding="utf-8")), args.pg_major)
+    lock = json.loads(args.lock.read_text(encoding="utf-8"))
+    row = selected(lock, args.pg_major)
+    extension = lock["extension"]
+    need(extension in ("pg_tle", "rum"), "SDK_ROUTE_SCOPE")
+    marker = "PGEXTWIN_" + extension.upper() + "_SDK"
     need(1024 <= args.test_port < 49152, "SDK_PORT_SCOPE")
     # Record *both* actual old members prior to changing SDK input; no paths emitted.
     old = observe(args.prior)
-    print("PGEXTWIN_PG_TLE_SDK_PREVIOUS " + json.dumps({"major": args.pg_major, "actual": old,
+    print(marker + "_PREVIOUS " + json.dumps({"major": args.pg_major, "actual": old,
           "expected": {k: row[k] for k in MEMBERS}, "matches": {k: old[k] == row[k] for k in MEMBERS}},
           sort_keys=True), flush=True)
     args.owned.mkdir(parents=True, exist_ok=False)
@@ -135,7 +139,7 @@ def main():
             env.write(f"PGROOT={root}\nPGPORT={args.test_port}\nPGEXTWIN_OWNED_PG_TLE_SDK={args.owned}\n")
         with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as path:
             path.write(str(root / "bin") + "\n")
-        print("PGEXTWIN_PG_TLE_SDK_SELECTED " + json.dumps({"major": args.pg_major,
+        print(marker + "_SELECTED " + json.dumps({"major": args.pg_major,
               "origin": ORIGIN + row["releaseFilename"], "archiveBytes": row["archiveBytes"],
               "archiveSha256": row["archiveSha256"], "actual": new, "version": version,
               "oldMemberMatches": {k: old[k] == row[k] for k in MEMBERS}, "originalDeleted": True},

@@ -152,6 +152,18 @@ jobs:
             --test-port "${{ matrix.testPort }}"
           if ($LASTEXITCODE -ne 0) { throw "Pinned pg_tle SDK revision failed." }
 
+      - name: Select reviewed RUM SDK revision
+        if: needs.matrix.outputs.extension_name == 'rum' && matrix.major != 17
+        shell: pwsh
+        run: |
+          python scripts/stage-pg-tle-locked-sdk.py `
+            --pg-major "${{ matrix.major }}" `
+            --prior $env:PGROOT `
+            --lock extensions/rum/final-ten-input-lock.json `
+            --owned (Join-Path $env:RUNNER_TEMP "pgextwin-pg-tle-locked-sdk") `
+            --test-port "${{ matrix.testPort }}"
+          if ($LASTEXITCODE -ne 0) { throw "Pinned RUM SDK revision failed." }
+
       - name: Install package metadata schema validator
         shell: pwsh
         run: |
