@@ -12,6 +12,7 @@ EXE_BYTES=569344
 EXE_SHA="d370f1880fd7606325aefdf1bc10a0023187d63eb70455630550b609ff06cc46"
 MAX_EXPANDED=536870912
 MAX_MEMBERS=4096
+WINDOWS=os.name=="nt"
 
 def need(ok, code):
     if not ok: raise ValueError(code)
@@ -20,12 +21,41 @@ def safe_path(n):
     return (n and not n.startswith("/") and "\\" not in n and "\0" not in n and
             not any(c in n for c in ':*?"<>|') and all(ord(c)>=32 and ord(c)!=127 for c in n)
             and all(x not in ("",".","..") and not x.endswith((" ",".")) for x in n.split("/")))
+def windows_drive_type(root):
+    # Windows drive metadata only; never open the original to determine
+    # whether a network-mapped address is local.
+    import ctypes
+    from ctypes import wintypes
+    fn=ctypes.WinDLL("kernel32",use_last_error=True).GetDriveTypeW
+    fn.argtypes=(wintypes.LPCWSTR,)
+    fn.restype=wintypes.UINT
+    return fn(root)
+
+def nonreparse(path,s):
+    return (not stat.S_ISLNK(s.st_mode) and not path.is_symlink()
+            and not (getattr(s,"st_file_attributes",0)&0x400))
+
 def file_check(path):
     need(path.is_absolute() and path.name==NAME,"ORIGINAL_FULL_PATH_AND_NAME")
-    try: s=path.lstat()
+    if WINDOWS:
+        # Fully-qualified UNC / device paths are not local-drive inputs.
+        # A mapped drive can also point to a remote share. Accept known
+        # local drive kinds, not unknown/absent/remote ones.
+        need(re.fullmatch(r"[A-Za-z]:[\\/][^:]+",str(path)) is not None,
+             "ORIGINAL_LOCAL_DRIVE_PATH")
+        try: local=windows_drive_type(path.anchor)
+        except (OSError,AttributeError): raise ValueError("ORIGINAL_NOT_LOCAL_DRIVE") from None
+        need(local in (2,3,5,6),"ORIGINAL_NOT_LOCAL_DRIVE")
+    try:
+        s=path.lstat()
+        need(stat.S_ISREG(s.st_mode) and nonreparse(path,s),"ORIGINAL_NOT_REGULAR_OR_REPARSE")
+        # A regular leaf reached through a benign-looking directory
+        # indirection does not establish the designated local source.
+        for parent in path.parents:
+            observed=parent.lstat()
+            need(stat.S_ISDIR(observed.st_mode) and nonreparse(parent,observed),
+                 "ORIGINAL_PARENT_NOT_REGULAR_OR_REPARSE")
     except OSError: raise ValueError("ORIGINAL_NOT_PROVIDED") from None
-    need(stat.S_ISREG(s.st_mode) and not path.is_symlink()
-         and not (getattr(s,"st_file_attributes",0)&0x400),"ORIGINAL_NOT_REGULAR_OR_REPARSE")
     need(s.st_size==ARCHIVE_BYTES,"ORIGINAL_SIZE")
     return validate_raw(path.read_bytes())
 

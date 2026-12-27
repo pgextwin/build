@@ -7,7 +7,10 @@ param(
     [string]$PostgreSqlConfigPath,
 
     [Parameter(Mandatory = $false)]
-    [string]$EffectiveDate
+    [string]$EffectiveDate,
+
+    [Parameter(Mandatory = $false)]
+    [string]$PgMajors = ""
 )
 
 Set-StrictMode -Version Latest
@@ -119,6 +122,26 @@ $supported = @(
 
 if ($supported.Count -eq 0) {
     throw "No maintained PostgreSQL versions are eligible for extension '$($extension.name)'."
+}
+
+if (-not [string]::IsNullOrWhiteSpace($PgMajors)) {
+    $requestedMajors = @($PgMajors.Split(",") | ForEach-Object {
+        $part = $_.Trim()
+        if ($part -cnotmatch '\A[1-9][0-9]*\z') {
+            throw "Invalid PostgreSQL major in selection: '$part'."
+        }
+        [int]$part
+    })
+    if (@($requestedMajors | Sort-Object -Unique).Count -ne $requestedMajors.Count) {
+        throw "PostgreSQL major selection contains duplicates: '$PgMajors'."
+    }
+    $eligibleMajors = @($supported | ForEach-Object { [int]$_.major })
+    foreach ($major in $requestedMajors) {
+        if ($eligibleMajors -notcontains $major) {
+            throw "PostgreSQL $major is not eligible for extension '$($extension.name)'."
+        }
+    }
+    $supported = @($supported | Where-Object { $requestedMajors -contains [int]$_.major })
 }
 
 $matrixEntries = @(

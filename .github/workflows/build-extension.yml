@@ -8,6 +8,11 @@ on:
         required: true
         type: string
         default: plpgsql_check
+      pg_majors:
+        description: Comma-separated PostgreSQL majors to build (empty builds every eligible major)
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -57,10 +62,12 @@ jobs:
         shell: pwsh
         env:
           EXTENSION: ${{ inputs.extension }}
+          PG_MAJORS: ${{ inputs.pg_majors }}
         run: |
           & "./scripts/resolve-matrix.ps1" `
             -ExtensionConfigPath "extensions/$env:EXTENSION/extension.json" `
-            -PostgreSqlConfigPath "metadata/postgresql.json"
+            -PostgreSqlConfigPath "metadata/postgresql.json" `
+            -PgMajors $env:PG_MAJORS
 
   build:
     name: ${{ needs.matrix.outputs.extension_name }} / PostgreSQL ${{ matrix.major }} / Windows x64
@@ -130,6 +137,19 @@ jobs:
           python -m pip install --disable-pip-version-check "jsonschema>=4,<5"
           if ($LASTEXITCODE -ne 0) { throw "Failed to install the package metadata schema validator." }
 
+      - name: Fetch pinned supply archive
+        if: contains(fromJSON('["pg_tle", "pg_hint_plan", "http"]'), needs.matrix.outputs.extension_name)
+        shell: pwsh
+        env:
+          EXTENSION_NAME: ${{ needs.matrix.outputs.extension_name }}
+          PG_MAJOR: ${{ matrix.major }}
+        run: |
+          python scripts/fetch-pinned-supply.py `
+            --extension $env:EXTENSION_NAME `
+            --pg-major $env:PG_MAJOR `
+            --dest-dir (Join-Path $env:RUNNER_TEMP "pgextwin-pinned-supply")
+          if ($LASTEXITCODE -ne 0) { throw "Pinned supply fetch failed." }
+
       - name: Build, smoke-test and finalize central package (BuildMode normal)
         shell: pwsh
         env:
@@ -137,7 +157,12 @@ jobs:
           EXTENSION_NAME: ${{ needs.matrix.outputs.extension_name }}
           UPSTREAM_REPOSITORY: ${{ needs.matrix.outputs.upstream_repository }}
         run: |
-          & "./scripts/invoke-central-build.ps1" `
+          $supplyArgs = @{}
+          if ($env:PGEXTWIN_PINNED_SUPPLY_PARAMETER) {
+            $supplyArgs[$env:PGEXTWIN_PINNED_SUPPLY_PARAMETER] = $env:PGEXTWIN_PINNED_SUPPLY_PATH
+            Write-Host "Pinned supply $env:PGEXTWIN_PINNED_SUPPLY_KEY passed as $env:PGEXTWIN_PINNED_SUPPLY_PARAMETER"
+          }
+          & "./scripts/invoke-central-build.ps1" @supplyArgs `
             -BuildInfraDir $PWD.Path `
             -SourceDir $PWD.Path `
             -UpstreamDir (Join-Path $PWD.Path "upstream") `
@@ -153,6 +178,23 @@ jobs:
             -ReusableWorkflow ".github/workflows/build-extension.yml" `
             -VerifyLicense $true `
             -ValidateMetadata
+
+      - name: Remove pinned supply archive
+        if: always() && env.PGEXTWIN_PINNED_SUPPLY_PATH != ''
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath $env:PGEXTWIN_PINNED_SUPPLY_PATH) {
+            Remove-Item -LiteralPath $env:PGEXTWIN_PINNED_SUPPLY_PATH -Force
+          }
+          $supplyDir = Split-Path -Parent $env:PGEXTWIN_PINNED_SUPPLY_PATH
+          if ((Test-Path -LiteralPath $supplyDir) -and
+              -not (Get-ChildItem -LiteralPath $supplyDir -Force)) {
+            Remove-Item -LiteralPath $supplyDir -Force
+          }
+          if (Test-Path -LiteralPath $env:PGEXTWIN_PINNED_SUPPLY_PATH) {
+            throw "Pinned supply archive was not removed."
+          }
+          Write-Host "Pinned supply archive removed: $env:PGEXTWIN_PINNED_SUPPLY_KEY"
 
       - name: Validate final package metadata
         shell: pwsh
