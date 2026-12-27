@@ -600,7 +600,8 @@ Initialize-MsvcEnvironment -RequiredTools @('cl.exe', 'link.exe', 'dumpbin.exe')
 # versions from PyPI with the Python available on the runner instead of
 # asking the MSVC helper to look for them.
 $python = (Get-Command python.exe -ErrorAction Stop).Source
-& $python -m pip install --disable-pip-version-check --quiet 'meson==1.8.3' 'ninja==1.11.1.4'
+$wheelHelper = Join-Path -Path $PSScriptRoot -ChildPath '..\..\scripts\pinned-meson-ninja-wheels.py'
+& $python $wheelHelper --extension 'pg_stat_monitor' --pg-major $PostgreSqlMajor
 if ($LASTEXITCODE -ne 0) { Fail 'Pinned Meson/Ninja installation failed.' }
 
 Get-PythonModuleVersion -PythonPath $python -Package 'meson' -ExpectedVersion $script:MesonVersion -Label 'Meson'
