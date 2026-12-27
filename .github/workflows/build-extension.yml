@@ -14,7 +14,7 @@ on:
         type: string
         default: ""
       notice_producer_observation:
-        description: Capture existing NOTICE producer evidence (one selected slot)
+        description: Capture the reviewed NOTICE producer receipt for selected roster slot
         type: boolean
         required: false
         default: false
@@ -240,7 +240,7 @@ jobs:
         shell: pwsh
         env:
           MATRIX_ROW: ${{ toJSON(matrix) }}
-          PGEXTWIN_NOTICE_OBSERVE: ${{ inputs.notice_producer_observation && needs.matrix.outputs.extension_name == 'h3' && matrix.major == 15 }}
+          PGEXTWIN_NOTICE_OBSERVE: ${{ inputs.notice_producer_observation && (contains(fromJSON('["h3","http","hypopg","odbc_fdw","orafce","pg_cron","pg_show_plans","pg_squeeze","pg_stat_monitor","pg_tle","pglogical","pgmq","pgq","pldebugger","roaringbitmap","set_user"]'), needs.matrix.outputs.extension_name) || (needs.matrix.outputs.extension_name == 'pg_hint_plan' && matrix.major >= 17 && matrix.major <= 19)) && matrix.major >= 15 && matrix.major <= 19 }}
           EXTENSION_NAME: ${{ needs.matrix.outputs.extension_name }}
           UPSTREAM_REPOSITORY: ${{ needs.matrix.outputs.upstream_repository }}
         run: |
@@ -366,8 +366,8 @@ jobs:
             dist/*.spdx.json
           if-no-files-found: error
 
-      - name: Complete NOTICE producer observation
-        if: inputs.notice_producer_observation && needs.matrix.outputs.extension_name == 'h3' && matrix.major == 15
+      - name: Complete NOTICE producer receipt
+        if: inputs.notice_producer_observation && (contains(fromJSON('["h3","http","hypopg","odbc_fdw","orafce","pg_cron","pg_show_plans","pg_squeeze","pg_stat_monitor","pg_tle","pglogical","pgmq","pgq","pldebugger","roaringbitmap","set_user"]'), needs.matrix.outputs.extension_name) || (needs.matrix.outputs.extension_name == 'pg_hint_plan' && matrix.major >= 17 && matrix.major <= 19)) && matrix.major >= 15 && matrix.major <= 19
         continue-on-error: true
         shell: pwsh
         env:
@@ -379,16 +379,19 @@ jobs:
           python scripts/capture-notice-producer.py complete --input (Join-Path $env:RUNNER_TEMP 'notice-observations.json') `
             --zip $zip.FullName --sidecar "$($zip.FullName).sha256" --artifact-id $env:PACKAGE_ID `
             --artifact-digest $env:PACKAGE_DIGEST --artifact-name $env:PACKAGE_NAME `
-            --out (Join-Path $env:RUNNER_TEMP 'notice-producer-observation.json')
-          if ($LASTEXITCODE -ne 0) { throw 'NOTICE observation completion failed' }
+            --out (Join-Path $env:RUNNER_TEMP 'notice-producer-receipt.json') `
+            --evidence-out (Join-Path $env:RUNNER_TEMP 'notice-producer-evidence.json')
+          if ($LASTEXITCODE -ne 0) { throw 'NOTICE receipt completion failed' }
 
-      - name: Retain NOTICE producer observation separately
-        if: inputs.notice_producer_observation && needs.matrix.outputs.extension_name == 'h3' && matrix.major == 15
+      - name: Retain NOTICE producer receipt separately
+        if: inputs.notice_producer_observation && (contains(fromJSON('["h3","http","hypopg","odbc_fdw","orafce","pg_cron","pg_show_plans","pg_squeeze","pg_stat_monitor","pg_tle","pglogical","pgmq","pgq","pldebugger","roaringbitmap","set_user"]'), needs.matrix.outputs.extension_name) || (needs.matrix.outputs.extension_name == 'pg_hint_plan' && matrix.major >= 17 && matrix.major <= 19)) && matrix.major >= 15 && matrix.major <= 19
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: notice-h3-pg15-observation-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/notice-producer-observation.json
+          name: notice-${{ needs.matrix.outputs.extension_name }}-pg${{ matrix.major }}-receipt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/notice-producer-receipt.json
+            ${{ runner.temp }}/notice-producer-evidence.json
           if-no-files-found: error
 
       - name: Upload Q3C same-build join receipt

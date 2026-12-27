@@ -176,6 +176,9 @@ $work = [IO.Directory]::CreateTempSubdirectory('pgextwin-central-package-').Full
 $noticeObserve = $env:PGEXTWIN_NOTICE_OBSERVE -ceq 'true' -and $BuildMode -ceq 'normal'
 if ($noticeObserve) {
     [IO.File]::Copy($configFile, (Join-Path $work 'notice-consumed-manifest.json'), $false)
+    if ($declaration['adapter']) {
+        [IO.File]::Copy((Join-Path $extension $declaration['adapter']['path']), (Join-Path $work 'notice-consumed-adapter.ps1'), $false)
+    }
     $MatrixJson | Set-Content -LiteralPath (Join-Path $work 'notice-consumed-matrix.json') -Encoding utf8NoBOM
 }
 
@@ -406,6 +409,7 @@ if ($noticeObserve) {
         python (Join-Path $infraScripts 'capture-notice-producer.py') capture `
             --plan $noticePlanPath --licenses $licenseList --zip "dist/$asset" `
             --manifest (Join-Path $work 'notice-consumed-manifest.json') --matrix (Join-Path $work 'notice-consumed-matrix.json') `
+            --adapter (Join-Path $work 'notice-consumed-adapter.ps1') `
             --root $infraRoot --upstream $UpstreamDir --slot "$ExtensionName|$($row.major)" `
             --out (Join-Path $env:RUNNER_TEMP 'notice-observations.json')
         if ($LASTEXITCODE -ne 0) { Write-Warning 'NOTICE observation was not produced.' }

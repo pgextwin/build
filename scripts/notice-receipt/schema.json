@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "repository",
+    "workflow",
+    "mode",
+    "purpose",
+    "upstreamResult",
+    "runId",
+    "attempt",
+    "artifactId",
+    "job",
+    "artifactName",
+    "head",
+    "workflowSha",
+    "artifactSha256",
+    "zipSha256",
+    "recipeSha256",
+    "licenseSetSha256",
+    "slot"
+  ],
+  "properties": {
+    "version": {
+      "const": "notice-receipt-v1"
+    },
+    "repository": {
+      "const": "pgextwin/build-clean-candidate"
+    },
+    "workflow": {
+      "const": ".github/workflows/build-extension.yml"
+    },
+    "mode": {
+      "const": "normal"
+    },
+    "purpose": {
+      "const": "final"
+    },
+    "upstreamResult": {
+      "const": "pass"
+    },
+    "runId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "artifactId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "job": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+(?![\\s\\S])"
+    },
+    "artifactName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+(?![\\s\\S])"
+    },
+    "head": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}(?![\\s\\S])"
+    },
+    "workflowSha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}(?![\\s\\S])"
+    },
+    "artifactSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "zipSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "recipeSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "licenseSetSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "slot": {
+      "enum": [
+        "h3|15",
+        "h3|16",
+        "h3|17",
+        "h3|18",
+        "h3|19",
+        "http|15",
+        "http|16",
+        "http|17",
+        "http|18",
+        "http|19",
+        "hypopg|15",
+        "hypopg|16",
+        "hypopg|17",
+        "hypopg|18",
+        "hypopg|19",
+        "odbc_fdw|15",
+        "odbc_fdw|16",
+        "odbc_fdw|17",
+        "odbc_fdw|18",
+        "odbc_fdw|19",
+        "orafce|15",
+        "orafce|16",
+        "orafce|17",
+        "orafce|18",
+        "orafce|19",
+        "pg_cron|15",
+        "pg_cron|16",
+        "pg_cron|17",
+        "pg_cron|18",
+        "pg_cron|19",
+        "pg_hint_plan|17",
+        "pg_hint_plan|18",
+        "pg_hint_plan|19",
+        "pg_show_plans|15",
+        "pg_show_plans|16",
+        "pg_show_plans|17",
+        "pg_show_plans|18",
+        "pg_show_plans|19",
+        "pg_squeeze|15",
+        "pg_squeeze|16",
+        "pg_squeeze|17",
+        "pg_squeeze|18",
+        "pg_squeeze|19",
+        "pg_stat_monitor|15",
+        "pg_stat_monitor|16",
+        "pg_stat_monitor|17",
+        "pg_stat_monitor|18",
+        "pg_stat_monitor|19",
+        "pg_tle|15",
+        "pg_tle|16",
+        "pg_tle|17",
+        "pg_tle|18",
+        "pg_tle|19",
+        "pglogical|15",
+        "pglogical|16",
+        "pglogical|17",
+        "pglogical|18",
+        "pglogical|19",
+        "pgmq|15",
+        "pgmq|16",
+        "pgmq|17",
+        "pgmq|18",
+        "pgmq|19",
+        "pgq|15",
+        "pgq|16",
+        "pgq|17",
+        "pgq|18",
+        "pgq|19",
+        "pldebugger|15",
+        "pldebugger|16",
+        "pldebugger|17",
+        "pldebugger|18",
+        "pldebugger|19",
+        "roaringbitmap|15",
+        "roaringbitmap|16",
+        "roaringbitmap|17",
+        "roaringbitmap|18",
+        "roaringbitmap|19",
+        "set_user|15",
+        "set_user|16",
+        "set_user|17",
+        "set_user|18",
+        "set_user|19"
+      ]
+    }
+  }
+}
