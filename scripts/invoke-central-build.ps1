@@ -173,6 +173,11 @@ foreach ($mode in $provided.Keys) {
 }
 $tokens = Get-PackageTokens $ExtensionName $UpstreamRepository $row $UpstreamDir
 $work = [IO.Directory]::CreateTempSubdirectory('pgextwin-central-package-').FullName
+$noticeObserve = $env:PGEXTWIN_NOTICE_OBSERVE -ceq 'true' -and $BuildMode -ceq 'normal'
+if ($noticeObserve) {
+    [IO.File]::Copy($configFile, (Join-Path $work 'notice-consumed-manifest.json'), $false)
+    $MatrixJson | Set-Content -LiteralPath (Join-Path $work 'notice-consumed-matrix.json') -Encoding utf8NoBOM
+}
 
 # License paths in the declaration are extension-relative. Git reads use
 # repository-relative paths, then the placement map consumes verified bytes
@@ -388,6 +393,24 @@ $finalizer = Get-PackageFinalizerInputs $tokens $SourceDir $UpstreamDir $Packagi
     $BuildRepository $BuildCommit $BuildMode $ReusableWorkflow
 $asset = Get-WindowsPackageAssetName $tokens
 & (Join-Path $infraScripts "finalize-package.ps1") @finalizer -StageDir $stage -AssetName $asset -VerifiedLicenseList $licenseList
+
+if ($noticeObserve) {
+    # Observation only: no change to the normal build verdict or accepted inputs.
+    try {
+        $noticePlan = [ordered]@{}
+        foreach ($item in @($plan.files | Where-Object { 'zip' -cin $_.targets -and 'install' -cnotin $_.targets })) {
+            $noticePlan[$item.destination] = (Get-FileHash -LiteralPath (Join-Path $stage $item.destination) -Algorithm SHA256).Hash.ToLowerInvariant()
+        }
+        $noticePlanPath = Join-Path $work 'notice-plan.json'
+        $noticePlan | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $noticePlanPath -Encoding utf8NoBOM
+        python (Join-Path $infraScripts 'capture-notice-producer.py') capture `
+            --plan $noticePlanPath --licenses $licenseList --zip "dist/$asset" `
+            --manifest (Join-Path $work 'notice-consumed-manifest.json') --matrix (Join-Path $work 'notice-consumed-matrix.json') `
+            --root $infraRoot --upstream $UpstreamDir --slot "$ExtensionName|$($row.major)" `
+            --out (Join-Path $env:RUNNER_TEMP 'notice-observations.json')
+        if ($LASTEXITCODE -ne 0) { Write-Warning 'NOTICE observation was not produced.' }
+    } catch { Write-Warning "NOTICE observation unavailable: $_" }
+}
 
 if ($ExtensionName -ceq 'q3c') {
     # Copy actual finalized outputs into the same owned context as the
