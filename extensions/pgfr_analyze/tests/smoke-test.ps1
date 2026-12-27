@@ -36,6 +36,7 @@ $workRoot = Join-Path $tempRoot "pgfr_analyze-pg$PostgreSqlMajor-$runId"
 $dataDir = Join-Path $workRoot "data"
 $logFile = Join-Path $workRoot "postgres.log"
 $regressionSql = Join-Path $workRoot "regression.sql"
+$utf8NoBom = [Text.UTF8Encoding]::new($false)
 
 [void][IO.Directory]::CreateDirectory($workRoot)
 
