@@ -1,6 +1,6 @@
 # Deprecation & End-of-Life Policy — pgextwin
 
-> Bilingual pair: [日本語 (`DEPRECATION_ja.md`)](DEPRECATION_ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`DEPRECATION_ja.md`)](DEPRECATION_ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. PostgreSQL Major Version Lifecycle
 
@@ -9,7 +9,7 @@
 
 ## 2. Upstream Extension Discontinuation or License Changes
 
-- If an upstream extension is discontinued, archived, or changes its license or redistribution terms so that clean Windows binary distribution can no longer be verified, it is removed from active inclusion and documented transparently in the catalog's **Non-included** list (see `website-copy-en.md`) with factual reasons and official upstream references.
+- If an upstream extension is discontinued, archived, or changes its license or redistribution terms so that clean Windows binary distribution can no longer be verified, it is removed from active inclusion and documented transparently in the catalog's **Non-included** list (see `https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-en.md`) with factual reasons and official upstream references.
 
 ## 3. CLI Flag & Feed Format Deprecation
 
@@ -23,4 +23,4 @@
 ## 5. Related Documents
 
 - **Companion lifecycle documents**: [../CHANGELOG.md](../CHANGELOG.md) | [VERSIONING.md](VERSIONING.md)
-- **Repository & policy docs**: [../README.md](../README.md) | [releases/release-notes-en.md](releases/release-notes-en.md) | [../SECURITY.md](../SECURITY.md) | [../SUPPORT.md](../SUPPORT.md) | `docs-hub-en.md` | `website-copy-en.md` | `terms.md`
+- **Repository & policy docs**: [../README.md](../README.md) | [releases/release-notes-en.md](releases/release-notes-en.md) | [../SECURITY.md](../SECURITY.md) | [../SUPPORT.md](../SUPPORT.md) | `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` | `https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-en.md` | `https://github.com/pgextwin/catalog/blob/main/site/en/docs/terms.md`

@@ -1,6 +1,6 @@
 # Code of Conduct — pgextwin
 
-> Bilingual pair: [日本語 (`CODE_OF_CONDUCT_ja.md`)](CODE_OF_CONDUCT_ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`CODE_OF_CONDUCT_ja.md`)](CODE_OF_CONDUCT_ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Our Pledge
 
@@ -26,4 +26,4 @@ The project does not publish a personal email address. Instances of abusive or u
 
 - **Issue & Pull Request Templates**: [.github/ISSUE_TEMPLATE/bug_report_en.md](.github/ISSUE_TEMPLATE/bug_report_en.md), [.github/ISSUE_TEMPLATE/feature_request_en.md](.github/ISSUE_TEMPLATE/feature_request_en.md), [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md)
 - **Contributing, Security & Support**: `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`
-- **Documentation Hub**: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+- **Documentation Hub**: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)

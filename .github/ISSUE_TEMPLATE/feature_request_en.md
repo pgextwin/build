@@ -1,12 +1,12 @@
 # Feature / Extension Request — pgextwin
 
-> Bilingual pair: [日本語 (`feature_request_ja.md`)](feature_request_ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`feature_request_ja.md`)](feature_request_ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 > **Contact & security note**: The project does not publish a personal email address. Use GitHub Discussions for general questions and GitHub Private Vulnerability Reporting (`SECURITY.md`) for security issues.
 
 ## 1. Pre-Check
 
-- [ ] I checked the catalog's **Non-included** list (29 reviewed items; see `website-copy-en.md`) to confirm this item is not already documented as excluded.
+- [ ] I checked the catalog's **Non-included** list (29 reviewed items; see `https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-en.md`) to confirm this item is not already documented as excluded.
 
 ## 2. Summary
 

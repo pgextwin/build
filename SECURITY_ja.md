@@ -1,6 +1,6 @@
 # セキュリティポリシー — pgextwin build
 
-> 対訳: [English (`SECURITY.md`)](SECURITY.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`SECURITY.md`)](SECURITY.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 脆弱性の報告方法（非公開経路のみ）
 
@@ -26,6 +26,6 @@
 ## 4. 関連ドキュメント
 
 - **サポート案内**: [SUPPORT_ja.md](SUPPORT_ja.md)
-- **Web サイト紹介コピー**: `website-copy-ja.md`
+- **Web サイト紹介コピー**: `https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-ja.md`
 - **リポジトリ README・貢献ガイド**: [README_ja.md](README_ja.md)、[CONTRIBUTING_ja.md](CONTRIBUTING_ja.md)
-- **ドキュメントハブ**: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+- **ドキュメントハブ**: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）

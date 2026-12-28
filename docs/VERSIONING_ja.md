@@ -1,10 +1,10 @@
 # バージョニング方針（Versioning Policy）— pgextwin
 
-> 対訳: [English (`VERSIONING.md`)](VERSIONING.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`VERSIONING.md`)](VERSIONING.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. CLI のバージョニング（`pgextwin.exe`）
 
-- 単体 Windows CLI はセマンティックバージョニング（`MAJOR.MINOR.PATCH`）を採用し、`cli-v<MAJOR>.<MINOR>.<PATCH>` 形式でタグ付けします（初回公開タグ `1.0.0` は CLI 1.0 確定時に投入）。
+- 単体 Windows CLI はセマンティックバージョニング（`MAJOR.MINOR.PATCH`）を採用し、`cli-v<MAJOR>.<MINOR>.<PATCH>` 形式でタグ付けします（初回公開タグ `cli-v1.0.0`）。
 - **MAJOR**: CLI 1.0 契約に定める CLI サブコマンド（`pgextwin list`、`pgextwin download`、`pgextwin verify`、`pgextwin --version`、`pgextwin COMMAND --help`）、オプション、`--json` 出力スキーマ、または終了コードの非互換変更。
 - **MINOR**: 既存の CLI 1.0 契約を維持した後方互換なフィルタ・オプション・任意 `--json` フィールドの追加。
 - **PATCH**: CLI 契約を変えない不具合修正・検証強化・ドキュメント更新。
@@ -22,4 +22,4 @@
 ## 4. 関連文書
 
 - **関連ライフサイクル文書**: [../CHANGELOG_ja.md](../CHANGELOG_ja.md) | [DEPRECATION_ja.md](DEPRECATION_ja.md)（事前告知90日・セキュリティ緊急時を除く）
-- **リポジトリ・ポリシー文書**: [../README_ja.md](../README_ja.md) | [releases/release-notes-ja.md](releases/release-notes-ja.md) | [../CONTRIBUTING_ja.md](../CONTRIBUTING_ja.md) | [../SECURITY_ja.md](../SECURITY_ja.md) | [../SUPPORT_ja.md](../SUPPORT_ja.md) | `docs-hub-ja.md` | `terms.md`
+- **リポジトリ・ポリシー文書**: [../README_ja.md](../README_ja.md) | [releases/release-notes-ja.md](releases/release-notes-ja.md) | [../CONTRIBUTING_ja.md](../CONTRIBUTING_ja.md) | [../SECURITY_ja.md](../SECURITY_ja.md) | [../SUPPORT_ja.md](../SUPPORT_ja.md) | `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md` | `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/terms.md`

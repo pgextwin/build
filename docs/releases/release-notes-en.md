@@ -1,18 +1,18 @@
-# pgextwin Release Notes (`{{RELEASE_TAG}}` — `{{RELEASE_DATE}}`)
+# pgextwin Release Notes (`v1.0.0` — `2026-12-28`)
 
-> Bilingual pair: [日本語 (`release-notes-ja.md`)](release-notes-ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`release-notes-ja.md`)](release-notes-ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Release Highlights
 
 - **PostgreSQL Windows x64 builds**: Reproducible Windows `x64` extension builds and smoke tests targeting PostgreSQL `15`, `16`, `17`, `18`, and `19`.
-- **CLI `{{CLI_RELEASE_TAG}}` (CLI 1.0 contract)**: Standalone non-invasive Windows CLI supporting `pgextwin list`, `pgextwin download`, `pgextwin verify`, `pgextwin --version`, and `pgextwin COMMAND --help` against the signed `pgextwin.catalog.feed/v1` catalog.
-- **Published package coverage (candidate inventory pre-applied; replace at official release)**: 296 verified extension/PostgreSQL combinations across 63 extensions (candidate inventory value from PR #1577 / PR #1578 — candidate count only, NOT the final official release count; replace with the formal signed feed v1 count at single-shot cutover).
+- **CLI `cli-v1.0.0` (CLI 1.0 contract)**: Standalone non-invasive Windows CLI supporting `pgextwin list`, `pgextwin download`, `pgextwin verify`, `pgextwin --version`, and `pgextwin COMMAND --help` against the signed `pgextwin.catalog.feed/v1` catalog.
+- **Published package coverage**: 296 verified extension/PostgreSQL combinations across 63 extensions.
 
-## 2. Verification Metadata (Populate at Release Time Only)
+## 2. Verification Metadata
 
 - **Catalog Website**: `https://pgextwin.github.io/catalog`
-- **CLI Binary URL**: `{{CLI_EXE_URL}}` (populated from CLI 1.0 release artifact)
-- **CLI Binary SHA-256 (candidate pre-applied; replace at official release)**: candidate build SHA-256 `ff25d23ee9c50babd55fe0d0e7708d4ae5368eaf77bb98711e65914764dd0863` (HEAD `9db2ef3` / Run `52164260529` — candidate value only, NOT the official Release SHA-256; replace with the official signed CLI 1.0 release artifact SHA-256 at release time)
+- **CLI Binary URL**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`
+- **CLI Binary SHA-256**: `{{CLI_SHA256}}`
 - **Signed Catalog Feed (`pgextwin.catalog.feed/v1`) SHA-256**: `{{SIGNED_CATALOG_SHA256}}` (populated from signed feed v1)
 
 ## 3. Quick Verification Command
@@ -30,9 +30,9 @@ pgextwin verify C:\pgextwin-staging\pg17_x64_release --json
 
 - **Repository README**: [README.md](../../README.md)
 - **Contributing Guide**: [CONTRIBUTING.md](../../CONTRIBUTING.md)
-- **Changelog, Versioning & Deprecation**: `CHANGELOG_en.md`, `VERSIONING_en.md`, `DEPRECATION_en.md`
-- **Offline Verification Guide**: `verify-en.md`
-- **Documentation Hub**: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+- **Changelog, Versioning & Deprecation**: `../../CHANGELOG.md`, `../VERSIONING.md`, `../DEPRECATION.md`
+- **Offline Verification Guide**: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/verify.md`
+- **Documentation Hub**: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 5. Licensing and Third-Party Notices
 

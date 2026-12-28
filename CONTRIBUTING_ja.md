@@ -1,6 +1,6 @@
 # pgextwin build への貢献ガイド
 
-> 対訳: [English (`CONTRIBUTING.md`)](CONTRIBUTING.md) | ドキュメントハブ: `docs-hub-ja.md`（公開 URL 未確定: `https://pgextwin.github.io/catalog`）
+> 対訳: [English (`CONTRIBUTING.md`)](CONTRIBUTING.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 概要
 
@@ -21,17 +21,17 @@
 
 ## 3. プルリクエストの流れ
 
-1. 新規拡張の追加やパッケージ規約の変更を行う前に、`https://github.com/pgextwin/build/issues`（公開切替完了まで公開 URL 未確定）で Issue テンプレート（`bug_report_ja.md` / `feature_request_ja.md`）を用いて方針を相談してください。
+1. 新規拡張の追加やパッケージ規約の変更を行う前に、`https://github.com/pgextwin/build/issues`で Issue テンプレート（`bug_report_ja.md` / `feature_request_ja.md`）を用いて方針を相談してください。
 2. `PULL_REQUEST_TEMPLATE_ja.md` に沿って、対象拡張・対応 PostgreSQL バージョン（`15`–`19`）・ライセンス確認状況・上流差分の概要を明記したプルリクエストを提出してください。
 3. すべての Issue・レビュー・議論では `CODE_OF_CONDUCT_ja.md` を遵守してください。
 
 ## 4. セキュリティ報告とサポートの境界
 
 - **セキュリティ脆弱性は公開 Issue やプルリクエストに投稿しないでください**: `SECURITY_ja.md` の非公開経路を利用してください。
-- **一般的な利用相談・トラブルシューティング**: `SUPPORT_ja.md`、`faq-ja.md`、`troubleshooting-ja.md` を参照してください。
+- **一般的な利用相談・トラブルシューティング**: `SUPPORT_ja.md`、`https://github.com/pgextwin/catalog/blob/main/site/ja/docs/faq.md`、`https://github.com/pgextwin/catalog/blob/main/site/ja/docs/troubleshooting.md` を参照してください。
 
 ## 5. 関連ドキュメント
 
 - **リポジトリ README**: [README_ja.md](README_ja.md)
 - **リリースノート**: [docs/releases/release-notes-ja.md](docs/releases/release-notes-ja.md)
-- **ドキュメントハブ**: `docs-hub-ja.md`（公開 URL 未確定: `https://pgextwin.github.io/catalog`）
+- **ドキュメントハブ**: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）

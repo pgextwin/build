@@ -1,7 +1,7 @@
 # バグ報告 — pgextwin
 
-> 対訳: [English (`bug_report_en.md`)](bug_report_en.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）  
-> **セキュリティ注意**: セキュリティ脆弱性はここへ投稿せず、`SECURITY_ja.md` に従い GitHub Private Vulnerability Reporting からご報告ください（個人メールは非公開・初回応答は7日以内のベストエフォート）。起票前に `troubleshooting-ja.md`、`SUPPORT_ja.md`、および GitHub Discussions をご確認ください。
+> 対訳: [English (`bug_report_en.md`)](bug_report_en.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）  
+> **セキュリティ注意**: セキュリティ脆弱性はここへ投稿せず、`SECURITY_ja.md` に従い GitHub Private Vulnerability Reporting からご報告ください（個人メールは非公開・初回応答は7日以内のベストエフォート）。起票前に `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/troubleshooting.md`、`SUPPORT_ja.md`、および GitHub Discussions をご確認ください。
 
 ## 1. 概要
 

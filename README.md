@@ -1,6 +1,6 @@
 # pgextwin build
 
-> Bilingual pair: [日本語 (`README_ja.md`)](README_ja.md) | Docs Hub: `docs-hub-en.md` (public URL undetermined: `https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`README_ja.md`)](README_ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Overview
 
@@ -17,7 +17,7 @@ pgextwin download postgis --origin central --pg 17 --arch x64 --output C:\pgextw
 pgextwin verify C:\pgextwin-staging\pg17_x64_run01
 ```
 
-For full command syntax, `--all` bulk flags, `standalone` tools, and `--json` usage, see `docs-hub-en.md`, `quickstart-en.md`, and `cli-reference-en.md`, or run `pgextwin COMMAND --help`.
+For full command syntax, `--all` bulk flags, `standalone` tools, and `--json` usage, see `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md`, `https://github.com/pgextwin/catalog/blob/main/site/en/docs/quickstart.md`, and `https://github.com/pgextwin/catalog/blob/main/site/en/docs/cli-reference.md`, or run `pgextwin COMMAND --help`.
 
 ## 3. Scope and Verification Boundary
 
@@ -30,7 +30,7 @@ For full command syntax, `--all` bulk flags, `standalone` tools, and `--json` us
 - **Release Notes**: [docs/releases/release-notes-en.md](docs/releases/release-notes-en.md) (published release tag/URL undetermined: `https://github.com/pgextwin/build/releases`)
 - **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Security & Support Policies**: `SECURITY.md`, `SUPPORT.md`
-- **Documentation Hub**: `docs-hub-en.md` (public URL undetermined: `https://pgextwin.github.io/catalog`)
+- **Documentation Hub**: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 5. License and Third-Party Notices
 

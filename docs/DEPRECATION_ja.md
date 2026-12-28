@@ -1,6 +1,6 @@
 # 非推奨・サポート終了方針（Deprecation Policy）— pgextwin
 
-> 対訳: [English (`DEPRECATION.md`)](DEPRECATION.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`DEPRECATION.md`)](DEPRECATION.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. PostgreSQL メジャーバージョンのライフサイクル
 
@@ -9,7 +9,7 @@
 
 ## 2. 上流拡張機能の廃止・ライセンス変更時の扱い
 
-- 上流プロジェクトが廃止・アーカイブされた場合や、ライセンス／再配布条件の変更によりクリーンな Windows バイナリ配布の根拠を維持できなくなった場合は、収録対象から外し、事実に基づく理由と公式参照先をカタログ内の「非収録」一覧（`website-copy-ja.md` 参照）へ明記します。
+- 上流プロジェクトが廃止・アーカイブされた場合や、ライセンス／再配布条件の変更によりクリーンな Windows バイナリ配布の根拠を維持できなくなった場合は、収録対象から外し、事実に基づく理由と公式参照先をカタログ内の「非収録」一覧（`https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-ja.md` 参照）へ明記します。
 
 ## 3. CLI オプション・フィード形式の非推奨化
 
@@ -23,4 +23,4 @@
 ## 5. 関連文書
 
 - **関連ライフサイクル文書**: [../CHANGELOG_ja.md](../CHANGELOG_ja.md) | [VERSIONING_ja.md](VERSIONING_ja.md)
-- **リポジトリ・ポリシー文書**: [../README_ja.md](../README_ja.md) | [releases/release-notes-ja.md](releases/release-notes-ja.md) | [../SECURITY_ja.md](../SECURITY_ja.md) | [../SUPPORT_ja.md](../SUPPORT_ja.md) | `docs-hub-ja.md` | `website-copy-ja.md` | `terms.md`
+- **リポジトリ・ポリシー文書**: [../README_ja.md](../README_ja.md) | [releases/release-notes-ja.md](releases/release-notes-ja.md) | [../SECURITY_ja.md](../SECURITY_ja.md) | [../SUPPORT_ja.md](../SUPPORT_ja.md) | `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md` | `https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-ja.md` | `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/terms.md`

@@ -1,6 +1,6 @@
 # Security Policy — pgextwin build
 
-> Bilingual pair: [日本語 (`SECURITY_ja.md`)](SECURITY_ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`SECURITY_ja.md`)](SECURITY_ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Reporting a Vulnerability (Private Channel Only)
 
@@ -26,6 +26,6 @@ Maintainers aim to acknowledge private reports within 7 days (best-effort) and c
 ## 4. Related Documentation
 
 - **Support Guide**: [SUPPORT.md](SUPPORT.md)
-- **Website Overview Copy**: `website-copy-en.md`
+- **Website Overview Copy**: `https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-en.md`
 - **Repository README & Contributing**: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Documentation Hub**: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+- **Documentation Hub**: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)

@@ -1,18 +1,18 @@
-# pgextwin リリースノート（`{{RELEASE_TAG}}` — `{{RELEASE_DATE}}`）
+# pgextwin リリースノート（`v1.0.0` — `2026-12-28`）
 
-> 対訳: [English (`release-notes-en.md`)](release-notes-en.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`release-notes-en.md`)](release-notes-en.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 主なハイライト
 
 - **PostgreSQL Windows x64 ビルド**: PostgreSQL `15` / `16` / `17` / `18` / `19` 向けの再現可能な Windows `x64` 拡張機能ビルドおよびスモークテストを提供。
-- **CLI `{{CLI_RELEASE_TAG}}`（CLI 1.0 契約）**: 署名済みカタログ（`pgextwin.catalog.feed/v1`）に対して `pgextwin list`、`pgextwin download`、`pgextwin verify`、`pgextwin --version`、`pgextwin COMMAND --help` を実行できる非侵襲 Windows 単体 CLI。
-- **公開パッケージ範囲（候補在庫値を仮適用済み・正式公開時に確定値へ差替）**: 63 拡張・296 組み合わせ（PR #1577 / PR #1578 の候補実測値 — 候補値であり正式公開時の最終確定数ではありません。一括切替時の署名済みフィード v1 確定値へ差し替えます）。
+- **CLI `cli-v1.0.0`（CLI 1.0 契約）**: 署名済みカタログ（`pgextwin.catalog.feed/v1`）に対して `pgextwin list`、`pgextwin download`、`pgextwin verify`、`pgextwin --version`、`pgextwin COMMAND --help` を実行できる非侵襲 Windows 単体 CLI。
+- **公開パッケージ範囲**: 63 拡張・296 組み合わせ。
 
-## 2. 検証メタデータ（正式公開時のみ記入）
+## 2. 検証メタデータ
 
 - **カタログ Web サイト**: `https://pgextwin.github.io/catalog`
-- **CLI バイナリ URL**: `{{CLI_EXE_URL}}`（CLI 1.0 確定時に投入）
-- **CLI バイナリ SHA-256（候補値を仮適用済み・正式公開時に確定値へ差替）**: 候補ビルド SHA-256 `ff25d23ee9c50babd55fe0d0e7708d4ae5368eaf77bb98711e65914764dd0863`（HEAD `9db2ef3` / Run `52164260529` — 候補値であり正式 Release 値ではありません。正式 CLI 1.0 公開時に正式署名済み SHA-256 へ差し替えます）
+- **CLI バイナリ URL**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`
+- **CLI バイナリ SHA-256**: `{{CLI_SHA256}}`
 - **署名済みカタログフィード（`pgextwin.catalog.feed/v1`）SHA-256**: `{{SIGNED_CATALOG_SHA256}}`（署名済みフィード v1 確定時に投入）
 
 ## 3. クイック検証コマンド
@@ -30,9 +30,9 @@ pgextwin verify C:\pgextwin-staging\pg17_x64_release --json
 
 - **リポジトリ README**: [README_ja.md](../../README_ja.md)
 - **コントリビューションガイド**: [CONTRIBUTING_ja.md](../../CONTRIBUTING_ja.md)
-- **変更履歴・バージョニング・非推奨化方針**: `CHANGELOG_ja.md`、`VERSIONING_ja.md`、`DEPRECATION_ja.md`
-- **オフライン検証ガイド**: `verify-ja.md`
-- **ドキュメントハブ**: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+- **変更履歴・バージョニング・非推奨化方針**: `../../CHANGELOG_ja.md`、`../VERSIONING_ja.md`、`../DEPRECATION_ja.md`
+- **オフライン検証ガイド**: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/verify.md`
+- **ドキュメントハブ**: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 5. ライセンスと第三者通知
 

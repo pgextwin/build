@@ -1,6 +1,6 @@
 # Pull Request Template — English
 
-> Bilingual pair: [日本語 (`PULL_REQUEST_TEMPLATE_ja.md`)](PULL_REQUEST_TEMPLATE_ja.md) | Docs Hub: `docs-hub-en.md` (public URL undetermined: `https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`PULL_REQUEST_TEMPLATE_ja.md`)](PULL_REQUEST_TEMPLATE_ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Summary
 
@@ -24,4 +24,4 @@ Briefly describe the change and link any related issue (see [ISSUE_TEMPLATE/bug_
 
 - **Code of Conduct & Issue Templates**: [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [ISSUE_TEMPLATE/bug_report_en.md](ISSUE_TEMPLATE/bug_report_en.md), [ISSUE_TEMPLATE/feature_request_en.md](ISSUE_TEMPLATE/feature_request_en.md)
 - **Repository README & Contributing**: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`
-- **Documentation Hub**: `docs-hub-en.md` (public URL undetermined: `https://pgextwin.github.io/catalog`)
+- **Documentation Hub**: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)

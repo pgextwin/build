@@ -1,6 +1,6 @@
 # Contributing to pgextwin build
 
-> Bilingual pair: [日本語 (`CONTRIBUTING_ja.md`)](CONTRIBUTING_ja.md) | Docs Hub: `docs-hub-en.md` (public URL undetermined: `https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`CONTRIBUTING_ja.md`)](CONTRIBUTING_ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Overview
 
@@ -21,17 +21,17 @@ Thank you for your interest in contributing to `pgextwin`. This repository maint
 
 ## 3. Pull Request Workflow
 
-1. Open an issue at `https://github.com/pgextwin/build/issues` (public URL undetermined until release cutover) before adding a new extension or changing packaging conventions, using the Issue templates (`bug_report_en.md`, `feature_request_en.md`).
-2. Submit a focused pull request following `PULL_REQUEST_TEMPLATE_en.md`, describing the target extension, PostgreSQL major versions (`15`–`19`), license review status, and any upstream patches.
+1. Open an issue at `https://github.com/pgextwin/build/issues` before adding a new extension or changing packaging conventions, using the Issue templates (`bug_report_en.md`, `feature_request_en.md`).
+2. Submit a focused pull request following `.github/PULL_REQUEST_TEMPLATE.md`, describing the target extension, PostgreSQL major versions (`15`–`19`), license review status, and any upstream patches.
 3. Follow `CODE_OF_CONDUCT.md` in all issue, review, and discussion threads.
 
 ## 4. Security and Support Boundaries
 
 - **Do not report security vulnerabilities in public issues or pull requests**: follow the private reporting instructions in `SECURITY.md`.
-- **General usage and troubleshooting questions**: see `SUPPORT.md`, `faq-en.md`, and `troubleshooting-en.md`.
+- **General usage and troubleshooting questions**: see `SUPPORT.md`, `https://github.com/pgextwin/catalog/blob/main/site/en/docs/faq.md`, and `https://github.com/pgextwin/catalog/blob/main/site/en/docs/troubleshooting.md`.
 
 ## 5. Related Documentation
 
 - **Repository README**: [README.md](README.md)
 - **Release Notes**: [docs/releases/release-notes-en.md](docs/releases/release-notes-en.md)
-- **Documentation Hub**: `docs-hub-en.md` (public URL undetermined: `https://pgextwin.github.io/catalog`)
+- **Documentation Hub**: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
