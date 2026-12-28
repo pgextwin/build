@@ -4,16 +4,16 @@
 
 ## 1. 概要
 
-`pgextwin` は、Windows `x64` 向けの PostgreSQL `15`–`19` 対応拡張機能をビルド・検証し、署名済みカタログ（`pgextwin.catalog.feed/v1`）と非侵襲 Windows CLI（`pgextwin`）を通じて配布するプロジェクトです。お使いの PostgreSQL メジャーバージョンに適合するパッケージを取得し、PostgreSQL 環境へ配置する前に `pgextwin verify DIR` でオフライン検証してください。
+`pgextwin` は、Windows `x64` 向けの PostgreSQL `15`–`19` 対応拡張機能をビルド・検証（既存 296 枠は再ビルド・再 Release を行わず、`pgextwin/catalog` repo ID `1512723737` 真正署名 grant と対になった 250 枠の凍結 legacy pin `1405931353` および 46 枠の `production-evidence-46.json` `observed-production` 例外で対応し、今後の更新ビルドから `pgextwin/build` repo ID `1512723678`・`refs/tags/<releaseTag>` タグ来歴へ移行）し、署名済みカタログ（`pgextwin.catalog.feed/v1`）と Windows CLI（`pgextwin` `1.0.0`、SHA-256 `a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe`）を通じて配布するプロジェクトです。お使いの PostgreSQL メジャーバージョンに適合するパッケージを取得し、`pgextwin verify DIR` でオフライン検証した上で、明示指定の `pgextwin install --apply`（`--proof-dir DIR` 指定）または手動配置で導入してください。
 
 ## 2. クイック CLI 案内（CLI 1.0）
 
-`pgextwin` は非侵襲設計であり、PostgreSQL 本体・Windows サービス・Windows レジストリ・外部設定ファイル・独自の `PGEXTWIN_*` 環境変数を変更せず、指定した新規 `--output DIR` への一覧取得・ダウンロード・検証のみを実行します。
+`pgextwin list`・`download`・`verify` および既定の `install`（ドライラン）は非侵襲であり、PostgreSQL 本体・Windows サービス・Windows レジストリ・外部設定ファイル・独自の `PGEXTWIN_*` 環境変数を変更しません。明示指定の `pgextwin install --apply` は、PostgreSQL 停止状態で中央ビルド ZIP 拡張の検証済み・ジャーナル付き Windows NTFS 適用を実行します。
 
 ```powershell
 pgextwin --version
 pgextwin list --origin central --pg 17 --arch x64
-pgextwin download postgis --origin central --pg 17 --arch x64 --output C:\pgextwin-staging\pg17_x64_run01
+pgextwin download vector --origin central --pg 17 --arch x64 --output C:\pgextwin-staging\pg17_x64_run01
 pgextwin verify C:\pgextwin-staging\pg17_x64_run01
 ```
 
@@ -31,6 +31,7 @@ pgextwin verify C:\pgextwin-staging\pg17_x64_run01
 - **コントリビューションガイド**: [CONTRIBUTING_ja.md](CONTRIBUTING_ja.md)
 - **セキュリティ・サポート方針**: `SECURITY_ja.md`、`SUPPORT_ja.md`
 - **ドキュメントハブ**: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
+- **非収録一覧（29件）**: [カタログ非収録一覧](https://github.com/pgextwin/catalog/blob/main/README_ja.md#非収録)（[カタログサイト](https://pgextwin.github.io/catalog/ja/)）
 
 ## 5. ライセンスと第三者通知
 
