@@ -11,12 +11,12 @@
 
 ## 2. 問い合わせ時に添えていただきたい情報
 
-Windows 向けパッケージや読み込みエラーの調査を円滑に進めるため、以下をご記載ください:
+Windows 向けパッケージ・読み込みエラー・`pgextwin install` 復旧の調査を円滑に進めるため、以下をご記載ください:
 
 1. Windows のバージョンおよびアーキテクチャ（`x64` / `x86`）
 2. PostgreSQL のメジャー・マイナーバージョン（`15`–`19`）
 3. 拡張機能名・パッケージバージョン・パッケージの SHA-256
-4. CLI 経由でステージングした場合: `pgextwin --version`（`cli-v1.0.0`）および `pgextwin verify DIR --json` の出力（オプション確認は `pgextwin COMMAND --help`）
+4. CLI を使用した場合: `pgextwin --version`（`cli-v1.0.0` / `1.0.0`）、`pgextwin verify DIR --json`、および `install` 失敗時はドライラン `pgextwin install ... --json` の終了／エラーコード・`<PGROOT>\.pgextwin-install\JOURNAL.json` / `pending` の有無・秘密情報を含まない `OWNERS.json` 概要（切り戻し・再実行可否は [トラブルシューティング](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/troubleshooting.md) 参照）
 5. 発生したエラーメッセージまたは `CREATE EXTENSION` の出力全文
 
 ## 3. 対応範囲の境界

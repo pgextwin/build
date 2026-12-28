@@ -11,12 +11,12 @@
 
 ## 2. What to Include in a Support Request
 
-To help diagnose Windows packaging or extension loading issues quickly, include:
+To help diagnose Windows packaging, extension loading, or `pgextwin install` recovery issues quickly, include:
 
 1. Windows version and architecture (`x64` or `x86`)
 2. PostgreSQL major and minor version (`15`–`19`)
 3. Extension name, package version, and package SHA-256
-4. If staged via CLI: `pgextwin --version` (`cli-v1.0.0`) and `pgextwin verify DIR --json` output (run `pgextwin COMMAND --help` to confirm flags)
+4. If using the CLI: `pgextwin --version` (`cli-v1.0.0` / `1.0.0`), `pgextwin verify DIR --json`, and (for `install` failures) dry-run `pgextwin install ... --json` exit/error code plus whether `<PGROOT>\.pgextwin-install\JOURNAL.json` or `pending` exists and a non-secret `OWNERS.json` summary (see [Troubleshooting](https://github.com/pgextwin/catalog/blob/main/site/en/docs/troubleshooting.md) for rollback and re-run criteria)
 5. Exact error message or `CREATE EXTENSION` output
 
 ## 3. Scope Boundaries
