@@ -87,6 +87,9 @@ jobs:
     permissions:
       contents: read
       actions: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
@@ -355,6 +358,28 @@ jobs:
           "$hash  $($zip.Name)" | Set-Content -LiteralPath "$($zip.FullName).sha256" -Encoding ascii -NoNewline
           Write-Host "ZIP SHA-256: $hash  $($zip.Name)"
 
+      # Genuine SLSA build provenance for the exact ZIP bytes. The bundle is
+      # retained beside the ZIP so a release can publish it as
+      # <zip-base>.slsa.sigstore.json and the CLI can verify it offline.
+      # Install authorization only accepts this identity when the workflow
+      # runs from the release tag ref; main-ref bundles remain diagnostic.
+      - name: Attest ZIP build provenance
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: dist/*.zip
+
+      - name: Retain provenance bundle beside ZIP
+        shell: pwsh
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          $zip = @(Get-ChildItem -Path "dist" -Filter "*.zip" -File)[0]
+          if (-not (Test-Path -LiteralPath $env:BUNDLE -PathType Leaf)) { throw "Attestation bundle missing." }
+          $dest = Join-Path "dist" ([IO.Path]::GetFileNameWithoutExtension($zip.Name) + ".slsa.sigstore.json")
+          Copy-Item -LiteralPath $env:BUNDLE -Destination $dest
+          Write-Host "Provenance bundle: $dest"
+
       - name: Upload package artifact
         id: package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -364,6 +389,7 @@ jobs:
             dist/*.zip
             dist/*.zip.sha256
             dist/*.spdx.json
+            dist/*.slsa.sigstore.json
           if-no-files-found: error
 
       - name: Complete NOTICE producer receipt
