@@ -27,7 +27,7 @@
       "const": "notice-receipt-v1"
     },
     "repository": {
-      "const": "pgextwin/build-clean-candidate"
+      "const": "pgextwin/build"
     },
     "workflow": {
       "const": ".github/workflows/build-extension.yml"
