@@ -1,10 +1,10 @@
 # Versioning Policy — pgextwin
 
-> Bilingual pair: [日本語 (`VERSIONING_ja.md`)](VERSIONING_ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`VERSIONING_ja.md`)](VERSIONING_ja.md) | Docs Hub: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. CLI Versioning (`pgextwin.exe`)
 
-- The standalone Windows CLI follows Semantic Versioning (`MAJOR.MINOR.PATCH`) and is tagged as `cli-v<MAJOR>.<MINOR>.<PATCH>` (initial public tag `1.0.0`; populated from CLI 1.0 release artifact).
+- The standalone Windows CLI follows Semantic Versioning (`MAJOR.MINOR.PATCH`) and is tagged as `cli-v<MAJOR>.<MINOR>.<PATCH>` (initial public tag `cli-v1.0.0`).
 - **MAJOR**: Breaking changes to CLI subcommands (`pgextwin list`, `pgextwin download`, `pgextwin verify`, `pgextwin --version`, `pgextwin COMMAND --help`), flags, `--json` output schema, or exit codes defined under the CLI 1.0 contract.
 - **MINOR**: Backward-compatible additions such as new filters, options, or optional `--json` fields that preserve existing CLI 1.0 behavior.
 - **PATCH**: Bug fixes, verification hardening, and documentation updates without altering the CLI contract.
@@ -22,4 +22,4 @@
 ## 4. Related Documents
 
 - **Companion lifecycle documents**: [../CHANGELOG.md](../CHANGELOG.md) | [DEPRECATION.md](DEPRECATION.md) (90-day advance notice, with exceptions for urgent security issues)
-- **Repository & policy docs**: [../README.md](../README.md) | [releases/release-notes-en.md](releases/release-notes-en.md) | [../CONTRIBUTING.md](../CONTRIBUTING.md) | [../SECURITY.md](../SECURITY.md) | [../SUPPORT.md](../SUPPORT.md) | `docs-hub-en.md` | `terms.md`
+- **Repository & policy docs**: [../README.md](../README.md) | [releases/release-notes-en.md](releases/release-notes-en.md) | [../CONTRIBUTING.md](../CONTRIBUTING.md) | [../SECURITY.md](../SECURITY.md) | [../SUPPORT.md](../SUPPORT.md) | `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md` | `https://github.com/pgextwin/catalog/blob/main/site/en/docs/terms.md`

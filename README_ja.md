@@ -1,6 +1,6 @@
 # pgextwin build
 
-> 対訳: [English (`README.md`)](README.md) | ドキュメントハブ: `docs-hub-ja.md`（公開 URL 未確定: `https://pgextwin.github.io/catalog`）
+> 対訳: [English (`README.md`)](README.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 概要
 
@@ -17,7 +17,7 @@ pgextwin download postgis --origin central --pg 17 --arch x64 --output C:\pgextw
 pgextwin verify C:\pgextwin-staging\pg17_x64_run01
 ```
 
-コマンド仕様の詳細、`--all` 一括取得、`standalone` ツール、`--json` 出力については `docs-hub-ja.md`・`quickstart-ja.md`・`cli-reference-ja.md` または `pgextwin COMMAND --help` を参照してください。
+コマンド仕様の詳細、`--all` 一括取得、`standalone` ツール、`--json` 出力については `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`・`https://github.com/pgextwin/catalog/blob/main/site/ja/docs/quickstart.md`・`https://github.com/pgextwin/catalog/blob/main/site/ja/docs/cli-reference.md` または `pgextwin COMMAND --help` を参照してください。
 
 ## 3. 対象範囲と検証方針
 
@@ -30,7 +30,7 @@ pgextwin verify C:\pgextwin-staging\pg17_x64_run01
 - **リリースノート**: [docs/releases/release-notes-ja.md](docs/releases/release-notes-ja.md)（公開リリースタグ・URL 未確定: `https://github.com/pgextwin/build/releases`）
 - **コントリビューションガイド**: [CONTRIBUTING_ja.md](CONTRIBUTING_ja.md)
 - **セキュリティ・サポート方針**: `SECURITY_ja.md`、`SUPPORT_ja.md`
-- **ドキュメントハブ**: `docs-hub-ja.md`（公開 URL 未確定: `https://pgextwin.github.io/catalog`）
+- **ドキュメントハブ**: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 5. ライセンスと第三者通知
 

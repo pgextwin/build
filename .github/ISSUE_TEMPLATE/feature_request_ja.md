@@ -1,12 +1,12 @@
 # 機能・拡張機能追加要望 — pgextwin
 
-> 対訳: [English (`feature_request_en.md`)](feature_request_en.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`feature_request_en.md`)](feature_request_en.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 > **連絡・セキュリティ方針**: 本プロジェクトでは個人のメールアドレスを公開していません。一般的なご相談は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（`SECURITY_ja.md`）をご利用ください。
 
 ## 1. 事前確認
 
-- [ ] カタログの**非収録**リスト（審査済み29件、`website-copy-ja.md` 参照）を確認し、すでに非収録対象として記載されていないことを確認しました。
+- [ ] カタログの**非収録**リスト（審査済み29件、`https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-ja.md` 参照）を確認し、すでに非収録対象として記載されていないことを確認しました。
 
 ## 2. 概要
 

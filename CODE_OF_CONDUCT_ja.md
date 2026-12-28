@@ -1,6 +1,6 @@
 # 行動規範（Code of Conduct）— pgextwin
 
-> 対訳: [English (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md) | ドキュメントハブ: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 基本方針
 
@@ -26,4 +26,4 @@
 
 - **Issue・Pull Request テンプレート**: [.github/ISSUE_TEMPLATE/bug_report_ja.md](.github/ISSUE_TEMPLATE/bug_report_ja.md)、[.github/ISSUE_TEMPLATE/feature_request_ja.md](.github/ISSUE_TEMPLATE/feature_request_ja.md)、[.github/PULL_REQUEST_TEMPLATE_ja.md](.github/PULL_REQUEST_TEMPLATE_ja.md)
 - **貢献・セキュリティ・サポート**: `CONTRIBUTING_ja.md`、`SECURITY_ja.md`、`SUPPORT_ja.md`
-- **ドキュメントハブ**: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+- **ドキュメントハブ**: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
