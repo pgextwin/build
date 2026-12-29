@@ -1,0 +1,160 @@
+{
+  "contractVersion": 2,
+  "extension": "icu_ext",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "extversion",
+      "description": "extversion=1.11",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "icu-version-nonempty",
+      "description": "icu_version_nonempty=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "icu-unicode-version-nonempty",
+      "description": "icu_unicode_version_nonempty=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "compare-lt",
+      "description": "compare_lt=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "compare-eq-primary",
+      "description": "compare_eq_primary=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "sort-key-order",
+      "description": "sort_key_order=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "char-name-a",
+      "description": "char_name_a=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "normalize-nfc",
+      "description": "normalize_nfc=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "is-normalized-nfc",
+      "description": "is_normalized_nfc=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "spellout-en",
+      "description": "spellout_en=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "transform-upper",
+      "description": "transform_upper=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "locales-nonempty",
+      "description": "locales_nonempty=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "word-boundaries-nonempty",
+      "description": "word_boundaries_nonempty=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    }
+  ]
+}
