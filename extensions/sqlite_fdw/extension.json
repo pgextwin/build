@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "name": "sqlite_fdw",
+  "upstream": {
+    "repository": "pgspider/sqlite_fdw",
+    "ref": "v2.5.0",
+    "version": "2.5.0",
+    "commit": "8c98f1e556cadb43eac994de5db23ce8f14eba80"
+  },
+  "postgresql": {
+    "majors": [
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "sqlVersion": "1.1",
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "sqlite_fdw.dll",
+        "destination": "lib/sqlite_fdw.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "sqlite_fdw--1.0--1.1.sql",
+        "destination": "share/extension/sqlite_fdw--1.0--1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "sqlite_fdw--1.0.sql",
+        "destination": "share/extension/sqlite_fdw--1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "sqlite_fdw.control",
+        "destination": "share/extension/sqlite_fdw.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/License",
+        "destination": "License",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/SQLite-PUBLIC-DOMAIN.txt",
+        "destination": "licenses/SQLite-PUBLIC-DOMAIN.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD-PARTY-NOTICES.md",
+        "destination": "THIRD-PARTY-NOTICES.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "source/sqlite_fdw-2.5.0-source.zip",
+        "destination": "source/sqlite_fdw-2.5.0-source.zip",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "source/sqlite-amalgamation-3460000.zip",
+        "destination": "source/sqlite-amalgamation-3460000.zip",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "sqlite_fdw {version} Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "License: PostgreSQL; see License, licenses/SQLite-PUBLIC-DOMAIN.txt, and THIRD-PARTY-NOTICES.md",
+      "Static SQLite amalgamation: 3.46.0 (no runtime sqlite3.dll dependency); source/ archives bundled.",
+      "No shared_preload_libraries required; run CREATE EXTENSION sqlite_fdw. This is an unofficial pgextwin Windows package built from pgspider/sqlite_fdw with a PostgreSQL 18 API compatibility patch (see THIRD-PARTY-NOTICES.md)."
+    ],
+    "sqlInstallPath": [
+      "1.0",
+      "1.1"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/License",
+        "upstreamPath": "License"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/SQLite-PUBLIC-DOMAIN.txt",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/SQLite-PUBLIC-DOMAIN.txt",
+        "sha256": "aabf529ed1a0d2a33d559f9d436ee0c5fe41fc28c110f14b702fca212c0e52d3"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "sha256": "3a3f8cf00c978f94e3787d2003b0721dfd7b77b499f717e27340f8140fcef3b4"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

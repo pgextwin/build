@@ -1,0 +1,233 @@
+{
+  "formalInclusion": false,
+  "formalRedistribution": false,
+  "pgMajor": 18,
+  "postgresql": "18.7",
+  "centralChocolateyVersion": "18.7.1",
+  "sourceCommit": "8c98f1e556cadb43eac994de5db23ce8f14eba80",
+  "sourceTree": "5ab764539ea71cf154040e892a8f6e2d1b22b1ad",
+  "upstreamRef": "v2.5.0",
+  "previous": {
+    "pr": 1754,
+    "head": "ea6380792f0a084e18af16038e15f485767262c7",
+    "run": 52315375502,
+    "artifact": 18059726818,
+    "artifactBytes": 5838224,
+    "artifactSha256": "3565e4156424b23e9a1f2c9c3d2b2b94a357f108e88c025125c7fda667f3fa96",
+    "zipBytes": 5834094,
+    "zipSha256": "b5f225cdbe2d92ddeeedf1e680d6460524d550ae4a462ecb9a0870751d30a8ea",
+    "exportsVerified": 13,
+    "smokeChecks": 8,
+    "zipMembers": 10
+  },
+  "priorTextMembers": [
+    {
+      "name": "licenses/SQLite-PUBLIC-DOMAIN.txt",
+      "bytes": 587,
+      "sha256": "3ef2d6c480c2ad49e6174073d176a5288fd57be015f2b9f71765c3abe988538a",
+      "crc32": "756c7245"
+    },
+    {
+      "name": "share/extension/sqlite_fdw--1.0--1.1.sql",
+      "bytes": 1083,
+      "sha256": "87776b348f286d068d359e9177871bab1f247af83ca177b48385a4dfe90507d2",
+      "crc32": "f5832098"
+    },
+    {
+      "name": "share/extension/sqlite_fdw--1.0.sql",
+      "bytes": 608,
+      "sha256": "3fb1179fb0fc7fd62840f43793caf747918577130985cbb03630b160c17d001d",
+      "crc32": "8e0f7a30"
+    },
+    {
+      "name": "share/extension/sqlite_fdw.control",
+      "bytes": 134,
+      "sha256": "5b28767476aa14f15c2fc166f49f0958f935807df0f01b7ae641eb6b1dfaa2a0",
+      "crc32": "ee424206"
+    },
+    {
+      "name": "License",
+      "bytes": 1059,
+      "sha256": "b7cfe1464f76609f1f3de3544d7f857fba8b4940edf4b4b0f8e1f26e51c09dae",
+      "crc32": "afb2235d"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 1510,
+      "sha256": "cbfda9258a6f8a811eab4ebef4867519d7761287de4e2deb58f7a97bda8d8719",
+      "crc32": "0ac69eef"
+    }
+  ],
+  "smokeMarkers": [
+    "extversion=1.1",
+    "sqlite_fdw_version=20500",
+    "seed_rows=2",
+    "seed_lookup=beta",
+    "after_insert=3",
+    "after_update=9.25",
+    "after_delete=2",
+    "aggregate_sum=4"
+  ],
+  "functionalAssertions": [
+    "extversion",
+    "sqlite-fdw-version",
+    "seed-rows",
+    "seed-lookup",
+    "after-insert",
+    "after-update",
+    "after-delete",
+    "aggregate-sum"
+  ],
+  "installDestinations": [
+    "lib/sqlite_fdw.dll",
+    "share/extension/sqlite_fdw--1.0--1.1.sql",
+    "share/extension/sqlite_fdw--1.0.sql",
+    "share/extension/sqlite_fdw.control"
+  ],
+  "expectedCentralZipMembers": 11,
+  "expectedLicenseReferences": 3,
+  "generatedNoticeSha256": "3a3f8cf00c978f94e3787d2003b0721dfd7b77b499f717e27340f8140fcef3b4",
+  "sqlInstallPath": [
+    "1.0",
+    "1.1"
+  ],
+  "sqlite": {
+    "version": "3.46.0",
+    "amalgamationUrl": "https://www.sqlite.org/2024/sqlite-amalgamation-3460000.zip",
+    "bytes": 2763740,
+    "sha256": "712a7d09d2a22652fb06a49af516e051979a3984adb067da86760e60ed51a7f5",
+    "members": [
+      {
+        "name": "sqlite-amalgamation-3460000/sqlite3.c",
+        "bytes": 9089040,
+        "sha256": "c01235302fe80da901fb70c7622c39147e29d9f29b7f6eb746b23517f320c90d",
+        "crc32": "89547100"
+      },
+      {
+        "name": "sqlite-amalgamation-3460000/shell.c",
+        "bytes": 957898,
+        "sha256": "8bf29000bbbe93a4cff05c07eb210536f7607b9dc8d007ef08b8c4b12368df01",
+        "crc32": "291389cf"
+      },
+      {
+        "name": "sqlite-amalgamation-3460000/sqlite3.h",
+        "bytes": 644069,
+        "sha256": "d088aa96aa70db50f02acc5c86eca61a5d17556e4c363b9c06079239bf7f87b1",
+        "crc32": "fc181678"
+      },
+      {
+        "name": "sqlite-amalgamation-3460000/sqlite3ext.h",
+        "bytes": 38149,
+        "sha256": "b184dd1586d935133d37ad76fa353faf0a1021ff2fdedeedcc3498fff74bbb94",
+        "crc32": "c5ea7fc8"
+      }
+    ],
+    "headerCheck": {
+      "sqlite-amalgamation-3460000/sqlite3.c": true,
+      "sqlite-amalgamation-3460000/sqlite3.h": true
+    },
+    "staticLink": true,
+    "runtimeSqliteDll": false,
+    "sourceZip": {
+      "name": "source/sqlite_fdw-2.5.0-source.zip",
+      "bytes": 2513854,
+      "sha256": "a44d6e2e3f6c62e35d64903ac97136a61e577fb634b961b07722a75707b07aa1",
+      "crc32": "2ec62c85"
+    },
+    "sourceZipFileCount": 283,
+    "sourceZipObservedMembers": [
+      {
+        "name": "sqlite_fdw-2.5.0/License",
+        "bytes": 1059,
+        "sha256": "b7cfe1464f76609f1f3de3544d7f857fba8b4940edf4b4b0f8e1f26e51c09dae",
+        "crc32": "afb2235d"
+      },
+      {
+        "name": "sqlite_fdw-2.5.0/sqlite_fdw.c",
+        "bytes": 168782,
+        "sha256": "539876d8b5c30ccc001e5dfd88268329281916ce4ca60d6adb27d7a9d0c5549b",
+        "crc32": "eaf644b9"
+      },
+      {
+        "name": "sqlite_fdw-2.5.0/sqlite_fdw.control",
+        "bytes": 134,
+        "sha256": "5b28767476aa14f15c2fc166f49f0958f935807df0f01b7ae641eb6b1dfaa2a0",
+        "crc32": "ee424206"
+      },
+      {
+        "name": "sqlite_fdw-2.5.0/pgextwin/THIRD-PARTY-NOTICES.md",
+        "bytes": 1510,
+        "sha256": "cbfda9258a6f8a811eab4ebef4867519d7761287de4e2deb58f7a97bda8d8719",
+        "crc32": "0ac69eef"
+      },
+      {
+        "name": "sqlite_fdw-2.5.0/pgextwin/patches/pg18-api.patch",
+        "bytes": 4671,
+        "sha256": "2039e0feeb64a8fb693a11f773e11972b786966d5dc6913677f60a43fd8cfcea",
+        "crc32": "6ee7d151"
+      }
+    ],
+    "sourceZipRegenerated": true
+  },
+  "upstreamDeclaredPg18Support": false,
+  "formalLinkModeApproved": true,
+  "productionTextMembers": [
+    {
+      "name": "licenses/SQLite-PUBLIC-DOMAIN.txt",
+      "bytes": 577,
+      "sha256": "aabf529ed1a0d2a33d559f9d436ee0c5fe41fc28c110f14b702fca212c0e52d3",
+      "crc32": "8fbeecb8"
+    },
+    {
+      "name": "share/extension/sqlite_fdw--1.0--1.1.sql",
+      "bytes": 1083,
+      "sha256": "87776b348f286d068d359e9177871bab1f247af83ca177b48385a4dfe90507d2",
+      "crc32": "f5832098"
+    },
+    {
+      "name": "share/extension/sqlite_fdw--1.0.sql",
+      "bytes": 608,
+      "sha256": "3fb1179fb0fc7fd62840f43793caf747918577130985cbb03630b160c17d001d",
+      "crc32": "8e0f7a30"
+    },
+    {
+      "name": "share/extension/sqlite_fdw.control",
+      "bytes": 134,
+      "sha256": "5b28767476aa14f15c2fc166f49f0958f935807df0f01b7ae641eb6b1dfaa2a0",
+      "crc32": "ee424206"
+    },
+    {
+      "name": "License",
+      "bytes": 1059,
+      "sha256": "b7cfe1464f76609f1f3de3544d7f857fba8b4940edf4b4b0f8e1f26e51c09dae",
+      "crc32": "afb2235d"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 3296,
+      "sha256": "3a3f8cf00c978f94e3787d2003b0721dfd7b77b499f717e27340f8140fcef3b4"
+    }
+  ],
+  "priorGeneratedNoticeSha256": "cbfda9258a6f8a811eab4ebef4867519d7761287de4e2deb58f7a97bda8d8719",
+  "productionGeneratedNoticePins": {
+    "licenses/THIRD-PARTY-NOTICES.md": {
+      "bytes": 3296,
+      "sha256": "3a3f8cf00c978f94e3787d2003b0721dfd7b77b499f717e27340f8140fcef3b4"
+    },
+    "licenses/SQLite-PUBLIC-DOMAIN.txt": {
+      "bytes": 577,
+      "sha256": "aabf529ed1a0d2a33d559f9d436ee0c5fe41fc28c110f14b702fca212c0e52d3"
+    }
+  },
+  "productionBuildDefinition": true,
+  "pgMajors": [
+    18
+  ],
+  "pgVersions": {
+    "18": "PostgreSQL 18.7"
+  },
+  "pgChocolateyVersions": {
+    "18": "18.7.1"
+  },
+  "ownerApprovalScope": "2026-12-29 15:18 JST: approved sqlite_fdw recommended static SQLite configuration; no production release or redistribution executed"
+}

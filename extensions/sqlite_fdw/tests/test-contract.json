@@ -1,0 +1,110 @@
+{
+  "contractVersion": 2,
+  "extension": "sqlite_fdw",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "extversion",
+      "description": "extversion=1.1",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "sqlite-fdw-version",
+      "description": "sqlite_fdw_version=20500",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "seed-rows",
+      "description": "seed_rows=2",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "seed-lookup",
+      "description": "seed_lookup=beta",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "after-insert",
+      "description": "after_insert=3",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "after-update",
+      "description": "after_update=9.25",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "after-delete",
+      "description": "after_delete=2",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "aggregate-sum",
+      "description": "aggregate_sum=4",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    }
+  ]
+}
