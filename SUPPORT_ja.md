@@ -6,7 +6,7 @@
 
 - **ドキュメントハブ・FAQ・トラブルシューティング**: `https://github.com/pgextwin/catalog/blob/main/site/ja/docs/index.md`、`https://github.com/pgextwin/catalog/blob/main/site/ja/docs/faq.md`、`https://github.com/pgextwin/catalog/blob/main/site/ja/docs/troubleshooting.md`（`https://pgextwin.github.io/catalog`）
 - **ビルド・Windows x64 パッケージ不具合**: `https://github.com/pgextwin/build/issues`
-- **質問・コミュニティディスカッション**: `https://github.com/pgextwin/catalog/discussions`（GitHub Discussions・Phase B切替時に有効化、個人メールは非公開）
+- **質問・コミュニティディスカッション**: `https://github.com/pgextwin/catalog/discussions`（GitHub Discussions・個人メールは非公開）
 - **CLI・署名済みカタログフィード（`pgextwin.catalog.feed/v1`）の問題**: `https://github.com/pgextwin/catalog/issues`
 
 ## 2. 問い合わせ時に添えていただきたい情報
