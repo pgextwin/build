@@ -1,0 +1,165 @@
+diff --git a/src/object_store/local_file.rs b/src/object_store/local_file.rs
+--- a/src/object_store/local_file.rs
++++ b/src/object_store/local_file.rs
+@@ -1,4 +1,6 @@
+-use std::{os::unix::fs::FileTypeExt, sync::Arc};
++#[cfg(unix)]
++use std::os::unix::fs::FileTypeExt;
++use std::sync::Arc;
+ 
+ use object_store::local::LocalFileSystem;
+ use url::Url;
+@@ -42,6 +44,7 @@
+             let file_type = metadata.file_type();
+ 
+             if !file_type.is_file() && !file_type.is_dir() {
++                #[cfg(unix)]
+                 let what = if file_type.is_fifo() {
+                     "a fifo"
+                 } else if file_type.is_socket() {
+@@ -49,6 +52,8 @@
+                 } else {
+                     "a device"
+                 };
++                #[cfg(not(unix))]
++                let what = "a non-regular file";
+ 
+                 panic!("\"{path}\" is {what}, which a parquet file cannot be written to");
+             }
+diff --git a/src/arrow_parquet/uri_utils.rs b/src/arrow_parquet/uri_utils.rs
+--- a/src/arrow_parquet/uri_utils.rs
++++ b/src/arrow_parquet/uri_utils.rs
+@@ -1,4 +1,8 @@
+-use std::{ffi::CStr, fs::File, ops::Range, os::fd::FromRawFd, panic, sync::Arc};
++#[cfg(unix)]
++use std::os::fd::FromRawFd;
++#[cfg(windows)]
++use std::os::windows::io::{BorrowedHandle, RawHandle};
++use std::{ffi::CStr, fs::File, ops::Range, panic, sync::Arc};
+ 
+ use arrow::datatypes::SchemaRef;
+ use bytes::Bytes;
+@@ -93,18 +97,30 @@
+             panic!("Failed to get file descriptor for pipe stream: {}", program);
+         }
+ 
+-        // the pipe stream owns fd and ClosePipeStream closes it in drop, so the caller gets a
+-        // descriptor of its own rather than one that postgres closes a second time
+-        let dup_fd = unsafe { libc::dup(fd) };
+-
+-        if dup_fd < 0 {
+-            panic!(
+-                "Failed to duplicate file descriptor for program: {}",
+-                program
+-            );
+-        }
+-
+-        unsafe { File::from_raw_fd(dup_fd) }
++        // ClosePipeStream owns the original descriptor. Give File its own OS resource.
++        #[cfg(unix)]
++        {
++            let dup_fd = unsafe { libc::dup(fd) };
++            if dup_fd < 0 {
++                panic!("Failed to duplicate file descriptor for program: {}", program);
++            }
++            unsafe { File::from_raw_fd(dup_fd) }
++        }
++
++        #[cfg(windows)]
++        {
++            // The CRT descriptor owns the OS handle. Borrow it, then duplicate the handle;
++            // File and ClosePipeStream must never close the same underlying handle.
++            let handle = unsafe { libc::get_osfhandle(fd) };
++            if handle == -1 || handle == -2 || handle == 0 {
++                panic!("Failed to get OS handle for program: {}", program);
++            }
++            let borrowed = unsafe { BorrowedHandle::borrow_raw(handle as RawHandle) };
++            let owned = borrowed.try_clone_to_owned().unwrap_or_else(|e| {
++                panic!("Failed to duplicate OS handle for program: {program}: {e}")
++            });
++            File::from(owned)
++        }
+     }
+ 
+     fn with_tmp_file() -> Self {
+diff --git a/src/parquet_copy_hook/copy_to.rs b/src/parquet_copy_hook/copy_to.rs
+--- a/src/parquet_copy_hook/copy_to.rs
++++ b/src/parquet_copy_hook/copy_to.rs
+@@ -97,7 +97,7 @@
+ 
+         PortalRun(
+             portal.as_ptr(),
+-            i64::MAX,
++            std::ffi::c_long::MAX,
+             false,
+             #[cfg(pre_pg18)]
+             true, // run_once
+diff --git a/src/parquet_copy_hook/hook.rs b/src/parquet_copy_hook/hook.rs
+--- a/src/parquet_copy_hook/hook.rs
++++ b/src/parquet_copy_hook/hook.rs
+@@ -182,7 +182,7 @@
+     p_stmt: *mut PlannedStmt,
+     query_string: &CStr,
+     read_only_tree: bool,
+-    context: u32,
++    context: pg_sys::ProcessUtilityContext::Type,
+     params: *mut ParamListInfoData,
+     query_env: *mut QueryEnvironment,
+     dest: *mut DestReceiver,
+@@ -219,7 +219,7 @@
+ fn process_create_table_from_parquet(
+     p_stmt: &mut PgBox<PlannedStmt>,
+     query_string: &CStr,
+-    context: u32,
++    context: pg_sys::ProcessUtilityContext::Type,
+     params: *mut ParamListInfoData,
+     query_env: *mut QueryEnvironment,
+     dest: *mut DestReceiver,
+@@ -292,7 +292,7 @@
+     p_stmt: *mut PlannedStmt,
+     query_string: *const c_char,
+     read_only_tree: bool,
+-    context: u32,
++    context: pg_sys::ProcessUtilityContext::Type,
+     params: *mut ParamListInfoData,
+     query_env: *mut QueryEnvironment,
+     dest: *mut DestReceiver,
+diff --git a/src/parquet_copy_hook/parallel_copy_from.rs b/src/parquet_copy_hook/parallel_copy_from.rs
+--- a/src/parquet_copy_hook/parallel_copy_from.rs
++++ b/src/parquet_copy_hook/parallel_copy_from.rs
+@@ -39,7 +39,7 @@
+ 
+ // how long a worker sleeps between two looks at the number of workers the leader launched,
+ // which it only has to wait for at all when it starts before the leader got to write it
+-const WAIT_FOR_NWORKERS_INTERVAL: i64 = 100;
++const WAIT_FOR_NWORKERS_INTERVAL: std::ffi::c_long = 100;
+ 
+ // the shared memory queue one worker hands its rows to the leader through. It only has to
+ // cover what a worker encodes between two of the leader's visits to it, since the leader
+diff --git a/src/parquet_copy_hook/copy_from_stdin.rs b/src/parquet_copy_hook/copy_from_stdin.rs
+--- a/src/parquet_copy_hook/copy_from_stdin.rs
++++ b/src/parquet_copy_hook/copy_from_stdin.rs
+@@ -91,6 +91,11 @@
+     }
+ 
+     pq_endmessage(buf);
++    // PGDLLIMPORT is a DATA import on MSVC. The IAT entry points at the
++    // exported pointer variable, not directly at the communication vtable.
++    #[cfg(all(windows, target_env = "msvc"))]
++    ((**PqCommMethodsImport).flush)();
++    #[cfg(not(all(windows, target_env = "msvc")))]
+     ((*PqCommMethods).flush)();
+ }
+ 
+@@ -206,5 +211,10 @@
+     fn pq_getmessage(s: StringInfo, maxlen: i32) -> i32;
+     fn pq_getbyte() -> i32;
+ 
++    #[cfg(not(all(windows, target_env = "msvc")))]
+     static PqCommMethods: *mut PQcommMethods;
+-}
++
++    #[cfg(all(windows, target_env = "msvc"))]
++    #[link_name = "__imp_PqCommMethods"]
++    static PqCommMethodsImport: *const *const PQcommMethods;
++}
