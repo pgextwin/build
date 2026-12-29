@@ -1,0 +1,232 @@
+{
+  "candidateOnly": false,
+  "formalPackageReady": false,
+  "sourceCommit": "cbe74b570d38aa0c4d42914e7a118bcb3adaee7a",
+  "sourceTag": "v0.3.4",
+  "upstreamRepo": "supabase/pg_jsonschema",
+  "version": "0.3.4",
+  "pgMajor": 18,
+  "pgVersion": "PostgreSQL 18.7",
+  "rust": "1.96.0",
+  "pgrx": "0.16.1",
+  "cargoAbout": "0.9.3",
+  "cargoDeny": "0.22.3",
+  "manifestBlob": "3e65ac537336a3708565aab6ff041ebaa7b43e79",
+  "controlBlob": "780599069e173e0e98ff71532fb6c69de42a5da4",
+  "lockBlob": "713e77fd7f91ab83c6ec6eaf88d3bdd95c4c6fee",
+  "lockSha256": "ab865dc25d9eea4bf7dbfaf8fae13283e5c0bce4bca460fe10464c6716e67028",
+  "lockBytes": 63669,
+  "lockPackages": 269,
+  "rootLicenseBlob": "79a3213f44e8da136230ab6b003b9f207b951e35",
+  "rootLicenseSha256": "31088ca1e26bfe86295635d34e82c82cf4ce180646441ddc8f947bc70b94495b",
+  "rootReferencePr": 1893,
+  "rootReferenceHead": "df5c8b8d031c159c909339bd17322a3c2a272798",
+  "templatePr": 1885,
+  "templateHead": "df9be53da48bc4ff7492ddae03519de20975011a",
+  "templateBlob": "1a7e7ecd56ded03a7bd21771aa4d88a7b03e093e",
+  "priorNative": {
+    "pr": 1871,
+    "head": "0f08fe2d0eb53c721ebd6886013c759e4732708f",
+    "run": 52409062714,
+    "artifact": 18098257124,
+    "digest": "d45b5ae7a74823eee718b6ccb7e8248f0b125d3518f062f3bc4303147babc3f1",
+    "functional": 30,
+    "zipMembers": 17,
+    "installMembers": 3,
+    "licenseMembers": 14,
+    "zipUploaded": false
+  },
+  "notice": {
+    "aggregateSha256": "dcd07aefd22aed184ba83ba37a68a364da7fda65984c8de198c99a04deac9cb1",
+    "aboutJsonSha256": "4e1e9aacaf7d75b6985157a9f922966cd094831bd322ef039db4193d351d0384",
+    "licenseTexts": 97,
+    "persistentBodySupplied": true,
+    "distributionPolicyApproved": false,
+    "verifiedProducer": {
+      "runId": 52476921267,
+      "head": "867b8898a9c9426a61e2f8685dfedb35e02a1df4",
+      "artifactId": 18126351720,
+      "outerBytes": 109500,
+      "outerSha256": "ccb2d908821ee6ecf3634b54620c6b425cf507d436bc6f886a4b94de3700527a",
+      "crcPassed": true,
+      "retainedMembers": 15,
+      "aggregateBytes": 1125850,
+      "actualNamedNoticeCount": 12,
+      "rootExact": true
+    },
+    "productionPathReplay": "path fields only; raw and replayed SHA retained separately; historical complete JSON and aggregate digest immutable"
+  },
+  "inventory": {
+    "pr": 1784,
+    "head": "cbbffe2e8464f180be928ab9b60be07a8196f367",
+    "blob": "6d1a7d67e6a025b77ebdb38deb13eaa36df09cd3",
+    "scope": "whole lock candidate references only, not approved distributed closure",
+    "possibleNamedPins": [
+      {
+        "name": "codepage-0.1.2-COPYRIGHT",
+        "source": "registry:codepage@0.1.2",
+        "path": "COPYRIGHT",
+        "bytes": 371,
+        "sha256": "9cd0dc38d18929dc5c3dfc36ed2e96ab1a11d618a514a2e82de6b368b2c1604c",
+        "archiveSha256": "48f68d061bc2828ae826206326e61251aca94c1e4a5305cf52d9138639c918b4"
+      },
+      {
+        "name": "encoding_rs-0.8.35-COPYRIGHT",
+        "source": "registry:encoding_rs@0.8.35",
+        "path": "COPYRIGHT",
+        "bytes": 713,
+        "sha256": "11789f45bb180841cd362a5eee6789c68ddb573a11105e30768c308a6add0190",
+        "archiveSha256": "75030f3c4f45dafd7586dd6780965a8c7e8e285a5ecb86713e63a79c5b2766f3"
+      },
+      {
+        "name": "linux-raw-sys-0.11.0-COPYRIGHT",
+        "source": "registry:linux-raw-sys@0.11.0",
+        "path": "COPYRIGHT",
+        "bytes": 881,
+        "sha256": "3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b",
+        "archiveSha256": "df1d3c3b53da64cf5760482273a98e575c651a67eec7f77df96b5b642de8f039"
+      },
+      {
+        "name": "rand-0.9.2-COPYRIGHT",
+        "source": "registry:rand@0.9.2",
+        "path": "COPYRIGHT",
+        "bytes": 569,
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+        "archiveSha256": "6db2770f06117d490610c7488547d543617b21bfa07796d7a12f6f1bd53850d1"
+      },
+      {
+        "name": "rand_chacha-0.9.0-COPYRIGHT",
+        "source": "registry:rand_chacha@0.9.0",
+        "path": "COPYRIGHT",
+        "bytes": 569,
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+        "archiveSha256": "d3022b5f1df60f26e1ffddd6c66e8aa15de382ae63b3a0c1bfc0e4d3e3f325cb"
+      },
+      {
+        "name": "rand_core-0.9.3-COPYRIGHT",
+        "source": "registry:rand_core@0.9.3",
+        "path": "COPYRIGHT",
+        "bytes": 569,
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+        "archiveSha256": "99d9a13982dcf210057a8a78572b2217b667c3beacbf3a0d8b454f6f82837d38"
+      },
+      {
+        "name": "rand_xorshift-0.4.0-COPYRIGHT",
+        "source": "registry:rand_xorshift@0.4.0",
+        "path": "COPYRIGHT",
+        "bytes": 569,
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+        "archiveSha256": "513962919efc330f829edb2535844d1b912b0fbe2ca165d613e4e8788bb05a5a"
+      },
+      {
+        "name": "rustix-1.1.2-COPYRIGHT",
+        "source": "registry:rustix@1.1.2",
+        "path": "COPYRIGHT",
+        "bytes": 853,
+        "sha256": "377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9",
+        "archiveSha256": "cd15f8a2c5551a84d56efdc1cd049089e409ac19a3072d5037a17fd70719ff3e"
+      },
+      {
+        "name": "unicode-bidi-0.3.18-COPYRIGHT",
+        "source": "registry:unicode-bidi@0.3.18",
+        "path": "COPYRIGHT",
+        "bytes": 412,
+        "sha256": "edb20b474f6cbd4f4db066b54a9e0f687d0009d309412a63431189b59b8e2a07",
+        "archiveSha256": "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5"
+      },
+      {
+        "name": "unicode-normalization-0.1.25-COPYRIGHT",
+        "source": "registry:unicode-normalization@0.1.25",
+        "path": "COPYRIGHT",
+        "bytes": 321,
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+        "archiveSha256": "5fd4f6878c9cb28d874b009da9e8d183b5abc80117c40bbd187a1fde336be6e8"
+      },
+      {
+        "name": "unicode-properties-0.1.4-COPYRIGHT",
+        "source": "registry:unicode-properties@0.1.4",
+        "path": "COPYRIGHT",
+        "bytes": 321,
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+        "archiveSha256": "7df058c713841ad818f1dc5d3fd88063241cc61f49f5fbea4b951e8cf5a8d71d"
+      },
+      {
+        "name": "unicode-segmentation-1.12.0-COPYRIGHT",
+        "source": "registry:unicode-segmentation@1.12.0",
+        "path": "COPYRIGHT",
+        "bytes": 321,
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+        "archiveSha256": "f6ccf251212114b54433ec949fd6a7841275f9ada20dddd2f29e9ceea4501493"
+      },
+      {
+        "name": "unicode-width-0.2.2-COPYRIGHT",
+        "source": "registry:unicode-width@0.2.2",
+        "path": "COPYRIGHT",
+        "bytes": 321,
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+        "archiveSha256": "b4ac048d71ede7ee76d585517add45da530660ef4390e49b098733c6e897f254"
+      },
+      {
+        "name": "utf8_iter-1.0.4-COPYRIGHT",
+        "source": "registry:utf8_iter@1.0.4",
+        "path": "COPYRIGHT",
+        "bytes": 1742,
+        "sha256": "c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c",
+        "archiveSha256": "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be"
+      }
+    ]
+  },
+  "oldPaths": [
+    "lib/pg_jsonschema.dll",
+    "share/extension/pg_jsonschema.control",
+    "share/extension/pg_jsonschema--0.3.4.sql"
+  ],
+  "existingCommon": {
+    "buildCommit": "93f49fe5102a19fe524049d520467feab73571eb",
+    "k4Blob": "3673db972d2f7b3bac68846b700371e34de62303",
+    "packageBlob": "57f0b2a30e218a8c9f36986bb7a99455664497d8",
+    "validatorBlob": "9ec17b66993a6cc581b46669ef5b7ade8a2072dc",
+    "schemaBlob": "dcd60a4a9e94978ca0714314b38b603e4a1d8da1"
+  },
+  "dispatchMajor": 18,
+  "pgVersions": {
+    "15": "PostgreSQL 15.20",
+    "16": "PostgreSQL 16.16",
+    "17": "PostgreSQL 17.12",
+    "18": "PostgreSQL 18.7"
+  },
+  "historicalNoticeReceipts": [
+    {
+      "run": 52352562033,
+      "artifact": 18074777218,
+      "sha": "sha256:411e110864da71db0c44d0afb87daf016cf33d15a659f0668be24e0957fc01b8",
+      "head": "69abe96398a844ec3127a458dc60833381451f95"
+    },
+    {
+      "run": 52349242685,
+      "artifact": 18074401152,
+      "sha": "sha256:d73b1d9708c8fa5e4d733ab7a2a6c9f6d6f5cc060b0068cc9d9f430948b43494",
+      "head": "4cd05d4038e48949ed4c9570e2fbdad9254a5987"
+    },
+    {
+      "run": 52342502024,
+      "artifact": 18070751419,
+      "sha": "sha256:dc20d4f90d17d76524b346cb616aa81f85d53d1a0e42f7c20e7b04c83f65881c",
+      "head": "0a590c2cd8a69756608b2b651ee1e578debd5b09"
+    },
+    {
+      "run": 52345836529,
+      "artifact": 18071912235,
+      "sha": "sha256:cb0bfaa9919c0380bf4fdd7568ab4131a00d09e08bcd1ebf2e65ec5575aa0698",
+      "head": "4c0fa9731c00fe33dd25a6539e736153288ef3fa"
+    },
+    {
+      "run": 52438320423,
+      "artifact": 18111151832,
+      "sha": "sha256:753f252c3429e9d43e98efa8b4698799fe7a90434d0d0733e3a204076afd24fc",
+      "head": "3b0c7b3e585f637abfc561b9437bac19aa2fce50"
+    }
+  ],
+  "productionTemplateReady": true,
+  "productionBuildBase": "1581dffce9b4bb4f26b610a7e667ef7d00e0e073"
+}

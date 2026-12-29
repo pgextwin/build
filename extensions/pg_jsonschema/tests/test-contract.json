@@ -1,0 +1,95 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_jsonschema",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "json-and-jsonb-schema-matches",
+      "description": "Pinned upstream positive/negative JSON and JSONB checks; arbitrary precision.",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "schema-validation-and-errors",
+      "description": "Pinned upstream valid/invalid/unknown-schema cases; zero, one and multiple validation errors.",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "explicit-schema-drafts",
+      "description": "Draft 04, 07 and 2020-12 positive/negative cases without external references.",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "check-constraint-integration",
+      "description": "Valid JSON/JSONB insertion and exact check-violation rejection.",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "large-jsonb-validation",
+      "description": "4096-row synthetic JSONB input above 128 KiB; valid and invalid nested value.",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        15,
+        16,
+        17,
+        18
+      ]
+    }
+  ]
+}
