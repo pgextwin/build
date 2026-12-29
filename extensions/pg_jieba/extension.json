@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_jieba",
+  "upstream": {
+    "repository": "jaiminpan/pg_jieba",
+    "ref": "v2.0.1",
+    "version": "2.0.1",
+    "commit": "8120aaf1f7ef70c0efbcdf22f0c9884141ad8b8b"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_jieba.dll",
+        "destination": "lib/pg_jieba.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share-extension/pg_jieba.control",
+        "destination": "share/extension/pg_jieba.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share-extension/pg_jieba--1.1.0.sql",
+        "destination": "share/extension/pg_jieba--1.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share-tsearch_data/jieba.dict.utf8",
+        "destination": "share/tsearch_data/jieba.dict.utf8",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share-tsearch_data/jieba.hmm_model.utf8",
+        "destination": "share/tsearch_data/jieba.hmm_model.utf8",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share-tsearch_data/jieba.user.dict.utf8",
+        "destination": "share/tsearch_data/jieba.user.dict.utf8",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share-tsearch_data/jieba.stop",
+        "destination": "share/tsearch_data/jieba.stop",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share-tsearch_data/jieba.idf.utf8",
+        "destination": "share/tsearch_data/jieba.idf.utf8",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/cppjieba-LICENSE",
+        "destination": "licenses/cppjieba-LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/limonp-LICENSE",
+        "destination": "licenses/limonp-LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/jieba-LICENSE",
+        "destination": "licenses/jieba-LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD-PARTY-NOTICES.md",
+        "destination": "THIRD-PARTY-NOTICES.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlExtensionName": "pg_jieba",
+    "sqlVersion": "1.1.0",
+    "packageInfo": [
+      "pg_jieba {version} (control 1.1.0) Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Supported PostgreSQL majors: 15, 16, 17, 18, 19",
+      "Architecture: {architecture}",
+      "License: BSD-3-Clause (pg_jieba) + MIT (cppjieba, limonp, jieba dictionaries); see LICENSE, licenses/*-LICENSE, and THIRD-PARTY-NOTICES.md",
+      "Includes standard UTF-8 dictionary files under share/tsearch_data/ and the pgextwin jieba_lextype Windows heap allocation fix.",
+      "No shared_preload_libraries required; install lib/, share/extension/, and share/tsearch_data/ files, then run CREATE EXTENSION pg_jieba.",
+      "This is an unofficial pgextwin Windows package built from jaiminpan/pg_jieba.",
+      "",
+      "pg_jieba {version}（control 1.1.0）Windows x64 パッケージ",
+      "上流リポジトリ: {upstreamRepository}",
+      "上流参照: {upstreamRef}",
+      "上流コミット: {upstreamCommit}",
+      "対象 PostgreSQL メジャー: {pgMajor}",
+      "検証済み PostgreSQL: {pgTested}",
+      "対応 PostgreSQL メジャー: 15, 16, 17, 18, 19",
+      "アーキテクチャ: {architecture}",
+      "ライセンス: BSD-3-Clause（pg_jieba）＋ MIT（cppjieba、limonp、jieba 辞書）。同梱の LICENSE、licenses/*-LICENSE、THIRD-PARTY-NOTICES.md を参照。",
+      "share/tsearch_data/ 配下に標準 UTF-8 辞書ファイルを同梱し、pgextwin による jieba_lextype Windows ヒープ確保サイズ修正パッチを適用しています。",
+      "shared_preload_libraries 不要。lib/・share/extension/・share/tsearch_data/ のファイルを配置後、CREATE EXTENSION pg_jieba で有効化できます。",
+      "本パッケージは jaiminpan/pg_jieba からビルドした pgextwin の非公式 Windows パッケージです。",
+      "",
+      "`pg_jieba` brings Chinese full-text segmentation to PostgreSQL via `cppjieba`, bundling standard UTF-8 dictionary files under `share/tsearch_data/` for Windows x64 as an unofficial pgextwin build.",
+      "No `shared_preload_libraries` entry is required; copy `lib/`, `share/extension/`, and `share/tsearch_data/` files into the PostgreSQL installation before running `CREATE EXTENSION pg_jieba;`. Includes a Windows heap allocation fix in `jieba_lextype()` (`palloc(sizeof(LexDescr) * (size + 1))`) and bundles BSD-3-Clause (`pg_jieba`) plus MIT notices (`cppjieba`, `limonp`, and `jieba` dictionaries).",
+      "`pg_jieba` は `cppjieba` をベースに中国語テキストの分かち書き・全文検索を提供する PostgreSQL 拡張機能です。標準の UTF-8 辞書ファイルを `share/tsearch_data/` へ同梱した pgextwin 非公式 Windows x64 パッケージです。",
+      "`shared_preload_libraries` は不要ですが、`CREATE EXTENSION pg_jieba;` の前に `lib/`・`share/extension/`・`share/tsearch_data/` の各ファイルを PostgreSQL ディレクトリへ配置してください。Windows ヒープ破損を防ぐ `jieba_lextype()` 確保サイズ修正パッチを適用しており、BSD-3-Clause（`pg_jieba`）および MIT（`cppjieba`・`limonp`・`jieba` 辞書）の各ライセンス通知を同梱します。"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/cppjieba-LICENSE",
+        "origin": "packaging",
+        "sha256": "75733df0597c1865d89019566a0795926b50f66872b59fdd61eea48403c81669"
+      },
+      {
+        "repositoryPath": "licenses/limonp-LICENSE",
+        "origin": "packaging",
+        "sha256": "cab515751fc507e793ccf6d827cf8193cba7b5873601f5654457dce1bcead389"
+      },
+      {
+        "repositoryPath": "licenses/jieba-LICENSE",
+        "origin": "packaging",
+        "sha256": "da0f4524654e0c1ff0a52fc8451bd4a97cba0a71fca706d3d557daaf981554be"
+      },
+      {
+        "repositoryPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "origin": "packaging",
+        "sha256": "803af61644ebd7b7f27d59a1a7367edd86f3a924abcde4de5580e9e311cc315c"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

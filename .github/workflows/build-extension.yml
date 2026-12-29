@@ -145,6 +145,26 @@ jobs:
             throw "Upstream SHA mismatch: expected $env:EXPECTED_COMMIT, got $actual"
           }
 
+      - name: Acquire pinned pg_jieba libjieba gitlink
+        if: needs.matrix.outputs.extension_name == 'pg_jieba'
+        shell: pwsh
+        run: |
+          $gitlink = (& git -C upstream rev-parse HEAD:libjieba).Trim()
+          if ($LASTEXITCODE -ne 0 -or $gitlink -cne '45809955f5a345886ec3d49cbed3ec68ced70b1c') {throw 'Pinned libjieba gitlink differs'}
+          git -c core.autocrlf=false -C upstream submodule update --init --recursive -- libjieba
+          if ($LASTEXITCODE -ne 0) {throw 'Pinned libjieba checkout failed'}
+          $head = (& git -C upstream/libjieba rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne '45809955f5a345886ec3d49cbed3ec68ced70b1c') {throw 'Pinned libjieba commit differs'}
+
+      - name: Check out pinned zhparser SCWS 1.2.3
+        if: needs.matrix.outputs.extension_name == 'zhparser'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hightman/scws
+          ref: 'a04ef5e655213eb6b07fb57761d0eac72c281ad4'
+          path: upstream-scws
+          persist-credentials: false
+
       - name: Install PostgreSQL ${{ matrix.major }}
         shell: pwsh
         run: |

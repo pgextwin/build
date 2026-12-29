@@ -364,8 +364,21 @@ function Resolve-WindowsPackage {
                 $matchedLicenses.Add($path, $licenseEntry)
             }
             foreach ($target in $row.targets) {
+                $approvedTextSearchData = (($Tokens.extensionName -ceq 'pg_jieba' -and
+                    $destination -cin @(
+                        'share/tsearch_data/jieba.dict.utf8',
+                        'share/tsearch_data/jieba.hmm_model.utf8',
+                        'share/tsearch_data/jieba.user.dict.utf8',
+                        'share/tsearch_data/jieba.stop',
+                        'share/tsearch_data/jieba.idf.utf8'
+                    )) -or ($Tokens.extensionName -ceq 'zhparser' -and
+                    $destination -cin @(
+                        'share/tsearch_data/dict.utf8.xdb',
+                        'share/tsearch_data/rules.utf8.ini'
+                    )))
                 if ($target -eq 'install' -and $destination -notmatch '^(?:share/extension|lib|bin)/' -and
-                    !($file.Extension -ieq '.h' -and $destination -match '^include/[^/]+\.h$')) {
+                    !($file.Extension -ieq '.h' -and $destination -match '^include/[^/]+\.h$') -and
+                    !$approvedTextSearchData) {
                     throw "Invalid install destination '$destination'."
                 }
                 $selected = $destinations[$target]
