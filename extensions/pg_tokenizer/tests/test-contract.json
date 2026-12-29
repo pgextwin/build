@@ -1,0 +1,51 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_tokenizer",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "pg-tokenizer-preload-and-builtin-models",
+      "description": "shared_preload_libraries='pg_tokenizer' under Windows EXEC_BACKEND, CREATE EXTENSION pg_tokenizer, text analyzer, bert_base_uncased, llmlingua2, jieba_full, ngram, stopwords, synonym, and custom corpus model",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "pg-tokenizer-excluded-models-guard",
+      "description": "Verify owner-approved exclusion of gemma2b and wiki_tocken builtin models raises Model not found",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "pg-tokenizer-user-huggingface-model-and-drop",
+      "description": "Register local inline Hugging Face tokenizer.json via create_huggingface_model without network access, tokenize, and clean DROP EXTENSION",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

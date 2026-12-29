@@ -1,0 +1,3 @@
+Cargo.lock -text
+licenses/* -text
+licenses/THIRD_PARTY_RUST_NOTICES.txt -diff

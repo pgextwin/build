@@ -1,0 +1,32 @@
+From: pgextwin build (Windows EXEC_BACKEND compatibility)
+Subject: [PATCH] Use process_shared_preload_libraries_in_progress in _PG_init
+
+On Windows (EXEC_BACKEND), PostgreSQL spawns each child backend/auxiliary
+process via SubPostmasterMain() rather than Unix fork(), setting
+IsUnderPostmaster = true before calling process_shared_preload_libraries().
+Checking IsUnderPostmaster in _PG_init() therefore causes every child
+process (starting with the startup process) to fail with:
+  FATAL: pg_tokenizer must be loaded via shared_preload_libraries.
+
+Checking !process_shared_preload_libraries_in_progress is the standard
+PostgreSQL guard that works identically on both Unix and Windows
+EXEC_BACKEND builds while still rejecting dynamic loads outside
+shared_preload_libraries.
+
+---
+ src/lib.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib.rs b/src/lib.rs
+index d8a7ed3..88e25b3 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -23,7 +23,7 @@ compile_error!("PostgreSQL version must be selected.");
+ 
+ #[pgrx::pg_guard]
+ extern "C-unwind" fn _PG_init() {
+-    if unsafe { pgrx::pg_sys::IsUnderPostmaster } {
++    if unsafe { !pgrx::pg_sys::process_shared_preload_libraries_in_progress } {
+         pgrx::error!("pg_tokenizer must be loaded via shared_preload_libraries.");
+     }
+ 
