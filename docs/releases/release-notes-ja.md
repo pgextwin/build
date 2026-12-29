@@ -12,7 +12,7 @@
 
 - **カタログ Web サイト**: `https://pgextwin.github.io/catalog`
 - **CLI バイナリ URL**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`
-- **CLI バイナリ SHA-256**: `c1b65e4d64a79d239ade514089bc342b88c9577daf6935807606f1cfbf4c6a34`
+- **CLI バイナリ SHA-256**: `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9`
 - **署名済みカタログフィード（`pgextwin.catalog.feed/v1`）SHA-256**: `dfafe08bd54ad2a9d782521d86d7ad0b3bbb094d83b6b2386874c40b05e89fda`（既存署名済み feed v1 を差し替えず維持。install grant は `pgextwin/catalog@main` repo ID `1512723737` HEAD `597896707d40dbbb8a0fa9aaf6b3a48de8753e9f` で署名）
 
 ## 3. クイック検証コマンド
