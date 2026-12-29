@@ -13,6 +13,11 @@
 #pragma once
 #include "postgres.h"
 #include "fmgr.h"
+#if PG_VERSION_NUM >= 190000
+/* PG19 moved get_database_name() to lsyscache.h. Keep its char * declaration
+ * visible when compiling the unchanged upstream zhparser.c. */
+#include "utils/lsyscache.h"
+#endif
 extern PGDLLEXPORT Datum zhprs_start(PG_FUNCTION_ARGS);
 extern PGDLLEXPORT Datum zhprs_getlexeme(PG_FUNCTION_ARGS);
 extern PGDLLEXPORT Datum zhprs_end(PG_FUNCTION_ARGS);
