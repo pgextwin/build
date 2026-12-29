@@ -1,0 +1,22 @@
+{
+  "artifactSha256": "2c2dc7f46ae3d42521e5b545522adc1da779bb43d87b73a350f1d5dda67587c5",
+  "candidateOnly": true,
+  "formalInclusion": false,
+  "head": "d677d4816c4ab2bb4e020d322126ad610fb70c20",
+  "kind": "generated-license-text-only",
+  "licenseJsonSha256": "d8781040d9822c4d1208586c420bd8597926c2e10ce8af7d42bef7b2248bff4d",
+  "licenseTexts": 89,
+  "lockPackages": 282,
+  "lockSha256": "e666a82238defa6d33920a0a55c1d76297528c2bb957282d10c9bc777eedb1f3",
+  "noticeBytes": 1119912,
+  "noticeSha256": "c346b34347c6ea832c908c9e081222f2f5cf24614b32b409b5d60c4be992c3cc",
+  "persistentAggregateSupplied": true,
+  "pgMajor": 18,
+  "priorSuccessfulHead": "ee4a424872d8625ebfd20a40782be5dc676cad16",
+  "priorSuccessfulRun": 52436396402,
+  "receiptArtifactSha256": "97b7a489bd7138cd9dcc23945ec2dff601945ed6dca3e8e815d551bba8830b77",
+  "runId": 52474253408,
+  "sameRunVerifiedLicenseRefs": 14,
+  "signature": false,
+  "sourceCommit": "b0f17eb181ada671a6902a429796a7cee5c49d1d"
+}

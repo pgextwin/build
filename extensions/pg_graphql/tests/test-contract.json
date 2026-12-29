@@ -1,0 +1,51 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_graphql",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "graphql-resolve-query",
+      "description": "CREATE EXTENSION and introspection Query typename",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "graphql-resolve-node-relationship",
+      "description": "Pinned upstream resolve_one nodeId and account/blog relationship",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "graphql-invalid-field",
+      "description": "Pinned upstream unknown-field error response",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
