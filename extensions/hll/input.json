@@ -1,0 +1,260 @@
+{
+  "formalInclusion": false,
+  "formalRedistribution": false,
+  "pgMajor": 18,
+  "postgresql": "18.7",
+  "centralChocolateyVersion": "18.7.1",
+  "sourceCommit": "2ea763a879b129101eccd7a48639f8da7fbe2354",
+  "sourceTree": "aa867eb71d5e3388f50bea624c1c633f34d1c0b5",
+  "upstreamRef": "v2.21",
+  "previous": {
+    "pr": 1758,
+    "head": "9ec4a5892e728adf0f83439eed8d0c61fec56887",
+    "run": 52308695397,
+    "artifact": 18055158942,
+    "artifactBytes": 32282,
+    "artifactSha256": "27dd6a65f6dfc1b8bc52fc90176b6a7f53a772b89bb83dfb9b758fc60c003e47",
+    "zipBytes": 32879,
+    "zipSha256": "48c756cfa89caacc99bd78838d26fca0eea26195025a533452e52c6b29693809",
+    "exportsVerified": 107,
+    "smokeChecks": 7,
+    "zipMembers": 17
+  },
+  "priorTextMembers": [
+    {
+      "name": "share/extension/hll--2.10--2.11.sql",
+      "bytes": 1171,
+      "sha256": "0bab7d89fe26c8e4e6f78d7032d49daac19a79dbe1666dc8af1d36d983e1713b",
+      "crc32": "c92e2b1a"
+    },
+    {
+      "name": "share/extension/hll--2.10.sql",
+      "bytes": 13586,
+      "sha256": "69f32b3f23aafe4f219f810687a7c449c4d3708101af69200497bf524d3fe373",
+      "crc32": "8663d13b"
+    },
+    {
+      "name": "share/extension/hll--2.11--2.12.sql",
+      "bytes": 61,
+      "sha256": "680f8ea144d5e2b468051b5d8fc6f33801caa9a07e8a44b23530c50d30c10671",
+      "crc32": "de0daced"
+    },
+    {
+      "name": "share/extension/hll--2.12--2.13.sql",
+      "bytes": 61,
+      "sha256": "5a36a8ca028989bc98b33167e471158a45c9c50306aa2b84611d10c592fbf729",
+      "crc32": "2c2126af"
+    },
+    {
+      "name": "share/extension/hll--2.13--2.14.sql",
+      "bytes": 61,
+      "sha256": "c02c835fe19114eadcdcb02e3d5c0923adfce2ea1eb5baf60883476dc396bef6",
+      "crc32": "8ca2db56"
+    },
+    {
+      "name": "share/extension/hll--2.14--2.15.sql",
+      "bytes": 5220,
+      "sha256": "5569b2da5f756ec68cc894936a3c1f4216908e2046793e51c1f66d5eaa0801a6",
+      "crc32": "7bcf2484"
+    },
+    {
+      "name": "share/extension/hll--2.15--2.16.sql",
+      "bytes": 61,
+      "sha256": "07d57de5fbc871011d8c4bc44b9c09d8dc5761e3418cced5d26926895477edcf",
+      "crc32": "b38ac993"
+    },
+    {
+      "name": "share/extension/hll--2.16--2.17.sql",
+      "bytes": 61,
+      "sha256": "8c384bbffa60fffad28878372326570da16c26b5e15b64c376e095ff6deb25cc",
+      "crc32": "41a643d1"
+    },
+    {
+      "name": "share/extension/hll--2.17--2.18.sql",
+      "bytes": 61,
+      "sha256": "096ea627b12c6406fcb48f672237fb9b56f633a2f46380cd4c485c42d189b88b",
+      "crc32": "29fc3420"
+    },
+    {
+      "name": "share/extension/hll--2.18--2.19.sql",
+      "bytes": 61,
+      "sha256": "ec263ed7f6db2cd7857f8e80b9d7926419d189dabcef203f75cb2249bc196b9a",
+      "crc32": "c1ec5eec"
+    },
+    {
+      "name": "share/extension/hll--2.19--2.20.sql",
+      "bytes": 61,
+      "sha256": "fc7a963d81bd9dca70e4d02e964362a2821a798db69b2747f18f9883d708eaea",
+      "crc32": "fdaa30c2"
+    },
+    {
+      "name": "share/extension/hll--2.20--2.21.sql",
+      "bytes": 61,
+      "sha256": "782bdea288b88f13bd08ca40125f4529e17f6ba2ea498b15756b65becac1c984",
+      "crc32": "81464c48"
+    },
+    {
+      "name": "share/extension/hll.control",
+      "bytes": 709,
+      "sha256": "cc70e5e011f7a0b426c915e49434c65ec33842b00a291b1b3213e880be8f1a11",
+      "crc32": "b0296f28"
+    },
+    {
+      "name": "LICENSE",
+      "bytes": 10268,
+      "sha256": "ea3b30735a6f1a41881f2174ffd65b38da4170a0e0e1f0251b3908c283d706ae",
+      "crc32": "426b20c4"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 1531,
+      "sha256": "91ddfd1b28f95f4d72fe8237f4bab77f0f057d4be0d141f824a3b4dc1d22cb2e",
+      "crc32": "7f4c8e34"
+    }
+  ],
+  "smokeMarkers": [
+    "extversion=2.21",
+    "empty_cardinality=0",
+    "single_cardinality_near_1=true",
+    "agg_1000_in_range=true",
+    "union_cardinality_near_2=true",
+    "hash_deterministic=true",
+    "text_hash_cardinality_near_1=true"
+  ],
+  "functionalAssertions": [
+    "extversion",
+    "empty-cardinality",
+    "single-cardinality-near-1",
+    "agg-1000-in-range",
+    "union-cardinality-near-2",
+    "hash-deterministic",
+    "text-hash-cardinality-near-1"
+  ],
+  "installDestinations": [
+    "lib/hll.dll",
+    "share/extension/hll--2.10--2.11.sql",
+    "share/extension/hll--2.10.sql",
+    "share/extension/hll--2.11--2.12.sql",
+    "share/extension/hll--2.12--2.13.sql",
+    "share/extension/hll--2.13--2.14.sql",
+    "share/extension/hll--2.14--2.15.sql",
+    "share/extension/hll--2.15--2.16.sql",
+    "share/extension/hll--2.16--2.17.sql",
+    "share/extension/hll--2.17--2.18.sql",
+    "share/extension/hll--2.18--2.19.sql",
+    "share/extension/hll--2.19--2.20.sql",
+    "share/extension/hll--2.20--2.21.sql",
+    "share/extension/hll.control"
+  ],
+  "expectedCentralZipMembers": 18,
+  "expectedLicenseReferences": 2,
+  "generatedNoticeSha256": "22c8548d6f88498dc9452c0eea081050b30b6a6e3a91f67e03e6bc5119f63932",
+  "productionTextMembers": [
+    {
+      "name": "share/extension/hll--2.10--2.11.sql",
+      "bytes": 1171,
+      "sha256": "0bab7d89fe26c8e4e6f78d7032d49daac19a79dbe1666dc8af1d36d983e1713b",
+      "crc32": "c92e2b1a"
+    },
+    {
+      "name": "share/extension/hll--2.10.sql",
+      "bytes": 13586,
+      "sha256": "69f32b3f23aafe4f219f810687a7c449c4d3708101af69200497bf524d3fe373",
+      "crc32": "8663d13b"
+    },
+    {
+      "name": "share/extension/hll--2.11--2.12.sql",
+      "bytes": 61,
+      "sha256": "680f8ea144d5e2b468051b5d8fc6f33801caa9a07e8a44b23530c50d30c10671",
+      "crc32": "de0daced"
+    },
+    {
+      "name": "share/extension/hll--2.12--2.13.sql",
+      "bytes": 61,
+      "sha256": "5a36a8ca028989bc98b33167e471158a45c9c50306aa2b84611d10c592fbf729",
+      "crc32": "2c2126af"
+    },
+    {
+      "name": "share/extension/hll--2.13--2.14.sql",
+      "bytes": 61,
+      "sha256": "c02c835fe19114eadcdcb02e3d5c0923adfce2ea1eb5baf60883476dc396bef6",
+      "crc32": "8ca2db56"
+    },
+    {
+      "name": "share/extension/hll--2.14--2.15.sql",
+      "bytes": 5220,
+      "sha256": "5569b2da5f756ec68cc894936a3c1f4216908e2046793e51c1f66d5eaa0801a6",
+      "crc32": "7bcf2484"
+    },
+    {
+      "name": "share/extension/hll--2.15--2.16.sql",
+      "bytes": 61,
+      "sha256": "07d57de5fbc871011d8c4bc44b9c09d8dc5761e3418cced5d26926895477edcf",
+      "crc32": "b38ac993"
+    },
+    {
+      "name": "share/extension/hll--2.16--2.17.sql",
+      "bytes": 61,
+      "sha256": "8c384bbffa60fffad28878372326570da16c26b5e15b64c376e095ff6deb25cc",
+      "crc32": "41a643d1"
+    },
+    {
+      "name": "share/extension/hll--2.17--2.18.sql",
+      "bytes": 61,
+      "sha256": "096ea627b12c6406fcb48f672237fb9b56f633a2f46380cd4c485c42d189b88b",
+      "crc32": "29fc3420"
+    },
+    {
+      "name": "share/extension/hll--2.18--2.19.sql",
+      "bytes": 61,
+      "sha256": "ec263ed7f6db2cd7857f8e80b9d7926419d189dabcef203f75cb2249bc196b9a",
+      "crc32": "c1ec5eec"
+    },
+    {
+      "name": "share/extension/hll--2.19--2.20.sql",
+      "bytes": 61,
+      "sha256": "fc7a963d81bd9dca70e4d02e964362a2821a798db69b2747f18f9883d708eaea",
+      "crc32": "fdaa30c2"
+    },
+    {
+      "name": "share/extension/hll--2.20--2.21.sql",
+      "bytes": 61,
+      "sha256": "782bdea288b88f13bd08ca40125f4529e17f6ba2ea498b15756b65becac1c984",
+      "crc32": "81464c48"
+    },
+    {
+      "name": "share/extension/hll.control",
+      "bytes": 709,
+      "sha256": "cc70e5e011f7a0b426c915e49434c65ec33842b00a291b1b3213e880be8f1a11",
+      "crc32": "b0296f28"
+    },
+    {
+      "name": "LICENSE",
+      "bytes": 10268,
+      "sha256": "ea3b30735a6f1a41881f2174ffd65b38da4170a0e0e1f0251b3908c283d706ae",
+      "crc32": "426b20c4"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 2967,
+      "sha256": "22c8548d6f88498dc9452c0eea081050b30b6a6e3a91f67e03e6bc5119f63932"
+    }
+  ],
+  "priorGeneratedNoticeSha256": "91ddfd1b28f95f4d72fe8237f4bab77f0f057d4be0d141f824a3b4dc1d22cb2e",
+  "productionGeneratedNoticePins": {
+    "licenses/THIRD-PARTY-NOTICES.md": {
+      "bytes": 2967,
+      "sha256": "22c8548d6f88498dc9452c0eea081050b30b6a6e3a91f67e03e6bc5119f63932"
+    }
+  },
+  "productionBuildDefinition": true,
+  "pgMajors": [
+    18
+  ],
+  "pgVersions": {
+    "18": "PostgreSQL 18.7"
+  },
+  "pgChocolateyVersions": {
+    "18": "18.7.1"
+  }
+}

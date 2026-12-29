@@ -1,0 +1,100 @@
+{
+  "contractVersion": 2,
+  "extension": "hll",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "extversion",
+      "description": "extversion=2.21",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "empty-cardinality",
+      "description": "empty_cardinality=0",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "single-cardinality-near-1",
+      "description": "single_cardinality_near_1=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "agg-1000-in-range",
+      "description": "agg_1000_in_range=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "union-cardinality-near-2",
+      "description": "union_cardinality_near_2=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "hash-deterministic",
+      "description": "hash_deterministic=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "text-hash-cardinality-near-1",
+      "description": "text_hash_cardinality_near_1=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    }
+  ]
+}
