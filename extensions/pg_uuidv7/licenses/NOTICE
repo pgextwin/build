@@ -1,0 +1,30 @@
+pg_uuidv7 1.8.0 - unofficial Windows x64 build by pgextwin
+(not an official upstream release)
+
+Upstream: fboulnois/pg_uuidv7
+Upstream tag: v1.8.0
+Upstream commit: a1632a27e8de149c5bad4a40e11d0c4a8db41804
+Upstream tree: 1a6d44954a01b37cf101ae681d62008bb20b511c
+Architecture: Windows x64
+License: Mozilla Public License 2.0 (MPL-2.0); see LICENSE for the full text.
+
+Corresponding source (required under MPL-2.0):
+SOURCES/pg_uuidv7-1.8.0-corresponding-source.zip must be placed in and
+distributed with this package to satisfy MPL-2.0 source code availability
+requirements. It contains the complete upstream source tree at the commit
+above, plus the pgextwin build additions under pgextwin/ (windows-clock-shim.h,
+adapter.ps1, build-source-bundle.py, extension.json, MODIFICATIONS.md, NOTICE,
+tests/). No upstream source file was modified; see MODIFICATIONS.md.
+
+pg_uuidv7 1.8.0 - pgextwin による非公式 Windows x64 パッケージ
+（上流の公式リリースではありません）
+
+上流リポジトリ: fboulnois/pg_uuidv7
+上流タグ: v1.8.0
+上流コミット: a1632a27e8de149c5bad4a40e11d0c4a8db41804
+上流ツリー: 1a6d44954a01b37cf101ae681d62008bb20b511c
+アーキテクチャ: Windows x64
+ライセンス: Mozilla Public License 2.0（MPL-2.0。全文は同梱の LICENSE を参照してください）
+
+対応ソース ZIP（MPL-2.0 に基づき配置必須）:
+MPL-2.0 のソースコード提供要件を満たすため、本パッケージ配布時には対応ソース ZIP（SOURCES/pg_uuidv7-1.8.0-corresponding-source.zip）の配置・同梱が必須です。この ZIP には上記コミットの完全な上流ソースツリーに加え、pgextwin/ 配下のビルド追加物（windows-clock-shim.h、adapter.ps1、build-source-bundle.py、extension.json、MODIFICATIONS.md、NOTICE、tests/）が含まれます。上流ソースファイル自体は変更していません（詳細は MODIFICATIONS.md を参照してください）。

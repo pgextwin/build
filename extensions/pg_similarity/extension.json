@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_similarity",
+  "upstream": {
+    "repository": "eulerto/pg_similarity",
+    "ref": "master",
+    "version": "1.0",
+    "commit": "3a3ac5f5aaadce22d0dc303475f73ba90dfcd7a6"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_similarity.dll",
+        "destination": "lib/pg_similarity.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_similarity.control",
+        "destination": "share/extension/pg_similarity.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_similarity--1.0.sql",
+        "destination": "share/extension/pg_similarity--1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/COPYRIGHT",
+        "destination": "COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/NOTICE-pg{pgMajor}.md",
+        "destination": "NOTICE.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "patches/0001-qgram-empty-short-and-gin-index-consistency.patch",
+        "destination": "patches/0001-qgram-empty-short-and-gin-index-consistency.patch",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.0",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "pg_similarity Windows x64 package",
+      "==========================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_similarity version: {version}",
+      "SQL default_version: 1.0",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            MSVC x64",
+      "License:             BSD-3-Clause; see COPYRIGHT and NOTICE.md",
+      "",
+      "This is an unofficial pgextwin Windows package built from eulerto/pg_similarity with a pgextwin compatibility/bugfix patch (see NOTICE.md and patches/0001-qgram-empty-short-and-gin-index-consistency.patch).",
+      "No shared_preload_libraries entry is required; run CREATE EXTENSION pg_similarity. Existing gin_similarity_ops indexes created with an unpatched build must be REINDEXed. Known limitations (case-sensitive tokenization and byte-wise UTF-8 n-grams) are documented in NOTICE.md.",
+      "",
+      "pg_similarity Windows x64 パッケージ",
+      "==========================================",
+      "",
+      "上流リポジトリ:      eulerto/pg_similarity",
+      "上流参照:            master",
+      "上流コミット:        3a3ac5f5aaadce22d0dc303475f73ba90dfcd7a6",
+      "pg_similarity バージョン: 1.0",
+      "SQL default_version: 1.0",
+      "対象 PostgreSQL:     {pgMajor}（検証済み: {pgTested}）",
+      "アーキテクチャ:      Windows x64",
+      "コンパイラ:          MSVC x64",
+      "ライセンス:          BSD-3-Clause（同梱の COPYRIGHT および NOTICE.md を参照）",
+      "",
+      "本パッケージは eulerto/pg_similarity のソースに pgextwin の互換性・不具合修正パッチを適用した非公式 Windows x64 パッケージです（詳細は NOTICE.md および patches/0001-qgram-empty-short-and-gin-index-consistency.patch を参照してください）。",
+      "shared_preload_libraries への追加は不要で、CREATE EXTENSION pg_similarity で有効化できます。未パッチ版で作成した既存の gin_similarity_ops インデックスは REINDEX が必要です。既知の制約（大文字・小文字を区別するトークン化、および UTF-8 バイト単位の n-gram 処理）は NOTICE.md に記載しています。",
+      "",
+      "`pg_similarity` provides SQL functions and operators for computing string similarity metrics (including qgram, block, and GIN-indexed similarity search) on Windows x64, packaged by pgextwin as an unofficial build.",
+      "No `shared_preload_libraries` entry is required; enable with `CREATE EXTENSION pg_similarity;`. Built from pinned upstream `master` (not the older `pg_similarity_1_0` tag) with the qgram empty/one-character and GIN scan consistency fix; existing `gin_similarity_ops` indexes built without this patch must be `REINDEX`ed. Known limitations: tokenization is case-sensitive (`block('EULER', 'euler') = 0` because `PGS_IGNORE_CASE` does not reach `tokenizer.c`), and non-ASCII text is tokenized byte-by-byte in UTF-8 (identical strings score `1`, single differing Japanese characters score `0.4` under qgram).",
+      "`pg_similarity` は、qgram・block や GIN インデックス連携を含む各種文字列類似度関数・演算子を提供する PostgreSQL 拡張機能です（pgextwin による非公式 Windows x64 パッケージ）。",
+      "`shared_preload_libraries` は不要で、`CREATE EXTENSION pg_similarity;` で有効化できます。旧 `pg_similarity_1_0` タグではなく上流 `master` を基に、空文字・1文字入力時の qgram 処理および GIN スキャン結果一致パッチを適用しているため、未パッチ版で作成した既存の `gin_similarity_ops` インデックスは `REINDEX` が必要です。既知の制約として、トークン化は大文字・小文字を区別します（`PGS_IGNORE_CASE` が `tokenizer.c` に到達しないため `block('EULER', 'euler') = 0`）。また非 ASCII 文字列は UTF-8 バイト単位で処理されます（同一文字列は `1`、異なる日本語1文字同士の qgram は `0.4`）。"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "perPostgresql": {
+      "15": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/NOTICE-pg15.md",
+          "origin": "build",
+          "generatedSource": "buildOutput",
+          "generatedPath": "NOTICE.md",
+          "sha256": "83d1fc77b93f8f68962dba3bfe5f062a3a06f8d31a14e1e97fd418bb92a336a3"
+        }
+      ],
+      "16": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/NOTICE-pg16.md",
+          "origin": "build",
+          "generatedSource": "buildOutput",
+          "generatedPath": "NOTICE.md",
+          "sha256": "7387d5b8ec7cf9efbb943266511ce2c15a127a0829876f220cfb3fb16b2c3b95"
+        }
+      ],
+      "17": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/NOTICE-pg17.md",
+          "origin": "build",
+          "generatedSource": "buildOutput",
+          "generatedPath": "NOTICE.md",
+          "sha256": "f460a8a649fd30070b70f9c0bb497691c696758ca8cc35c9d635c7644707c510"
+        }
+      ],
+      "18": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/NOTICE-pg18.md",
+          "origin": "build",
+          "generatedSource": "buildOutput",
+          "generatedPath": "NOTICE.md",
+          "sha256": "c127ee86834384d0a8916579ee2994e88d5300a348a4f9b0d185deaf6cbf40d2"
+        }
+      ],
+      "19": [
+        {
+          "repositoryPath": "licenses/COPYRIGHT",
+          "upstreamPath": "COPYRIGHT"
+        },
+        {
+          "repositoryPath": "licenses/NOTICE-pg19.md",
+          "origin": "build",
+          "generatedSource": "buildOutput",
+          "generatedPath": "NOTICE.md",
+          "sha256": "f9418b26efad198d6b59242de0e556bed8e4a32fac22c55e6b73085cd3b98997"
+        }
+      ]
+    }
+  }
+}

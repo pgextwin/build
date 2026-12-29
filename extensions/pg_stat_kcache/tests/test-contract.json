@@ -1,0 +1,54 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_stat_kcache",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_stat_statements,pg_stat_kcache"
+      },
+      {
+        "name": "pg_stat_kcache.track_planning",
+        "value": "on"
+      },
+      {
+        "name": "compute_query_id",
+        "value": "on"
+      },
+      {
+        "name": "max_parallel_workers_per_gather",
+        "value": "0"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "windows-io-counters-non-null",
+      "description": "Preloads pg_stat_statements and pg_stat_kcache, creates both extensions at version 2.3.2, restarts, and verifies a scan probe reports positive exec_reads, an insert probe reports positive exec_writes, plan counters are non-NULL, and getrusage-only counters (exec_minflts etc.) stay NULL on Windows. On PostgreSQL 18+ the probe runs with io_method=sync because io_method=worker reads are not attributed to the query backend.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

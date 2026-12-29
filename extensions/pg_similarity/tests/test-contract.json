@@ -1,0 +1,44 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_similarity",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "qgram-empty-short-and-utf8",
+      "description": "Existing smoke.sql verifies known qgram vector, empty and one-character input, byte-wise UTF-8 behavior, and case-sensitive block comparison.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "gin-qgram-and-tokenless",
+      "description": "Existing smoke.sql verifies gin_similarity_ops queries for qgram, empty and UTF-8 inputs, and block tokenless input.",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
