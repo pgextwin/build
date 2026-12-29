@@ -1,0 +1,117 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_parquet",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_parquet"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-covered",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "local-mixed-types-null-roundtrip",
+      "description": "Local COPY round trip for mixed types, null and empty values",
+      "evidence": [
+        "sql-result",
+        "physical-storage"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "local-file-metadata",
+      "description": "File metadata row and group counts",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "local-schema",
+      "description": "Parquet schema column names",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "local-row-groups-gzip",
+      "description": "Gzip encoding and two row groups",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "local-null-statistics",
+      "description": "Text null statistics across row groups",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "local-column-statistics",
+      "description": "Column statistics with automatic field IDs",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "local-arrow-metadata",
+      "description": "Arrow key-value metadata",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "http-mixed-types-null-roundtrip",
+      "description": "Loopback HTTP PUT and GET range with mixed SQL types",
+      "evidence": [
+        "sql-result",
+        "physical-storage"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "http-file-metadata",
+      "description": "File metadata on loopback HTTP",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    },
+    {
+      "id": "http-row-groups-snappy",
+      "description": "Snappy row groups on loopback HTTP",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [15, 16, 17, 18, 19]
+    }
+  ]
+}
