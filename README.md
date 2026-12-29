@@ -37,7 +37,7 @@ pgextwin verify C:\pgextwin-staging\pg17
 
 ### Find extensions
 
-Browse and filter all 63 included extensions and 296 PostgreSQL 15–19 slots on the [pgextwin website](https://pgextwin.github.io/catalog/en/). Looking for an extension that is not listed? See the [Non-included (29 items)](https://pgextwin.github.io/catalog/en/not-included.html) page for exclusion reasons, last-checked dates, and official upstream links.
+Browse and filter all 63 included extensions and 296 PostgreSQL 15–19 slots on the [pgextwin website](https://pgextwin.github.io/catalog/en/). Looking for an extension that is not listed? See the [Non-included (30 items)](https://pgextwin.github.io/catalog/en/not-included.html) page for exclusion reasons, last-checked dates, and official upstream links.
 
 ### Support
 
@@ -64,7 +64,7 @@ Per-extension Windows binary archives for extensions pgextwin builds itself are 
 
 Releases use SLSA/Sigstore provenance attestation verified against the signed install grant before installation:
 
-- **Existing 250 of 296 slots:** Carry provenance from the frozen legacy builder identity (the former build repository, now `pgextwin/build-dev`, repo ID `1405931353`, workflow `central-extension-attested.yml`, `refs/heads/main`), accepted only when matching the signed install grant from `pgextwin/catalog` (repo ID `1512723737`).
+- **Existing 250 of 296 slots:** Carry provenance from a frozen builder identity (repo ID `1405931353`, workflow `central-extension-attested.yml`, `refs/heads/main`), accepted only when matching the signed install grant from `pgextwin/catalog` (repo ID `1512723737`).
 - **Existing 46 slots (11 extensions):** Slots without per-asset attestation are accepted via the frozen `production-evidence-46.json` `observed-production` exception.
 - **Future update builds:** Emit provenance from `pgextwin/build` (repo ID `1512723678`) tag refs (`refs/tags/<releaseTag>`) and leave the exception.
 

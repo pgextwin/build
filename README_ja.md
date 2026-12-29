@@ -37,7 +37,7 @@ pgextwin verify C:\pgextwin-staging\pg17
 
 ### 拡張機能を探す
 
-収録拡張 63 件・296 枠（PostgreSQL 15〜19）は [pgextwin カタログサイト](https://pgextwin.github.io/catalog/ja/) で検索・絞り込みできます。探している拡張機能が見当たらない場合は、[非収録一覧（29 件）](https://pgextwin.github.io/catalog/ja/not-included.html) で理由・最終確認日・公式リンクを確認してください。
+収録拡張 63 件・296 枠（PostgreSQL 15〜19）は [pgextwin カタログサイト](https://pgextwin.github.io/catalog/ja/) で検索・絞り込みできます。探している拡張機能が見当たらない場合は、[非収録一覧（30 件）](https://pgextwin.github.io/catalog/ja/not-included.html) で理由・最終確認日・公式リンクを確認してください。
 
 ### サポート
 
@@ -64,7 +64,7 @@ pgextwin がビルドして提供する拡張の Windows バイナリアーカ�
 
 リリース成果物には SLSA/Sigstore による来歴証明（provenance attestation）を適用し、インストール前に署名済みインストール許可情報と照合して検証します。
 
-- **既存 296 枠のうち 250 枠:** 凍結された旧ビルダー識別子（旧ビルドリポジトリ、現 `pgextwin/build-dev`・repo ID `1405931353`・ワークフロー `central-extension-attested.yml`・`refs/heads/main`）由来の来歴証明を保持しており、`pgextwin/catalog`（repo ID `1512723737`）の署名済みインストール許可情報と一致する場合にのみ受理されます。
+- **既存 296 枠のうち 250 枠:** 凍結されたビルダー識別子（repo ID `1405931353`・ワークフロー `central-extension-attested.yml`・`refs/heads/main`）由来の来歴証明を保持しており、`pgextwin/catalog`（repo ID `1512723737`）の署名済みインストール許可情報と一致する場合にのみ受理されます。
 - **既存 46 枠（11 拡張機能）:** アセット単位の来歴証明がない枠は、凍結された `production-evidence-46.json` に基づく `observed-production` 例外として受理されます。
 - **今後の更新ビルド:** `pgextwin/build`（repo ID `1512723678`）のタグ ref（`refs/tags/<releaseTag>`）から来歴証明を発行し、上記例外から順次移行します。
 
