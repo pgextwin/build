@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "name": "hll",
+  "upstream": {
+    "repository": "citusdata/postgresql-hll",
+    "ref": "v2.21",
+    "version": "2.21",
+    "commit": "2ea763a879b129101eccd7a48639f8da7fbe2354"
+  },
+  "postgresql": {
+    "majors": [
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "sqlVersion": "2.21",
+    "sqlInstallPath": [
+      "2.10",
+      "2.11",
+      "2.12",
+      "2.13",
+      "2.14",
+      "2.15",
+      "2.16",
+      "2.17",
+      "2.18",
+      "2.19",
+      "2.20",
+      "2.21"
+    ],
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "hll.dll",
+        "destination": "lib/hll.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.10--2.11.sql",
+        "destination": "share/extension/hll--2.10--2.11.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.10.sql",
+        "destination": "share/extension/hll--2.10.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.11--2.12.sql",
+        "destination": "share/extension/hll--2.11--2.12.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.12--2.13.sql",
+        "destination": "share/extension/hll--2.12--2.13.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.13--2.14.sql",
+        "destination": "share/extension/hll--2.13--2.14.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.14--2.15.sql",
+        "destination": "share/extension/hll--2.14--2.15.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.15--2.16.sql",
+        "destination": "share/extension/hll--2.15--2.16.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.16--2.17.sql",
+        "destination": "share/extension/hll--2.16--2.17.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.17--2.18.sql",
+        "destination": "share/extension/hll--2.17--2.18.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.18--2.19.sql",
+        "destination": "share/extension/hll--2.18--2.19.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.19--2.20.sql",
+        "destination": "share/extension/hll--2.19--2.20.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll--2.20--2.21.sql",
+        "destination": "share/extension/hll--2.20--2.21.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "hll.control",
+        "destination": "share/extension/hll.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD-PARTY-NOTICES.md",
+        "destination": "THIRD-PARTY-NOTICES.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "hll {version} Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "License: Apache-2.0; see LICENSE and THIRD-PARTY-NOTICES.md",
+      "No shared_preload_libraries required; run CREATE EXTENSION hll.",
+      "This is an unofficial pgextwin Windows package built from unmodified citusdata/postgresql-hll source."
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "sha256": "22c8548d6f88498dc9452c0eea081050b30b6a6e3a91f67e03e6bc5119f63932"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+)$"
+  }
+}
