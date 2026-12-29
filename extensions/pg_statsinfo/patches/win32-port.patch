@@ -1,0 +1,780 @@
+diff --git a/agent/bin/maintenance.c b/agent/bin/maintenance.c
+index 2258811..9ff3c8d 100644
+--- a/agent/bin/maintenance.c
++++ b/agent/bin/maintenance.c
+@@ -7,7 +7,33 @@
+ #include "pg_statsinfod.h"
+ 
+ #include <sys/types.h>
++#ifndef WIN32
+ #include <sys/wait.h>
++#else
++#include <io.h>
++#include <fcntl.h>
++static pid_t
++win_waitpid(pid_t pid, int *status, int options)
++{
++	HANDLE h = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, (DWORD) pid);
++	DWORD code;
++	(void) options;
++	if (h == NULL)
++		return -1;
++	if (!GetExitCodeProcess(h, &code))
++	{
++		CloseHandle(h);
++		return -1;
++	}
++	CloseHandle(h);
++	if (code == 259) /* STILL_ACTIVE */
++		return 0;
++	*status = (int) code;
++	return pid;
++}
++#define waitpid win_waitpid
++#define WNOHANG 1
++#endif
+ 
+ #define SQL_DELETE_SNAPSHOT		"SELECT statsrepo.del_snapshot2(CAST($1 AS TIMESTAMPTZ))"
+ #define SQL_DELETE_REPOLOG		"SELECT statsrepo.del_repolog2(CAST($1 AS TIMESTAMPTZ))"
+@@ -225,6 +251,39 @@ Maintenance_free(Maintenance *maintenance)
+ static pid_t
+ forkexec(const char *command, int *fd_err)
+ {
++#ifdef WIN32
++	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
++	HANDLE hRead, hWrite;
++	STARTUPINFOA si;
++	PROCESS_INFORMATION pi;
++	char cmdline[8192];
++
++	if (!CreatePipe(&hRead, &hWrite, &sa, 0))
++	{
++		elog(ERROR, "could not create pipe");
++		return -1;
++	}
++	SetHandleInformation(hRead, HANDLE_FLAG_INHERIT, 0);
++	ZeroMemory(&si, sizeof(si));
++	si.cb = sizeof(si);
++	si.dwFlags = STARTF_USESTDHANDLES;
++	si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
++	si.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
++	si.hStdError = hWrite;
++	snprintf(cmdline, sizeof(cmdline), "cmd.exe /c %s", command);
++	if (!CreateProcessA(NULL, cmdline, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi))
++	{
++		CloseHandle(hRead);
++		CloseHandle(hWrite);
++		elog(ERROR, "could not execute log maintenance command");
++		return -1;
++	}
++	CloseHandle(hWrite);
++	CloseHandle(pi.hThread);
++	CloseHandle(pi.hProcess);
++	*fd_err = _open_osfhandle((intptr_t) hRead, _O_RDONLY | _O_TEXT);
++	return (pid_t) pi.dwProcessId;
++#else
+ 	pid_t	cpid;
+ 	int		pipe_fd_err[2];
+ 
+@@ -259,4 +318,5 @@ forkexec(const char *command, int *fd_err)
+ 
+ 	*fd_err = pipe_fd_err[R];
+ 	return cpid;
++#endif
+ }
+diff --git a/agent/bin/pg_control.c b/agent/bin/pg_control.c
+index 0c4f775..64c0efa 100644
+--- a/agent/bin/pg_control.c
++++ b/agent/bin/pg_control.c
+@@ -11,7 +11,9 @@
+ #include "../common.h"
+ 
+ #include <fcntl.h>
++#ifndef WIN32
+ #include <unistd.h>
++#endif
+ 
+ bool
+ readControlFile(ControlFileData *ctrl, const char *pgdata)
+diff --git a/agent/bin/pg_statsinfod.c b/agent/bin/pg_statsinfod.c
+index 7f30894..c1d6d5b 100644
+--- a/agent/bin/pg_statsinfod.c
++++ b/agent/bin/pg_statsinfod.c
+@@ -251,6 +251,9 @@ main(int argc, char *argv[])
+ 	shutdown_state = STARTUP;
+ 
+ 	pgut_init(argc, argv);
++#ifdef WIN32
++	_setmode(_fileno(stdin), _O_BINARY);
++#endif
+ 
+ 	/* stdin must be pipe from server */
+ 	if (isTTY(fileno(stdin)))
+@@ -1026,7 +1029,13 @@ getlocaltime_ms(void)
+ 
+ 	SystemTimeToFileTime(&stTime, &fTime);
+ 
+-	q.tim = (fTime - 0x19DB1DED53E8000) / 10000000;
++	{
++		ULARGE_INTEGER ft;
++
++		ft.LowPart = fTime.dwLowDateTime;
++		ft.HighPart = fTime.dwHighDateTime;
++		q.tim = (time_t) ((ft.QuadPart - 0x19DB1DED53E8000ULL) / 10000000ULL);
++	}
+ 	q.msec = stTime.wMilliseconds;
+ 
+ #endif   /* WIN32 */
+@@ -1154,7 +1163,11 @@ create_lock_file(void)
+ 	my_pid = getpid();
+ 
+ 	sprintf(buffer, "%s.pid", postmaster_port);
++	#ifndef WIN32
+ 	join_path_components(lockfile, TEMP_DIR, buffer);
++#else
++	join_path_components(lockfile, data_directory, buffer);
++#endif
+ 
+ 	/* create the lock file */
+ 	fd = open(lockfile, O_WRONLY | O_CREAT | O_EXCL, 0600);
+@@ -1235,7 +1248,11 @@ unlink_lock_file(void)
+ 	char	buffer[64];
+ 
+ 	sprintf(buffer, "%s.pid", postmaster_port);
++	#ifndef WIN32
+ 	join_path_components(lockfile, TEMP_DIR, buffer);
++#else
++	join_path_components(lockfile, data_directory, buffer);
++#endif
+ 
+ 	if (unlink(lockfile) != 0)
+ 	{
+diff --git a/agent/bin/pgut/pgut.h b/agent/bin/pgut/pgut.h
+index 92c3be5..51fe99f 100644
+--- a/agent/bin/pgut/pgut.h
++++ b/agent/bin/pgut/pgut.h
+@@ -16,6 +16,8 @@
+ #ifndef WIN32
+ #include <sys/time.h>
+ #include <unistd.h>
++#else
++#include <time.h>
+ #endif
+ 
+ #include "libpq-fe.h"
+@@ -100,7 +102,10 @@ extern bool pgut_mkdir(const char *path);
+ 	(pgut_errstart(elevel) ? (pgut_errfinish rest) : (void) 0)
+ 
+ extern void elog(int elevel, const char *fmt, ...)
+-__attribute__((format(printf, 2, 3)));
++#ifndef _MSC_VER
++__attribute__((format(printf, 2, 3)))
++#endif
++;
+ extern const char *format_elevel(int elevel);
+ extern int parse_elevel(const char *value);
+ extern int errcode_errno(void);
+@@ -152,7 +157,10 @@ extern void CHECK_FOR_INTERRUPTS(void);
+ #define appendBinaryStringInfo	appendBinaryPQExpBuffer
+ 
+ extern bool appendStringInfoVA2(StringInfo str, const char *fmt, va_list args)
+-__attribute__((format(PG_PRINTF_ATTRIBUTE, 2, 0)));
++#ifndef _MSC_VER
++__attribute__((format(PG_PRINTF_ATTRIBUTE, 2, 0)))
++#endif
++;
+ extern int appendStringInfoFile(StringInfo str, FILE *fp);
+ extern int appendStringInfoFd(StringInfo str, int fd);
+ 
+diff --git a/agent/common.h b/agent/common.h
+index 4d21018..b1dcb28 100644
+--- a/agent/common.h
++++ b/agent/common.h
+@@ -16,11 +16,24 @@
+ #include "linux/version.h"
+ #endif
+ 
++#ifdef WIN32
++#define WIFEXITED(s) (1)
++#define WEXITSTATUS(s) (s)
++#ifndef WIFSIGNALED
++#define WIFSIGNALED(s) (0)
++#endif
++#ifndef WTERMSIG
++#define WTERMSIG(s) (0)
++#endif
++#define LINUX_VERSION_AT_LEAST(major, minor, patch) (0)
++#define GLIBC_VERSION_AT_LEAST(major, minor) (0)
++#else
+ #define LINUX_VERSION_AT_LEAST(major, minor, patch) \
+ 	(LINUX_VERSION_CODE >= KERNEL_VERSION(major, minor, patch))
+ 
+ #define GLIBC_VERSION_AT_LEAST(major, minor) \
+ 	(__GLIBC__ > major || (__GLIBC__ == major && __GLIBC_MINOR__ >= minor))
++#endif
+ 
+ #ifndef HAVE_SYNC_FILE_RANGE
+ #if (LINUX_VERSION_AT_LEAST(2,6,17) && GLIBC_VERSION_AT_LEAST(2,6))
+diff --git a/agent/lib/last_xact_activity.c b/agent/lib/last_xact_activity.c
+index 69a6132..3539bbd 100644
+--- a/agent/lib/last_xact_activity.c
++++ b/agent/lib/last_xact_activity.c
+@@ -26,7 +26,9 @@
+ #include "rusage.h"
+ 
+ /* For rusage */
++#ifndef WIN32
+ #include <unistd.h>
++#endif
+ 
+ #ifdef HAVE_SYS_RESOURCE_H
+ #include <sys/time.h>
+@@ -214,6 +216,9 @@ static bool immediate_exit_xact = false;
+ 
+ /* Module callbacks */
+ void        request_last_xact_activity(void);
++void		attach_last_xact_activity(void);
++void		install_last_xact_hooks(void);
++void		install_last_xact_shmem_hook(void);
+ void		init_last_xact_activity(void);
+ void		fini_last_xact_activity(void);
+ Datum		statsinfo_last_xact_activity(PG_FUNCTION_ARGS);
+@@ -325,6 +330,19 @@ init_last_xact_activity(void)
+ 							NULL,
+ 							NULL);
+ 
++	install_last_xact_shmem_hook();
++	install_last_xact_hooks();
++}
++
++void
++install_last_xact_shmem_hook(void)
++{
++	TAKE_HOOK1(shmem_startup);
++}
++
++void
++install_last_xact_hooks(void)
++{
+ 	DefineCustomIntVariable(GUC_PREFIX ".query_length_limit",
+ 							"Sets the limit of the length of each query to store.",
+ 							NULL,
+@@ -352,7 +370,6 @@ init_last_xact_activity(void)
+ 
+ 	ru_check_stat_statements();
+ 
+-	TAKE_HOOK1(shmem_startup);
+ 	TAKE_HOOK2(planner, myPlanner);
+ 	TAKE_HOOK2(ExecutorStart, myExecutorStart);
+ 	TAKE_HOOK2(ExecutorRun, myExecutorRun);
+@@ -404,6 +421,26 @@ request_last_xact_activity(void)
+ static void
+ shmem_startup(void)
+ {
++	if (prev_shmem_startup_hook)
++		prev_shmem_startup_hook();
++
++	attach_last_xact_activity();
++}
++
++/*
++ * attach_last_xact_activity() -
++ *
++ * Attach to shared memory in this process.  On Windows there is no
++ * fork inheritance, so each backend must attach explicitly.
++ */
++void
++attach_last_xact_activity(void)
++{
++	const char *bs = GetConfigOptionByName(GUC_PREFIX ".buffer_size", NULL, true);
++
++	if (bs != NULL)
++		buffer_size_per_backend = atoi(bs);
++
+ 	bool		found;
+ 	HASHCTL		info;
+ 	FILE		*file;
+@@ -411,9 +448,6 @@ shmem_startup(void)
+ 	uint32		header;
+ 	int32		num;
+ 
+-	if (prev_shmem_startup_hook)
+-		prev_shmem_startup_hook();
+-
+ 	attatch_shmem();
+ 
+ 	ru_ss = NULL;
+@@ -1858,12 +1892,12 @@ attatch_shmem(void)
+ 											  bufsize,
+ 											  &found);
+ 
++	query_buffer = (char*)(&stat_buffer->entries[max_backends]);
+ 	if (!found)
+ 	{
+ 		int beid;
+ 
+ 		MemSet(stat_buffer, 0, bufsize);
+-		query_buffer = (char*)(&stat_buffer->entries[max_backends]);
+ 		stat_buffer->max_id = max_backends;
+ 		for (beid = 0 ; beid < max_backends ; beid++)
+ 			init_entry(beid, 0);
+diff --git a/agent/lib/libstatsinfo.c b/agent/lib/libstatsinfo.c
+index 212c063..94761c4 100644
+--- a/agent/lib/libstatsinfo.c
++++ b/agent/lib/libstatsinfo.c
+@@ -7,11 +7,13 @@
+ #include "libstatsinfo.h"
+ 
+ #include <fcntl.h>
++#ifndef WIN32
+ #include <unistd.h>
+-#include <sys/stat.h>
+-#include <sys/types.h>
+ #include <sys/sysmacros.h>
+ #include <sys/wait.h>
++#endif
++#include <sys/stat.h>
++#include <sys/types.h>
+ #include <time.h>
+ #include <float.h>
+ 
+@@ -64,7 +66,7 @@
+ #ifndef WIN32
+ #define PROGRAM_NAME		"pg_statsinfod"
+ #else
+-#define PROGRAM_NAME		"pg_statsinfo.exe"
++#define PROGRAM_NAME		"pg_statsinfod.exe"
+ #endif
+ 
+ #define TAKE_HOOK(func, replace) \
+@@ -138,7 +140,7 @@
+ 	"sync files=%d, longest=%ld.%03d s, average=%ld.%03d s; " \
+ 	"distance=%d kB, estimate=%d kB; lsn=%X/%X, redo lsn=%X/%X"
+ 
+-PG_MODULE_MAGIC;
++PG_MODULE_MAGIC_EXT(.name = "pg_statsinfo", .version = "18.0");
+ 
+ static const char *
+ default_log_maintenance_command(void)
+@@ -358,6 +360,9 @@ extern PGUT_EXPORT void	_PG_init(void);
+ extern PGUT_EXPORT void	_PG_fini(void);
+ extern PGUT_EXPORT void	request_last_xact_activity(void);
+ extern PGUT_EXPORT void	init_last_xact_activity(void);
++extern PGUT_EXPORT void	attach_last_xact_activity(void);
++extern PGUT_EXPORT void	install_last_xact_hooks(void);
++extern PGUT_EXPORT void	install_last_xact_shmem_hook(void);
+ extern PGUT_EXPORT void	fini_last_xact_activity(void);
+ extern PGUT_EXPORT void	init_wait_sampling(void);
+ extern PGUT_EXPORT void	fini_wait_sampling(void);
+@@ -820,6 +825,11 @@ check_io_overflow(DiskStatsEntry *entry, unsigned long rd_sec,
+ static void
+ parse_diskstats(HTAB *htab)
+ {
++#ifdef WIN32
++	/* No /proc/diskstats on Windows; device I/O sampling is unavailable. */
++	(void) htab;
++	return;
++#else
+ 	FILE			*fp;
+ 	char			 line[256];
+ 	char			 dev_name[128];
+@@ -930,6 +940,7 @@ parse_diskstats(HTAB *htab)
+ 	}
+ 
+ 	fclose(fp);
++#endif	/* WIN32 */
+ }
+ 
+ #define NUM_ACTIVITY_COLS		5
+@@ -1753,7 +1764,18 @@ _PG_init(void)
+ 	MarkGUCPrefixReserved("pg_statsinfo");
+ 
+ 	if (IsUnderPostmaster)
++	{
++		/*
++		 * On Windows there is no fork inheritance: attach to the shared
++		 * memory structures created by the postmaster and install the
++		 * backend hooks in this process.
++		 */
++		TAKE_HOOK(emit_log, pg_statsinfo_emit_log_hook);
++		TAKE_HOOK(shmem_startup, pg_statsinfo_shmem_startup_hook);
++		install_last_xact_shmem_hook();
++		install_last_xact_hooks();
+ 		return;
++	}
+ 
+ 	/*
+ 	 * Check supported parameters combinations.
+@@ -1868,7 +1890,11 @@ statsinfo_start(PG_FUNCTION_ARGS)
+ 	Assert(sil_state && sil_state->pid != INVALID_PID);
+ 
+ 	sprintf(buffer, "%s.pid", GetConfigOption("port", false));
++	#ifndef WIN32
+ 	join_path_components(pid_file, TEMP_DIR, buffer);
++#else
++	join_path_components(pid_file, DataDir, buffer);
++#endif
+ 
+ 	if ((pid = get_statsinfo_pid(pid_file)) != 0)	/* pid file exists */
+ 	{
+@@ -1952,7 +1978,11 @@ statsinfo_stop(PG_FUNCTION_ARGS)
+ 	Assert(sil_state && sil_state->pid != INVALID_PID);
+ 
+ 	sprintf(buffer, "%s.pid", GetConfigOption("port", false));
++	#ifndef WIN32
+ 	join_path_components(pid_file, TEMP_DIR, buffer);
++#else
++	join_path_components(pid_file, DataDir, buffer);
++#endif
+ 
+ 	if ((pid = get_statsinfo_pid(pid_file)) == 0)	/* no pid file */
+ 	{
+@@ -1999,7 +2029,7 @@ done:
+ #define NUM_STAT_FIELDS_MIN		6
+ 
+ /* not support a kernel that does not have the required fields at "/proc/stat" */
+-#if !LINUX_VERSION_AT_LEAST(2,5,41)
++#if !defined(WIN32) && !LINUX_VERSION_AT_LEAST(2,5,41)
+ #error kernel version 2.5.41 or later is required
+ #endif
+ 
+@@ -2068,6 +2098,42 @@ get_cpustats(FunctionCallInfo fcinfo,
+ 	Assert(tupdesc->natts == lengthof(values));
+ 
+ 	/* extract cpu information */
++#ifdef WIN32
++	{
++		FILETIME idle_ft, kernel_ft, user_ft;
++		ULARGE_INTEGER idle_u, kernel_u, user_u;
++
++		if (!GetSystemTimes(&idle_ft, &kernel_ft, &user_ft))
++			ereport(ERROR,
++				(errcode(ERRCODE_DATA_EXCEPTION),
++				 errmsg("could not get system CPU times")));
++		idle_u.LowPart = idle_ft.dwLowDateTime;
++		idle_u.HighPart = idle_ft.dwHighDateTime;
++		kernel_u.LowPart = kernel_ft.dwLowDateTime;
++		kernel_u.HighPart = kernel_ft.dwHighDateTime;
++		user_u.LowPart = user_ft.dwLowDateTime;
++		user_u.HighPart = user_ft.dwHighDateTime;
++		/* FILETIME is 100ns units; convert to 10ms jiffy-like units.
++		 * Kernel time includes idle time on Windows. */
++		cpu_idle = (int64) (idle_u.QuadPart / 100000);
++		cpu_system = (int64) ((kernel_u.QuadPart - idle_u.QuadPart) / 100000);
++		cpu_user = (int64) (user_u.QuadPart / 100000);
++		cpu_iowait = 0;
++		memset(nulls, 0, sizeof(nulls));
++		memset(values, 0, sizeof(values));
++		values[0] = CStringGetTextDatum("cpu");
++		values[1] = Int64GetDatum(cpu_user);
++		values[2] = Int64GetDatum(cpu_system);
++		values[3] = Int64GetDatum(cpu_idle);
++		values[4] = Int64GetDatum(cpu_iowait);
++		values[5] = Int16GetDatum(cpu_user < prev_cpu_user ? 1 : 0);
++		values[6] = Int16GetDatum(cpu_system < prev_cpu_system ? 1 : 0);
++		values[7] = Int16GetDatum(cpu_idle < prev_cpu_idle ? 1 : 0);
++		values[8] = Int16GetDatum(cpu_iowait < prev_cpu_iowait ? 1 : 0);
++		tuple = heap_form_tuple(tupdesc, values, nulls);
++		return HeapTupleGetDatum(tuple);
++	}
++#else
+ 	if (exec_grep(FILE_CPUSTAT, "^cpu\\s+", &records) <= 0)
+ 		ereport(ERROR,
+ 			(errcode(ERRCODE_DATA_EXCEPTION),
+@@ -2123,6 +2189,7 @@ get_cpustats(FunctionCallInfo fcinfo,
+ 	tuple = heap_form_tuple(tupdesc, values, nulls);
+ 
+ 	return HeapTupleGetDatum(tuple);
++#endif	/* WIN32 */
+ }
+ 
+ #define NUM_DEVICESTATS_COLS			17
+@@ -2318,6 +2385,13 @@ statsinfo_loadavg(PG_FUNCTION_ARGS)
+ 	Assert(tupdesc->natts == lengthof(values));
+ 
+ 	/* extract loadavg information */
++#ifdef WIN32
++	/* Windows has no load average; return NULLs. */
++	memset(values, 0, sizeof(values));
++	nulls[0] = nulls[1] = nulls[2] = true;
++	tuple = heap_form_tuple(tupdesc, values, nulls);
++	return HeapTupleGetDatum(tuple);
++#else
+ 	if ((fd = open(FILE_LOADAVG, O_RDONLY)) < 0)
+ 		ereport(ERROR,
+ 			(errcode_for_file_access(),
+@@ -2356,6 +2430,7 @@ statsinfo_loadavg(PG_FUNCTION_ARGS)
+ 	tuple = heap_form_tuple(tupdesc, values, nulls);
+ 
+ 	return HeapTupleGetDatum(tuple);
++#endif	/* WIN32 */
+ }
+ 
+ #define FILE_MEMINFO		"/proc/meminfo"
+@@ -2417,6 +2492,33 @@ statsinfo_memory(PG_FUNCTION_ARGS)
+ 	Assert(tupdesc->natts == lengthof(values));
+ 
+ 	/* extract memory information */
++#ifdef WIN32
++	{
++		MEMORYSTATUSEX ms;
++
++		ms.dwLength = sizeof(ms);
++		if (!GlobalMemoryStatusEx(&ms))
++			ereport(ERROR,
++				(errcode(ERRCODE_DATA_EXCEPTION),
++				 errmsg("could not get memory status")));
++		/* values are in kB, matching /proc/meminfo units */
++		main_free = (int64) (ms.ullAvailPhys / 1024);
++		buffers = 0;
++		cached = 0;
++		swap_total = (int64) (ms.ullTotalPageFile / 1024);
++		swap_free = (int64) (ms.ullAvailPageFile / 1024);
++		dirty = 0;
++		memset(nulls, 0, sizeof(nulls));
++		memset(values, 0, sizeof(values));
++		values[0] = Int64GetDatum(main_free);
++		values[1] = Int64GetDatum(buffers);
++		values[2] = Int64GetDatum(cached);
++		values[3] = Int64GetDatum(swap_total - swap_free);
++		values[4] = Int64GetDatum(dirty);
++		tuple = heap_form_tuple(tupdesc, values, nulls);
++		return HeapTupleGetDatum(tuple);
++	}
++#else
+ 	if ((fd = open(FILE_MEMINFO, O_RDONLY)) < 0)
+ 		ereport(ERROR,
+ 			(errcode_for_file_access(),
+@@ -2480,6 +2582,7 @@ nextline:
+ 	tuple = heap_form_tuple(tupdesc, values, nulls);
+ 
+ 	return HeapTupleGetDatum(tuple);
++#endif	/* WIN32 */
+ }
+ 
+ #define FILE_PROFILE		"/proc/systemtap/statsinfo_prof/profile"
+@@ -2657,6 +2760,41 @@ statsinfo_cpuinfo(PG_FUNCTION_ARGS)
+ 	Assert(tupdesc->natts == lengthof(values));
+ 
+ 	/* cpuinfo open */
++#ifdef WIN32
++	{
++		SYSTEM_INFO si;
++		HKEY hkey;
++		char model[VALUE_LEN + 1];
++		DWORD model_len = sizeof(model);
++		DWORD mhz = 0;
++		DWORD mhz_len = sizeof(mhz);
++
++		GetSystemInfo(&si);
++		processors = (int) si.dwNumberOfProcessors;
++		model[0] = '\0';
++		if (RegOpenKeyExA(HKEY_LOCAL_MACHINE,
++						  "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
++						  0, KEY_READ, &hkey) == ERROR_SUCCESS)
++		{
++			RegQueryValueExA(hkey, "ProcessorNameString", NULL, NULL,
++							 (LPBYTE) model, &model_len);
++			RegQueryValueExA(hkey, "~MHz", NULL, NULL,
++							 (LPBYTE) &mhz, &mhz_len);
++			RegCloseKey(hkey);
++		}
++		memset(nulls, 0, sizeof(nulls));
++		memset(values, 0, sizeof(values));
++		values[0] = CStringGetTextDatum("");
++		values[1] = CStringGetTextDatum(model);
++		values[2] = Float4GetDatum((float4) mhz);
++		values[3] = Int32GetDatum(processors);
++		values[4] = Int32GetDatum(0);	/* threads_per_core unknown */
++		values[5] = Int32GetDatum(0);	/* cores_per_socket unknown */
++		values[6] = Int32GetDatum(1);	/* sockets */
++		tuple = heap_form_tuple(tupdesc, values, nulls);
++		PG_RETURN_DATUM(HeapTupleGetDatum(tuple));
++	}
++#else
+ 	if ((fp = fopen(FILE_CPUINFO, "r")) == NULL)
+ 		ereport(ERROR,
+ 			(errcode_for_file_access(),
+@@ -2741,6 +2879,7 @@ statsinfo_cpuinfo(PG_FUNCTION_ARGS)
+ 	tuple = heap_form_tuple(tupdesc, values, nulls);
+ 
+ 	PG_RETURN_DATUM(HeapTupleGetDatum(tuple));
++#endif	/* WIN32 */
+ }
+ 
+ #define FILE_MEMINFO		"/proc/meminfo"
+@@ -2761,6 +2900,18 @@ statsinfo_meminfo(PG_FUNCTION_ARGS)
+ 	char			*unit;
+ 
+ 	/* meminfo open */
++#ifdef WIN32
++	{
++		MEMORYSTATUSEX ms;
++
++		ms.dwLength = sizeof(ms);
++		if (!GlobalMemoryStatusEx(&ms))
++			ereport(ERROR,
++				(errcode(ERRCODE_DATA_EXCEPTION),
++				 errmsg("could not get memory status")));
++		PG_RETURN_INT64((int64) ms.ullTotalPhys);
++	}
++#else
+ 	if ((fp = fopen(FILE_MEMINFO, "r")) == NULL)
+ 		ereport(ERROR,
+ 			(errcode_for_file_access(),
+@@ -2796,6 +2947,7 @@ statsinfo_meminfo(PG_FUNCTION_ARGS)
+ 	fclose(fp);
+ 
+ 	PG_RETURN_INT64(mem_total);
++#endif	/* WIN32 */
+ }
+ 
+ static bool
+@@ -2928,6 +3080,9 @@ StatsinfoLauncherMain(Datum main_arg)
+ 	pqsignal(SIGHUP, sil_sighup_handler);
+ 
+ 	/* setup the pg_statsinfo launcher state */
++	/* On Windows there is no fork inheritance; attach to shmem first. */
++	if (sil_state == NULL)
++		silShmemInit();
+ 	LWLockAcquire(sil_state->lockid, LW_EXCLUSIVE);
+ 	sil_state = ShmemInitStruct("pg_statsinfo",
+ 								silShmemSize(),
+@@ -3068,7 +3223,11 @@ StatsinfoLauncherMainLoop(void)
+ 				/* close pipe  */
+ 				close(StatsinfoFD);
+ 
++#ifndef WIN32
+ 				waitpid(StatsinfoPID, &status, WNOHANG);
++#else
++				status = 0;
++#endif
+ 				StatsinfoPID = 0;
+ 
+ 				if (WIFEXITED(status))
+@@ -3332,7 +3491,11 @@ statsinfo_tablespaces(PG_FUNCTION_ARGS)
+ 	/* append pg_xlog if symlink */
+ 	join_path_components(pg_xlog, DataDir, "pg_wal");
+ 
++#ifndef WIN32
+ 	if ((len = readlink(pg_xlog, location, lengthof(location))) > 0)
++#else
++	if (false)
++#endif
+ 	{
+ 		location[len] = '\0';
+ 		memset(values, 0, sizeof(values));
+@@ -3475,9 +3638,12 @@ adjust_log_destination(GucContext context, GucSource source)
+ 		{
+ 			char	   *tok = (char *) lfirst(l);
+ 
+-			if (pg_strcasecmp(tok, "stderr") == 0 ||
+-				pg_strcasecmp(tok, "csvlog") == 0)
++			if (pg_strcasecmp(tok, "csvlog") == 0)
++				continue;
++#ifndef WIN32
++		if (pg_strcasecmp(tok, "stderr") == 0)
+ 				continue;
++#endif
+ 
+ 			appendStringInfoChar(&buf, ',');
+ 			appendStringInfoString(&buf, tok);
+@@ -4342,6 +4508,8 @@ lookup_sil_state(void)
+ 	bool	found;
+ 
+ 	/* lookup the pg_statsinfo launcher state with shared lock */
++	if (sil_state == NULL)
++		silShmemInit();
+ 	LWLockAcquire(sil_state->lockid, LW_SHARED);
+ 	sil_state = ShmemInitStruct("pg_statsinfo",
+ 								silShmemSize(),
+diff --git a/agent/lib/libstatsinfo.h b/agent/lib/libstatsinfo.h
+index 4a5d684..83140a5 100644
+--- a/agent/lib/libstatsinfo.h
++++ b/agent/lib/libstatsinfo.h
+@@ -11,7 +11,6 @@
+ #include "access/hash.h"
+ 
+ #ifdef WIN32
+-extern ssize_t readlink(const char *path, char *target, size_t size);
+ extern pid_t getppid(void);
+ #endif
+ 
+diff --git a/agent/lib/pg_control.c b/agent/lib/pg_control.c
+index 0c4f775..64c0efa 100644
+--- a/agent/lib/pg_control.c
++++ b/agent/lib/pg_control.c
+@@ -11,7 +11,9 @@
+ #include "../common.h"
+ 
+ #include <fcntl.h>
++#ifndef WIN32
+ #include <unistd.h>
++#endif
+ 
+ bool
+ readControlFile(ControlFileData *ctrl, const char *pgdata)
+diff --git a/agent/lib/port.c b/agent/lib/port.c
+index 68c51c5..cfa5bc1 100644
+--- a/agent/lib/port.c
++++ b/agent/lib/port.c
+@@ -277,7 +277,7 @@ done:
+ 	{
+ 		int		fd;
+ 		CloseHandle(hRead);
+-		if ((fd = _open_osfhandle((intptr_t) hWrite, O_WRONLY | O_TEXT)) != -1)
++		if ((fd = _open_osfhandle((intptr_t) hWrite, O_WRONLY | O_BINARY)) != -1)
+ 			return fd;
+ 		else
+ 			CloseHandle(hWrite);
+diff --git a/agent/lib/wait_sampling.c b/agent/lib/wait_sampling.c
+index 22368ed..89a2569 100644
+--- a/agent/lib/wait_sampling.c
++++ b/agent/lib/wait_sampling.c
+@@ -7,7 +7,9 @@
+ 
+ #include "postgres.h"
+ 
++#ifndef WIN32
+ #include <unistd.h>
++#endif
+ 
+ 
+ #include "storage/proc.h"
+diff --git a/reporter/pgut/pgut.h b/reporter/pgut/pgut.h
+index 55c0f07..ef0b323 100644
+--- a/reporter/pgut/pgut.h
++++ b/reporter/pgut/pgut.h
+@@ -16,6 +16,8 @@
+ #ifndef WIN32
+ #include <sys/time.h>
+ #include <unistd.h>
++#else
++#include <time.h>
+ #endif
+ 
+ #include "libpq-fe.h"
+@@ -99,7 +101,10 @@ extern bool pgut_mkdir(const char *path);
+ 	(pgut_errstart(elevel) ? (pgut_errfinish rest) : (void) 0)
+ 
+ extern void elog(int elevel, const char *fmt, ...)
+-__attribute__((format(printf, 2, 3)));
++#ifndef _MSC_VER
++__attribute__((format(printf, 2, 3)))
++#endif
++;
+ extern const char *format_elevel(int elevel);
+ extern int parse_elevel(const char *value);
+ extern int errcode_errno(void);
+@@ -151,7 +156,10 @@ extern void CHECK_FOR_INTERRUPTS(void);
+ #define appendBinaryStringInfo	appendBinaryPQExpBuffer
+ 
+ extern bool appendStringInfoVA2(StringInfo str, const char *fmt, va_list args)
+-__attribute__((format(PG_PRINTF_ATTRIBUTE, 2, 0)));
++#ifndef _MSC_VER
++__attribute__((format(PG_PRINTF_ATTRIBUTE, 2, 0)))
++#endif
++;
+ extern int appendStringInfoFile(StringInfo str, FILE *fp);
+ extern int appendStringInfoFd(StringInfo str, int fd);
+ 

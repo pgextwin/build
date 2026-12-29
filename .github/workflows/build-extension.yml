@@ -223,7 +223,7 @@ jobs:
           "PGEXTWIN_BRIDGE_RECEIPT_SHA256=$hash" >> $env:GITHUB_ENV
 
       - name: Fetch pinned supply archive
-        if: contains(fromJSON('["pg_tle", "pg_hint_plan", "http"]'), needs.matrix.outputs.extension_name)
+        if: contains(fromJSON('["pg_tle", "pg_hint_plan", "http"]'), needs.matrix.outputs.extension_name) || (needs.matrix.outputs.extension_name == 'pg_statsinfo' && matrix.major == 18)
         shell: pwsh
         env:
           EXTENSION_NAME: ${{ needs.matrix.outputs.extension_name }}

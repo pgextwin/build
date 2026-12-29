@@ -27,6 +27,13 @@ def identity(kind, pg_version):
         need(not pg_version, "UNEXPECTED_PG_VERSION")
         return ("curl-8.24.0.tar.gz", "curl-8.24.0", CURL_SHA, "r:gz",
                 {"COPYING": COPYING_SHA, "CMakeLists.txt": None})
+    # The existing pg_statsinfo PG18 candidate uses this exact official gzip
+    # archive and the named pgport/pgcommon members. No other selector is widened.
+    if kind == "pg-core" and pg_version == "18.7":
+        data = (pathlib.Path(__file__).resolve().parents[1] / "extensions/pg_statsinfo/pg18-members.json").read_bytes().replace(b"\r\n", b"\n")
+        need(hashlib.sha256(data).hexdigest() == "d9a3dc82c9844e3780f4f88eab1bd0860db810567b8228482acfeb62d4fa367c", "PG18_MEMBER_PIN")
+        required = json.loads(data)
+        return ("postgresql-18.7.tar.gz", "postgresql-18.7", "19c2dc7d8520e10532d082b43c36c4d2dcc6cd9e40506c6f598e7338f84bbde7", "r:gz", required)
     need(kind == "pg-core" and pg_version in PG_SHA, "UNREVIEWED_SOURCE_VERSION")
     root = "postgresql-" + pg_version
     if int(pg_version.split(".")[0]) <= 15:

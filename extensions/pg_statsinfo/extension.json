@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_statsinfo",
+  "upstream": {
+    "repository": "ossc-db/pg_statsinfo",
+    "ref": "18.0",
+    "version": "18.0",
+    "commit": "add354cc3ad2ef9ad0cb2bca9ac0beba026c81d7"
+  },
+  "postgresql": {
+    "majors": [
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql",
+    "toolchain": {
+      "kind": "pg-statsinfo-pg18-local-original",
+      "version": "18.7"
+    }
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_statsinfo.dll",
+        "destination": "lib/pg_statsinfo.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_statsinfod.exe",
+        "destination": "bin/pg_statsinfod.exe",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_statsinfo.exe",
+        "destination": "bin/pg_statsinfo.exe",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_statsinfo.sql",
+        "destination": "share/contrib/pg_statsinfo.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "agent/bin/pg_statsrepo.sql",
+        "destination": "share/contrib/pg_statsrepo.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "agent/bin/pg_statsrepo_alert.sql",
+        "destination": "share/contrib/pg_statsrepo_alert.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_statsinfo--18.0.sql",
+        "destination": "share/extension/pg_statsinfo--18.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "pg_statsinfo.control",
+        "destination": "share/extension/pg_statsinfo.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/PG_STATSINFO-LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/POSTGRESQL-COPYRIGHT",
+        "destination": "LICENSES/POSTGRESQL-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.md",
+        "destination": "UPSTREAM-README.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "patches/win32-port.patch",
+        "destination": "patches/win32-port.patch",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "patches/win32-compat.c",
+        "destination": "patches/win32-compat.c",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/NOTICE.txt",
+        "destination": "NOTICE.txt",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pg_statsinfo Windows package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_statsinfo version: {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL-derived/BSD-style; see LICENSE and LICENSES/POSTGRESQL-COPYRIGHT"
+    ],
+    "packageInfoFinalNewline": true
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/PG_STATSINFO-LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/POSTGRESQL-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/POSTGRESQL-COPYRIGHT",
+        "sha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE.txt",
+        "origin": "packaging",
+        "sha256": "46f440f833d399160bdfe96dec8739900e6f946c655a17686d9d6744be03e1da"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "tags",
+    "prereleases": false,
+    "stableTagPattern": "^(?P<version>[0-9]+\\.[0-9]+)$"
+  }
+}

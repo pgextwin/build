@@ -1,0 +1,86 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_statsinfo",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "shared",
+    "backgroundWorker": true,
+    "clientExecutable": {
+      "required": true,
+      "packagePaths": [
+        "bin/pg_statsinfod.exe",
+        "bin/pg_statsinfo.exe"
+      ]
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": true,
+    "settings": [
+      {
+        "name": "shared_preload_libraries",
+        "value": "pg_statsinfo"
+      },
+      {
+        "name": "pg_statsinfo.snapshot_interval",
+        "value": "1min"
+      },
+      {
+        "name": "pg_statsinfo.enable_maintenance",
+        "value": "off"
+      },
+      {
+        "name": "pg_statsinfo.repository_server",
+        "value": "host=127.0.0.1 port=15432 dbname=postgres user=postgres"
+      },
+      {
+        "name": "pg_statsinfo.target_server",
+        "value": "host=127.0.0.1 user=postgres"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "covered",
+    "clientExecutable": "covered",
+    "serverLogAssertions": "not-covered",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "same-instance-snapshots",
+      "description": "Two real ordered snapshots, one repository instance",
+      "evidence": [
+        "sql-result",
+        "background-worker-side-effect"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "reporter-list",
+      "description": "Reporter lists the two requested snapshot IDs",
+      "evidence": [
+        "client-executable"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "reporter-summary",
+      "description": "Reporter Summary matches all ten SQL values",
+      "evidence": [
+        "sql-result",
+        "client-executable"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    }
+  ]
+}
