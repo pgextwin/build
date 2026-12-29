@@ -28,13 +28,16 @@ The files below carry the applicable texts, copyright holders and disclaimers. F
 | pg_qualstats | [LICENSE](extensions/pg_qualstats/licenses/LICENSE) |
 | pg_repack | [COPYRIGHT](extensions/pg_repack/licenses/COPYRIGHT) |
 | pg_show_plans | [LICENSE](extensions/pg_show_plans/licenses/LICENSE) |
+| pg_similarity | [COPYRIGHT](extensions/pg_similarity/licenses/COPYRIGHT), [NOTICE PG15](extensions/pg_similarity/licenses/NOTICE-pg15.md), [NOTICE PG16](extensions/pg_similarity/licenses/NOTICE-pg16.md), [NOTICE PG17](extensions/pg_similarity/licenses/NOTICE-pg17.md), [NOTICE PG18](extensions/pg_similarity/licenses/NOTICE-pg18.md), [NOTICE PG19](extensions/pg_similarity/licenses/NOTICE-pg19.md) |
 | pg_squeeze | [LICENSE](extensions/pg_squeeze/licenses/LICENSE) |
+| pg_stat_kcache | [LICENSE](extensions/pg_stat_kcache/licenses/LICENSE), [NOTICE](extensions/pg_stat_kcache/NOTICE) |
 | pg_stat_monitor | [LICENSE](extensions/pg_stat_monitor/licenses/LICENSE) |
 | pg_statviz | [LICENSE](extensions/pg_statviz/licenses/LICENSE) |
 | pg_store_plans | [LICENSE](extensions/pg_store_plans/licenses/LICENSE) |
 | pg_textsearch | [LICENSE](extensions/pg_textsearch/licenses/LICENSE), [NOTICE](extensions/pg_textsearch/licenses/NOTICE) |
 | pg_tle | [LICENSE](extensions/pg_tle/licenses/LICENSE), [NOTICE](extensions/pg_tle/licenses/NOTICE) |
 | pg_track_settings | [LICENSE](extensions/pg_track_settings/licenses/LICENSE) |
+| pg_uuidv7 | [LICENSE](extensions/pg_uuidv7/licenses/LICENSE), [NOTICE](extensions/pg_uuidv7/licenses/NOTICE), [MODIFICATIONS](extensions/pg_uuidv7/licenses/MODIFICATIONS.md) |
 | pg_variables | [LICENSE](extensions/pg_variables/licenses/LICENSE) |
 | pg_wait_sampling | [LICENSE](extensions/pg_wait_sampling/licenses/LICENSE) |
 | pgaudit | [LICENSE](extensions/pgaudit/licenses/LICENSE) |

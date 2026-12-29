@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_stat_kcache",
+  "upstream": {
+    "repository": "powa-team/pg_stat_kcache",
+    "ref": "REL2_3_2",
+    "version": "2.3.2",
+    "commit": "1e39814453ab747a3817cfdf4f6f6bd5c0fb9507"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "pg_stat_kcache.dll",
+        "destination": "lib/pg_stat_kcache.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_stat_kcache.control",
+        "destination": "share/extension/pg_stat_kcache.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "pg_stat_kcache--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 21,
+        "requiredMatches": [
+          "pg_stat_kcache--2.3.2.sql",
+          "pg_stat_kcache--2.3.1--2.3.2.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "NOTICE",
+        "destination": "NOTICE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "README.rst",
+        "destination": "UPSTREAM-README.rst",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "README.md",
+        "destination": "PGEXTWIN-README.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pg_stat_kcache Windows binary package",
+      "=====================================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pg_stat_kcache version: {version}",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        {architecture}",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL-style; see LICENSE and NOTICE",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official pg_stat_kcache source with the pgextwin Windows I/O counters patch (see NOTICE).",
+      "Requires shared_preload_libraries = 'pg_stat_statements,pg_stat_kcache' (and server restart), then CREATE EXTENSION pg_stat_kcache CASCADE;",
+      "Windows limitation: plan/exec reads/writes are process I/O transfer bytes including OS-cache reads, not Linux physical block I/O; minflts/majflts/nswaps/msgsnds/msgrcvs/nsignals/nvcsws/nivcsws are NULL on Windows. See NOTICE.",
+      "",
+      "pg_stat_kcache Windows バイナリパッケージ",
+      "=========================================",
+      "",
+      "上流リポジトリ:         {upstreamRepository}",
+      "上流参照:               {upstreamRef}",
+      "上流コミット:           {upstreamCommit}",
+      "pg_stat_kcache バージョン: {version}",
+      "対象 PostgreSQL メジャー: {pgMajor}",
+      "検証済み PostgreSQL:    {pgTested}",
+      "アーキテクチャ:         {architecture}",
+      "コンパイラ:             MSVC x64",
+      "ライセンス:             PostgreSQL 互換ライセンス（同梱の LICENSE および NOTICE を参照）",
+      "",
+      "本パッケージは公式 pg_stat_kcache ソースに pgextwin の Windows I/O カウンタパッチを適用した非公式 Windows パッケージです（詳細は NOTICE を参照）。",
+      "shared_preload_libraries = 'pg_stat_statements,pg_stat_kcache' の設定と PostgreSQL 再起動の後、CREATE EXTENSION pg_stat_kcache CASCADE; を実行してください。",
+      "Windows 制約: plan/exec の reads/writes は OS キャッシュ読み込みを含むプロセス I/O 転送バイト数であり、Linux の物理ブロック I/O とは異なります。minflts/majflts/nswaps/msgsnds/msgrcvs/nsignals/nvcsws/nivcsws は Windows では NULL です（詳細は NOTICE を参照）。",
+      "",
+      "`pg_stat_kcache` extends `pg_stat_statements` query metrics with operating-system CPU and I/O counters for PostgreSQL on Windows x64, packaged by pgextwin as an unofficial build.",
+      "Requires `shared_preload_libraries = 'pg_stat_statements,pg_stat_kcache'` and a PostgreSQL restart before running `CREATE EXTENSION pg_stat_kcache CASCADE;`. On Windows, `reads`/`writes` reflect process I/O transfer bytes (including OS-cache reads) rather than Linux physical block I/O; with PostgreSQL 18+ default `io_method=worker`, heap reads by AIO workers are not attributed to the query backend (`exec_reads` may be 0; attributed under `io_method=sync`). The counters `minflts`, `majflts`, `nswaps`, `msgsnds`, `msgrcvs`, `nsignals`, `nvcsws`, and `nivcsws` are `NULL` on Windows.",
+      "`pg_stat_kcache` は、`pg_stat_statements` のクエリ統計へ OS レベルの CPU・I/O 統計を補完する PostgreSQL 拡張機能です（pgextwin による非公式 Windows x64 パッケージ）。",
+      "`CREATE EXTENSION pg_stat_kcache CASCADE;` の前に `shared_preload_libraries = 'pg_stat_statements,pg_stat_kcache'` の設定と PostgreSQL の再起動が必要です。Windows では `reads`/`writes` は OS キャッシュ読み込みを含むプロセス I/O 転送バイト数であり、Linux の物理ブロック I/O とは直接比較できません。また PostgreSQL 18 以降の既定 `io_method=worker` では AIO ワーカー実行のヒープ読み込みがクエリバックエンドに計上されません（`exec_reads` が 0 の場合あり。`io_method=sync` では計上）。`minflts`・`majflts`・`nswaps`・`msgsnds`・`msgrcvs`・`nsignals`・`nvcsws`・`nivcsws` は Windows では `NULL` です。"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "NOTICE",
+        "origin": "packaging",
+        "sha256": "a4a96b6564e41e3e7421c181a7c5d152f75ac969ff95ce34be42e9f1ffbd8abd"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^REL(?P<version>[0-9]+_[0-9]+_[0-9]+)$"
+  }
+}

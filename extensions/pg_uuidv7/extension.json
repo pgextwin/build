@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_uuidv7",
+  "upstream": {
+    "repository": "fboulnois/pg_uuidv7",
+    "ref": "v1.8.0",
+    "version": "1.8.0",
+    "commit": "a1632a27e8de149c5bad4a40e11d0c4a8db41804"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "destination": "lib/pg_uuidv7.dll",
+        "path": "pg_uuidv7.dll",
+        "source": "buildOutput",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "destination": "SOURCES/pg_uuidv7-1.8.0-corresponding-source.zip",
+        "path": "pg_uuidv7-1.8.0-corresponding-source.zip",
+        "source": "buildOutput",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "destination": "share/extension/pg_uuidv7.control",
+        "path": "pg_uuidv7.control",
+        "source": "upstream",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "destination": "share/extension/pg_uuidv7--1.8.sql",
+        "path": "sql/pg_uuidv7--1.8.sql",
+        "source": "upstream",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "destination": "LICENSE",
+        "path": "licenses/LICENSE",
+        "source": "license",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "destination": "NOTICE",
+        "path": "licenses/NOTICE",
+        "source": "license",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "destination": "MODIFICATIONS.md",
+        "path": "licenses/MODIFICATIONS.md",
+        "source": "license",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "1.8",
+    "packageInfo": [
+      "pg_uuidv7 Windows x64 (unofficial pgextwin build)",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Source version: {version}",
+      "SQL default version: 1.8",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "License: MPL-2.0; see LICENSE, NOTICE, MODIFICATIONS.md",
+      "Corresponding source (MPL-2.0 required): SOURCES/pg_uuidv7-1.8.0-corresponding-source.zip must be placed in the release package.",
+      "No shared_preload_libraries required; run CREATE EXTENSION pg_uuidv7.",
+      "",
+      "pg_uuidv7 Windows x64（pgextwin 非公式ビルド）",
+      "上流リポジトリ: {upstreamRepository}",
+      "上流参照: {upstreamRef}",
+      "上流コミット: {upstreamCommit}",
+      "ソースバージョン: {version}",
+      "SQL default_version: 1.8",
+      "対象 PostgreSQL メジャー: {pgMajor}",
+      "検証済み PostgreSQL: {pgTested}",
+      "アーキテクチャ: {architecture}",
+      "ライセンス: MPL-2.0（同梱の LICENSE、NOTICE、MODIFICATIONS.md を参照）",
+      "対応ソース（MPL-2.0 要件により配置必須）: リリースパッケージには SOURCES/pg_uuidv7-1.8.0-corresponding-source.zip の配置が必須です。",
+      "shared_preload_libraries 不要。CREATE EXTENSION pg_uuidv7 で有効化できます。",
+      "",
+      "`pg_uuidv7` adds functions for generating time-ordered UUIDv7 values in PostgreSQL on Windows x64 under MPL-2.0, packaged by pgextwin as an unofficial build.",
+      "No `shared_preload_libraries` entry is required; enable with `CREATE EXTENSION pg_uuidv7;`. Uses a minimal Windows clock compatibility shim (`timespec_get`) without modifying upstream source files.",
+      "`pg_uuidv7` は、PostgreSQL で時系列順の UUIDv7 値を生成する関数を提供する MPL-2.0 ライセンスの拡張機能です（pgextwin による非公式 Windows x64 パッケージ）。",
+      "`shared_preload_libraries` の設定は不要で、`CREATE EXTENSION pg_uuidv7;` で有効化できます。上流ソース自体は未改変で、Windows 向け最小互換シム（`timespec_get`）のみを使用しています。"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE",
+        "origin": "packaging",
+        "sha256": "ce480a4b274a011396d920e230b8679acb2270658adb6a46f9c7e086fd81c6d9"
+      },
+      {
+        "repositoryPath": "licenses/MODIFICATIONS.md",
+        "origin": "packaging",
+        "sha256": "5dff6513219a95b281f218d631056280bf080ffe7589d18b160c584b9ab39060"
+      }
+    ]
+  },
+  "watch": {
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$",
+    "strategy": "releases"
+  }
+}

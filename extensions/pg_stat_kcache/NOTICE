@@ -1,0 +1,74 @@
+pg_stat_kcache 2.3.2 (pgextwin unofficial Windows package)
+
+This package is an unofficial Windows x64 (MSVC) binary distribution built by
+pgextwin for PostgreSQL 15-19. It is not an official release of the upstream
+project.
+
+Upstream Source & Attribution
+-----------------------------
+- Project: powa-team/pg_stat_kcache
+- Version: 2.3.2 (tag: REL2_3_2)
+- Commit:  1e39814453ab747a3817cfdf4f6f6bd5c0fb9507
+- Copyright (c) 2014-2017, Dalibo
+- Copyright (c) 2018-2023, The PoWA-team
+
+License
+-------
+pg_stat_kcache is distributed under a PostgreSQL License-style license.
+See the bundled LICENSE file for the full license text.
+
+pgextwin Modifications
+----------------------
+This build includes the following pgextwin-specific patches on top of upstream
+REL2_3_2:
+1. Measures planning and execution reads/writes on Windows using
+   GetProcessIoCounters (ReadTransferCount / WriteTransferCount), instead of
+   always returning NULL on Windows.
+2. Fixes MSVC warning C4273 (DLL linkage mismatch) on pgsk_counters_hook and
+   exports the symbol.
+
+Summary of Windows Limitations
+------------------------------
+- User and system CPU time are collected as before.
+- On Windows, reads/writes represent process I/O transfer byte counts
+  (including reads served from the OS cache), not Linux physical block I/O
+  (ru_inblock/ru_oublock). Values cannot be directly compared with Linux, and
+  even fully cached scans record reads.
+- Only the backend process executing the query is measured. Writes by
+  checkpointer and background writer are not attributed. On PostgreSQL 18+
+  with io_method=worker (default), heap reads are executed by AIO worker
+  processes and are not attributed to the query backend (exec_reads may be 0);
+  they are attributed when io_method=sync. The backend's own WAL writes are
+  attributed under either setting.
+- minflts, majflts, nswaps, msgsnds, msgrcvs, nsignals, nvcsws, and nivcsws
+  are NULL on Windows (getrusage-specific counters with no equivalent
+  breakdown).
+
+pg_stat_kcache 2.3.2（pgextwin 非公式 Windows パッケージ）
+
+本パッケージは PostgreSQL 15〜19 向けに pgextwin がビルドした非公式 Windows x64（MSVC）バイナリ配布物です。上流プロジェクトの公式リリースではありません。
+
+上流ソースおよび著作権表示
+--------------------------
+- プロジェクト: powa-team/pg_stat_kcache
+- バージョン: 2.3.2（タグ: REL2_3_2）
+- コミット: 1e39814453ab747a3817cfdf4f6f6bd5c0fb9507
+- Copyright (c) 2014-2017, Dalibo
+- Copyright (c) 2018-2023, The PoWA-team
+
+ライセンス
+----------
+pg_stat_kcache は PostgreSQL License 準拠のライセンスで配布されています。全文は同梱の LICENSE ファイルを参照してください。
+
+pgextwin による変更点
+---------------------
+本ビルドでは上流 REL2_3_2 に対して以下の pgextwin 固有パッチを適用しています。
+1. Windows 上で常に NULL となっていた計画時・実行時の読み書き計測について、GetProcessIoCounters（ReadTransferCount / WriteTransferCount）を用いて取得するよう対応。
+2. pgsk_counters_hook における MSVC 警告 C4273（DLL リンケージ不一致）を修正し、シンボルをエクスポート。
+
+Windows 環境における制約の概要
+------------------------------
+- ユーザー CPU 時間およびシステム CPU 時間は従来どおり計測されます。
+- Windows では reads/writes はプロセス I/O 転送バイト数（OS キャッシュからの読み込みを含む）を表し、Linux の物理ブロック I/O（ru_inblock/ru_oublock）とは異なります。Linux 計測値とは直接比較できず、完全にキャッシュされたスキャンでも reads が計上されます。
+- 計測対象はクエリを実行するバックエンドプロセスのみです。checkpointer や background writer による書き込みは計上されません。PostgreSQL 18 以降の既定設定 io_method=worker では、ヒープ読み込みが AIO ワーカープロセスで実行されるためクエリバックエンドに計上されません（exec_reads が 0 となる場合があります）。io_method=sync の場合は計上されます。バックエンド自身の WAL 書き込みはいずれの設定でも計上されます。
+- minflts、majflts、nswaps、msgsnds、msgrcvs、nsignals、nvcsws、nivcsws は Windows では NULL です（getrusage 固有カウンタのため同等の内訳が存在しません）。

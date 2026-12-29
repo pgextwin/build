@@ -1,0 +1,1002 @@
+diff --git a/Makefile b/Makefile
+index 8d75075..fbe899d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -7,7 +7,7 @@ OBJS = tokenizer.o similarity.o similarity_gin.o \
+        jaro.o levenshtein.o matching.o mongeelkan.o needlemanwunsch.o \
+ 	   overlap.o qgram.o smithwaterman.o smithwatermangotoh.o soundex.o
+ DATA = pg_similarity--1.0.sql
+-REGRESS = test1 test2 test3 test4 test5
++REGRESS = test1 test2 test3 test4 test5 test6
+ #DOCS = README.md
+ 
+ PG_CONFIG = pg_config
+diff --git a/expected/test6.out b/expected/test6.out
+new file mode 100644
+index 0000000..980c6a6
+--- /dev/null
++++ b/expected/test6.out
+@@ -0,0 +1,202 @@
++--
++-- qgram on empty, one-character and non-ASCII strings, and GIN index
++-- scans agreeing with sequential scans
++--
++LOAD 'pg_similarity';
++-- reduce noise
++SET extra_float_digits TO 0;
++-- the empty string has no n-grams; a one-character string has three
++SELECT qgram('', '') AS empty_empty,
++	qgram('', 'a') AS empty_a,
++	qgram('a', 'a') AS a_a,
++	qgram('a', 'b') AS a_b,
++	qgram('ab', 'ac') AS ab_ac;
++ empty_empty | empty_a | a_a | a_b | ab_ac 
++-------------+---------+-----+-----+-------
++           1 |       0 |   1 |   0 |  0.25
++(1 row)
++
++SET pg_similarity.qgram_is_normalized TO off;
++SELECT qgram('', '') AS empty_empty,
++	qgram('', 'euler') AS empty_euler,
++	qgram('a', 'b') AS a_b;
++ empty_empty | empty_euler | a_b 
++-------------+-------------+-----
++           0 |           7 |   6
++(1 row)
++
++RESET pg_similarity.qgram_is_normalized;
++-- non-ASCII input is tokenized byte by byte (UTF-8 here): identical
++-- strings still score 1, and strings sharing a UTF-8 prefix share the
++-- n-grams covering that prefix
++SELECT qgram('あ', 'あ') AS same,
++	qgram('あ', 'い') AS shared_prefix,
++	qgram('', 'あ') AS empty_japanese,
++	qgram('あいう', 'あいう') AS same_word;
++ same | shared_prefix | empty_japanese | same_word 
++------+---------------+----------------+-----------
++    1 |           0.4 |              0 |         1
++(1 row)
++
++CREATE TABLE qgramtst (a text);
++INSERT INTO qgramtst (a) VALUES
++(''),
++('a'),
++('abcdefghij'),
++('abcdefghijk'),
++('euler'),
++('!!'),
++('??'),
++('あいうえお'),
++('あいうえか'),
++('e f g h');
++-- sequential scan results
++SET enable_bitmapscan TO off;
++SELECT a FROM qgramtst WHERE a ~~~ 'abcdefghij' ORDER BY a COLLATE "C";
++      a      
++-------------
++ abcdefghij
++ abcdefghijk
++(2 rows)
++
++SELECT a FROM qgramtst WHERE a ~~~ '' ORDER BY a COLLATE "C";
++ a 
++---
++ 
++(1 row)
++
++SELECT a FROM qgramtst WHERE a ~~~ '!!' ORDER BY a COLLATE "C";
++ a  
++----
++ !!
++(1 row)
++
++SELECT a FROM qgramtst WHERE a ~~~ 'あいうえお' ORDER BY a COLLATE "C";
++     a      
++------------
++ あいうえお
++ あいうえか
++(2 rows)
++
++SELECT a FROM qgramtst WHERE a ~++ '!!' ORDER BY a COLLATE "C";
++     a      
++------------
++ 
++ !!
++ ??
++ あいうえお
++ あいうえか
++(5 rows)
++
++SET pg_similarity.qgram_threshold TO 0;
++SELECT a FROM qgramtst WHERE a ~~~ 'abcdefghij' ORDER BY a COLLATE "C";
++      a      
++-------------
++ 
++ !!
++ ??
++ a
++ abcdefghij
++ abcdefghijk
++ e f g h
++ euler
++ あいうえお
++ あいうえか
++(10 rows)
++
++RESET pg_similarity.qgram_threshold;
++-- euclidean similarity is positive even with no token in common
++SET pg_similarity.euclidean_threshold TO 0.4;
++SELECT a FROM qgramtst WHERE a ~!! 'a b c d' ORDER BY a COLLATE "C";
++      a      
++-------------
++ 
++ !!
++ ??
++ a
++ abcdefghij
++ abcdefghijk
++ e f g h
++ euler
++ あいうえお
++ あいうえか
++(10 rows)
++
++RESET pg_similarity.euclidean_threshold;
++SET enable_bitmapscan TO on;
++CREATE INDEX qgramtsti ON qgramtst USING gin (a gin_similarity_ops);
++-- index scan results must be the same
++SET enable_seqscan TO off;
++SELECT a FROM qgramtst WHERE a ~~~ 'abcdefghij' ORDER BY a COLLATE "C";
++      a      
++-------------
++ abcdefghij
++ abcdefghijk
++(2 rows)
++
++SELECT a FROM qgramtst WHERE a ~~~ '' ORDER BY a COLLATE "C";
++ a 
++---
++ 
++(1 row)
++
++SELECT a FROM qgramtst WHERE a ~~~ '!!' ORDER BY a COLLATE "C";
++ a  
++----
++ !!
++(1 row)
++
++SELECT a FROM qgramtst WHERE a ~~~ 'あいうえお' ORDER BY a COLLATE "C";
++     a      
++------------
++ あいうえお
++ あいうえか
++(2 rows)
++
++SELECT a FROM qgramtst WHERE a ~++ '!!' ORDER BY a COLLATE "C";
++     a      
++------------
++ 
++ !!
++ ??
++ あいうえお
++ あいうえか
++(5 rows)
++
++SET pg_similarity.qgram_threshold TO 0;
++SELECT a FROM qgramtst WHERE a ~~~ 'abcdefghij' ORDER BY a COLLATE "C";
++      a      
++-------------
++ 
++ !!
++ ??
++ a
++ abcdefghij
++ abcdefghijk
++ e f g h
++ euler
++ あいうえお
++ あいうえか
++(10 rows)
++
++RESET pg_similarity.qgram_threshold;
++-- euclidean similarity is positive even with no token in common
++SET pg_similarity.euclidean_threshold TO 0.4;
++SELECT a FROM qgramtst WHERE a ~!! 'a b c d' ORDER BY a COLLATE "C";
++      a      
++-------------
++ 
++ !!
++ ??
++ a
++ abcdefghij
++ abcdefghijk
++ e f g h
++ euler
++ あいうえお
++ あいうえか
++(10 rows)
++
++RESET pg_similarity.euclidean_threshold;
++SET enable_seqscan TO on;
++DROP TABLE qgramtst;
+diff --git a/similarity_gin.c b/similarity_gin.c
+index e178ca8..4bdc17b 100644
+--- a/similarity_gin.c
++++ b/similarity_gin.c
+@@ -13,29 +13,52 @@
+ 
+ #include "access/gin.h"
+ #include "access/skey.h"
+-/*
+-#include "access/reloptions.h"
+-#include "utils/guc.h"
+-#include "utils/syscache.h"
+-*/
+ 
+ #include "similarity.h"
+ #include "tokenizer.h"
+ 
+-/* choose one of them */
+-/*
+-#define PGS_BY_WORD			1
+-*/
+-#define PGS_BY_ALNUM		1
+ /*
+-#define	PGS_BY_GRAM			1
+-#define PGS_BY_CAMELCASE	1
+-*/
++ * The operator class mixes operators whose default tokenizers differ:
++ * qgram always tokenizes by n-gram, the others default to alnum (and can
++ * be switched to gram at run time).  Indexing only alnum tokens, as this
++ * file used to do, silently dropped qgram matches that share no alnum
++ * token, e.g. 'abcdefghijk' ~~~ 'abcdefghij' (qgram = 0.8) was found by
++ * a sequential scan but not by an index scan.
++ *
++ * So index the union of the alnum and the n-gram tokens, and extract the
++ * same union for the query.  gin_token_consistent() accepts any shared
++ * token and asks for a recheck, so the index only has to produce a
++ * superset of the matches: a match with a positive threshold (see
++ * below) shares at least one token under the operator's tokenizer, and
++ * that token is in both unions.
++ *
++ * Cases where sharing a token is not necessary fall back to
++ * GIN_SEARCH_MODE_ALL (a full index scan with recheck) instead of
++ * returning wrong results:
++ *
++ * - the operator's tokenizer is neither alnum nor gram (word/camelcase
++ *   tokens are not indexed);
++ * - the threshold is 0, so even a similarity of 0 matches;
++ * - euclidean at any threshold: its normalized similarity is positive
++ *   even when the two sides share no token, and approaches 1 as the
++ *   token counts grow, so no threshold makes a shared token necessary;
++ * - the query has no tokens under the operator's tokenizer, in which
++ *   case it matches exactly the rows that also have none (similarity
++ *   1.0), which no index key can find.
++ *
++ * XXX Changing the indexed tokens means existing indexes must be
++ * REINDEXed after upgrading to a build with this change.
++ */
+ 
+-#if !defined(PGS_BY_WORD) && !defined(PGS_BY_ALNUM) && \
+-	!defined(PGS_BY_GRAM) && !defined(PGS_BY_CAMELCASE)
+-#error "choose a supported tokenizer (PGS_BY_*)"
+-#endif
++/* strategy numbers, as declared in pg_similarity--1.0.sql */
++#define PGS_STRATEGY_BLOCK		1
++#define PGS_STRATEGY_COSINE		2
++#define PGS_STRATEGY_DICE		3
++#define PGS_STRATEGY_EUCLIDEAN	4
++#define PGS_STRATEGY_JACCARD	5
++#define PGS_STRATEGY_MATCHING	9
++#define PGS_STRATEGY_OVERLAP	12
++#define PGS_STRATEGY_QGRAM		13
+ 
+ PG_FUNCTION_INFO_V1(gin_extract_value_token);
+ Datum gin_extract_value_token(PG_FUNCTION_ARGS);
+@@ -44,146 +67,184 @@ Datum gin_extract_query_token(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(gin_token_consistent);
+ Datum gin_token_consistent(PG_FUNCTION_ARGS);
+ 
+-Datum
+-gin_extract_value_token(PG_FUNCTION_ARGS)
++/*
++ * Union of the alnum and n-gram tokens of buf, as an array of text
++ * Datums.  Each tokenizer gets its own copy because some of them
++ * modify the string in place.
++ */
++static Datum *
++extract_union_tokens(char *buf, int32 *ntokens)
+ {
+-	text	*value = (text *) PG_GETARG_TEXT_P(0);
+-	int32	*ntokens = (int32 *) PG_GETARG_POINTER(1);
++	TokenList  *tlist;
++	Token	   *t;
++	Datum	   *tokens = NULL;
++	char	   *copy;
+ 
+-	Datum	*tokens = NULL;
+-	char	*buf;
++	tlist = initTokenList(1);
+ 
++	copy = pstrdup(buf);
++	tokenizeByNonAlnum(tlist, copy);
++	pfree(copy);
+ 
+-	elog(DEBUG3, "gin_extract_value_token() called");
++	copy = pstrdup(buf);
++	tokenizeByGram(tlist, copy);
++	pfree(copy);
+ 
+-	buf = text_to_cstring(value);
+-	*ntokens = 0;
++	*ntokens = tlist->size;
+ 
+-	if (buf != NULL)
++	if (tlist->size > 0)
+ 	{
+-		TokenList	*tlist;
+-		Token		*t;
+-
+-		tlist = initTokenList(1);
+-
+-		/*
+-		 * TODO we want to index according to out GUCs
+-		 * TODO we need to store the tokenized-by information
+-		 * TODO so we can decide to use or not the index for a
+-		 * TODO given query
+-		 */
+-#ifdef PGS_BY_WORD
+-		tokenizeBySpace(tlist, buf);
+-#elif PGS_BY_ALNUM
+-		tokenizeByNonAlnum(tlist, buf);
+-#elif PGS_BY_GRAM
+-		tokenizeByGram(tlist, buf);
+-#elif PGS_BY_CAMELCASE
+-		tokenizeByCamelCase(tlist, buf);
+-#endif
+-
+-		*ntokens = tlist->size;
+-
+-		if (tlist->size > 0)
+-		{
+-			tokens = (Datum *) palloc(sizeof(Datum) * tlist->size);
++		tokens = (Datum *) palloc(sizeof(Datum) * tlist->size);
+ 
+-			t = tlist->head;
++		t = tlist->head;
+ 
+-			for (int i = 0; i < tlist->size; i++)
+-			{
+-				text	*td;
++		for (int i = 0; i < tlist->size; i++)
++		{
++			text	   *td;
+ 
+-				td = cstring_to_text_with_len(t->data, strlen(t->data));
+-				tokens[i] = PointerGetDatum(td);
++			td = cstring_to_text_with_len(t->data, strlen(t->data));
++			tokens[i] = PointerGetDatum(td);
+ 
+-				t = t->next;
+-			}
++			t = t->next;
+ 		}
+-
+-		destroyTokenList(tlist);
+ 	}
+ 
+-	PG_FREE_IF_COPY(value, 0);
++	destroyTokenList(tlist);
+ 
+-	PG_RETURN_POINTER(tokens);
++	return tokens;
+ }
+ 
+-Datum
+-gin_extract_query_token(PG_FUNCTION_ARGS)
++/*
++ * Tokenizer and threshold of the operator behind a strategy number.
++ * Returns false for a strategy this operator class does not declare.
++ */
++static bool
++strategy_parameters(StrategyNumber strategy, int *tokenizer, float8 *threshold)
+ {
+-	text			*value = (text *) PG_GETARG_TEXT_P(0);
+-	int32			*ntokens = (int32 *) PG_GETARG_POINTER(1);
++	switch (strategy)
++	{
++		case PGS_STRATEGY_BLOCK:
++			*tokenizer = pgs_block_tokenizer;
++			*threshold = pgs_block_threshold;
++			break;
++		case PGS_STRATEGY_COSINE:
++			*tokenizer = pgs_cosine_tokenizer;
++			*threshold = pgs_cosine_threshold;
++			break;
++		case PGS_STRATEGY_DICE:
++			*tokenizer = pgs_dice_tokenizer;
++			*threshold = pgs_dice_threshold;
++			break;
++		case PGS_STRATEGY_EUCLIDEAN:
++			*tokenizer = pgs_euclidean_tokenizer;
++			*threshold = pgs_euclidean_threshold;
++			break;
++		case PGS_STRATEGY_JACCARD:
++			*tokenizer = pgs_jaccard_tokenizer;
++			*threshold = pgs_jaccard_threshold;
++			break;
++		case PGS_STRATEGY_MATCHING:
++			*tokenizer = pgs_matching_tokenizer;
++			*threshold = pgs_matching_threshold;
++			break;
++		case PGS_STRATEGY_OVERLAP:
++			*tokenizer = pgs_overlap_tokenizer;
++			*threshold = pgs_overlap_threshold;
++			break;
++		case PGS_STRATEGY_QGRAM:
++			*tokenizer = pgs_qgram_tokenizer;
++			*threshold = pgs_qgram_threshold;
++			break;
++		default:
++			return false;
++	}
+ 
+-	/*
+-		StrategyNumber	strategy = PG_GETARG_UINT16(2);
+-		bool			**pmatch = (bool **) PG_GETARG_POINTER(3);
+-		Pointer			**extra_data = (Pointer *) PG_GETARG_POINTER(4);
+-	*/
++	return true;
++}
+ 
+-	/*
+-		bool			**null_flags = (bool **) PG_GETARG_POINTER(5);
+-	*/
+-	int32			*search_mode = (int32 *) PG_GETARG_POINTER(6);
++/* number of tokens buf yields under the given tokenizer */
++static int
++count_tokens(char *buf, int tokenizer)
++{
++	TokenList  *tlist = initTokenList(1);
++	char	   *copy = pstrdup(buf);
++	int			size;
+ 
+-	Datum			*tokens = NULL;
+-	char			*buf;
++	switch (tokenizer)
++	{
++		case PGS_UNIT_WORD:
++			tokenizeBySpace(tlist, copy);
++			break;
++		case PGS_UNIT_GRAM:
++			tokenizeByGram(tlist, copy);
++			break;
++		case PGS_UNIT_ALNUM:
++			tokenizeByNonAlnum(tlist, copy);
++			break;
++		case PGS_UNIT_CAMELCASE:
++			tokenizeByCamelCase(tlist, copy);
++			break;
++		default:
++			break;
++	}
+ 
++	size = tlist->size;
++	destroyTokenList(tlist);
++	pfree(copy);
+ 
+-	elog(DEBUG3, "gin_extract_query_token() called");
++	return size;
++}
++
++Datum
++gin_extract_value_token(PG_FUNCTION_ARGS)
++{
++	text	   *value = (text *) PG_GETARG_TEXT_P(0);
++	int32	   *ntokens = (int32 *) PG_GETARG_POINTER(1);
++	Datum	   *tokens;
++	char	   *buf;
++
++	elog(DEBUG3, "gin_extract_value_token() called");
+ 
+ 	buf = text_to_cstring(value);
+-	*ntokens = 0;
++	tokens = extract_union_tokens(buf, ntokens);
++	pfree(buf);
+ 
+-	if (buf != NULL)
+-	{
+-		TokenList	*tlist;
+-		Token		*t;
+-
+-		tlist = initTokenList(1);
+-
+-		/*
+-		 * TODO we want to index according to out GUCs
+-		 * TODO we need to store the tokenized-by information
+-		 * TODO so we can decide to use or not the index for a
+-		 * TODO given query
+-		 */
+-#ifdef PGS_BY_WORD
+-		tokenizeBySpace(tlist, buf);
+-#elif PGS_BY_ALNUM
+-		tokenizeByNonAlnum(tlist, buf);
+-#elif PGS_BY_GRAM
+-		tokenizeByGram(tlist, buf);
+-#elif PGS_BY_CAMELCASE
+-		tokenizeByCamelCase(tlist, buf);
+-#endif
+-
+-		*ntokens = tlist->size;
+-
+-		if (tlist->size > 0)
+-		{
+-			tokens = (Datum *) palloc(sizeof(Datum) * tlist->size);
++	PG_FREE_IF_COPY(value, 0);
+ 
+-			t = tlist->head;
++	PG_RETURN_POINTER(tokens);
++}
+ 
+-			for (int i = 0; i < tlist->size; i++)
+-			{
+-				text	*td;
++Datum
++gin_extract_query_token(PG_FUNCTION_ARGS)
++{
++	text	   *value = (text *) PG_GETARG_TEXT_P(0);
++	int32	   *ntokens = (int32 *) PG_GETARG_POINTER(1);
++	StrategyNumber strategy = PG_GETARG_UINT16(2);
++	int32	   *search_mode = (int32 *) PG_GETARG_POINTER(6);
++	Datum	   *tokens = NULL;
++	char	   *buf;
++	int			tokenizer;
++	float8		threshold;
++	bool		search_all;
+ 
+-				td = cstring_to_text_with_len(t->data, strlen(t->data));
+-				tokens[i] = PointerGetDatum(td);
++	elog(DEBUG3, "gin_extract_query_token() called");
+ 
+-				t = t->next;
+-			}
+-		}
++	buf = text_to_cstring(value);
++	*ntokens = 0;
+ 
+-		destroyTokenList(tlist);
+-	}
++	search_all = !strategy_parameters(strategy, &tokenizer, &threshold) ||
++		(tokenizer != PGS_UNIT_ALNUM && tokenizer != PGS_UNIT_GRAM) ||
++		threshold <= 0 ||
++		strategy == PGS_STRATEGY_EUCLIDEAN ||
++		count_tokens(buf, tokenizer) == 0;
++
++	if (!search_all)
++		tokens = extract_union_tokens(buf, ntokens);
+ 
+ 	if (*ntokens == 0)
+ 		*search_mode = GIN_SEARCH_MODE_ALL;
+ 
+-	PG_FREE_IF_COPY(value, 0);
++	pfree(buf);
+ 
+ 	PG_RETURN_POINTER(tokens);
+ }
+@@ -191,20 +252,7 @@ gin_extract_query_token(PG_FUNCTION_ARGS)
+ Datum
+ gin_token_consistent(PG_FUNCTION_ARGS)
+ {
+-	/*
+-		bool			*check = (bool *) PG_GETARG_POINTER(0);
+-		StrategyNumber	strategy = PG_GETARG_UINT16(1);
+-		text			*query = PG_GETARG_TEXT_P(2);
+-		int32			ntokens = PG_GETARG_INT32(3);
+-		Pointer			*extra_data = (Pointer *) PG_GETARG_POINTER(4);
+-	*/
+-
+-	bool			*recheck = (bool *) PG_GETARG_POINTER(5);
+-
+-	/*
+-		Datum			**query_tokens = PG_GETARG_POINTER(6);
+-		bool			**null_flags = (bool **) PG_GETARG_POINTER(7);
+-	*/
++	bool	   *recheck = (bool *) PG_GETARG_POINTER(5);
+ 
+ 	elog(DEBUG3, "gin_token_consistent() called");
+ 
+diff --git a/sql/test6.sql b/sql/test6.sql
+new file mode 100644
+index 0000000..4277424
+--- /dev/null
++++ b/sql/test6.sql
+@@ -0,0 +1,78 @@
++--
++-- qgram on empty, one-character and non-ASCII strings, and GIN index
++-- scans agreeing with sequential scans
++--
++LOAD 'pg_similarity';
++
++-- reduce noise
++SET extra_float_digits TO 0;
++
++-- the empty string has no n-grams; a one-character string has three
++SELECT qgram('', '') AS empty_empty,
++	qgram('', 'a') AS empty_a,
++	qgram('a', 'a') AS a_a,
++	qgram('a', 'b') AS a_b,
++	qgram('ab', 'ac') AS ab_ac;
++
++SET pg_similarity.qgram_is_normalized TO off;
++SELECT qgram('', '') AS empty_empty,
++	qgram('', 'euler') AS empty_euler,
++	qgram('a', 'b') AS a_b;
++RESET pg_similarity.qgram_is_normalized;
++
++-- non-ASCII input is tokenized byte by byte (UTF-8 here): identical
++-- strings still score 1, and strings sharing a UTF-8 prefix share the
++-- n-grams covering that prefix
++SELECT qgram('あ', 'あ') AS same,
++	qgram('あ', 'い') AS shared_prefix,
++	qgram('', 'あ') AS empty_japanese,
++	qgram('あいう', 'あいう') AS same_word;
++
++CREATE TABLE qgramtst (a text);
++INSERT INTO qgramtst (a) VALUES
++(''),
++('a'),
++('abcdefghij'),
++('abcdefghijk'),
++('euler'),
++('!!'),
++('??'),
++('あいうえお'),
++('あいうえか'),
++('e f g h');
++
++-- sequential scan results
++SET enable_bitmapscan TO off;
++SELECT a FROM qgramtst WHERE a ~~~ 'abcdefghij' ORDER BY a COLLATE "C";
++SELECT a FROM qgramtst WHERE a ~~~ '' ORDER BY a COLLATE "C";
++SELECT a FROM qgramtst WHERE a ~~~ '!!' ORDER BY a COLLATE "C";
++SELECT a FROM qgramtst WHERE a ~~~ 'あいうえお' ORDER BY a COLLATE "C";
++SELECT a FROM qgramtst WHERE a ~++ '!!' ORDER BY a COLLATE "C";
++SET pg_similarity.qgram_threshold TO 0;
++SELECT a FROM qgramtst WHERE a ~~~ 'abcdefghij' ORDER BY a COLLATE "C";
++RESET pg_similarity.qgram_threshold;
++-- euclidean similarity is positive even with no token in common
++SET pg_similarity.euclidean_threshold TO 0.4;
++SELECT a FROM qgramtst WHERE a ~!! 'a b c d' ORDER BY a COLLATE "C";
++RESET pg_similarity.euclidean_threshold;
++SET enable_bitmapscan TO on;
++
++CREATE INDEX qgramtsti ON qgramtst USING gin (a gin_similarity_ops);
++
++-- index scan results must be the same
++SET enable_seqscan TO off;
++SELECT a FROM qgramtst WHERE a ~~~ 'abcdefghij' ORDER BY a COLLATE "C";
++SELECT a FROM qgramtst WHERE a ~~~ '' ORDER BY a COLLATE "C";
++SELECT a FROM qgramtst WHERE a ~~~ '!!' ORDER BY a COLLATE "C";
++SELECT a FROM qgramtst WHERE a ~~~ 'あいうえお' ORDER BY a COLLATE "C";
++SELECT a FROM qgramtst WHERE a ~++ '!!' ORDER BY a COLLATE "C";
++SET pg_similarity.qgram_threshold TO 0;
++SELECT a FROM qgramtst WHERE a ~~~ 'abcdefghij' ORDER BY a COLLATE "C";
++RESET pg_similarity.qgram_threshold;
++-- euclidean similarity is positive even with no token in common
++SET pg_similarity.euclidean_threshold TO 0.4;
++SELECT a FROM qgramtst WHERE a ~!! 'a b c d' ORDER BY a COLLATE "C";
++RESET pg_similarity.euclidean_threshold;
++SET enable_seqscan TO on;
++
++DROP TABLE qgramtst;
+diff --git a/tokenizer.c b/tokenizer.c
+index 5881524..0424b56 100644
+--- a/tokenizer.c
++++ b/tokenizer.c
+@@ -18,6 +18,45 @@
+ 
+ #include "tokenizer.h"
+ 
++/*
++ * ASCII-only character classes.  The tokenizers work byte by byte, so
++ * the locale-dependent ctype.h functions made the result depend on the
++ * platform and the database locale: in a Windows code-page locale some
++ * bytes of a UTF-8 sequence are "alphanumeric" (e.g. 0xE3), in a UTF-8
++ * locale none of them are, so the same Japanese string tokenized
++ * differently on Windows and Linux.  Non-ASCII bytes are delimiters
++ * for the alnum/space/camelcase tokenizers on every platform; the
++ * n-gram tokenizer still sees the raw bytes.
++ */
++static bool
++pgs_isalnum_ascii(unsigned char c)
++{
++	return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
++		(c >= 'A' && c <= 'Z');
++}
++
++static bool
++pgs_isspace_ascii(unsigned char c)
++{
++	return c == ' ' || c == '\t' || c == '\n' || c == '\v' ||
++		c == '\f' || c == '\r';
++}
++
++static bool
++pgs_isupper_ascii(unsigned char c)
++{
++	return c >= 'A' && c <= 'Z';
++}
++
++#ifdef PGS_IGNORE_CASE
++static char
++pgs_tolower_ascii(unsigned char c)
++{
++	return pgs_isupper_ascii(c) ? (char) (c - 'A' + 'a') : (char) c;
++}
++#endif
++
++
+ 
+ static int addToken(TokenList *t, char *s);
+ static int removeToken(TokenList *t);
+@@ -217,7 +256,7 @@ void tokenizeByNonAlnum(TokenList *t, char *s)
+ 
+ 	while (*cptr)
+ 	{
+-		while (!isalnum(*cptr) && *cptr != '\0')
++		while (!pgs_isalnum_ascii((unsigned char) *cptr) && *cptr != '\0')
+ 		{
+ 			elog(DEBUG4, "\"%c\" is non alnum", *cptr);
+ 
+@@ -228,19 +267,19 @@ void tokenizeByNonAlnum(TokenList *t, char *s)
+ 			elog(DEBUG4, "end of sentence");
+ 
+ #ifdef PGS_IGNORE_CASE
+-		*sptr = tolower(*sptr);
++		*sptr = pgs_tolower_ascii((unsigned char) *sptr);
+ #endif
+ 
+ 		sptr = cptr;
+ 
+ 		elog(DEBUG4, "token's first char: \"%c\"", *sptr);
+ 
+-		while (isalnum(*cptr) && *cptr != '\0')
++		while (pgs_isalnum_ascii((unsigned char) *cptr) && *cptr != '\0')
+ 		{
+ 			c++;
+ 
+ #ifdef PGS_IGNORE_CASE
+-			*cptr = tolower(*cptr);
++			*cptr = pgs_tolower_ascii((unsigned char) *cptr);
+ #endif
+ 
+ 			elog(DEBUG4, "char: \"%c\"; actual token size: %d", *cptr, c);
+@@ -304,7 +343,7 @@ void tokenizeBySpace(TokenList *t, char *s)
+ 
+ 	while (*cptr)
+ 	{
+-		while (isspace(*cptr) && *cptr != '\0')
++		while (pgs_isspace_ascii((unsigned char) *cptr) && *cptr != '\0')
+ 		{
+ 			elog(DEBUG4, "\"%c\" is a space", *cptr);
+ 
+@@ -315,19 +354,19 @@ void tokenizeBySpace(TokenList *t, char *s)
+ 			elog(DEBUG4, "end of sentence");
+ 
+ #ifdef PGS_IGNORE_CASE
+-		*sptr = tolower(*sptr);
++		*sptr = pgs_tolower_ascii((unsigned char) *sptr);
+ #endif
+ 
+ 		sptr = cptr;
+ 
+ 		elog(DEBUG4, "token's first char: \"%c\"", *sptr);
+ 
+-		while (!isspace(*cptr) && *cptr != '\0')
++		while (!pgs_isspace_ascii((unsigned char) *cptr) && *cptr != '\0')
+ 		{
+ 			c++;
+ 
+ #ifdef PGS_IGNORE_CASE
+-			*cptr = tolower(*cptr);
++			*cptr = pgs_tolower_ascii((unsigned char) *cptr);
+ #endif
+ 
+ 			elog(DEBUG4, "char: \"%c\"; actual token size: %d", *cptr, c);
+@@ -366,123 +405,60 @@ void tokenizeBySpace(TokenList *t, char *s)
+ 
+ /*
+  * our n-grams are letter level and we have:
+- * (i) full n-gram: euler = {" e", eu, ul, le, er, "r "}
+- * (ii) normal n-gram: euler = {eu, ul, le, er}
++ * (i) full n-gram: euler = {"  e", " eu", eul, ule, ler, "er ", "r  "}
++ * (ii) normal n-gram: euler = {" eu", eul, ule, ler, "er "}
++ *
++ * Both are the PGS_GRAM_LEN windows of the string padded with blanks on
++ * both sides (PGS_GRAM_LEN - 1 blanks for the full n-gram, one blank
++ * otherwise).  Building the padded string first keeps short strings
++ * well defined: a one-character string yields its three (resp. one)
++ * windows, and the empty string yields no tokens at all, matching the
++ * other tokenizers.  The previous implementation assumed at least two
++ * characters: for "" it read past the terminating NUL and invented
++ * spurious tokens (so qgram('', '') could differ from 1.0 and
++ * qgram('', 'euler') counted 11 instead of 7), and for "a" it produced
++ * a spurious empty token shared by every one-character string.
+  */
+ void tokenizeByGram(TokenList *t, char *s)
+ {
+-	char	*p;
+-	int		slen;
++	int		slen = strlen(s);
++	int		pad;
++	char   *padded;
+ 
+-	slen = strlen(s);
++	if (slen == 0)
++		return;
+ 
+-	p = s;
+-
+-	/*
+-	 * n-grams with starting character
+-	 */
+ #ifdef PGS_FULL_NGRAM
+-	for (int i = (PGS_GRAM_LEN - 1); i > 0; i--)
+-	{
+-		int 	ret;
+-		char	*buf;
+-		buf = (char *) palloc((PGS_GRAM_LEN + 1) * sizeof(char));
+-		memset(buf, PGS_BLANK_CHAR, i);
+-		strncpy((buf + i), s, PGS_GRAM_LEN - i);
+-		buf[PGS_GRAM_LEN] = '\0';
+-
+-		ret = addToken(t, buf);
+-
+-		elog(DEBUG1, "qgram (b): \"%s\"", buf);
+-
+-		/* Only free the token if it was not added to the list, otherwise it
+-		 * will be freed when the list is destroyed */
+-		if (ret == -2)
+-			pfree(buf);
+-	}
++	pad = PGS_GRAM_LEN - 1;
+ #else
+-	{
+-		int 	ret;
+-		char	*buf;
+-		buf = (char *) palloc((PGS_GRAM_LEN + 1) * sizeof(char));
+-		memset(buf, PGS_BLANK_CHAR, 1);
+-		strncpy((buf + 1), s, PGS_GRAM_LEN - 1);
+-		buf[PGS_GRAM_LEN] = '\0';
+-
+-		ret = addToken(t, buf);
+-
+-		elog(DEBUG1, "qgram (b): \"%s\"", buf);
+-
+-		/* Only free the token if it was not added to the list, otherwise it
+-		 * will be freed when the list is destroyed */
+-		if (ret == -2)
+-			pfree(buf);
+-	}
++	pad = 1;
+ #endif
+ 
+-	for (int i = 0; i <= (slen - PGS_GRAM_LEN); i++)
+-	{
+-		int 	ret;
+-		char	*buf;
+-		buf = (char *) palloc((PGS_GRAM_LEN + 1) * sizeof(char));
+-		strncpy(buf, p, PGS_GRAM_LEN);
+-		buf[PGS_GRAM_LEN] = '\0';
+-
+-		ret = addToken(t, buf);
+-
+-		p++;
+-
+-		elog(DEBUG1, "qgram (m): \"%s\"", buf);
+-
+-		/* Only free the token if it was not added to the list, otherwise it
+-		 * will be freed when the list is destroyed */
+-		if (ret == -2)
+-			pfree(buf);
+-	}
++	padded = (char *) palloc(slen + 2 * pad + 1);
++	memset(padded, PGS_BLANK_CHAR, pad);
++	memcpy(padded + pad, s, slen);
++	memset(padded + pad + slen, PGS_BLANK_CHAR, pad);
++	padded[slen + 2 * pad] = '\0';
+ 
+-	/*
+-	 * n-grams with ending character
+-	 */
+-#ifdef PGS_FULL_NGRAM
+-	for (int i = 1; i < PGS_GRAM_LEN; i++)
++	for (int i = 0; i + PGS_GRAM_LEN <= slen + 2 * pad; i++)
+ 	{
+-		int 	ret;
+-		char	*buf;
+-		buf = (char *) palloc((PGS_GRAM_LEN + 1) * sizeof(char));
+-		strncpy(buf, p, PGS_GRAM_LEN - i);
+-		memset((buf + (PGS_GRAM_LEN - i)), PGS_BLANK_CHAR, i);
+-		buf[PGS_GRAM_LEN] = '\0';
+-
+-		ret = addToken(t, buf);
+-
+-		p++;
+-
+-		elog(DEBUG1, "qgram (a): \"%s\"", buf);
++		int		ret;
++		char   *buf = (char *) palloc((PGS_GRAM_LEN + 1) * sizeof(char));
+ 
+-		/* Only free the token if it was not added to the list, otherwise it
+-		 * will be freed when the list is destroyed */
+-		if (ret == -2)
+-			pfree(buf);
+-	}
+-#else
+-	{
+-		int 	ret;
+-		char	*buf;
+-		buf = (char *) palloc((PGS_GRAM_LEN + 1) * sizeof(char));
+-		strncpy(buf, p, PGS_GRAM_LEN - 1);
+-		memset((buf + (PGS_GRAM_LEN - 1)), PGS_BLANK_CHAR, 1);
++		memcpy(buf, padded + i, PGS_GRAM_LEN);
+ 		buf[PGS_GRAM_LEN] = '\0';
+ 
+ 		ret = addToken(t, buf);
+ 
+-		elog(DEBUG1, "qgram (a): \"%s\"", buf);
++		elog(DEBUG1, "qgram: \"%s\"", buf);
+ 
+ 		/* Only free the token if it was not added to the list, otherwise it
+ 		 * will be freed when the list is destroyed */
+ 		if (ret == -2)
+ 			pfree(buf);
+ 	}
+-#endif
++
++	pfree(padded);
+ }
+ 
+ void tokenizeByCamelCase(TokenList *t, char *s)
+@@ -512,7 +488,7 @@ void tokenizeByCamelCase(TokenList *t, char *s)
+ 
+ 	while (*cptr)
+ 	{
+-		while (isspace(*cptr) && *cptr != '\0')
++		while (pgs_isspace_ascii((unsigned char) *cptr) && *cptr != '\0')
+ 		{
+ 			elog(DEBUG4, "\"%c\" is a space", *cptr);
+ 
+@@ -523,14 +499,14 @@ void tokenizeByCamelCase(TokenList *t, char *s)
+ 			elog(DEBUG4, "end of sentence");
+ 
+ #ifdef PGS_IGNORE_CASE
+-		*sptr = tolower(*sptr);
++		*sptr = pgs_tolower_ascii((unsigned char) *sptr);
+ #endif
+ 
+ 		sptr = cptr;
+ 
+ 		elog(DEBUG4, "token's first char: \"%c\"", *sptr);
+ 
+-		if (isupper(*cptr))
++		if (pgs_isupper_ascii((unsigned char) *cptr))
+ 			elog(DEBUG4, "\"%c\" is uppercase", *cptr);
+ 		else
+ 			elog(DEBUG4, "\"%c\" is not uppercase", *cptr);
+@@ -539,12 +515,12 @@ void tokenizeByCamelCase(TokenList *t, char *s)
+ 		 * if the first character is uppercase enter the loop because sometimes
+ 		 * the first char in a camel-case notation is uppercase
+ 		 */
+-		while (c == 0 || (!isupper(*cptr) && *cptr != '\0'))
++		while (c == 0 || (!pgs_isupper_ascii((unsigned char) *cptr) && *cptr != '\0'))
+ 		{
+ 			c++;
+ 
+ #ifdef PGS_IGNORE_CASE
+-			*cptr = tolower(*cptr);
++			*cptr = pgs_tolower_ascii((unsigned char) *cptr);
+ #endif
+ 
+ 			elog(DEBUG4, "char: \"%c\"; actual token size: %d", *cptr, c);
