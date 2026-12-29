@@ -87,10 +87,11 @@ function Initialize-PgrxToolchain {
     }
 
     if (-not [string]::IsNullOrWhiteSpace($RustToolchain)) {
-        & rustup toolchain install $RustToolchain --profile minimal
+        $rustupOut = & rustup toolchain install $RustToolchain --profile minimal 2>&1
         if ($LASTEXITCODE -ne 0) {
-            throw "rustup toolchain install '$RustToolchain' failed."
+            throw "rustup toolchain install '$RustToolchain' failed: $($rustupOut -join ' ')"
         }
+        $rustupOut | ForEach-Object { Write-Host $_ }
     }
 
     $needInstall = $true
@@ -105,10 +106,11 @@ function Initialize-PgrxToolchain {
 
     if ($needInstall) {
         Write-Host "Installing cargo-pgrx $PgrxVersion..."
-        & cargo install cargo-pgrx --version $PgrxVersion --locked --force
+        $cargoInstallOut = & cargo install cargo-pgrx --version $PgrxVersion --locked --force 2>&1
         if ($LASTEXITCODE -ne 0) {
-            throw "Failed to install cargo-pgrx $PgrxVersion."
+            throw "Failed to install cargo-pgrx $PgrxVersion: $($cargoInstallOut -join ' ')"
         }
+        $cargoInstallOut | ForEach-Object { Write-Host $_ }
     }
 
     $libclangPath = Resolve-LibclangPath
