@@ -116,7 +116,7 @@ $supported = @(
             [Globalization.CultureInfo]::InvariantCulture
         ).Date
 
-        $allowedMajors -contains $major -and $eol -ge $currentDate
+        $allowedMajors -contains $major -and $eol -ge $currentDate -and $_.supported -eq $true
     }
 )
 
@@ -174,6 +174,11 @@ $matrixEntries = @(
             $upstreamCommit = if ($mapping.PSObject.Properties.Name.Contains("commit")) { [string]$mapping.commit } else { "" }
         }
 
+        if ([string]$entry.edbZipVersion -cnotmatch ('^' + [regex]::Escape([string]$entry.minor) + '-[1-9][0-9]*$') -or
+            [string]$entry.edbZipUrl -cne "https://get.enterprisedb.com/postgresql/postgresql-$($entry.edbZipVersion)-windows-x64-binaries.zip" -or
+            [string]$entry.edbZipSha256 -cnotmatch '^[a-f0-9]{64}$') {
+            throw "Invalid EDB ZIP pin for PostgreSQL $majorKey."
+        }
         $resolved = [ordered]@{}
 
         foreach ($property in $entry.PSObject.Properties) {

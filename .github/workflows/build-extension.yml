@@ -67,6 +67,11 @@ jobs:
             --extension-config "extensions/$EXTENSION/extension.json" \
             --repository-root "extensions/$EXTENSION"
 
+      - name: Read-only PostgreSQL update warning
+        continue-on-error: true
+        shell: bash
+        run: python3 scripts/check_postgresql_update.py --metadata metadata/postgresql.json
+
       - name: Resolve maintained PostgreSQL versions
         id: meta
         shell: pwsh
@@ -170,8 +175,9 @@ jobs:
         run: |
           & "./scripts/install-postgresql.ps1" `
             -Major ([int]"${{ matrix.major }}") `
-            -ChocolateyPackage "${{ matrix.chocolateyPackage }}" `
-            -ChocolateyVersion "${{ matrix.chocolateyVersion }}" `
+            -EdbZipVersion "${{ matrix.edbZipVersion }}" `
+            -EdbZipUrl "${{ matrix.edbZipUrl }}" `
+            -EdbZipSha256 "${{ matrix.edbZipSha256 }}" `
             -TestPort ([int]"${{ matrix.testPort }}")
 
       - name: Select reviewed pg_tle SDK revision
