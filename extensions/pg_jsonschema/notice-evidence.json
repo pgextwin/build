@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "candidateOnly": true,
+  "noticeOnlyOrAdapter": true,
+  "pgMajor": 18,
+  "target": "x86_64-pc-windows-msvc",
+  "feature": "pg18",
+  "sourceCommit": "cbe74b570d38aa0c4d42914e7a118bcb3adaee7a",
+  "lockSha256": "ab865dc25d9eea4bf7dbfaf8fae13283e5c0bce4bca460fe10464c6716e67028",
+  "lockPackages": 269,
+  "rust": "1.96.0",
+  "about": "0.9.3",
+  "deny": "0.22.3",
+  "licenseTextCount": 97,
+  "aboutJsonSha256": "4e1e9aacaf7d75b6985157a9f922966cd094831bd322ef039db4193d351d0384",
+  "aggregateSha256": "dcd07aefd22aed184ba83ba37a68a364da7fda65984c8de198c99a04deac9cb1",
+  "aggregateBytes": 1125850,
+  "rootLicenseSha256": "31088ca1e26bfe86295635d34e82c82cf4ce180646441ddc8f947bc70b94495b",
+  "namedNoticeCount": 12,
+  "namedNotices": [
+    {
+      "name": "codepage-0.1.2-COPYRIGHT",
+      "source": "registry:codepage@0.1.2",
+      "path": "COPYRIGHT",
+      "bytes": 371,
+      "sha256": "9cd0dc38d18929dc5c3dfc36ed2e96ab1a11d618a514a2e82de6b368b2c1604c",
+      "archiveSha256": "48f68d061bc2828ae826206326e61251aca94c1e4a5305cf52d9138639c918b4"
+    },
+    {
+      "name": "encoding_rs-0.8.35-COPYRIGHT",
+      "source": "registry:encoding_rs@0.8.35",
+      "path": "COPYRIGHT",
+      "bytes": 713,
+      "sha256": "11789f45bb180841cd362a5eee6789c68ddb573a11105e30768c308a6add0190",
+      "archiveSha256": "75030f3c4f45dafd7586dd6780965a8c7e8e285a5ecb86713e63a79c5b2766f3"
+    },
+    {
+      "name": "rand_chacha-0.9.0-COPYRIGHT",
+      "source": "registry:rand_chacha@0.9.0",
+      "path": "COPYRIGHT",
+      "bytes": 569,
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "archiveSha256": "d3022b5f1df60f26e1ffddd6c66e8aa15de382ae63b3a0c1bfc0e4d3e3f325cb"
+    },
+    {
+      "name": "rand_core-0.9.3-COPYRIGHT",
+      "source": "registry:rand_core@0.9.3",
+      "path": "COPYRIGHT",
+      "bytes": 569,
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "archiveSha256": "99d9a13982dcf210057a8a78572b2217b667c3beacbf3a0d8b454f6f82837d38"
+    },
+    {
+      "name": "rand_xorshift-0.4.0-COPYRIGHT",
+      "source": "registry:rand_xorshift@0.4.0",
+      "path": "COPYRIGHT",
+      "bytes": 569,
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "archiveSha256": "513962919efc330f829edb2535844d1b912b0fbe2ca165d613e4e8788bb05a5a"
+    },
+    {
+      "name": "rand-0.9.2-COPYRIGHT",
+      "source": "registry:rand@0.9.2",
+      "path": "COPYRIGHT",
+      "bytes": 569,
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "archiveSha256": "6db2770f06117d490610c7488547d543617b21bfa07796d7a12f6f1bd53850d1"
+    },
+    {
+      "name": "unicode-bidi-0.3.18-COPYRIGHT",
+      "source": "registry:unicode-bidi@0.3.18",
+      "path": "COPYRIGHT",
+      "bytes": 412,
+      "sha256": "edb20b474f6cbd4f4db066b54a9e0f687d0009d309412a63431189b59b8e2a07",
+      "archiveSha256": "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5"
+    },
+    {
+      "name": "unicode-normalization-0.1.25-COPYRIGHT",
+      "source": "registry:unicode-normalization@0.1.25",
+      "path": "COPYRIGHT",
+      "bytes": 321,
+      "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+      "archiveSha256": "5fd4f6878c9cb28d874b009da9e8d183b5abc80117c40bbd187a1fde336be6e8"
+    },
+    {
+      "name": "unicode-properties-0.1.4-COPYRIGHT",
+      "source": "registry:unicode-properties@0.1.4",
+      "path": "COPYRIGHT",
+      "bytes": 321,
+      "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+      "archiveSha256": "7df058c713841ad818f1dc5d3fd88063241cc61f49f5fbea4b951e8cf5a8d71d"
+    },
+    {
+      "name": "unicode-segmentation-1.12.0-COPYRIGHT",
+      "source": "registry:unicode-segmentation@1.12.0",
+      "path": "COPYRIGHT",
+      "bytes": 321,
+      "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+      "archiveSha256": "f6ccf251212114b54433ec949fd6a7841275f9ada20dddd2f29e9ceea4501493"
+    },
+    {
+      "name": "unicode-width-0.2.2-COPYRIGHT",
+      "source": "registry:unicode-width@0.2.2",
+      "path": "COPYRIGHT",
+      "bytes": 321,
+      "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+      "archiveSha256": "b4ac048d71ede7ee76d585517add45da530660ef4390e49b098733c6e897f254"
+    },
+    {
+      "name": "utf8_iter-1.0.4-COPYRIGHT",
+      "source": "registry:utf8_iter@1.0.4",
+      "path": "COPYRIGHT",
+      "bytes": 1742,
+      "sha256": "c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c",
+      "archiveSha256": "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be"
+    }
+  ],
+  "candidatePolicyOnly": true,
+  "formalInclusion": false,
+  "rawArchiveUploaded": false,
+  "packageUploaded": false,
+  "candidateHead": "867b8898a9c9426a61e2f8685dfedb35e02a1df4",
+  "runId": "52476921267"
+}
