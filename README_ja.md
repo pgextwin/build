@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**pgextwin** は、Windows x64 版 PostgreSQL 15〜19 向けの拡張機能を 1 つの CLI で導入できるようにするプロジェクトです。**63 拡張機能・296 枠**（拡張機能 × PostgreSQL メジャーバージョン）を収録しており、上流から公式 Windows バイナリが公開されている場合はそれを取得し、ない場合は pgextwin がビルドして提供します。すべての収録バージョンで、バージョンごとのライセンス確認・署名検証・取得バイト列の整合性検証を行っています。このリポジトリ（`pgextwin/build`）では、pgextwin がビルドして提供する拡張のビルドレシピと Windows バイナリリリースを管理しています。
+**pgextwin** は、Windows x64 版 PostgreSQL 15〜19 向けの拡張機能を 1 つの CLI で導入できるようにするプロジェクトです。**78 拡張機能・347 枠**（拡張機能 × PostgreSQL メジャーバージョン）を収録しており、上流から公式 Windows バイナリが公開されている場合はそれを取得し、ない場合は pgextwin がビルドして提供します。すべての収録バージョンで、バージョンごとのライセンス確認・署名検証・取得バイト列の整合性検証を行っています。このリポジトリ（`pgextwin/build`）では、pgextwin がビルドして提供する拡張のビルドレシピと Windows バイナリリリースを管理しています。
 
 - **カタログサイト:** <https://pgextwin.github.io/catalog/ja/>
 - **CLI v1.0.0 ダウンロード:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe)（同一リリースに `SHA256SUMS.txt` を掲載）
@@ -37,7 +37,7 @@ pgextwin verify C:\pgextwin-staging\pg17
 
 ### 拡張機能を探す
 
-収録拡張 63 件・296 枠（PostgreSQL 15〜19）は [pgextwin カタログサイト](https://pgextwin.github.io/catalog/ja/) で検索・絞り込みできます。探している拡張機能が見当たらない場合は、[非収録一覧（30 件）](https://pgextwin.github.io/catalog/ja/not-included.html) で理由・最終確認日・公式リンクを確認してください。
+収録拡張 78 件・347 枠（PostgreSQL 15〜19）は [pgextwin カタログサイト](https://pgextwin.github.io/catalog/ja/) で検索・絞り込みできます。探している拡張機能が見当たらない場合は、[非収録一覧（23 件）](https://pgextwin.github.io/catalog/ja/not-included.html) で理由・最終確認日・公式リンクを確認してください。
 
 ### サポート
 

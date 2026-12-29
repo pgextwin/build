@@ -2,7 +2,7 @@
 
 [日本語](README_ja.md)
 
-**pgextwin** provides PostgreSQL 15–19 extensions for Windows x64 through a single CLI, covering **63 extensions across 296 slots** (extension × PostgreSQL major version). Where an upstream project publishes official Windows binaries, pgextwin fetches them; otherwise pgextwin builds them itself. Every release undergoes per-version licence checks, signature verification, and fetched-byte integrity verification. This repository (`pgextwin/build`) holds the build recipes and the Windows binary releases that pgextwin itself builds.
+**pgextwin** provides PostgreSQL 15–19 extensions for Windows x64 through a single CLI, covering **78 extensions across 347 slots** (extension × PostgreSQL major version). Where an upstream project publishes official Windows binaries, pgextwin fetches them; otherwise pgextwin builds them itself. Every release undergoes per-version licence checks, signature verification, and fetched-byte integrity verification. This repository (`pgextwin/build`) holds the build recipes and the Windows binary releases that pgextwin itself builds.
 
 - **Catalog website:** <https://pgextwin.github.io/catalog/en/>
 - **CLI v1.0.0 download:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe) (`SHA256SUMS.txt` is published in the same release)
@@ -37,7 +37,7 @@ pgextwin verify C:\pgextwin-staging\pg17
 
 ### Find extensions
 
-Browse and filter all 63 included extensions and 296 PostgreSQL 15–19 slots on the [pgextwin website](https://pgextwin.github.io/catalog/en/). Looking for an extension that is not listed? See the [Non-included (30 items)](https://pgextwin.github.io/catalog/en/not-included.html) page for exclusion reasons, last-checked dates, and official upstream links.
+Browse and filter all 78 included extensions and 347 PostgreSQL 15–19 slots on the [pgextwin website](https://pgextwin.github.io/catalog/en/). Looking for an extension that is not listed? See the [Non-included (23 items)](https://pgextwin.github.io/catalog/en/not-included.html) page for exclusion reasons, last-checked dates, and official upstream links.
 
 ### Support
 
