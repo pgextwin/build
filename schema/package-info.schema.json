@@ -147,7 +147,7 @@
           ],
           "properties": {
             "packageManager": {
-              "const": "chocolatey"
+              "enum": ["chocolatey", "edb-zip"]
             },
             "package": {
               "type": "string",

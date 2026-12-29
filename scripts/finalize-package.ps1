@@ -22,10 +22,10 @@ param(
     [string]$PostgreSqlTestedVersion,
 
     [Parameter(Mandatory = $true)]
-    [string]$ChocolateyPackage,
+    [string]$EdbZipPackage,
 
     [Parameter(Mandatory = $true)]
-    [string]$ChocolateyPackageVersion,
+    [string]$EdbZipPackageVersion,
 
     [Parameter(Mandatory = $true)]
     [string]$PackagingRepository,
@@ -308,9 +308,9 @@ $metadata = [ordered]@{
         major = $PostgreSqlMajor
         testedVersion = $PostgreSqlTestedVersion
         installation = [ordered]@{
-            packageManager = "chocolatey"
-            package = $ChocolateyPackage
-            packageVersion = $ChocolateyPackageVersion
+            packageManager = "edb-zip"
+            package = $EdbZipPackage
+            packageVersion = $EdbZipPackageVersion
         }
     }
     toolchain = [ordered]@{

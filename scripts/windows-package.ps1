@@ -553,7 +553,7 @@ function Get-PackageTokens {
     return @{
         extensionName = $ExtensionName; upstreamRepository = $UpstreamRepository; upstreamCommit = $commit
         upstreamRef = $Matrix.upstreamRef; version = $Matrix.upstreamVersion; pgMajor = $Matrix.major
-        pgTested = $Matrix.minor; pgPackage = $Matrix.chocolateyPackage; pgPackageVersion = $Matrix.chocolateyVersion
+        pgTested = $Matrix.minor; pgPackage = "postgresql-$($Matrix.edbZipVersion)-windows-x64-binaries.zip"; pgPackageVersion = $Matrix.edbZipVersion
         architecture = 'Windows x64'
     }
 }
@@ -585,7 +585,7 @@ function Get-PackageFinalizerInputs {
         ExtensionName = $Tokens.extensionName; UpstreamDir = $UpstreamDir; UpstreamRepository = $Tokens.upstreamRepository
         UpstreamRef = $Tokens.upstreamRef; UpstreamVersion = $Tokens.version; UpstreamCommit = $Tokens.upstreamCommit
         PostgreSqlMajor = $Tokens.pgMajor; PostgreSqlTestedVersion = $Tokens.pgTested
-        ChocolateyPackage = $Tokens.pgPackage; ChocolateyPackageVersion = $Tokens.pgPackageVersion
+        EdbZipPackage = $Tokens.pgPackage; EdbZipPackageVersion = $Tokens.pgPackageVersion
         PackagingDir = $PackagingDir; PackagingRepository = $PackagingRepository; PackagingCommit = (Get-PackageCommit $PackagingDir)
         BuildInfrastructureDir = (Split-Path -Parent $PSScriptRoot); BuildRepository = $BuildRepository
         BuildCommit = $BuildCommit; ReusableWorkflow = $ReusableWorkflow; BuildMode = $BuildMode

@@ -4,42 +4,52 @@
     {
       "major": 15,
       "minor": "15.20",
-      "chocolateyPackage": "postgresql15",
-      "chocolateyVersion": "15.20.1",
       "eol": "2027-11-11",
-      "testPort": 15432
+      "testPort": 15432,
+      "edbZipVersion": "15.20-4",
+      "edbZipUrl": "https://get.enterprisedb.com/postgresql/postgresql-15.20-4-windows-x64-binaries.zip",
+      "edbZipSha256": "7a46d3448bc08273fad5006a66d3ec1d93ceaf3690ab6a2cf5a3b1de937ec911",
+      "supported": true
     },
     {
       "major": 16,
       "minor": "16.16",
-      "chocolateyPackage": "postgresql16",
-      "chocolateyVersion": "16.16.1",
       "eol": "2028-11-09",
-      "testPort": 15432
+      "testPort": 15432,
+      "edbZipVersion": "16.16-4",
+      "edbZipUrl": "https://get.enterprisedb.com/postgresql/postgresql-16.16-4-windows-x64-binaries.zip",
+      "edbZipSha256": "0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96",
+      "supported": true
     },
     {
       "major": 17,
       "minor": "17.12",
-      "chocolateyPackage": "postgresql17",
-      "chocolateyVersion": "17.12.4",
       "eol": "2029-11-08",
-      "testPort": 15432
+      "testPort": 15432,
+      "edbZipVersion": "17.12-4",
+      "edbZipUrl": "https://get.enterprisedb.com/postgresql/postgresql-17.12-4-windows-x64-binaries.zip",
+      "edbZipSha256": "a8cc32b7b87f849fe02f53a07a08f5f3fea1941bd607d347f1454e0502806a08",
+      "supported": true
     },
     {
       "major": 18,
       "minor": "18.7",
-      "chocolateyPackage": "postgresql18",
-      "chocolateyVersion": "18.7.1",
       "eol": "2030-11-14",
-      "testPort": 15432
+      "testPort": 15432,
+      "edbZipVersion": "18.7-4",
+      "edbZipUrl": "https://get.enterprisedb.com/postgresql/postgresql-18.7-4-windows-x64-binaries.zip",
+      "edbZipSha256": "c9bf7cec5fc3943bd89a3212db22d23394b1b14fa021432395bd1cbd05e77347",
+      "supported": true
     },
     {
       "major": 19,
       "minor": "19.0",
-      "chocolateyPackage": "postgresql19",
-      "chocolateyVersion": "19.0.1",
       "eol": "2031-11-19",
-      "testPort": 15432
+      "testPort": 15432,
+      "edbZipVersion": "19.0-4",
+      "edbZipUrl": "https://get.enterprisedb.com/postgresql/postgresql-19.0-4-windows-x64-binaries.zip",
+      "edbZipSha256": "f46b3a4e94a932a3627e0ebc88935a13ed61cee9f6c476b6860635a76eb37e80",
+      "supported": true
     }
   ]
 }
