@@ -12,7 +12,7 @@
 
 - **Catalog Website**: `https://pgextwin.github.io/catalog`
 - **CLI Binary URL**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`
-- **CLI Binary SHA-256**: `a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe`
+- **CLI Binary SHA-256**: `c1b65e4d64a79d239ade514089bc342b88c9577daf6935807606f1cfbf4c6a34`
 - **Signed Catalog Feed (`pgextwin.catalog.feed/v1`) SHA-256**: `dfafe08bd54ad2a9d782521d86d7ad0b3bbb094d83b6b2386874c40b05e89fda` (existing signed feed v1 retained without replacement; install grants signed at `pgextwin/catalog@main` repo ID `1512723737` HEAD `597896707d40dbbb8a0fa9aaf6b3a48de8753e9f`)
 
 ## 3. Quick Verification Command
