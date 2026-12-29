@@ -108,7 +108,7 @@ function Initialize-PgrxToolchain {
         Write-Host "Installing cargo-pgrx $PgrxVersion..."
         $cargoInstallOut = & cargo install cargo-pgrx --version $PgrxVersion --locked --force 2>&1
         if ($LASTEXITCODE -ne 0) {
-            throw "Failed to install cargo-pgrx $PgrxVersion: $($cargoInstallOut -join ' ')"
+            throw "Failed to install cargo-pgrx ${PgrxVersion}: $($cargoInstallOut -join ' ')"
         }
         $cargoInstallOut | ForEach-Object { Write-Host $_ }
     }
