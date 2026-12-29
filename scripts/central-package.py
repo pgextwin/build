@@ -839,7 +839,8 @@ def run_adapter_script(script_path, script_args=(), *, extension_root,
                         break
         return subprocess.run(
             argv, cwd=resolved_root, env=env, timeout=timeout,
-            capture_output=True, text=True, check=False,
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", check=False,
         )
     finally:
         cleanup_adapter_home(
