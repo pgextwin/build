@@ -6,7 +6,7 @@
 
 ## 1. 事前確認
 
-- [ ] カタログの**非収録**リスト（審査済み29件、`https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-ja.md` 参照）を確認し、すでに非収録対象として記載されていないことを確認しました。
+- [ ] カタログの**非収録**リスト（審査済み30件、`https://github.com/pgextwin/catalog/blob/main/docs/website/website-copy-ja.md` 参照）を確認し、すでに非収録対象として記載されていないことを確認しました。
 
 ## 2. 概要
 

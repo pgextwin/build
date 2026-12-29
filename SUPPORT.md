@@ -6,7 +6,7 @@
 
 - **Documentation Hub, FAQ & Troubleshooting**: `https://github.com/pgextwin/catalog/blob/main/site/en/docs/index.md`, `https://github.com/pgextwin/catalog/blob/main/site/en/docs/faq.md`, `https://github.com/pgextwin/catalog/blob/main/site/en/docs/troubleshooting.md` (`https://pgextwin.github.io/catalog`)
 - **Build & Windows x64 packaging issues**: `https://github.com/pgextwin/build/issues`
-- **Questions & community discussions**: `https://github.com/pgextwin/catalog/discussions` (GitHub Discussions; activated at Phase B cutover — no personal email address is published)
+- **Questions & community discussions**: `https://github.com/pgextwin/catalog/discussions` (GitHub Discussions; no personal email address is published)
 - **CLI & signed catalog feed (`pgextwin.catalog.feed/v1`) issues**: `https://github.com/pgextwin/catalog/issues`
 
 ## 2. What to Include in a Support Request
