@@ -1,0 +1,190 @@
+{
+  "formalInclusion": false,
+  "formalRedistribution": false,
+  "pgMajor": 18,
+  "postgresql": "18.7",
+  "centralChocolateyVersion": "18.7.1",
+  "sourceCommit": "16907249ccbc300b31c89c3eccd6042c5674505f",
+  "sourceTree": "2a9ba6f7d1737f978efe01845e77ba78a76ee946",
+  "upstreamRef": "v1.2.1",
+  "previous": {
+    "pr": 1759,
+    "head": "e23484a597232e76838276a26481aec7379935d4",
+    "run": 52310211672,
+    "artifact": 18058185388,
+    "artifactBytes": 14164,
+    "artifactSha256": "9fb3020dd5c90fb1d49cb7045b7d66ebf27b502afe928cee39ea6e60b1ddf72a",
+    "zipBytes": 14241,
+    "zipSha256": "b5a9ba547838ac4324d97b203d0c068ded3ffa79541053e248b9b6ea676bd323",
+    "exportsVerified": 9,
+    "smokeChecks": 8,
+    "zipMembers": 10
+  },
+  "priorTextMembers": [
+    {
+      "name": "licenses/hashids.c-LICENSE",
+      "bytes": 1063,
+      "sha256": "62deb5a8d5f7fb860c7a8e1678c546e6d4d57118efc5cead76413d4639298989",
+      "crc32": "d6747f06"
+    },
+    {
+      "name": "share/extension/pg_hashids--1.0--1.1.sql",
+      "bytes": 2381,
+      "sha256": "4379b17b43fa273b7cecac31886bd2f20abe654b3f4430b348bb2f38971473d0",
+      "crc32": "99472a29"
+    },
+    {
+      "name": "share/extension/pg_hashids--1.1--1.2.sql",
+      "bytes": 2381,
+      "sha256": "4379b17b43fa273b7cecac31886bd2f20abe654b3f4430b348bb2f38971473d0",
+      "crc32": "99472a29"
+    },
+    {
+      "name": "share/extension/pg_hashids--1.2.1.sql",
+      "bytes": 2383,
+      "sha256": "966899d7f89e602a54219bf8de651970eb04e906c7c44af4b048e2bef07bf102",
+      "crc32": "3c12b14a"
+    },
+    {
+      "name": "share/extension/pg_hashids--1.2.sql",
+      "bytes": 2381,
+      "sha256": "4379b17b43fa273b7cecac31886bd2f20abe654b3f4430b348bb2f38971473d0",
+      "crc32": "99472a29"
+    },
+    {
+      "name": "share/extension/pg_hashids.control",
+      "bytes": 69,
+      "sha256": "6b5ad0dec635eb2a6f12cb6fae9d4fb76170e12518cc40f211781c7522842fbe",
+      "crc32": "54983b7a"
+    },
+    {
+      "name": "LICENSE",
+      "bytes": 1081,
+      "sha256": "be1317083fe59a08568b79a5fcf765ac0627f3bd4cff6853bbc949edfd430938",
+      "crc32": "67e21e91"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 1873,
+      "sha256": "c5fb196a5342feb784c88b4373bb366828082b90a367702de4291cbc952fefa0",
+      "crc32": "2fa703bf"
+    }
+  ],
+  "smokeMarkers": [
+    "extversion=1.2.1",
+    "encode_1001=jNl",
+    "encode_salt=Pdzxp",
+    "encode_salt_minlen=PlRPdzxpR7",
+    "decode_roundtrip=true",
+    "decode_once=true",
+    "array_roundtrip=true",
+    "legacy_hash_encode=true"
+  ],
+  "functionalAssertions": [
+    "extversion",
+    "encode-1001",
+    "encode-salt",
+    "encode-salt-minlen",
+    "decode-roundtrip",
+    "decode-once",
+    "array-roundtrip",
+    "legacy-hash-encode"
+  ],
+  "installDestinations": [
+    "lib/pg_hashids.dll",
+    "share/extension/pg_hashids--1.0--1.1.sql",
+    "share/extension/pg_hashids--1.1--1.2.sql",
+    "share/extension/pg_hashids--1.2.1.sql",
+    "share/extension/pg_hashids--1.2.sql",
+    "share/extension/pg_hashids.control"
+  ],
+  "expectedCentralZipMembers": 11,
+  "expectedLicenseReferences": 3,
+  "generatedNoticeSha256": "6f1f5fa485bede8d1ef727178fecebcdad657c8b2932e055a6ae9f618363a65c",
+  "bundledLicenseSource": {
+    "repository": "tzvetkoff/hashids.c",
+    "ref": "v1.1.3",
+    "commit": "902e04f837b87e616692ebcf1511cbc6d18ae1ca",
+    "path": "LICENSE.md",
+    "blob": "301e945d8233afd694049ba528a24083eab4279f",
+    "sha256": "0e04600463d9994f7be426ffba4efd151351e4d9c66c2d446d62f2cccf4ed7ab",
+    "bytes": 1063,
+    "packagePath": "licenses/hashids.c-LICENSE",
+    "comparison": "word-identical; original line wrapping differs",
+    "vendoredCodeBlobs": {
+      "hashids.c": "bd368549158586aee153ac5f45f14425b8712efc",
+      "hashids.h": "6b2c59674f47e144ee15cdfaa241ab6944d95ce9"
+    },
+    "originalCodeBlobs": {
+      "src/hashids.c": "6836b32e3fe1dbadf68c9d3c9008dd9401a46c22",
+      "src/hashids.h": "3417fc62c1a64a0e9d304cc12b9ea73e24fe3fc5"
+    },
+    "codeByteIdentical": false
+  },
+  "productionTextMembers": [
+    {
+      "name": "licenses/hashids.c-LICENSE",
+      "bytes": 1063,
+      "sha256": "62deb5a8d5f7fb860c7a8e1678c546e6d4d57118efc5cead76413d4639298989",
+      "crc32": "d6747f06"
+    },
+    {
+      "name": "share/extension/pg_hashids--1.0--1.1.sql",
+      "bytes": 2381,
+      "sha256": "4379b17b43fa273b7cecac31886bd2f20abe654b3f4430b348bb2f38971473d0",
+      "crc32": "99472a29"
+    },
+    {
+      "name": "share/extension/pg_hashids--1.1--1.2.sql",
+      "bytes": 2381,
+      "sha256": "4379b17b43fa273b7cecac31886bd2f20abe654b3f4430b348bb2f38971473d0",
+      "crc32": "99472a29"
+    },
+    {
+      "name": "share/extension/pg_hashids--1.2.1.sql",
+      "bytes": 2383,
+      "sha256": "966899d7f89e602a54219bf8de651970eb04e906c7c44af4b048e2bef07bf102",
+      "crc32": "3c12b14a"
+    },
+    {
+      "name": "share/extension/pg_hashids--1.2.sql",
+      "bytes": 2381,
+      "sha256": "4379b17b43fa273b7cecac31886bd2f20abe654b3f4430b348bb2f38971473d0",
+      "crc32": "99472a29"
+    },
+    {
+      "name": "share/extension/pg_hashids.control",
+      "bytes": 69,
+      "sha256": "6b5ad0dec635eb2a6f12cb6fae9d4fb76170e12518cc40f211781c7522842fbe",
+      "crc32": "54983b7a"
+    },
+    {
+      "name": "LICENSE",
+      "bytes": 1081,
+      "sha256": "be1317083fe59a08568b79a5fcf765ac0627f3bd4cff6853bbc949edfd430938",
+      "crc32": "67e21e91"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 3482,
+      "sha256": "6f1f5fa485bede8d1ef727178fecebcdad657c8b2932e055a6ae9f618363a65c"
+    }
+  ],
+  "priorGeneratedNoticeSha256": "c5fb196a5342feb784c88b4373bb366828082b90a367702de4291cbc952fefa0",
+  "productionGeneratedNoticePins": {
+    "licenses/THIRD-PARTY-NOTICES.md": {
+      "bytes": 3482,
+      "sha256": "6f1f5fa485bede8d1ef727178fecebcdad657c8b2932e055a6ae9f618363a65c"
+    }
+  },
+  "productionBuildDefinition": true,
+  "pgMajors": [
+    18
+  ],
+  "pgVersions": {
+    "18": "PostgreSQL 18.7"
+  },
+  "pgChocolateyVersions": {
+    "18": "18.7.1"
+  }
+}
