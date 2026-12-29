@@ -1,0 +1,110 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_hashids",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "extversion",
+      "description": "extversion=1.2.1",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "encode-1001",
+      "description": "encode_1001=jNl",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "encode-salt",
+      "description": "encode_salt=Pdzxp",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "encode-salt-minlen",
+      "description": "encode_salt_minlen=PlRPdzxpR7",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "decode-roundtrip",
+      "description": "decode_roundtrip=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "decode-once",
+      "description": "decode_once=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "array-roundtrip",
+      "description": "array_roundtrip=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    },
+    {
+      "id": "legacy-hash-encode",
+      "description": "legacy_hash_encode=true",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    }
+  ]
+}
