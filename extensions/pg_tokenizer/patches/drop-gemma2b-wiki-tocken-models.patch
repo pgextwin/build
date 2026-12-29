@@ -1,0 +1,57 @@
+From: pgextwin build (licence-driven model removal)
+Subject: [PATCH] Drop builtin gemma2b and wiki_tocken models
+
+Upstream src/model/builtin.rs unconditionally embeds two pretrained
+tokenizer models whose redistribution terms are not acceptable for
+pgextwin distribution:
+
+- assets/model/gemma2b.json (from google/gemma-2b) is governed by the
+  Gemma Terms of Use (non-OSI, Prohibited Use Policy, mandatory
+  downstream flow-down of the terms), which upstream does not include.
+- assets/model/wiki_tocken.json was trained on WikiText-103
+  (iohadrubin/wikitext-103-raw-v1); its provenance/licence
+  (typically CC BY-SA 3.0) is unconfirmed.
+
+Remove both models from the builtin registry so they are not embedded
+in the DLL. The remaining builtin models are bert_base_uncased
+(Apache-2.0) and llmlingua2 (MIT). Users who need another tokenizer
+can register their own via
+tokenizer_catalog.create_huggingface_model(name, config), passing the
+tokenizer.json contents themselves and complying with that model's
+terms directly. The build script also deletes the two asset files
+from the temporary build copy and scans the DLL for the model names,
+so any regression that re-embeds them fails the build.
+
+---
+--- a/src/model/builtin.rs
++++ b/src/model/builtin.rs
+@@ -12,12 +12,6 @@
+     include_bytes!(concat!(MODEL_DIR!(), "/bert_base_uncased.json"));
+ static BERT_BASE_UNCASED: LazyLock<Arc<tokenizers::Tokenizer>> =
+     LazyLock::new(|| Arc::new(tokenizers::Tokenizer::from_bytes(BERT_BASE_UNCASED_BYTES).unwrap()));
+-static WIKI_TOCKEN_STR: &str = include_str!(concat!(MODEL_DIR!(), "/wiki_tocken.json"));
+-static WIKI_TOCKEN: LazyLock<Arc<tocken::tokenizer::Tokenizer>> =
+-    LazyLock::new(|| Arc::new(tocken::tokenizer::Tokenizer::loads(WIKI_TOCKEN_STR)));
+-static GEMMA2B_BYTES: &[u8] = include_bytes!(concat!(MODEL_DIR!(), "/gemma2b.json"));
+-static GEMMA2B: LazyLock<Arc<tokenizers::Tokenizer>> =
+-    LazyLock::new(|| Arc::new(tokenizers::Tokenizer::from_bytes(GEMMA2B_BYTES).unwrap()));
+ static LLMLINGUA2_BYTES: &[u8] = include_bytes!(concat!(MODEL_DIR!(), "/llmlingua2.json"));
+ static LLMLINGUA2: LazyLock<Arc<tokenizers::Tokenizer>> =
+     LazyLock::new(|| Arc::new(tokenizers::Tokenizer::from_bytes(LLMLINGUA2_BYTES).unwrap()));
+@@ -27,15 +21,13 @@
+ pub fn is_builtin_model(name: &str) -> bool {
+     matches!(
+         name,
+-        "bert_base_uncased" | "wiki_tocken" | "gemma2b" | "llmlingua2"
++        "bert_base_uncased" | "llmlingua2"
+     )
+ }
+ 
+ pub fn get_builtin_model(name: &str) -> Option<TokenizerModelPtr> {
+     match name {
+         "bert_base_uncased" => Some(BERT_BASE_UNCASED.clone()),
+-        "wiki_tocken" => Some(WIKI_TOCKEN.clone()),
+-        "gemma2b" => Some(GEMMA2B.clone()),
+         "llmlingua2" => Some(LLMLINGUA2.clone()),
+         _ => None,
+     }

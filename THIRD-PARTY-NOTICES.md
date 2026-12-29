@@ -37,6 +37,7 @@ The files below carry the applicable texts, copyright holders and disclaimers. F
 | pg_store_plans | [LICENSE](extensions/pg_store_plans/licenses/LICENSE) |
 | pg_textsearch | [LICENSE](extensions/pg_textsearch/licenses/LICENSE), [NOTICE](extensions/pg_textsearch/licenses/NOTICE) |
 | pg_tle | [LICENSE](extensions/pg_tle/licenses/LICENSE), [NOTICE](extensions/pg_tle/licenses/NOTICE) |
+| pg_tokenizer | [LICENSE](extensions/pg_tokenizer/licenses/LICENSE), [THIRD-PARTY-NOTICES.md](extensions/pg_tokenizer/licenses/THIRD-PARTY-NOTICES.md), [THIRD_PARTY_RUST_NOTICES.txt](extensions/pg_tokenizer/licenses/THIRD_PARTY_RUST_NOTICES.txt) |
 | pg_track_settings | [LICENSE](extensions/pg_track_settings/licenses/LICENSE) |
 | pg_uuidv7 | [LICENSE](extensions/pg_uuidv7/licenses/LICENSE), [NOTICE](extensions/pg_uuidv7/licenses/NOTICE), [MODIFICATIONS](extensions/pg_uuidv7/licenses/MODIFICATIONS.md) |
 | pg_variables | [LICENSE](extensions/pg_variables/licenses/LICENSE) |

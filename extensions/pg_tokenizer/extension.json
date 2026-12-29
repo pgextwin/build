@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_tokenizer",
+  "upstream": {
+    "repository": "supervc-stack/pg_tokenizer.rs",
+    "ref": "0.1.1",
+    "version": "0.1.1",
+    "commit": "2a3afc523353eff623b56aa8f911637476eabaf9"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql",
+    "toolchain": {
+      "kind": "pgrx",
+      "pgrxVersion": "0.16.1",
+      "rustToolchain": "1.100.1"
+    }
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "Release/pg_tokenizer.dll",
+        "destination": "lib/pg_tokenizer.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/pg_tokenizer.control",
+        "destination": "share/extension/pg_tokenizer.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/pg_tokenizer--0.1.1.sql",
+        "destination": "share/extension/pg_tokenizer--0.1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD-PARTY-NOTICES.md",
+        "destination": "THIRD-PARTY-NOTICES.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/pg_tokenizer--0.1.0--0.1.1.sql",
+        "destination": "share/extension/pg_tokenizer--0.1.0--0.1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "packaging",
+        "path": "LIMITATIONS.md",
+        "destination": "LIMITATIONS.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD_PARTY_RUST_NOTICES.txt",
+        "destination": "THIRD_PARTY_RUST_NOTICES.txt",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlExtensionName": "pg_tokenizer",
+    "sqlVersion": "0.1.1",
+    "packageInfo": [
+      "pg_tokenizer {version} Windows x64 (unofficial pgextwin build)",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "Rust: 1.100.1; cargo-pgrx: 0.16.1",
+      "Cargo.lock SHA-256: 24357ee0ba37ebbc6161f159dc21bebec31237c081a0352cdba23cf6f1ac116a",
+      "Runtime: shared_preload_libraries = 'pg_tokenizer'"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "origin": "packaging",
+        "sha256": "cdbfff507ee83eccabe1f0be6c2740f6508a1c86175fd19bcddff186e8187ea5"
+      },
+      {
+        "repositoryPath": "licenses/THIRD_PARTY_RUST_NOTICES.txt",
+        "origin": "packaging",
+        "sha256": "9096705b9a4a0549d5032567417b60c086947bf5f383893614d0b35af655172e"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}
