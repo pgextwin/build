@@ -132,6 +132,16 @@ $configFile = if ([IO.Path]::IsPathRooted($ExtensionConfigPath)) {
     Join-Path $SourceDir $ExtensionConfigPath
 }
 $declaration = Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json -AsHashtable
+# Bind the exact approved monitoring set to its own name/path and original PG18 slot.
+if ($ExtensionName -ceq 'pg_statsinfo' -or $declaration["name"] -ceq 'pg_statsinfo' -or $normExtPath -ceq 'extensions/pg_statsinfo') {
+    if ($ExtensionName -cne 'pg_statsinfo' -or $declaration["name"] -cne 'pg_statsinfo' -or
+        $normExtPath -cne 'extensions/pg_statsinfo' -or [int]$row.major -ne 18 -or
+        [string]$row.minor -cne '18.7' -or $row.upstreamCommit -cne 'add354cc3ad2ef9ad0cb2bca9ac0beba026c81d7' -or
+        !$declaration["build"].ContainsKey("toolchain") -or
+        $declaration["build"]["toolchain"]["kind"] -cne 'pg-statsinfo-pg18-local-original') {
+        throw 'Invalid pg_statsinfo PG18 monitoring-set declaration'
+    }
+}
 $localOriginalMode = ""
 $declaredToolchain = ""
 if ($declaration["build"] -and $declaration["build"].ContainsKey("toolchain")) {
@@ -151,6 +161,14 @@ switch -CaseSensitive ($declaredToolchain) {
             $declaration["build"]["toolchain"]["coreSourceMode"] -cne "pinned-exact-pg-config" -or
             [int]$row.major -notin @(15,16,17,18,19)) { throw "Invalid hint local-source declaration" }
         $localOriginalMode = if ([int]$row.major -ge 17) { "winflex" } else { "pg-core" }
+    }
+    "pg-statsinfo-pg18-local-original" {
+        if ($ExtensionName -cne 'pg_statsinfo' -or $declaration["name"] -cne 'pg_statsinfo' -or
+            $normExtPath -cne 'extensions/pg_statsinfo' -or [int]$row.major -ne 18 -or
+            [string]$row.minor -cne '18.7' -or $declaration["build"]["toolchain"]["version"] -cne '18.7') {
+            throw "Invalid pg_statsinfo pinned PostgreSQL original declaration"
+        }
+        $localOriginalMode = "pg-core"
     }
     "http-curl-local-original" {
         if ($ExtensionName -cne 'http' -or $declaration["name"] -cne 'http' -or

@@ -120,6 +120,30 @@ function Assert-PackageLicenseBytes {
     }
 }
 
+# Only the explicitly approved pg_statsinfo monitoring-set binaries use this PE check.
+function Assert-StatsinfoPe {
+    param([IO.FileInfo]$File, [bool]$MustBeDll)
+    $stream = [IO.File]::Open($File.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    try {
+        $reader = [IO.BinaryReader]::new($stream)
+        try {
+            if ($stream.Length -lt 64 -or $reader.ReadUInt16() -ne 0x5a4d) { throw 'pg_statsinfo PE DOS header mismatch.' }
+            $stream.Position = 0x3c
+            $pe = [long]$reader.ReadUInt32()
+            if ($pe -lt 64 -or $pe -gt ($stream.Length - 26)) { throw 'pg_statsinfo PE offset invalid.' }
+            $stream.Position = $pe
+            if ($reader.ReadUInt32() -ne 0x00004550 -or $reader.ReadUInt16() -ne 0x8664) { throw 'pg_statsinfo PE signature or x64 architecture mismatch.' }
+            $stream.Position = $pe + 20
+            $optionalSize = [long]$reader.ReadUInt16()
+            $characteristics = $reader.ReadUInt16()
+            $isDll = ($characteristics -band 0x2000) -ne 0
+            if ($optionalSize -lt 2 -or ($pe + 24 + $optionalSize) -gt $stream.Length -or
+                ($characteristics -band 0x0002) -eq 0 -or $isDll -ne $MustBeDll -or
+                $reader.ReadUInt16() -ne 0x20b) { throw 'pg_statsinfo PE executable kind or optional header mismatch.' }
+        } finally { $reader.Dispose() }
+    } finally { $stream.Dispose() }
+}
+
 function Resolve-WindowsPackage {
     param(
         [string]$MapPath, [string]$PackagingDir, [string]$UpstreamDir, [string]$BuildOutputDir,
@@ -136,6 +160,13 @@ function Resolve-WindowsPackage {
         $map.distribution -cnotin @('sql-only', 'dll-sql', 'dll-only') -or
         $map.files -isnot [array] -or !$map.files.Count -or $map.packageInfo -isnot [array] -or !$map.packageInfo.Count) {
         throw 'Invalid schema version, distribution, files or packageInfo in package map.'
+    }
+    $isStatsinfo = $Tokens.extensionName -ceq 'pg_statsinfo'
+    $statsinfoFiles = @('lib/pg_statsinfo.dll','bin/pg_statsinfod.exe','bin/pg_statsinfo.exe',
+        'share/contrib/pg_statsinfo.sql','share/contrib/pg_statsrepo.sql','share/contrib/pg_statsrepo_alert.sql','share/extension/pg_statsinfo.control','share/extension/pg_statsinfo--18.0.sql')
+    $statsinfoContrib = @('share/contrib/pg_statsinfo.sql','share/contrib/pg_statsrepo.sql','share/contrib/pg_statsrepo_alert.sql')
+    if ($isStatsinfo -and ($map.distribution -cne 'dll-sql' -or $Tokens.architecture -cne 'Windows x64')) {
+        throw 'Invalid pg_statsinfo monitoring-set distribution or architecture.'
     }
     $filesForMajor = $map.files
     if ($map.Contains('perPostgresql')) {
@@ -316,6 +347,20 @@ function Resolve-WindowsPackage {
             }
             $destination = Expand-PackageTokens $row.destination ($Tokens + @{ fileName = $match.name })
             Assert-PackagePath $destination
+            if ($isStatsinfo -and (('install' -cin $row.targets) -or $destination -match '^(?:lib|bin|share/(?:contrib|extension))/') -and
+                $destination -cnotin $statsinfoFiles) {
+                throw "Unexpected pg_statsinfo install path '$destination'."
+            }
+            if ($isStatsinfo -and $destination -iin $statsinfoFiles) {
+                if ($destination -cnotin $statsinfoFiles -or $row.targets.Count -ne 2 -or
+                    'install' -cnotin $row.targets -or 'zip' -cnotin $row.targets) {
+                    throw "Invalid pg_statsinfo exact path or target set."
+                }
+                if ($destination -ceq 'lib/pg_statsinfo.dll') { Assert-StatsinfoPe $file $true }
+                elseif ($destination -cin @('bin/pg_statsinfod.exe','bin/pg_statsinfo.exe')) {
+                    Assert-StatsinfoPe $file $false
+                }
+            }
             if ($destination -match '^PACKAGE-INFO\.(?:txt|json)(?:/|$)') { throw "Reserved package destination '$destination'." }
             $relative = [IO.Path]::GetRelativePath($roots[$row.source], $file.FullName).Replace('\', '/')
             if ($row.source -ne 'license') {
@@ -335,7 +380,8 @@ function Resolve-WindowsPackage {
             if (($file.Extension -ieq '.dll' -or $destination -match '\.dll$') -and $destination -notmatch '^lib/[^/]+$') {
                 throw "DLL destination must be under lib/: '$destination'."
             }
-            if ($destination -match '\.(?:sql|control)$' -and $destination -notmatch '^share/extension/[^/]+$') {
+            if ($destination -match '\.(?:sql|control)$' -and $destination -notmatch '^share/extension/[^/]+$' -and
+                !($isStatsinfo -and $destination -cin $statsinfoContrib)) {
                 throw "SQL/control destination must be under share/extension/: '$destination'."
             }
             $verifiedFile = $null
@@ -377,6 +423,7 @@ function Resolve-WindowsPackage {
                         'share/tsearch_data/rules.utf8.ini'
                     )))
                 if ($target -eq 'install' -and $destination -notmatch '^(?:share/extension|lib|bin)/' -and
+                    !($isStatsinfo -and $destination -cin $statsinfoContrib) -and
                     !($file.Extension -ieq '.h' -and $destination -match '^include/[^/]+\.h$') -and
                     !$approvedTextSearchData) {
                     throw "Invalid install destination '$destination'."
@@ -394,6 +441,12 @@ function Resolve-WindowsPackage {
         }
     }
     if ($matchedLicenses.Count -ne $licenses.Count) { throw 'Package map must place every verified license.' }
+    if ($isStatsinfo) {
+        if ($destinations.install.Count -ne $statsinfoFiles.Count -or
+            @($statsinfoFiles | Where-Object { !$destinations.install.ContainsKey($_) -or !$destinations.zip.ContainsKey($_) }).Count) {
+            throw 'pg_statsinfo requires eight exact install/ZIP paths.'
+        }
+    }
     if ($map.distribution -ne 'dll-only') {
         $controlPath = 'share/extension/' + $sqlExtensionName + '.control'
         $sqlPath = 'share/extension/' + $sqlExtensionName + '--' + $sqlVersion + '.sql'

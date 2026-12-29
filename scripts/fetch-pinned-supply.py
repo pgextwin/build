@@ -43,6 +43,14 @@ SPECS = {
         "parameter": "PinnedPgCoreSourceArchivePath",
         "verifier": ["verify-final-local-tar-original.py", "--kind", "pg-core", "--pg-version", "16.16"],
     },
+    "pg-core:18.7": {
+        "filename": "postgresql-18.7.tar.gz",
+        "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.gz",
+        "bytes": 30399584,
+        "sha256": "19c2dc7d8520e10532d082b43c36c4d2dcc6cd9e40506c6f598e7338f84bbde7",
+        "parameter": "PinnedPgCoreSourceArchivePath",
+        "verifier": ["verify-final-local-tar-original.py", "--kind", "pg-core", "--pg-version", "18.7"],
+    },
     "curl": {
         "filename": "curl-8.24.0.tar.gz",
         "url": "https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.gz",
@@ -65,6 +73,8 @@ def supply_key(extension, pg_major):
         if pg_major == 16:
             return "pg-core:16.16"
         return "winflex"
+    if extension == "pg_statsinfo" and pg_major == 18:
+        return "pg-core:18.7"
     if extension == "http":
         return "curl"
     raise ValueError("no pinned supply archive for extension: %r" % (extension,))
