@@ -1,0 +1,51 @@
+{
+  "contractVersion": 2,
+  "extension": "pg_jieba",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "pg-jieba-create-and-lextype-boundary",
+      "description": "CREATE EXTENSION pg_jieba and ts_token_type('jieba') boundary check covering 0001-fix-jieba_lextype-palloc-size.patch",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "pg-jieba-parsers-and-configs",
+      "description": "Tokenization, FTS matching, and actual parser bindings of the pinned jiebacfg and jiebaqry text search configurations",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "pg-jieba-utf8-user-dict-and-stopwords",
+      "description": "Bundled UTF-8 dictionary loading under share/tsearch_data/, user dictionary terms, stopword filtering, and clean DROP EXTENSION",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

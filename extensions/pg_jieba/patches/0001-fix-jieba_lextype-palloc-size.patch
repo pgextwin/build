@@ -1,0 +1,32 @@
+From: pgextwin
+Subject: [PATCH] Fix off-by-one palloc size in jieba_lextype
+
+In upstream pg_jieba v2.0.1, jieba_lextype() allocates sizeof(LexDescr) * size
+bytes (55 * 24 = 1320 bytes on x64) and then writes the sentinel
+descr[size].lexid = 0 past the end of the allocation.
+
+When invoked via ts_token_type('jieba'), PostgreSQL runs jieba_lextype() in
+funcctx->multi_call_memory_ctx (ALLOCSET_SMALL_SIZES, allocChunkLimit = 1024),
+so 1320 bytes is allocated as a dedicated malloc() block. Writing descr[55]
+overwrites the Windows heap header immediately past the block, terminating
+the backend with STATUS_HEAP_CORRUPTION (0xC0000374) on context teardown.
+
+Allocate sizeof(LexDescr) * (size + 1) to include the trailing sentinel entry.
+---
+ pg_jieba.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pg_jieba.cpp b/pg_jieba.cpp
+index 24c513e..9f5a87a 100644
+--- a/pg_jieba.cpp
++++ b/pg_jieba.cpp
+@@ -351,7 +351,7 @@ Datum jieba_end(PG_FUNCTION_ARGS)
+ Datum jieba_lextype(PG_FUNCTION_ARGS)
+ {
+   auto size = jieba->GetLexTypeSize();
+-  LexDescr *descr = static_cast<LexDescr*>(palloc(sizeof(LexDescr) * size));
++  LexDescr *descr = static_cast<LexDescr*>(palloc(sizeof(LexDescr) * (size + 1)));
+ 
+   for (int i = 1; i <= size; i++) {
+     descr[i - 1].lexid = i;
+--

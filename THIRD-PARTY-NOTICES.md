@@ -22,6 +22,7 @@ The files below carry the applicable texts, copyright holders and disclaimers. F
 | pg_hint_plan | [COPYRIGHT](extensions/pg_hint_plan/licenses/COPYRIGHT), [COPYRIGHT.postgresql](extensions/pg_hint_plan/licenses/pg15_16/COPYRIGHT.postgresql), [COPYRIGHT.postgresql](extensions/pg_hint_plan/licenses/pg17_18/COPYRIGHT.postgresql), [COPYRIGHT.postgresql](extensions/pg_hint_plan/licenses/pg19/COPYRIGHT.postgresql) |
 | pg_incremental | [LICENSE](extensions/pg_incremental/licenses/LICENSE) |
 | pg_ivm | [LICENSE](extensions/pg_ivm/licenses/LICENSE) |
+| pg_jieba | [LICENSE](extensions/pg_jieba/licenses/LICENSE), [cppjieba-LICENSE](extensions/pg_jieba/licenses/cppjieba-LICENSE), [limonp-LICENSE](extensions/pg_jieba/licenses/limonp-LICENSE), [jieba-LICENSE](extensions/pg_jieba/licenses/jieba-LICENSE), [THIRD-PARTY-NOTICES.md](extensions/pg_jieba/licenses/THIRD-PARTY-NOTICES.md) |
 | pg_partman | [LICENSE](extensions/pg_partman/licenses/LICENSE) |
 | pg_permissions | [LICENSE](extensions/pg_permissions/licenses/LICENSE) |
 | pg_profile | [LICENSE](extensions/pg_profile/licenses/LICENSE) |
@@ -61,6 +62,7 @@ The files below carry the applicable texts, copyright holders and disclaimers. F
 | timeseries | [LICENSE](extensions/timeseries/licenses/LICENSE) |
 | vector | [LICENSE](extensions/vector/licenses/LICENSE) |
 | wal2json | [LICENSE](extensions/wal2json/licenses/LICENSE) |
+| zhparser | [LICENSE](extensions/zhparser/licenses/LICENSE), [scws-COPYING](extensions/zhparser/licenses/scws-COPYING), [THIRD-PARTY-NOTICES.md](extensions/zhparser/licenses/THIRD-PARTY-NOTICES.md) |
 | ip4r | [LICENSE](extensions/ip4r/licenses/LICENSE) |
 | pg_background | [LICENSE](extensions/pg_background/licenses/LICENSE) |
 | pg_bulkload | [COPYRIGHT](extensions/pg_bulkload/licenses/COPYRIGHT), [POSTGRESQL-COPYRIGHT](extensions/pg_bulkload/licenses/POSTGRESQL-COPYRIGHT) |

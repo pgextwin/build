@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "name": "zhparser",
+  "upstream": {
+    "repository": "amutu/zhparser",
+    "ref": "v2.3",
+    "version": "2.3",
+    "commit": "dd292fd591edbcb7ebee79d3c3cdc969e9cddced"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "zhparser.dll",
+        "destination": "lib/zhparser.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "zhparser.control",
+        "destination": "share/extension/zhparser.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "zhparser--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 9
+      },
+      {
+        "source": "upstream",
+        "path": "dict.utf8.xdb",
+        "destination": "share/tsearch_data/dict.utf8.xdb",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "upstream",
+        "path": "rules.utf8.ini",
+        "destination": "share/tsearch_data/rules.utf8.ini",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/scws-COPYING",
+        "destination": "licenses/scws-COPYING",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD-PARTY-NOTICES.md",
+        "destination": "THIRD-PARTY-NOTICES.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlVersion": "2.3",
+    "packageInfo": [
+      "zhparser {version} Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "Upstream tree: 6219ed2b63cde58fea4c5ef800f72f2d8ef4bd81",
+      "SCWS dependency (statically linked): hightman/scws tag 1.2.3",
+      "SCWS commit: a04ef5e655213eb6b07fb57761d0eac72c281ad4",
+      "SCWS tree: 668fac3b12492fb0bfae5f432c856e4c6fa6565e",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Supported PostgreSQL majors: 15, 16, 17, 18, 19",
+      "Architecture: {architecture}",
+      "License: PostgreSQL (zhparser) + BSD-3-Clause / PHP-3.01 & UW notices in libscws/lock.c; see LICENSE, licenses/scws-COPYING, and THIRD-PARTY-NOTICES.md",
+      "dict.utf8.xdb sha256: fd76a689f996c4e68ce53325a6a24dc652a678b1e7f676e4c5ca76265609a3e2",
+      "rules.utf8.ini sha256: 45395f794226581fb1cc02b44ae1481804152511fc59fa677e2f7b755440479c",
+      "No shared_preload_libraries required. Install lib/zhparser.dll, share/extension/*, and share/tsearch_data/*, then run CREATE EXTENSION zhparser.",
+      "This is an unofficial pgextwin Windows package built from amutu/zhparser with statically linked SCWS 1.2.3.",
+      "",
+      "zhparser {version} Windows x64 パッケージ",
+      "上流リポジトリ: {upstreamRepository}",
+      "上流参照: {upstreamRef}",
+      "上流コミット: {upstreamCommit}",
+      "上流ツリー: 6219ed2b63cde58fea4c5ef800f72f2d8ef4bd81",
+      "静的リンク依存 SCWS: hightman/scws タグ 1.2.3",
+      "SCWS コミット: a04ef5e655213eb6b07fb57761d0eac72c281ad4",
+      "SCWS ツリー: 668fac3b12492fb0bfae5f432c856e4c6fa6565e",
+      "対象 PostgreSQL メジャー: {pgMajor}",
+      "検証済み PostgreSQL: {pgTested}",
+      "対応 PostgreSQL メジャー: 15, 16, 17, 18, 19",
+      "アーキテクチャ: {architecture}",
+      "ライセンス: PostgreSQL（zhparser）＋ BSD-3-Clause / libscws/lock.c 内 PHP-3.01 および UW 表記（同梱の LICENSE、licenses/scws-COPYING、THIRD-PARTY-NOTICES.md を参照）",
+      "dict.utf8.xdb sha256: fd76a689f996c4e68ce53325a6a24dc652a678b1e7f676e4c5ca76265609a3e2",
+      "rules.utf8.ini sha256: 45395f794226581fb1cc02b44ae1481804152511fc59fa677e2f7b755440479c",
+      "shared_preload_libraries 不要。lib/zhparser.dll・share/extension/*・share/tsearch_data/* を配置後、CREATE EXTENSION zhparser で有効化できます。",
+      "本パッケージは amutu/zhparser に SCWS 1.2.3 を静的リンクしてビルドした pgextwin の非公式 Windows パッケージです。",
+      "",
+      "`zhparser` provides a Chinese full-text search parser for PostgreSQL powered by statically linked SCWS 1.2.3, bundling `dict.utf8.xdb` and `rules.utf8.ini` under `share/tsearch_data/` for Windows x64 as an unofficial pgextwin build.",
+      "No `shared_preload_libraries` entry is required; copy `lib/zhparser.dll`, `share/extension/*`, and `share/tsearch_data/*` into the PostgreSQL installation before running `CREATE EXTENSION zhparser;`. Bundles notices for PostgreSQL License (`zhparser`), BSD-3-Clause (SCWS 1.2.3), and the PHP License v3.01 / University of Washington notices present in `libscws/lock.c`.",
+      "`zhparser` は静的リンクされた SCWS 1.2.3 を用いて中国語テキストの全文検索パースを行う PostgreSQL 拡張機能です。`dict.utf8.xdb` および `rules.utf8.ini` を `share/tsearch_data/` へ同梱した pgextwin 非公式 Windows x64 パッケージです。",
+      "`shared_preload_libraries` は不要ですが、`CREATE EXTENSION zhparser;` の前に `lib/zhparser.dll`・`share/extension/*`・`share/tsearch_data/*` を PostgreSQL ディレクトリへ配置してください。PostgreSQL License（`zhparser`）、BSD-3-Clause（SCWS 1.2.3）、および `libscws/lock.c` に含まれる PHP License v3.01 / University of Washington の各通知を同梱します。"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "COPYRIGHT"
+      },
+      {
+        "repositoryPath": "licenses/scws-COPYING",
+        "origin": "packaging",
+        "sha256": "087453ca4ebef0041a0b1d3a5040d30bbdc09b5b6656a51f89b3fefc1593107f"
+      },
+      {
+        "repositoryPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "origin": "packaging",
+        "sha256": "92a66f1a8a7528319655ec2b1ea627543326341ab1bb85e6a797cb34dbe1c4ce"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+(?:\\.[0-9]+)?)$"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "contractVersion": 2,
+  "extension": "zhparser",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "zhparser-create-and-tokentypes",
+      "description": "CREATE EXTENSION zhparser and ts_token_type('zhparser') verification",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "zhparser-scws-dict-and-rules-fts",
+      "description": "Binary dict.utf8.xdb and rules.utf8.ini loading under share/tsearch_data/, multiword segmentation, C++ special rule, and FTS matching",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "zhparser-guc-toggles-and-clean-drop",
+      "description": "GUC toggles (zhparser.punctuation_ignore, zhparser.multi_short) and clean DROP EXTENSION",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}
