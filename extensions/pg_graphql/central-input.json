@@ -1,0 +1,206 @@
+{
+  "candidateOnly": true,
+  "extension": "pg_graphql",
+  "version": "1.6.3",
+  "sourceCommit": "b0f17eb181ada671a6902a429796a7cee5c49d1d",
+  "sourceTag": "v1.6.3",
+  "manifestGitBlob": "3df483620468f734777faa804b18bd2ab292d6ae",
+  "controlGitBlob": "e509d49db85724316c6462324b582bd5d1e7e952",
+  "licenseGitBlob": "8c33ac148d15b3fe25a250ad517252b2c184e445",
+  "licenseSha256": "9b78bbb5a12f0e1928691f09604c788f8b8b4db59cdb82f9924679cf9beae5d2",
+  "lockGitBlob": "15ed6cb9c34c1e3a6053f6d26376136dcabc793f",
+  "lockSha256": "e666a82238defa6d33920a0a55c1d76297528c2bb957282d10c9bc777eedb1f3",
+  "lockPackages": 282,
+  "rust": "1.96.0",
+  "pgrx": "0.19.2",
+  "cargoAbout": "0.9.3",
+  "cargoDeny": "0.22.3",
+  "target": "x86_64-pc-windows-msvc",
+  "majors": [
+    15,
+    16,
+    17,
+    18
+  ],
+  "pgMinor": {
+    "15": "15.20",
+    "16": "16.16",
+    "17": "17.12",
+    "18": "18.7"
+  },
+  "dispatchMajor": 18,
+  "noticeSha256": "c346b34347c6ea832c908c9e081222f2f5cf24614b32b409b5d60c4be992c3cc",
+  "aboutJsonSha256": "d8781040d9822c4d1208586c420bd8597926c2e10ce8af7d42bef7b2248bff4d",
+  "noticeTexts": 89,
+  "priorCandidateZipMembers": 17,
+  "inventory": {
+    "pr": 1784,
+    "head": "cbbffe2e8464f180be928ab9b60be07a8196f367",
+    "blob": "6d1a7d67e6a025b77ebdb38deb13eaa36df09cd3",
+    "scope": "all lock rows; not distributed closure; candidate policy only",
+    "namedNoticePins": [
+      {
+        "name": "cached-0.46.1-COPYRIGHT",
+        "source": "registry:cached@0.46.1",
+        "path": "COPYRIGHT",
+        "bytes": 333,
+        "sha256": "8cef07d222d9332eabdb748e2284945320c5f9cb320acbe8a3b31fb3161ed2bd"
+      },
+      {
+        "name": "codepage-0.1.2-COPYRIGHT",
+        "source": "registry:codepage@0.1.2",
+        "path": "COPYRIGHT",
+        "bytes": 371,
+        "sha256": "9cd0dc38d18929dc5c3dfc36ed2e96ab1a11d618a514a2e82de6b368b2c1604c"
+      },
+      {
+        "name": "encoding_rs-0.8.35-COPYRIGHT",
+        "source": "registry:encoding_rs@0.8.35",
+        "path": "COPYRIGHT",
+        "bytes": 713,
+        "sha256": "11789f45bb180841cd362a5eee6789c68ddb573a11105e30768c308a6add0190"
+      },
+      {
+        "name": "linux-raw-sys-0.12.1-COPYRIGHT",
+        "source": "registry:linux-raw-sys@0.12.1",
+        "path": "COPYRIGHT",
+        "bytes": 881,
+        "sha256": "3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b"
+      },
+      {
+        "name": "rand-0.10.1-COPYRIGHT",
+        "source": "registry:rand@0.10.1",
+        "path": "COPYRIGHT",
+        "bytes": 569,
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "name": "rand_core-0.10.1-COPYRIGHT",
+        "source": "registry:rand_core@0.10.1",
+        "path": "COPYRIGHT",
+        "bytes": 478,
+        "sha256": "92b81db30f7ab6d693e0af5661a40d273ca1947e891123ed823924192c10cbc7"
+      },
+      {
+        "name": "rustix-1.1.4-COPYRIGHT",
+        "source": "registry:rustix@1.1.4",
+        "path": "COPYRIGHT",
+        "bytes": 853,
+        "sha256": "377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9"
+      },
+      {
+        "name": "unicode-bidi-0.3.18-COPYRIGHT",
+        "source": "registry:unicode-bidi@0.3.18",
+        "path": "COPYRIGHT",
+        "bytes": 412,
+        "sha256": "edb20b474f6cbd4f4db066b54a9e0f687d0009d309412a63431189b59b8e2a07"
+      },
+      {
+        "name": "unicode-normalization-0.1.24-COPYRIGHT",
+        "source": "registry:unicode-normalization@0.1.24",
+        "path": "COPYRIGHT",
+        "bytes": 321,
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "name": "unicode-properties-0.1.3-COPYRIGHT",
+        "source": "registry:unicode-properties@0.1.3",
+        "path": "COPYRIGHT",
+        "bytes": 321,
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "name": "unicode-segmentation-1.12.0-COPYRIGHT",
+        "source": "registry:unicode-segmentation@1.12.0",
+        "path": "COPYRIGHT",
+        "bytes": 321,
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "name": "unicode-xid-0.2.6-COPYRIGHT",
+        "source": "registry:unicode-xid@0.2.6",
+        "path": "COPYRIGHT",
+        "bytes": 321,
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "name": "utf16_iter-1.0.5-COPYRIGHT",
+        "source": "registry:utf16_iter@1.0.5",
+        "path": "COPYRIGHT",
+        "bytes": 1743,
+        "sha256": "b84efe109a420fa3ca98be33f4227327af7ffa426195812c270feb1268bc2426"
+      },
+      {
+        "name": "utf8_iter-1.0.4-COPYRIGHT",
+        "source": "registry:utf8_iter@1.0.4",
+        "path": "COPYRIGHT",
+        "bytes": 1742,
+        "sha256": "c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c"
+      },
+      {
+        "name": "write16-1.0.0-COPYRIGHT",
+        "source": "registry:write16@1.0.0",
+        "path": "COPYRIGHT",
+        "bytes": 770,
+        "sha256": "3210be7332b5bdf48eb24a945258b9f38616a2cceb0dfc06e3c3c7e9740475a0"
+      }
+    ]
+  },
+  "receipts": [
+    {
+      "run": 52343612956,
+      "id": 18072165250,
+      "head": "50f87c13b5bd316e18a33cda0d7210a7f13079e7",
+      "outerSha256": "c8cd79f4c3a4ca53300628bf1c05f7f33ec9bc83a97ef63c7f48867fc0735dfe",
+      "outerBytes": 691,
+      "innerSha256": "9552ac5f94b74cbd85b2d4fff919647c37670a1a5f163c6e68387485d5d6cc24",
+      "innerCRC32": "a2d544ef",
+      "major": 18,
+      "noticeSha256": "c346b34347c6ea832c908c9e081222f2f5cf24614b32b409b5d60c4be992c3cc",
+      "aboutJsonSha256": "d8781040d9822c4d1208586c420bd8597926c2e10ce8af7d42bef7b2248bff4d",
+      "zipMembers": 17
+    },
+    {
+      "run": 52340287373,
+      "id": 18070076723,
+      "head": "adf640328b0f4f08f73bc20e790e99c34b046bf4",
+      "outerSha256": "69c79eabb80cf0664ffa70b992d1af6815002268a8cb9716e6aee25b13d46ec5",
+      "outerBytes": 692,
+      "innerSha256": "50378cb961114f2a081a63b408238d25e6be2c4883f9ca7cddd62dd723aa71ea",
+      "innerCRC32": "77621091",
+      "major": 17,
+      "noticeSha256": "c346b34347c6ea832c908c9e081222f2f5cf24614b32b409b5d60c4be992c3cc",
+      "aboutJsonSha256": "d8781040d9822c4d1208586c420bd8597926c2e10ce8af7d42bef7b2248bff4d",
+      "zipMembers": 17
+    },
+    {
+      "run": 52346901342,
+      "id": 18072098520,
+      "head": "3f65fe121e2c3a5281d3d0becd75d9e4b9142a41",
+      "outerSha256": "87635112643c1b7271733c510ad8ea2bdbad7d86b1c392942fc6c863ae32e0bc",
+      "outerBytes": 693,
+      "innerSha256": "ee9933a0d675024a392cc946490cdb5e5d8c551b64cd713559a859b2c40a1aec",
+      "innerCRC32": "1136a573",
+      "major": 16,
+      "noticeSha256": "c346b34347c6ea832c908c9e081222f2f5cf24614b32b409b5d60c4be992c3cc",
+      "aboutJsonSha256": "d8781040d9822c4d1208586c420bd8597926c2e10ce8af7d42bef7b2248bff4d",
+      "zipMembers": 17
+    },
+    {
+      "run": 52349683514,
+      "id": 18072434264,
+      "head": "3a9c004cf339d450b90651e70bd031f6eea71bd0",
+      "outerSha256": "330e2cb283593c0d1501a456ed50ae27a0b00d118f8c93852957aedb061d349c",
+      "outerBytes": 693,
+      "innerSha256": "bb1c633efeca5680981023491bc429e023e8d490a71e6179478b2444341cc97a",
+      "innerCRC32": "106bd450",
+      "major": 15,
+      "noticeSha256": "c346b34347c6ea832c908c9e081222f2f5cf24614b32b409b5d60c4be992c3cc",
+      "aboutJsonSha256": "d8781040d9822c4d1208586c420bd8597926c2e10ce8af7d42bef7b2248bff4d",
+      "zipMembers": 17
+    }
+  ],
+  "formalInclusion": false,
+  "formalLicenseSelection": false,
+  "formalPackageReady": false
+}

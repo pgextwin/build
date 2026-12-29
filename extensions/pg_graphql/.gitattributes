@@ -1,0 +1,2 @@
+licenses/* -text
+/licenses/THIRD_PARTY_NOTICES.txt -diff

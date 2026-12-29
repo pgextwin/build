@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_graphql",
+  "upstream": {
+    "repository": "supabase/pg_graphql",
+    "ref": "v1.6.3",
+    "version": "1.6.3",
+    "commit": "b0f17eb181ada671a6902a429796a7cee5c49d1d"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql",
+    "toolchain": {
+      "kind": "pgrx",
+      "pgrxVersion": "0.19.2",
+      "rustToolchain": "1.96.0"
+    }
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "lib/pg_graphql.dll",
+        "destination": "lib/pg_graphql.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share/extension/pg_graphql.control",
+        "destination": "share/extension/pg_graphql.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "share/extension/pg_graphql--1.6.3.sql",
+        "destination": "share/extension/pg_graphql--1.6.3.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/UPSTREAM-LICENSE",
+        "destination": "licenses/UPSTREAM-LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD_PARTY_NOTICES.txt",
+        "destination": "licenses/THIRD_PARTY_NOTICES.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/cached-0.46.1-COPYRIGHT",
+        "destination": "licenses/cached-0.46.1-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/codepage-0.1.2-COPYRIGHT",
+        "destination": "licenses/codepage-0.1.2-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/encoding_rs-0.8.35-COPYRIGHT",
+        "destination": "licenses/encoding_rs-0.8.35-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand-0.10.1-COPYRIGHT",
+        "destination": "licenses/rand-0.10.1-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand_core-0.10.1-COPYRIGHT",
+        "destination": "licenses/rand_core-0.10.1-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-bidi-0.3.18-COPYRIGHT",
+        "destination": "licenses/unicode-bidi-0.3.18-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-normalization-0.1.24-COPYRIGHT",
+        "destination": "licenses/unicode-normalization-0.1.24-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-properties-0.1.3-COPYRIGHT",
+        "destination": "licenses/unicode-properties-0.1.3-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-segmentation-1.12.0-COPYRIGHT",
+        "destination": "licenses/unicode-segmentation-1.12.0-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/utf16_iter-1.0.5-COPYRIGHT",
+        "destination": "licenses/utf16_iter-1.0.5-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/utf8_iter-1.0.4-COPYRIGHT",
+        "destination": "licenses/utf8_iter-1.0.4-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/write16-1.0.0-COPYRIGHT",
+        "destination": "licenses/write16-1.0.0-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "pg_graphql {version}",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/UPSTREAM-LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/THIRD_PARTY_NOTICES.txt",
+        "origin": "packaging",
+        "sha256": "c346b34347c6ea832c908c9e081222f2f5cf24614b32b409b5d60c4be992c3cc"
+      },
+      {
+        "repositoryPath": "licenses/cached-0.46.1-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/cached-0.46.1-COPYRIGHT",
+        "sha256": "8cef07d222d9332eabdb748e2284945320c5f9cb320acbe8a3b31fb3161ed2bd"
+      },
+      {
+        "repositoryPath": "licenses/codepage-0.1.2-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/codepage-0.1.2-COPYRIGHT",
+        "sha256": "9cd0dc38d18929dc5c3dfc36ed2e96ab1a11d618a514a2e82de6b368b2c1604c"
+      },
+      {
+        "repositoryPath": "licenses/encoding_rs-0.8.35-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/encoding_rs-0.8.35-COPYRIGHT",
+        "sha256": "11789f45bb180841cd362a5eee6789c68ddb573a11105e30768c308a6add0190"
+      },
+      {
+        "repositoryPath": "licenses/rand-0.10.1-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/rand-0.10.1-COPYRIGHT",
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "repositoryPath": "licenses/rand_core-0.10.1-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/rand_core-0.10.1-COPYRIGHT",
+        "sha256": "92b81db30f7ab6d693e0af5661a40d273ca1947e891123ed823924192c10cbc7"
+      },
+      {
+        "repositoryPath": "licenses/unicode-bidi-0.3.18-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/unicode-bidi-0.3.18-COPYRIGHT",
+        "sha256": "edb20b474f6cbd4f4db066b54a9e0f687d0009d309412a63431189b59b8e2a07"
+      },
+      {
+        "repositoryPath": "licenses/unicode-normalization-0.1.24-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/unicode-normalization-0.1.24-COPYRIGHT",
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "repositoryPath": "licenses/unicode-properties-0.1.3-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/unicode-properties-0.1.3-COPYRIGHT",
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "repositoryPath": "licenses/unicode-segmentation-1.12.0-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/unicode-segmentation-1.12.0-COPYRIGHT",
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "repositoryPath": "licenses/utf16_iter-1.0.5-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/utf16_iter-1.0.5-COPYRIGHT",
+        "sha256": "b84efe109a420fa3ca98be33f4227327af7ffa426195812c270feb1268bc2426"
+      },
+      {
+        "repositoryPath": "licenses/utf8_iter-1.0.4-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/utf8_iter-1.0.4-COPYRIGHT",
+        "sha256": "c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c"
+      },
+      {
+        "repositoryPath": "licenses/write16-1.0.0-COPYRIGHT",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/write16-1.0.0-COPYRIGHT",
+        "sha256": "3210be7332b5bdf48eb24a945258b9f38616a2cceb0dfc06e3c3c7e9740475a0"
+      }
+    ]
+  }
+}
