@@ -1,0 +1,21 @@
+[
+  "cascade-vector-version",
+  "cosine-delete-nearest",
+  "cosine-index-plan",
+  "cosine-nearest",
+  "cosine-top3-bounds",
+  "cosine-update-nearest",
+  "cosine-update-null",
+  "cosine-visible-row-count",
+  "diskann-opclasses",
+  "ip-index-plan",
+  "ip-nearest",
+  "l2-256-nearest",
+  "l2-index-plan",
+  "l2-update-nearest",
+  "labels-index-plan",
+  "labels-nearest",
+  "upgrade-path-090-to-091",
+  "vector-prerequisite-reject",
+  "vectorscale-version"
+]

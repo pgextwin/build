@@ -1,0 +1,122 @@
+{
+  "extension": "vectorscale",
+  "upstreamRepo": "timescale/pgvectorscale",
+  "tag": "0.9.1",
+  "commit": "9d9851ce9966f01cdbbdc80e510d4938e3cd26bf",
+  "license": "PostgreSQL",
+  "licensePath": "LICENSE",
+  "licenseGitBlob": "96649f79774026ea468940e6957955db7ab97c82",
+  "manifestPath": "pgvectorscale/Cargo.toml",
+  "manifestGitBlob": "214454530edf863a60a9d68734765895bd982799",
+  "rootManifestGitBlob": "c5ab9b6acd8b774c16ea37a8826b947e5bb4a659",
+  "controlPath": "pgvectorscale/vectorscale.control",
+  "controlGitBlob": "ad197c0c2c1b1b8dfc87035da1573ab955e18f4d",
+  "pgrxVersion": "0.16.1",
+  "packageVersion": "0.9.1",
+  "architecture": "x64",
+  "lockMode": "generate-and-freeze-in-run",
+  "lockGitBlob": null,
+  "expectedLockPackages": 306,
+  "target": "x86_64-pc-windows-msvc",
+  "tools": {
+    "rust": "1.96.0",
+    "rustSource": "https://github.com/rust-lang/rust/releases/tag/1.96.0",
+    "cargoAbout": "0.9.3",
+    "cargoAboutSource": "https://github.com/EmbarkStudios/cargo-about/releases/tag/0.9.3",
+    "cargoDeny": "0.22.3",
+    "cargoDenySource": "https://github.com/EmbarkStudios/cargo-deny/releases/tag/0.22.3",
+    "llvmAndMsvc": "runner toolchain measured, no independent version pin supplied"
+  },
+  "input": {
+    "pr": 1763,
+    "head": "fdd5352f9edaaddc08d513dc97f0811317daf48a"
+  },
+  "smokeSql": "CREATE EXTENSION vector;\nCREATE EXTENSION vectorscale CASCADE;\nCREATE TABLE probe_vectors(id integer PRIMARY KEY, embedding vector(3));\nINSERT INTO probe_vectors VALUES (1,'[1,0,0]'),(2,'[0,1,0]'),(3,'[0,0,1]');\nCREATE INDEX probe_diskann ON probe_vectors USING diskann (embedding vector_cosine_ops);\nSET enable_seqscan = off;\nDO $$ DECLARE nearest integer;\nBEGIN\n SELECT id INTO nearest FROM probe_vectors ORDER BY embedding <=> '[1,0,0]'::vector LIMIT 1;\n IF nearest IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'diskann representative nearest row mismatch: %', nearest; END IF;\nEND $$;\nSELECT 'PROBE_OK';",
+  "expectedGeneratedLockSha256": "d3102a987dc5c94c66436f39bcfb333c5189aed428adde7e3797e2afa7bc6e3e",
+  "expectedGeneratedLockBytes": 72935,
+  "generatedLockEvidence": {
+    "pr": 1859,
+    "head": "e0bed2e866a51560229e01d9149b02e7950dc4aa",
+    "inventoryBlob": "f7975f6e9a70c32baac502809122a3575d77fe15"
+  },
+  "pgMajors": [
+    15,
+    16,
+    17,
+    18
+  ],
+  "vectorDependencies": {
+    "15": {
+      "scope": "local smoke prerequisite only; not bundled",
+      "fromRegistryHead": "9ad0fc8d79859230c453299e13bf2ffa638bf6cc",
+      "registryBlob": "c5d19826bb3a83ddd2dec0ccf422ff9284ace73e",
+      "version": "1.0.0",
+      "assetId": 956109813,
+      "repositoryId": 1512723678,
+      "bytes": 123095,
+      "url": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg15-windows-x64.zip",
+      "sha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+      "releaseId": 500334530,
+      "pgMajor": 15
+    },
+    "16": {
+      "scope": "local smoke prerequisite only; not bundled",
+      "fromRegistryHead": "9ad0fc8d79859230c453299e13bf2ffa638bf6cc",
+      "registryBlob": "c5d19826bb3a83ddd2dec0ccf422ff9284ace73e",
+      "version": "1.0.0",
+      "assetId": 956109868,
+      "repositoryId": 1512723678,
+      "bytes": 123158,
+      "url": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg16-windows-x64.zip",
+      "sha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+      "releaseId": 500334530,
+      "pgMajor": 16
+    },
+    "17": {
+      "scope": "local smoke prerequisite only; not bundled",
+      "fromRegistryHead": "9ad0fc8d79859230c453299e13bf2ffa638bf6cc",
+      "registryBlob": "c5d19826bb3a83ddd2dec0ccf422ff9284ace73e",
+      "version": "1.0.0",
+      "assetId": 956109911,
+      "repositoryId": 1512723678,
+      "bytes": 123574,
+      "url": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg17-windows-x64.zip",
+      "sha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b"
+    },
+    "18": {
+      "scope": "local smoke prerequisite only; not bundled",
+      "fromRegistryHead": "9ad0fc8d79859230c453299e13bf2ffa638bf6cc",
+      "registryBlob": "c5d19826bb3a83ddd2dec0ccf422ff9284ace73e",
+      "version": "1.0.0",
+      "assetId": 956109957,
+      "repositoryId": 1512723678,
+      "bytes": 123436,
+      "url": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg18-windows-x64.zip",
+      "sha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+      "releaseId": 500334530,
+      "pgMajor": 18
+    }
+  },
+  "namedNoticeFiles": [
+    "codepage-0.1.3-COPYRIGHT",
+    "encoding_rs-0.8.44-COPYRIGHT",
+    "multiversion_no_op-1.0.0-COPYRIGHT",
+    "rand-0.10.5-COPYRIGHT",
+    "rand-0.8.8-COPYRIGHT",
+    "rand-0.9.5-COPYRIGHT",
+    "rand_chacha-0.3.1-COPYRIGHT",
+    "rand_chacha-0.9.0-COPYRIGHT",
+    "rand_core-0.10.1-COPYRIGHT",
+    "rand_core-0.6.4-COPYRIGHT",
+    "rand_core-0.9.5-COPYRIGHT",
+    "rand_xorshift-0.5.0-COPYRIGHT",
+    "unicode-bidi-0.3.18-COPYRIGHT",
+    "unicode-normalization-0.1.26-COPYRIGHT",
+    "unicode-properties-0.1.5-COPYRIGHT",
+    "unicode-segmentation-1.14.0-COPYRIGHT",
+    "unicode-width-0.2.3-COPYRIGHT",
+    "utf8_iter-1.1.0-COPYRIGHT",
+    "utf_types-1.0.0-COPYRIGHT"
+  ],
+  "persistentNoticeSha256": "ff93875812b81f02b69424c604508cff1fa88e2e39a9aaf65d51873c04c08b63"
+}

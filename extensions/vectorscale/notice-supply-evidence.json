@@ -1,0 +1,41 @@
+{
+  "artifactSha256": "698a897ef68d3bf1612d75b53acf8fa6627985b9143b7931f2a060a250e09898",
+  "head": "c08d887958bd35d9eda74dd724fa40c87c029ee6",
+  "historicalNoticeMatches": false,
+  "historicalNoticeSha256": "25755fd24b1004795636a884464f916b68d4e27e153c0743735efb19977ea6de",
+  "kind": "generated-license-text-only",
+  "licenseJsonSha256": "8881679a46623771d01d20f5cc4450e9173315e9a3d12d9c10edd623dc8eeb67",
+  "licenseReference": {
+    "generatedPath": "Release/licenses/THIRD_PARTY_NOTICES.txt",
+    "generatedSource": "buildOutput",
+    "origin": "build",
+    "repositoryPath": "licenses/THIRD_PARTY_NOTICES.txt",
+    "sha256": "ff93875812b81f02b69424c604508cff1fa88e2e39a9aaf65d51873c04c08b63"
+  },
+  "licenseTexts": 110,
+  "lockBytes": 72935,
+  "lockPackages": 306,
+  "lockSha256": "d3102a987dc5c94c66436f39bcfb333c5189aed428adde7e3797e2afa7bc6e3e",
+  "noticeBytes": 1383095,
+  "noticeSha256": "ff93875812b81f02b69424c604508cff1fa88e2e39a9aaf65d51873c04c08b63",
+  "packagePlacement": {
+    "destination": "licenses/THIRD_PARTY_NOTICES.txt",
+    "path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "source": "license",
+    "targets": [
+      "zip"
+    ]
+  },
+  "persistentAggregateSupplied": true,
+  "pgMajor": 18,
+  "previousHead": "a5f9ea95a30754f72501476599060977ca651368",
+  "previousMeasuredNoticeSha256": "ff93875812b81f02b69424c604508cff1fa88e2e39a9aaf65d51873c04c08b63",
+  "previousRunId": 52445004534,
+  "receiptArtifactSha256": "f12873c004dfb0b875bea3436f7c5b975df386eb7e728a7048d4c874ec308cca",
+  "runId": 52465139456,
+  "sameRunVerifiedLicenseRefs": 22,
+  "schemaVersion": 1,
+  "sourceCommit": "9d9851ce9966f01cdbbdc80e510d4938e3cd26bf",
+  "sourcePath": "Release/licenses/THIRD_PARTY_NOTICES.txt",
+  "stagePath": "central-package-stage/licenses/THIRD_PARTY_NOTICES.txt"
+}
