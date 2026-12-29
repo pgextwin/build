@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "name": "icu_ext",
+  "upstream": {
+    "repository": "dverite/icu_ext",
+    "ref": "v1.11.0",
+    "version": "1.11.0",
+    "commit": "707adfc7b96cac212f37bc30aea655df22a66c6f"
+  },
+  "postgresql": {
+    "majors": [
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "sqlVersion": "1.11",
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "icu_ext.dll",
+        "destination": "lib/icu_ext.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.0--1.1.sql",
+        "destination": "share/extension/icu_ext--1.0--1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.1--1.2.sql",
+        "destination": "share/extension/icu_ext--1.1--1.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.10--1.11.sql",
+        "destination": "share/extension/icu_ext--1.10--1.11.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.2--1.3.sql",
+        "destination": "share/extension/icu_ext--1.2--1.3.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.3--1.4.sql",
+        "destination": "share/extension/icu_ext--1.3--1.4.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.3.sql",
+        "destination": "share/extension/icu_ext--1.3.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.4--1.5.sql",
+        "destination": "share/extension/icu_ext--1.4--1.5.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.5--1.6.sql",
+        "destination": "share/extension/icu_ext--1.5--1.6.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.6--1.6.1.sql",
+        "destination": "share/extension/icu_ext--1.6--1.6.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.6.1--1.6.2.sql",
+        "destination": "share/extension/icu_ext--1.6.1--1.6.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.6.2--1.7.sql",
+        "destination": "share/extension/icu_ext--1.6.2--1.7.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.7--1.8.sql",
+        "destination": "share/extension/icu_ext--1.7--1.8.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.8--1.9.sql",
+        "destination": "share/extension/icu_ext--1.8--1.9.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext--1.9--1.10.sql",
+        "destination": "share/extension/icu_ext--1.9--1.10.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "icu_ext.control",
+        "destination": "share/extension/icu_ext.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE.md",
+        "destination": "LICENSE.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/ICU-LICENSE.txt",
+        "destination": "ICU-LICENSE.txt",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/NOTICE.md",
+        "destination": "NOTICE.md",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/THIRD-PARTY-NOTICES.md",
+        "destination": "THIRD-PARTY-NOTICES.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "icu_ext {version} Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Architecture: {architecture}",
+      "License: PostgreSQL License; see LICENSE.md, ICU-LICENSE.txt, NOTICE.md, and THIRD-PARTY-NOTICES.md",
+      "Runtime: PostgreSQL-bundled ICU (no ICU DLL redistribution); no shared_preload_libraries required; run CREATE EXTENSION icu_ext.",
+      "This is an unofficial pgextwin Windows package built from unmodified dverite/icu_ext source."
+    ],
+    "sqlInstallPath": [
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6",
+      "1.6.1",
+      "1.6.2",
+      "1.7",
+      "1.8",
+      "1.9",
+      "1.10",
+      "1.11"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE.md",
+        "upstreamPath": "LICENSE.md"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/ICU-LICENSE.txt",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/ICU-LICENSE.txt",
+        "sha256": "de8a5576714c2308536eb4f1cc7908acf189bc46095ebc6df134341a6ff21e24"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/NOTICE.md",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/NOTICE.md",
+        "sha256": "265f7c25bdd316c9cc666cbce13bf03e85247b18c789674accd22c1de9e83b63"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "generatedSource": "buildOutput",
+        "generatedPath": "licenses/THIRD-PARTY-NOTICES.md",
+        "sha256": "100ff408a701aef9b4ddd5e7e8ee69a73f9e13279ccdd374059a214c17bc3c75"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

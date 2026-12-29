@@ -1,0 +1,363 @@
+{
+  "formalInclusion": false,
+  "formalRedistribution": false,
+  "pgMajor": 18,
+  "postgresql": "18.7",
+  "centralChocolateyVersion": "18.7.1",
+  "sourceCommit": "707adfc7b96cac212f37bc30aea655df22a66c6f",
+  "sourceTree": "42b115c459334314351cf2899531ff1260bed772",
+  "upstreamRef": "v1.11.0",
+  "previous": {
+    "pr": 1757,
+    "head": "a11eeb3a527414a1c982267aa6d812cfd643b00c",
+    "run": 52314125114,
+    "artifact": 18057174306,
+    "artifactBytes": 43433,
+    "artifactSha256": "c985e64c0d8e9c863157bc45ad29db7063678a32240267d281229277848bc731",
+    "zipBytes": 43870,
+    "zipSha256": "8fd02be198fced4e549aa2d3677b5e50b4e5cf00b7ffef522ea7975a3182760a",
+    "exportsVerified": 119,
+    "smokeChecks": 13,
+    "zipMembers": 21
+  },
+  "priorTextMembers": [
+    {
+      "name": "share/extension/icu_ext--1.0--1.1.sql",
+      "bytes": 1170,
+      "sha256": "e70de9c7f15134dbfc956df06d85912a8f89eec700fa9be221c78a47f64c32eb",
+      "crc32": "319d05a5"
+    },
+    {
+      "name": "share/extension/icu_ext--1.1--1.2.sql",
+      "bytes": 597,
+      "sha256": "6a0ea76d6738584a1883f160ddd97d28a6b901aca4911cb1304c4a60b557c9d9",
+      "crc32": "e786d4e9"
+    },
+    {
+      "name": "share/extension/icu_ext--1.10--1.11.sql",
+      "bytes": 159,
+      "sha256": "d5e10dcc3f313059dbc092b485179cee9dde6cceb32b2f6cbf854d6892ed8b8b",
+      "crc32": "dc7b64aa"
+    },
+    {
+      "name": "share/extension/icu_ext--1.2--1.3.sql",
+      "bytes": 1288,
+      "sha256": "25edca22ee187c72691ccf8c667cea9be44c0b3747685b427e1ddb4f36022faf",
+      "crc32": "31973678"
+    },
+    {
+      "name": "share/extension/icu_ext--1.3--1.4.sql",
+      "bytes": 912,
+      "sha256": "b2b44e55222f479f7630f809c62c52db411c6ae92f17e2f2b29d825a2a4d863b",
+      "crc32": "1d5e5cd4"
+    },
+    {
+      "name": "share/extension/icu_ext--1.3.sql",
+      "bytes": 5729,
+      "sha256": "cafb30fd2252f336bdf529adffe93b450e0ed0a36bd2bb4dca5590af38ef719f",
+      "crc32": "bac8602a"
+    },
+    {
+      "name": "share/extension/icu_ext--1.4--1.5.sql",
+      "bytes": 158,
+      "sha256": "0ce3bcd2c76a268cfa23d5ef9a7688d9f325481eee0a2e85c1ec0e1c6e03da3a",
+      "crc32": "d9278d32"
+    },
+    {
+      "name": "share/extension/icu_ext--1.5--1.6.sql",
+      "bytes": 753,
+      "sha256": "e4bdda16fee908b203acb91025be6ffe74d06089f818522c26a2a135e97392fd",
+      "crc32": "0aec8924"
+    },
+    {
+      "name": "share/extension/icu_ext--1.6--1.6.1.sql",
+      "bytes": 160,
+      "sha256": "c797e50f10066f9fed2f8646c08ee1cf2c356b1e3f4a1b0e56690f478ddcfdd5",
+      "crc32": "0626be19"
+    },
+    {
+      "name": "share/extension/icu_ext--1.6.1--1.6.2.sql",
+      "bytes": 160,
+      "sha256": "de3ab7402c5e88aae547747ac67ae18d63a5e3855e3f96822fd0b58f47605631",
+      "crc32": "a32ed575"
+    },
+    {
+      "name": "share/extension/icu_ext--1.6.2--1.7.sql",
+      "bytes": 445,
+      "sha256": "932fbc695915b7afe50f9eac45a667498266356bc92690d01bffe1daf788004c",
+      "crc32": "35a2c177"
+    },
+    {
+      "name": "share/extension/icu_ext--1.7--1.8.sql",
+      "bytes": 12565,
+      "sha256": "d865585d90551e5e2cdfcf69accb1763e505d3d2ce5efc51496be45d615a2afa",
+      "crc32": "8f4d2a2b"
+    },
+    {
+      "name": "share/extension/icu_ext--1.8--1.9.sql",
+      "bytes": 863,
+      "sha256": "49de82e1b3c2bb6238dc3b9394edd3e43b1109ed98ecccc1644b756544a04857",
+      "crc32": "7d9ec59f"
+    },
+    {
+      "name": "share/extension/icu_ext--1.9--1.10.sql",
+      "bytes": 159,
+      "sha256": "3a1db0b06ccf47b3751385016816e7f0be6651c516739348fb24c52a82c2f2bc",
+      "crc32": "bf7cbd8e"
+    },
+    {
+      "name": "share/extension/icu_ext.control",
+      "bytes": 133,
+      "sha256": "dcf35fba8659a163bd97d03f04a7179bb8c0698b029ea99427603f9204f99678",
+      "crc32": "7457513e"
+    },
+    {
+      "name": "ICU-LICENSE.txt",
+      "bytes": 27029,
+      "sha256": "de8a5576714c2308536eb4f1cc7908acf189bc46095ebc6df134341a6ff21e24",
+      "crc32": "cfce9f01"
+    },
+    {
+      "name": "LICENSE.md",
+      "bytes": 973,
+      "sha256": "60da69719f10772879fe358fe210c3fb83180d3db5732103e77c3c91e9a89759",
+      "crc32": "71c6090a"
+    },
+    {
+      "name": "NOTICE.md",
+      "bytes": 706,
+      "sha256": "fedcc698222e27e143e2cc5662139bacc7d0c248fedb42114d43a686f81e9390",
+      "crc32": "500ff7ad"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 1194,
+      "sha256": "d5941184cd966864fcd52f0e4e7c455d80b9a77a9ada983b379624ba1b840aa8",
+      "crc32": "39c520cf"
+    }
+  ],
+  "smokeMarkers": [
+    "extversion=1.11",
+    "icu_version_nonempty=true",
+    "icu_unicode_version_nonempty=true",
+    "compare_lt=true",
+    "compare_eq_primary=true",
+    "sort_key_order=true",
+    "char_name_a=true",
+    "normalize_nfc=true",
+    "is_normalized_nfc=true",
+    "spellout_en=true",
+    "transform_upper=true",
+    "locales_nonempty=true",
+    "word_boundaries_nonempty=true"
+  ],
+  "functionalAssertions": [
+    "extversion",
+    "icu-version-nonempty",
+    "icu-unicode-version-nonempty",
+    "compare-lt",
+    "compare-eq-primary",
+    "sort-key-order",
+    "char-name-a",
+    "normalize-nfc",
+    "is-normalized-nfc",
+    "spellout-en",
+    "transform-upper",
+    "locales-nonempty",
+    "word-boundaries-nonempty"
+  ],
+  "installDestinations": [
+    "lib/icu_ext.dll",
+    "share/extension/icu_ext--1.0--1.1.sql",
+    "share/extension/icu_ext--1.1--1.2.sql",
+    "share/extension/icu_ext--1.10--1.11.sql",
+    "share/extension/icu_ext--1.2--1.3.sql",
+    "share/extension/icu_ext--1.3--1.4.sql",
+    "share/extension/icu_ext--1.3.sql",
+    "share/extension/icu_ext--1.4--1.5.sql",
+    "share/extension/icu_ext--1.5--1.6.sql",
+    "share/extension/icu_ext--1.6--1.6.1.sql",
+    "share/extension/icu_ext--1.6.1--1.6.2.sql",
+    "share/extension/icu_ext--1.6.2--1.7.sql",
+    "share/extension/icu_ext--1.7--1.8.sql",
+    "share/extension/icu_ext--1.8--1.9.sql",
+    "share/extension/icu_ext--1.9--1.10.sql",
+    "share/extension/icu_ext.control"
+  ],
+  "expectedCentralZipMembers": 22,
+  "expectedLicenseReferences": 4,
+  "generatedNoticeSha256": "100ff408a701aef9b4ddd5e7e8ee69a73f9e13279ccdd374059a214c17bc3c75",
+  "icuBuildTime": {
+    "version": "77.1",
+    "major": 77,
+    "archiveUrl": "https://github.com/unicode-org/icu/releases/download/release-77-1/icu4c-77_1-Win64-MSVC2022.zip",
+    "archiveBytes": 29381458,
+    "archiveSha256": "6b62471ed2895959d6a85c64c58572ac677734547fe8383e6e3fd706a06dc3fa",
+    "license": {
+      "name": "LICENSE",
+      "bytes": 27029,
+      "sha256": "de8a5576714c2308536eb4f1cc7908acf189bc46095ebc6df134341a6ff21e24",
+      "crc32": "cfce9f01"
+    },
+    "headers": [
+      "include/unicode/ucol.h"
+    ],
+    "importLibraries": [
+      "lib64/icuuc.lib",
+      "lib64/icuin.lib"
+    ],
+    "runtimeDlls": [
+      "icuuc77.dll",
+      "icuin77.dll"
+    ],
+    "icuRedistributed": false
+  },
+  "sqlInstallPath": [
+    "1.3",
+    "1.4",
+    "1.5",
+    "1.6",
+    "1.6.1",
+    "1.6.2",
+    "1.7",
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11"
+  ],
+  "productionTextMembers": [
+    {
+      "name": "share/extension/icu_ext--1.0--1.1.sql",
+      "bytes": 1170,
+      "sha256": "e70de9c7f15134dbfc956df06d85912a8f89eec700fa9be221c78a47f64c32eb",
+      "crc32": "319d05a5"
+    },
+    {
+      "name": "share/extension/icu_ext--1.1--1.2.sql",
+      "bytes": 597,
+      "sha256": "6a0ea76d6738584a1883f160ddd97d28a6b901aca4911cb1304c4a60b557c9d9",
+      "crc32": "e786d4e9"
+    },
+    {
+      "name": "share/extension/icu_ext--1.10--1.11.sql",
+      "bytes": 159,
+      "sha256": "d5e10dcc3f313059dbc092b485179cee9dde6cceb32b2f6cbf854d6892ed8b8b",
+      "crc32": "dc7b64aa"
+    },
+    {
+      "name": "share/extension/icu_ext--1.2--1.3.sql",
+      "bytes": 1288,
+      "sha256": "25edca22ee187c72691ccf8c667cea9be44c0b3747685b427e1ddb4f36022faf",
+      "crc32": "31973678"
+    },
+    {
+      "name": "share/extension/icu_ext--1.3--1.4.sql",
+      "bytes": 912,
+      "sha256": "b2b44e55222f479f7630f809c62c52db411c6ae92f17e2f2b29d825a2a4d863b",
+      "crc32": "1d5e5cd4"
+    },
+    {
+      "name": "share/extension/icu_ext--1.3.sql",
+      "bytes": 5729,
+      "sha256": "cafb30fd2252f336bdf529adffe93b450e0ed0a36bd2bb4dca5590af38ef719f",
+      "crc32": "bac8602a"
+    },
+    {
+      "name": "share/extension/icu_ext--1.4--1.5.sql",
+      "bytes": 158,
+      "sha256": "0ce3bcd2c76a268cfa23d5ef9a7688d9f325481eee0a2e85c1ec0e1c6e03da3a",
+      "crc32": "d9278d32"
+    },
+    {
+      "name": "share/extension/icu_ext--1.5--1.6.sql",
+      "bytes": 753,
+      "sha256": "e4bdda16fee908b203acb91025be6ffe74d06089f818522c26a2a135e97392fd",
+      "crc32": "0aec8924"
+    },
+    {
+      "name": "share/extension/icu_ext--1.6--1.6.1.sql",
+      "bytes": 160,
+      "sha256": "c797e50f10066f9fed2f8646c08ee1cf2c356b1e3f4a1b0e56690f478ddcfdd5",
+      "crc32": "0626be19"
+    },
+    {
+      "name": "share/extension/icu_ext--1.6.1--1.6.2.sql",
+      "bytes": 160,
+      "sha256": "de3ab7402c5e88aae547747ac67ae18d63a5e3855e3f96822fd0b58f47605631",
+      "crc32": "a32ed575"
+    },
+    {
+      "name": "share/extension/icu_ext--1.6.2--1.7.sql",
+      "bytes": 445,
+      "sha256": "932fbc695915b7afe50f9eac45a667498266356bc92690d01bffe1daf788004c",
+      "crc32": "35a2c177"
+    },
+    {
+      "name": "share/extension/icu_ext--1.7--1.8.sql",
+      "bytes": 12565,
+      "sha256": "d865585d90551e5e2cdfcf69accb1763e505d3d2ce5efc51496be45d615a2afa",
+      "crc32": "8f4d2a2b"
+    },
+    {
+      "name": "share/extension/icu_ext--1.8--1.9.sql",
+      "bytes": 863,
+      "sha256": "49de82e1b3c2bb6238dc3b9394edd3e43b1109ed98ecccc1644b756544a04857",
+      "crc32": "7d9ec59f"
+    },
+    {
+      "name": "share/extension/icu_ext--1.9--1.10.sql",
+      "bytes": 159,
+      "sha256": "3a1db0b06ccf47b3751385016816e7f0be6651c516739348fb24c52a82c2f2bc",
+      "crc32": "bf7cbd8e"
+    },
+    {
+      "name": "share/extension/icu_ext.control",
+      "bytes": 133,
+      "sha256": "dcf35fba8659a163bd97d03f04a7179bb8c0698b029ea99427603f9204f99678",
+      "crc32": "7457513e"
+    },
+    {
+      "name": "ICU-LICENSE.txt",
+      "bytes": 27029,
+      "sha256": "de8a5576714c2308536eb4f1cc7908acf189bc46095ebc6df134341a6ff21e24",
+      "crc32": "cfce9f01"
+    },
+    {
+      "name": "LICENSE.md",
+      "bytes": 973,
+      "sha256": "60da69719f10772879fe358fe210c3fb83180d3db5732103e77c3c91e9a89759",
+      "crc32": "71c6090a"
+    },
+    {
+      "name": "NOTICE.md",
+      "bytes": 1552,
+      "sha256": "265f7c25bdd316c9cc666cbce13bf03e85247b18c789674accd22c1de9e83b63"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 2234,
+      "sha256": "100ff408a701aef9b4ddd5e7e8ee69a73f9e13279ccdd374059a214c17bc3c75"
+    }
+  ],
+  "priorGeneratedNoticeSha256": "d5941184cd966864fcd52f0e4e7c455d80b9a77a9ada983b379624ba1b840aa8",
+  "productionGeneratedNoticePins": {
+    "licenses/NOTICE.md": {
+      "bytes": 1552,
+      "sha256": "265f7c25bdd316c9cc666cbce13bf03e85247b18c789674accd22c1de9e83b63"
+    },
+    "licenses/THIRD-PARTY-NOTICES.md": {
+      "bytes": 2234,
+      "sha256": "100ff408a701aef9b4ddd5e7e8ee69a73f9e13279ccdd374059a214c17bc3c75"
+    }
+  },
+  "productionBuildDefinition": true,
+  "pgMajors": [
+    18
+  ],
+  "pgVersions": {
+    "18": "PostgreSQL 18.7"
+  },
+  "pgChocolateyVersions": {
+    "18": "18.7.1"
+  }
+}
