@@ -20,7 +20,7 @@ $ErrorActionPreference = "Stop"
 
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'extension.json') -Raw | ConvertFrom-Json
 $expected = [string]$config.upstream.commit
-if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $config.upstream.repository -cne 'CartoDB/odbc_fdw') {
+if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $config.upstream.repository -cne 'ShutenOishi/odbc_fdw') {
     throw 'Invalid upstream identity'
 }
 $actual = (& git -C $UpstreamDir rev-parse HEAD).Trim().ToLowerInvariant()
@@ -58,15 +58,6 @@ if ($control -cnotmatch "(?m)^default_version\s*=\s*'$controlVersion'\s*$") {
 $sourceFile = Join-Path $UpstreamDir 'odbc_fdw.c'
 if (-not (Test-Path -LiteralPath $sourceFile -PathType Leaf)) {
     throw 'Source missing: odbc_fdw.c'
-}
-
-$patchPath = Join-Path $PSScriptRoot 'patches\pg18-compat.patch'
-if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
-    throw "Patch missing: $patchPath"
-}
-& git -C $UpstreamDir apply --ignore-space-change $patchPath
-if ($LASTEXITCODE -ne 0) {
-    throw 'Could not apply the PostgreSQL 18 compatibility patch'
 }
 
 $exports = @(

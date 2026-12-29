@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "name": "odbc_fdw",
   "upstream": {
-    "repository": "CartoDB/odbc_fdw",
-    "ref": "dfb157dbf75c41381687608caf8fd35e2f973493",
+    "repository": "ShutenOishi/odbc_fdw",
+    "ref": "626e73e9fa01b502ab18effa345309e89fd1217f",
     "version": "0.5.2.3",
-    "commit": "dfb157dbf75c41381687608caf8fd35e2f973493"
+    "commit": "626e73e9fa01b502ab18effa345309e89fd1217f"
   },
   "postgresql": {
     "majors": [
