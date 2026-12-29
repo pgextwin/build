@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "name": "vectorscale",
+  "upstream": {
+    "repository": "timescale/pgvectorscale",
+    "ref": "0.9.1",
+    "version": "0.9.1",
+    "commit": "9d9851ce9966f01cdbbdc80e510d4938e3cd26bf"
+  },
+  "postgresql": {
+    "majors": [
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql",
+    "toolchain": {
+      "kind": "pgrx",
+      "pgrxVersion": "0.16.1",
+      "rustToolchain": "1.96.0"
+    }
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "Release/lib/vectorscale-0.9.1.dll",
+        "destination": "lib/vectorscale-0.9.1.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/vectorscale.control",
+        "destination": "share/extension/vectorscale.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/vectorscale--*.sql",
+        "destination": "share/extension/{fileName}",
+        "targets": [
+          "install",
+          "zip"
+        ],
+        "expectedCount": 70,
+        "requiredMatches": [
+          "vectorscale--0.0.2--0.2.0.sql",
+          "vectorscale--0.0.2--0.3.0.sql",
+          "vectorscale--0.0.2--0.4.0.sql",
+          "vectorscale--0.0.2--0.5.0.sql",
+          "vectorscale--0.0.2--0.5.1.sql",
+          "vectorscale--0.0.2--0.6.0.sql",
+          "vectorscale--0.0.2--0.7.0.sql",
+          "vectorscale--0.0.2--0.7.1.sql",
+          "vectorscale--0.0.2--0.8.0.sql",
+          "vectorscale--0.0.2--0.9.0.sql",
+          "vectorscale--0.0.2--0.9.1.sql",
+          "vectorscale--0.1.0--0.7.1.sql",
+          "vectorscale--0.1.0--0.9.0.sql",
+          "vectorscale--0.1.0--0.9.1.sql",
+          "vectorscale--0.2.0--0.3.0.sql",
+          "vectorscale--0.2.0--0.4.0.sql",
+          "vectorscale--0.2.0--0.5.0.sql",
+          "vectorscale--0.2.0--0.5.1.sql",
+          "vectorscale--0.2.0--0.6.0.sql",
+          "vectorscale--0.2.0--0.7.0.sql",
+          "vectorscale--0.2.0--0.7.1.sql",
+          "vectorscale--0.2.0--0.8.0.sql",
+          "vectorscale--0.2.0--0.9.0.sql",
+          "vectorscale--0.2.0--0.9.1.sql",
+          "vectorscale--0.3.0--0.4.0.sql",
+          "vectorscale--0.3.0--0.5.0.sql",
+          "vectorscale--0.3.0--0.5.1.sql",
+          "vectorscale--0.3.0--0.6.0.sql",
+          "vectorscale--0.3.0--0.7.0.sql",
+          "vectorscale--0.3.0--0.7.1.sql",
+          "vectorscale--0.3.0--0.8.0.sql",
+          "vectorscale--0.3.0--0.9.0.sql",
+          "vectorscale--0.3.0--0.9.1.sql",
+          "vectorscale--0.4.0--0.5.0.sql",
+          "vectorscale--0.4.0--0.5.1.sql",
+          "vectorscale--0.4.0--0.6.0.sql",
+          "vectorscale--0.4.0--0.7.0.sql",
+          "vectorscale--0.4.0--0.7.1.sql",
+          "vectorscale--0.4.0--0.8.0.sql",
+          "vectorscale--0.4.0--0.9.0.sql",
+          "vectorscale--0.4.0--0.9.1.sql",
+          "vectorscale--0.5.0--0.5.1.sql",
+          "vectorscale--0.5.0--0.6.0.sql",
+          "vectorscale--0.5.0--0.7.0.sql",
+          "vectorscale--0.5.0--0.7.1.sql",
+          "vectorscale--0.5.0--0.8.0.sql",
+          "vectorscale--0.5.0--0.9.0.sql",
+          "vectorscale--0.5.0--0.9.1.sql",
+          "vectorscale--0.5.1--0.6.0.sql",
+          "vectorscale--0.5.1--0.7.0.sql",
+          "vectorscale--0.5.1--0.7.1.sql",
+          "vectorscale--0.5.1--0.8.0.sql",
+          "vectorscale--0.5.1--0.9.0.sql",
+          "vectorscale--0.5.1--0.9.1.sql",
+          "vectorscale--0.6.0--0.7.0.sql",
+          "vectorscale--0.6.0--0.7.1.sql",
+          "vectorscale--0.6.0--0.8.0.sql",
+          "vectorscale--0.6.0--0.9.0.sql",
+          "vectorscale--0.6.0--0.9.1.sql",
+          "vectorscale--0.7.0--0.7.1.sql",
+          "vectorscale--0.7.0--0.8.0.sql",
+          "vectorscale--0.7.0--0.9.0.sql",
+          "vectorscale--0.7.0--0.9.1.sql",
+          "vectorscale--0.7.1--0.8.0.sql",
+          "vectorscale--0.7.1--0.9.0.sql",
+          "vectorscale--0.7.1--0.9.1.sql",
+          "vectorscale--0.8.0--0.9.0.sql",
+          "vectorscale--0.8.0--0.9.1.sql",
+          "vectorscale--0.9.0--0.9.1.sql",
+          "vectorscale--0.9.1.sql"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/LICENSE",
+        "destination": "LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/NOTICE",
+        "destination": "NOTICE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "destination": "licenses/THIRD_PARTY_NOTICES.txt",
+        "path": "licenses/THIRD_PARTY_NOTICES.txt",
+        "source": "license",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/codepage-0.1.3-COPYRIGHT",
+        "destination": "licenses/codepage-0.1.3-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/encoding_rs-0.8.44-COPYRIGHT",
+        "destination": "licenses/encoding_rs-0.8.44-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/multiversion_no_op-1.0.0-COPYRIGHT",
+        "destination": "licenses/multiversion_no_op-1.0.0-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand-0.10.5-COPYRIGHT",
+        "destination": "licenses/rand-0.10.5-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand-0.8.8-COPYRIGHT",
+        "destination": "licenses/rand-0.8.8-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand-0.9.5-COPYRIGHT",
+        "destination": "licenses/rand-0.9.5-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand_chacha-0.3.1-COPYRIGHT",
+        "destination": "licenses/rand_chacha-0.3.1-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand_chacha-0.9.0-COPYRIGHT",
+        "destination": "licenses/rand_chacha-0.9.0-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand_core-0.10.1-COPYRIGHT",
+        "destination": "licenses/rand_core-0.10.1-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand_core-0.6.4-COPYRIGHT",
+        "destination": "licenses/rand_core-0.6.4-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand_core-0.9.5-COPYRIGHT",
+        "destination": "licenses/rand_core-0.9.5-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/rand_xorshift-0.5.0-COPYRIGHT",
+        "destination": "licenses/rand_xorshift-0.5.0-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-bidi-0.3.18-COPYRIGHT",
+        "destination": "licenses/unicode-bidi-0.3.18-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-normalization-0.1.26-COPYRIGHT",
+        "destination": "licenses/unicode-normalization-0.1.26-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-properties-0.1.5-COPYRIGHT",
+        "destination": "licenses/unicode-properties-0.1.5-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-segmentation-1.14.0-COPYRIGHT",
+        "destination": "licenses/unicode-segmentation-1.14.0-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/unicode-width-0.2.3-COPYRIGHT",
+        "destination": "licenses/unicode-width-0.2.3-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/utf8_iter-1.1.0-COPYRIGHT",
+        "destination": "licenses/utf8_iter-1.1.0-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/utf_types-1.0.0-COPYRIGHT",
+        "destination": "licenses/utf_types-1.0.0-COPYRIGHT",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "path": "licenses/NOTICE-pgextwin.md",
+        "source": "license",
+        "destination": "NOTICE-pgextwin.md",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "sqlExtensionName": "vectorscale",
+    "sqlVersion": "0.9.1",
+    "packageInfoFinalNewline": true,
+    "packageInfo": [
+      "vectorscale {version} Windows x64 package",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref: {upstreamRef}",
+      "Upstream commit: {upstreamCommit}",
+      "PostgreSQL major: {pgMajor}",
+      "PostgreSQL tested: {pgTested}",
+      "Supported PostgreSQL majors: 15, 16, 17, 18 (PostgreSQL 19 not supported upstream)",
+      "Architecture: {architecture}",
+      "License: PostgreSQL License; see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.txt",
+      "Prerequisite: pgvector ('vector') must be installed; no shared_preload_libraries required; run CREATE EXTENSION vectorscale CASCADE.",
+      "This is an unofficial pgextwin Windows package (not an official Tiger Data / Timescale release).",
+      "",
+      "vectorscale {version} Windows x64 パッケージ",
+      "上流リポジトリ: {upstreamRepository}",
+      "上流参照: {upstreamRef}",
+      "上流コミット: {upstreamCommit}",
+      "対象 PostgreSQL メジャー: {pgMajor}",
+      "検証済み PostgreSQL: {pgTested}",
+      "対応 PostgreSQL メジャー: 15, 16, 17, 18（PostgreSQL 19 は上流非対応）",
+      "アーキテクチャ: {architecture}",
+      "ライセンス: PostgreSQL License（同梱の LICENSE、NOTICE、および THIRD_PARTY_NOTICES.txt を参照）",
+      "前提: pgvector（vector 拡張）の導入が必要。shared_preload_libraries 不要。CREATE EXTENSION vectorscale CASCADE; で有効化できます。",
+      "本パッケージは pgextwin による非公式 Windows パッケージです（Tiger Data / Timescale の公式リリースではありません）。",
+      "",
+      "`vectorscale` complements `pgvector` with high-performance indexing and search designed for large-scale vector workloads on Windows x64, prepared by pgextwin as an unofficial build.",
+      "Requires `pgvector` (extension `vector`) installed on the target PostgreSQL instance; no `shared_preload_libraries` entry is required, and it is enabled with `CREATE EXTENSION vectorscale CASCADE;`. Supported on PostgreSQL 15–18 only (PostgreSQL 19 is unsupported upstream while `pgrx =0.16.1` is pinned).",
+      "`vectorscale` は `pgvector` と連携し、大規模ベクトルデータ向けのインデックスおよび検索機能を提供する PostgreSQL 拡張機能です（pgextwin による非公式 Windows x64 パッケージ）。",
+      "対象 PostgreSQL インスタンスへの `pgvector`（`vector` 拡張）の導入が必須です。`shared_preload_libraries` は不要で、`CREATE EXTENSION vectorscale CASCADE;` で有効化できます。対応範囲は PostgreSQL 15〜18 のみです（上流が `pgrx =0.16.1` 固定のため PostgreSQL 19 は非対応）。"
+    ]
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE",
+        "upstreamPath": "NOTICE"
+      },
+      {
+        "origin": "packaging",
+        "repositoryPath": "licenses/THIRD_PARTY_NOTICES.txt",
+        "sha256": "ff93875812b81f02b69424c604508cff1fa88e2e39a9aaf65d51873c04c08b63"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/codepage-0.1.3-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/codepage-0.1.3-COPYRIGHT",
+        "sha256": "9cd0dc38d18929dc5c3dfc36ed2e96ab1a11d618a514a2e82de6b368b2c1604c"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/encoding_rs-0.8.44-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/encoding_rs-0.8.44-COPYRIGHT",
+        "sha256": "11789f45bb180841cd362a5eee6789c68ddb573a11105e30768c308a6add0190"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/multiversion_no_op-1.0.0-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/multiversion_no_op-1.0.0-COPYRIGHT",
+        "sha256": "d2a809eafabba137f508bea16a1b93d8ff24df7da6f38129d830db9bc118bdfe"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand-0.10.5-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand-0.10.5-COPYRIGHT",
+        "sha256": "b45e2cf53cd85e1c44330bdaf8dea7102f3703a113c849009b058bb43d6e2d86"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand-0.8.8-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand-0.8.8-COPYRIGHT",
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand-0.9.5-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand-0.9.5-COPYRIGHT",
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand_chacha-0.3.1-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand_chacha-0.3.1-COPYRIGHT",
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand_chacha-0.9.0-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand_chacha-0.9.0-COPYRIGHT",
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand_core-0.10.1-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand_core-0.10.1-COPYRIGHT",
+        "sha256": "92b81db30f7ab6d693e0af5661a40d273ca1947e891123ed823924192c10cbc7"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand_core-0.6.4-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand_core-0.6.4-COPYRIGHT",
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand_core-0.9.5-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand_core-0.9.5-COPYRIGHT",
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/rand_xorshift-0.5.0-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/rand_xorshift-0.5.0-COPYRIGHT",
+        "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/unicode-bidi-0.3.18-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/unicode-bidi-0.3.18-COPYRIGHT",
+        "sha256": "edb20b474f6cbd4f4db066b54a9e0f687d0009d309412a63431189b59b8e2a07"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/unicode-normalization-0.1.26-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/unicode-normalization-0.1.26-COPYRIGHT",
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/unicode-properties-0.1.5-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/unicode-properties-0.1.5-COPYRIGHT",
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/unicode-segmentation-1.14.0-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/unicode-segmentation-1.14.0-COPYRIGHT",
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/unicode-width-0.2.3-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/unicode-width-0.2.3-COPYRIGHT",
+        "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/utf8_iter-1.1.0-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/utf8_iter-1.1.0-COPYRIGHT",
+        "sha256": "c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c"
+      },
+      {
+        "origin": "build",
+        "repositoryPath": "licenses/utf_types-1.0.0-COPYRIGHT",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/utf_types-1.0.0-COPYRIGHT",
+        "sha256": "3210be7332b5bdf48eb24a945258b9f38616a2cceb0dfc06e3c3c7e9740475a0"
+      },
+      {
+        "repositoryPath": "licenses/NOTICE-pgextwin.md",
+        "origin": "packaging",
+        "sha256": "c5c337f021a59606e6871dab90622c1355549fcab983d6cc902a733a42b94007"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "tags",
+    "prereleases": false,
+    "stableTagPattern": "^(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

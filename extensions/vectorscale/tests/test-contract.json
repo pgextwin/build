@@ -1,0 +1,71 @@
+{
+  "contractVersion": 2,
+  "extension": "vectorscale",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "none",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "none",
+    "backgroundWorker": false,
+    "settings": []
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "not-applicable",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "pgvector-required-and-cascade",
+      "description": "Fresh installed-binaries-only cluster: reject missing vector extension and create both via CASCADE.",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "diskann-cosine-crud",
+      "description": "Plain storage: empty index insert, cosine top3, actual index scan, update/delete/null and visibility.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    },
+    {
+      "id": "diskann-l2-256-and-update",
+      "description": "256-dimensional plain L2, actual index scan, update; supported x64 AVX2/FMA runner.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    },
+    {
+      "id": "diskann-ip-and-labels",
+      "description": "Memory-optimized IP and label filter, actual diskann index scans.",
+      "evidence": [
+        "sql-result",
+        "query-plan"
+      ]
+    },
+    {
+      "id": "upgrade-path-catalog-090-091",
+      "description": "0.9.0 to 0.9.1 installed update path; no actual upgrade without previous DLL.",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        18
+      ]
+    }
+  ]
+}

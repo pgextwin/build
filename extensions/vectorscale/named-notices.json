@@ -1,0 +1,178 @@
+{
+  "verified": 264,
+  "expected": 264,
+  "entries": [
+    {
+      "crate": "codepage",
+      "version": "0.1.3",
+      "archiveSha256": "bdff162541cd8b79de82e2edcc7eff3a8c2a6dc3d75152636028f96d93de3b26",
+      "archiveMember": "codepage-0.1.3/COPYRIGHT",
+      "file": "codepage-0.1.3-COPYRIGHT",
+      "sha256": "9cd0dc38d18929dc5c3dfc36ed2e96ab1a11d618a514a2e82de6b368b2c1604c",
+      "bytes": 371
+    },
+    {
+      "crate": "encoding_rs",
+      "version": "0.8.44",
+      "archiveSha256": "89253175e704ab869b04f9db224d38630e0211a53841a79181deae0889e169f5",
+      "archiveMember": "encoding_rs-0.8.44/COPYRIGHT",
+      "file": "encoding_rs-0.8.44-COPYRIGHT",
+      "sha256": "11789f45bb180841cd362a5eee6789c68ddb573a11105e30768c308a6add0190",
+      "bytes": 713
+    },
+    {
+      "crate": "multiversion_no_op",
+      "version": "1.0.0",
+      "archiveSha256": "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d",
+      "archiveMember": "multiversion_no_op-1.0.0/COPYRIGHT",
+      "file": "multiversion_no_op-1.0.0-COPYRIGHT",
+      "sha256": "d2a809eafabba137f508bea16a1b93d8ff24df7da6f38129d830db9bc118bdfe",
+      "bytes": 644
+    },
+    {
+      "crate": "rand",
+      "version": "0.10.5",
+      "archiveSha256": "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7",
+      "archiveMember": "rand-0.10.5/COPYRIGHT",
+      "file": "rand-0.10.5-COPYRIGHT",
+      "sha256": "b45e2cf53cd85e1c44330bdaf8dea7102f3703a113c849009b058bb43d6e2d86",
+      "bytes": 570
+    },
+    {
+      "crate": "rand",
+      "version": "0.8.8",
+      "archiveSha256": "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c",
+      "archiveMember": "rand-0.8.8/COPYRIGHT",
+      "file": "rand-0.8.8-COPYRIGHT",
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "bytes": 569
+    },
+    {
+      "crate": "rand",
+      "version": "0.9.5",
+      "archiveSha256": "b9ef1d0d795eb7d84685bca4f72f3649f064e6641543d3a8c415898726a57b41",
+      "archiveMember": "rand-0.9.5/COPYRIGHT",
+      "file": "rand-0.9.5-COPYRIGHT",
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "bytes": 569
+    },
+    {
+      "crate": "rand_chacha",
+      "version": "0.3.1",
+      "archiveSha256": "e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88",
+      "archiveMember": "rand_chacha-0.3.1/COPYRIGHT",
+      "file": "rand_chacha-0.3.1-COPYRIGHT",
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "bytes": 569
+    },
+    {
+      "crate": "rand_chacha",
+      "version": "0.9.0",
+      "archiveSha256": "d3022b5f1df60f26e1ffddd6c66e8aa15de382ae63b3a0c1bfc0e4d3e3f325cb",
+      "archiveMember": "rand_chacha-0.9.0/COPYRIGHT",
+      "file": "rand_chacha-0.9.0-COPYRIGHT",
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "bytes": 569
+    },
+    {
+      "crate": "rand_core",
+      "version": "0.10.1",
+      "archiveSha256": "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69",
+      "archiveMember": "rand_core-0.10.1/COPYRIGHT",
+      "file": "rand_core-0.10.1-COPYRIGHT",
+      "sha256": "92b81db30f7ab6d693e0af5661a40d273ca1947e891123ed823924192c10cbc7",
+      "bytes": 478
+    },
+    {
+      "crate": "rand_core",
+      "version": "0.6.4",
+      "archiveSha256": "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c",
+      "archiveMember": "rand_core-0.6.4/COPYRIGHT",
+      "file": "rand_core-0.6.4-COPYRIGHT",
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "bytes": 569
+    },
+    {
+      "crate": "rand_core",
+      "version": "0.9.5",
+      "archiveSha256": "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c",
+      "archiveMember": "rand_core-0.9.5/COPYRIGHT",
+      "file": "rand_core-0.9.5-COPYRIGHT",
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "bytes": 569
+    },
+    {
+      "crate": "rand_xorshift",
+      "version": "0.5.0",
+      "archiveSha256": "60aa6af80be32871323012e02e6e65f8a7cc7890931ae421d217ad8fe0df2ccf",
+      "archiveMember": "rand_xorshift-0.5.0/COPYRIGHT",
+      "file": "rand_xorshift-0.5.0-COPYRIGHT",
+      "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+      "bytes": 569
+    },
+    {
+      "crate": "unicode-bidi",
+      "version": "0.3.18",
+      "archiveSha256": "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5",
+      "archiveMember": "unicode-bidi-0.3.18/COPYRIGHT",
+      "file": "unicode-bidi-0.3.18-COPYRIGHT",
+      "sha256": "edb20b474f6cbd4f4db066b54a9e0f687d0009d309412a63431189b59b8e2a07",
+      "bytes": 412
+    },
+    {
+      "crate": "unicode-normalization",
+      "version": "0.1.26",
+      "archiveSha256": "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d",
+      "archiveMember": "unicode-normalization-0.1.26/COPYRIGHT",
+      "file": "unicode-normalization-0.1.26-COPYRIGHT",
+      "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+      "bytes": 321
+    },
+    {
+      "crate": "unicode-properties",
+      "version": "0.1.5",
+      "archiveSha256": "993ad287eb20e8ba755312801cfe1413e0f25d604075863acaddca10b04c1833",
+      "archiveMember": "unicode-properties-0.1.5/COPYRIGHT",
+      "file": "unicode-properties-0.1.5-COPYRIGHT",
+      "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+      "bytes": 321
+    },
+    {
+      "crate": "unicode-segmentation",
+      "version": "1.14.0",
+      "archiveSha256": "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc",
+      "archiveMember": "unicode-segmentation-1.14.0/COPYRIGHT",
+      "file": "unicode-segmentation-1.14.0-COPYRIGHT",
+      "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+      "bytes": 321
+    },
+    {
+      "crate": "unicode-width",
+      "version": "0.2.3",
+      "archiveSha256": "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557",
+      "archiveMember": "unicode-width-0.2.3/COPYRIGHT",
+      "file": "unicode-width-0.2.3-COPYRIGHT",
+      "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+      "bytes": 321
+    },
+    {
+      "crate": "utf8_iter",
+      "version": "1.1.0",
+      "archiveSha256": "af3bd9d3e571c26fcce9d033b87ea5ab061b8d2ffe9b7a5675d810d68f03edf0",
+      "archiveMember": "utf8_iter-1.1.0/COPYRIGHT",
+      "file": "utf8_iter-1.1.0-COPYRIGHT",
+      "sha256": "c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c",
+      "bytes": 1742
+    },
+    {
+      "crate": "utf_types",
+      "version": "1.0.0",
+      "archiveSha256": "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6",
+      "archiveMember": "utf_types-1.0.0/COPYRIGHT",
+      "file": "utf_types-1.0.0-COPYRIGHT",
+      "sha256": "3210be7332b5bdf48eb24a945258b9f38616a2cceb0dfc06e3c3c7e9740475a0",
+      "bytes": 770
+    }
+  ],
+  "errors": []
+}

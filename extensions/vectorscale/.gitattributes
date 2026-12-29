@@ -1,0 +1,6 @@
+licenses/* -text
+/licenses/THIRD_PARTY_NOTICES.txt -diff
+/tests/smoke.sql -text
+/tests/smoke-test.ps1 -text
+/tests/test-contract.json -text
+/tests/functional-cases.json -text
