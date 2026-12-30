@@ -9,7 +9,7 @@ License: PostgreSQL-style license; see License (Copyright (c) 2018
 TOSHIBA CORPORATION; Copyright (c) 2011-2016 EnterpriseDB Corporation).
 Upstream v2.5.0 lists PG13-17 in its Makefile PGXS gate. The only
 source modification is patches/pg18-api.patch (PostgreSQL 18 API
-adaptation: PathKey pk_cmptype/CompareType, width argument of
+adaptation: PathKey pk_cmptype/CompareType, disabled_nodes argument (0) of
 create_foreignscan/join/upper_path, MSVC list_make4 hoist), applied
 at build time to a copy and included in the embedded source ZIP
 under pgextwin/patches/.
@@ -32,7 +32,7 @@ sqlite_fdw 2.5.0 - pgextwin による非公式 Windows x64 パッケージ
 上流ツリー: 5ab764539ea71cf154040e892a8f6e2d1b22b1ad
 対象 PostgreSQL: PostgreSQL 18.7（メジャー 18）、Windows x64
 ライセンス: PostgreSQL 互換ライセンス（同梱の License を参照。Copyright (c) 2018 TOSHIBA CORPORATION; Copyright (c) 2011-2016 EnterpriseDB Corporation）
-上流 v2.5.0 の Makefile PGXS 判定は PG13〜17 を記載しています。ソース変更は patches/pg18-api.patch（PostgreSQL 18 API 対応: PathKey の pk_cmptype/CompareType、create_foreignscan/join/upper_path の width 引数、MSVC 向け list_make4 引き上げ）のみで、ビルド時にコピーへ適用し、同梱ソース ZIP 内の pgextwin/patches/ にも収録しています。
+上流 v2.5.0 の Makefile PGXS 判定は PG13〜17 を記載しています。ソース変更は patches/pg18-api.patch（PostgreSQL 18 API 対応: PathKey の pk_cmptype/CompareType、create_foreignscan/join/upper_path の disabled_nodes 引数（0）、MSVC 向け list_make4 引き上げ）のみで、ビルド時にコピーへ適用し、同梱ソース ZIP 内の pgextwin/patches/ にも収録しています。
 
 同梱コンポーネント: SQLite 3.46.0 アマルガメーションを sqlite_fdw.dll へ静的リンクしています（実行時の sqlite3.dll 依存なし）。SQLite はパブリックドメインです（licenses/SQLite-PUBLIC-DOMAIN.txt を参照）。
 アマルガメーション取得元: https://www.sqlite.org/2024/sqlite-amalgamation-3460000.zip

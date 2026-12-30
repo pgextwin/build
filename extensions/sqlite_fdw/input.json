@@ -86,7 +86,7 @@
   ],
   "expectedCentralZipMembers": 11,
   "expectedLicenseReferences": 3,
-  "generatedNoticeSha256": "3a3f8cf00c978f94e3787d2003b0721dfd7b77b499f717e27340f8140fcef3b4",
+  "generatedNoticeSha256": "21b546aaa821d727006887de1b546e2ed73a3550d5d441998e28bdafd5c6e644",
   "sqlInstallPath": [
     "1.0",
     "1.1"
@@ -162,9 +162,9 @@
       },
       {
         "name": "sqlite_fdw-2.5.0/pgextwin/patches/pg18-api.patch",
-        "bytes": 4671,
-        "sha256": "2039e0feeb64a8fb693a11f773e11972b786966d5dc6913677f60a43fd8cfcea",
-        "crc32": "6ee7d151"
+        "bytes": 4591,
+        "sha256": "f64ddae5965914af35be67aa243bc72d85d1f96a40044acd943cd2dd955332c4",
+        "crc32": "77eaa988"
       }
     ],
     "sourceZipRegenerated": true
@@ -204,15 +204,15 @@
     },
     {
       "name": "THIRD-PARTY-NOTICES.md",
-      "bytes": 3296,
-      "sha256": "3a3f8cf00c978f94e3787d2003b0721dfd7b77b499f717e27340f8140fcef3b4"
+      "bytes": 3325,
+      "sha256": "21b546aaa821d727006887de1b546e2ed73a3550d5d441998e28bdafd5c6e644"
     }
   ],
   "priorGeneratedNoticeSha256": "cbfda9258a6f8a811eab4ebef4867519d7761287de4e2deb58f7a97bda8d8719",
   "productionGeneratedNoticePins": {
     "licenses/THIRD-PARTY-NOTICES.md": {
-      "bytes": 3296,
-      "sha256": "3a3f8cf00c978f94e3787d2003b0721dfd7b77b499f717e27340f8140fcef3b4"
+      "bytes": 3325,
+      "sha256": "21b546aaa821d727006887de1b546e2ed73a3550d5d441998e28bdafd5c6e644"
     },
     "licenses/SQLite-PUBLIC-DOMAIN.txt": {
       "bytes": 577,

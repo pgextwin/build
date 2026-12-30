@@ -90,7 +90,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $sqliteDir 'sqlite3.c'))) { throw 's
 
 # PG18 patch (patches/pg18-api.patch): PathKey.pk_strategy ->
 # pk_cmptype (CompareType) + get_opfamily_member_for_cmptype();
-# create_foreignscan/join/upper_path gained an int width argument,
+# create_foreignscan/join/upper_path gained an int disabled_nodes argument (pass 0),
 # cost_sort gained a parallel_workers argument, ExplainState definition
 # moved to commands/explain_state.h;
 # a #if inside list_make4() arguments (rejected by MSVC) is hoisted.
