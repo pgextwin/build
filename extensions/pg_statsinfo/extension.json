@@ -64,8 +64,8 @@
         ]
       },
       {
-        "source": "upstream",
-        "path": "agent/bin/pg_statsrepo.sql",
+        "source": "buildOutput",
+        "path": "pg_statsrepo.sql",
         "destination": "share/extension/pg_statsrepo.sql",
         "targets": [
           "install",

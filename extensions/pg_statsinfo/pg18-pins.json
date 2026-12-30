@@ -12,7 +12,7 @@
   "upstreamDeclaredPgMajor": 18,
   "upstreamDeclaredSupport": true,
   "patchFile": "win32-port.patch",
-  "patchSha256": "487d21249a4c74c330797b6303059cf951f999f6a2cbe7fa3820b462d3d68b0f",
+  "patchSha256": "f56d9d7d5e511b8c239ab6f82eefb2c2841eb19c72ff12bd6c7f38b33b9ed0e4",
   "portSources": [
     "port/path.c",
     "port/snprintf.c",
