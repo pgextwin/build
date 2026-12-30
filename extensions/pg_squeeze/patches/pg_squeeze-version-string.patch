@@ -1,0 +1,13 @@
+diff --git a/pg_squeeze.c b/pg_squeeze.c
+index eac39c2..ed3c1ab 100644
+--- a/pg_squeeze.c
++++ b/pg_squeeze.c
+@@ -75,7 +75,7 @@ extern PGDLLIMPORT bool FirstSnapshotSet;
+ #endif
+ 
+ #ifdef PG_MODULE_MAGIC_EXT
+-PG_MODULE_MAGIC_EXT(.name = "pg_squeeze", .version = "1.9.5");
++PG_MODULE_MAGIC_EXT(.name = "pg_squeeze", .version = "1.9.6");
+ #else
+ PG_MODULE_MAGIC;
+ #endif

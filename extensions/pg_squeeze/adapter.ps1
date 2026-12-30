@@ -64,21 +64,24 @@ foreach ($requiredSource in @('pg_squeeze.c', 'concurrent.c', 'worker.c', $pgsta
     }
 }
 
-# Generate pgstatapprox.c from the PostgreSQL-version-specific template before applying the patch.
-Copy-Item -LiteralPath (Join-Path $UpstreamDir $pgstatTemplateName) -Destination (Join-Path $UpstreamDir 'pgstatapprox.c') -Force
+# The win32 patch edits the pgstatapprox templates (.in.c/.in.old.c), so apply
+# patches first and generate pgstatapprox.c from the patched template after.
+foreach ($patchName in @('pg_squeeze-win32.patch', 'pg_squeeze-msvc-declarations.patch', 'pg_squeeze-version-string.patch')) {
+    $patchPath = Join-Path $PSScriptRoot "patches\$patchName"
+    if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
+        throw "Patch missing: $patchPath"
+    }
+    & git -C $UpstreamDir apply --check --ignore-space-change $patchPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Patch $patchName does not apply cleanly to the pinned pg_squeeze source"
+    }
+    & git -C $UpstreamDir apply --ignore-space-change $patchPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not apply patch $patchName"
+    }
+}
 
-$patchPath = Join-Path $PSScriptRoot 'patches\pg_squeeze-win32.patch'
-if (-not (Test-Path -LiteralPath $patchPath -PathType Leaf)) {
-    throw "Patch missing: $patchPath"
-}
-& git -C $UpstreamDir apply --check --ignore-space-change $patchPath
-if ($LASTEXITCODE -ne 0) {
-    throw 'Windows compatibility patch does not apply cleanly to the pinned pg_squeeze source'
-}
-& git -C $UpstreamDir apply --ignore-space-change $patchPath
-if ($LASTEXITCODE -ne 0) {
-    throw 'Could not apply the pg_squeeze Windows compatibility patch'
-}
+Copy-Item -LiteralPath (Join-Path $UpstreamDir $pgstatTemplateName) -Destination (Join-Path $UpstreamDir 'pgstatapprox.c') -Force
 
 $exports = @(
     '_PG_init',
