@@ -1,0 +1,40 @@
+diff --git a/pg_squeeze.c b/pg_squeeze.c
+index eac39c2..772aaad 100644
+--- a/pg_squeeze.c
++++ b/pg_squeeze.c
+@@ -328,7 +328,6 @@ _PG_init(void)
+  * to the commit 240e0dbacd (in the master branch). It's not worth supporting
+  * lower versions of pg_squeeze on lower versions of PG server.
+  */
+-extern Datum squeeze_table(PG_FUNCTION_ARGS);
+ PG_FUNCTION_INFO_V1(squeeze_table);
+ Datum
+ squeeze_table(PG_FUNCTION_ARGS)
+@@ -3467,7 +3466,6 @@ swap_toast_names(Oid relid1, Oid toastrelid1, Oid relid2, Oid toastrelid2)
+  * Retrieve the "fillfactor" storage option in a convenient way, so we don't
+  * have to parse pg_class(reloptions) value at SQL level.
+  */
+-extern Datum get_heap_fillfactor(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(get_heap_fillfactor);
+ Datum
+@@ -3493,7 +3491,6 @@ get_heap_fillfactor(PG_FUNCTION_ARGS)
+ /*
+  * Return fraction of free space in a relation, as indicated by FSM.
+  */
+-extern Datum get_heap_freespace(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(get_heap_freespace);
+ Datum
+diff --git a/worker.c b/worker.c
+index 815c4f8..46fc3e4 100644
+--- a/worker.c
++++ b/worker.c
+@@ -391,7 +391,6 @@ squeeze_stop_worker(PG_FUNCTION_ARGS)
+  * This is a replacement for the squeeze_table() function so that pg_squeeze
+  * >= 1.6 can still expose the functionality via the postgres executor.
+  */
+-extern Datum squeeze_table_new(PG_FUNCTION_ARGS);
+ 
+ PG_FUNCTION_INFO_V1(squeeze_table_new);
+ Datum
