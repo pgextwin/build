@@ -57,7 +57,7 @@
       {
         "source": "buildOutput",
         "path": "pg_statsinfo.sql",
-        "destination": "share/contrib/pg_statsinfo.sql",
+        "destination": "share/extension/pg_statsinfo.sql",
         "targets": [
           "install",
           "zip"
@@ -66,7 +66,7 @@
       {
         "source": "upstream",
         "path": "agent/bin/pg_statsrepo.sql",
-        "destination": "share/contrib/pg_statsrepo.sql",
+        "destination": "share/extension/pg_statsrepo.sql",
         "targets": [
           "install",
           "zip"
@@ -75,7 +75,7 @@
       {
         "source": "upstream",
         "path": "agent/bin/pg_statsrepo_alert.sql",
-        "destination": "share/contrib/pg_statsrepo_alert.sql",
+        "destination": "share/extension/pg_statsrepo_alert.sql",
         "targets": [
           "install",
           "zip"
