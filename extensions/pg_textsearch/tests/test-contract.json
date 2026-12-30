@@ -43,6 +43,18 @@
         18,
         19
       ]
+    },
+    {
+      "id": "multi-field-bm25-query-ranking",
+      "description": "Create a multi-field bm25 index over (title, body) with text_config='english' and verify the weighted bm25_query/bm25_field row query ranks the title-matching document first with a negative score.",
+      "evidence": [
+        "sql-result"
+      ],
+      "postgresqlMajors": [
+        17,
+        18,
+        19
+      ]
     }
   ]
 }

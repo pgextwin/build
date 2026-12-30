@@ -1,5 +1,4 @@
 diff --git a/credcheck.c b/credcheck.c
-index 3366755..282aba2 100644
 --- a/credcheck.c
 +++ b/credcheck.c
 @@ -14,7 +14,9 @@
@@ -12,7 +11,7 @@ index 3366755..282aba2 100644
  
  #ifdef USE_CRACKLIB
  #include <crack.h>
-@@ -68,6 +70,16 @@
+@@ -92,6 +94,16 @@
  
  #ifndef WIN32
  #include <sys/mman.h>
@@ -29,18 +28,7 @@ index 3366755..282aba2 100644
  #endif
  #if PG_VERSION_NUM >= 190000
  #include "storage/fd.h"
-@@ -430,8 +442,8 @@ static HTAB *pgaf_hash = NULL;
- 
- 
- /* Functions */
--extern void _PG_init(void);
--extern void _PG_fini(void);
-+extern PGDLLEXPORT void _PG_init(void);
-+extern PGDLLEXPORT void _PG_fini(void);
- static void cc_ProcessUtility(PEL_PROCESSUTILITY_PROTO);
- static void cc_ExecutorStart(QueryDesc *queryDesc, int eflags);
- 
-@@ -2036,13 +2048,40 @@ lastlog_mmap_attach(void)
+@@ -2867,13 +2879,40 @@
  		}
  	}
  #else
@@ -88,7 +76,7 @@ index 3366755..282aba2 100644
  #endif
  
  	ll_hdr = (LastlogFileHeader *) ll_mmap_base;
-@@ -2215,6 +2254,10 @@ lastlog_msync(int flags)
+@@ -3221,6 +3260,10 @@
  #ifndef WIN32
  	if (ll_mmap_base != NULL && ll_mmap_size > 0)
  		(void) msync(ll_mmap_base, ll_mmap_size, flags);
@@ -99,7 +87,17 @@ index 3366755..282aba2 100644
  #endif
  }
  
-@@ -3276,8 +3319,40 @@ pgph_mmap_attach(void)
+@@ -3245,6 +3288,9 @@
+ #ifndef WIN32
+ 	if (ll_mmap_base != NULL && ll_mmap_size > 0)
+ 		(void) munmap(ll_mmap_base, ll_mmap_size);
++#else
++	if (ll_mmap_base != NULL && ll_mmap_size > 0)
++		(void) UnmapViewOfFile(ll_mmap_base);
+ #endif
+ 	lastlog = NULL;
+ 	ll_mmap_base = NULL;
+@@ -4674,8 +4720,40 @@
  		}
  	}
  #else
@@ -142,7 +140,7 @@ index 3366755..282aba2 100644
  #endif
  
  	pgph_hdr = (PgphMmapHeader *) pgph_base;
-@@ -3447,6 +3522,10 @@ pgph_msync(int flags)
+@@ -4896,6 +4974,10 @@
  #ifndef WIN32
  	if (pgph_base != NULL && pgph_mmap_size > 0)
  		(void) msync(pgph_base, pgph_mmap_size, flags);
@@ -153,3 +151,13 @@ index 3366755..282aba2 100644
  #endif
  }
  
+@@ -5131,6 +5213,9 @@
+ #ifndef WIN32
+ 	if (pgph_base != NULL && pgph_mmap_size > 0)
+ 		(void) munmap(pgph_base, pgph_mmap_size);
++#else
++	if (pgph_base != NULL && pgph_mmap_size > 0)
++		(void) UnmapViewOfFile(pgph_base);
+ #endif
+ 	pgph = NULL;
+ 	pgph_hash = NULL;

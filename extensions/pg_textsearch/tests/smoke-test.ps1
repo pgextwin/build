@@ -127,6 +127,47 @@ BEGIN
     END IF;
 END $$;
 
+CREATE TABLE public.pgextwin_textsearch_articles (
+    id integer PRIMARY KEY,
+    title text NOT NULL,
+    body text NOT NULL
+);
+INSERT INTO public.pgextwin_textsearch_articles (id, title, body) VALUES
+    (1, 'PostgreSQL search', 'database ranking with BM25'),
+    (2, 'Garden notes', 'flowers and summer weather'),
+    (3, 'Cooking notes', 'recipes for a summer dinner');
+CREATE INDEX pgextwin_textsearch_articles_idx
+    ON public.pgextwin_textsearch_articles
+    USING bm25 (title, body)
+    WITH (text_config = 'english');
+ANALYZE public.pgextwin_textsearch_articles;
+
+DO $$
+DECLARE
+    top_id integer;
+    top_score double precision;
+BEGIN
+    SELECT a.id,
+           a <@> bm25_query('pgextwin_textsearch_articles_idx',
+                            bm25_field('title', 'postgres search', 2.0),
+                            bm25_field('body', 'postgres search'))
+    INTO top_id, top_score
+    FROM public.pgextwin_textsearch_articles AS a
+    ORDER BY a <@> bm25_query('pgextwin_textsearch_articles_idx',
+                              bm25_field('title', 'postgres search', 2.0),
+                              bm25_field('body', 'postgres search'))
+    LIMIT 1;
+
+    IF top_id IS DISTINCT FROM 1 THEN
+        RAISE EXCEPTION 'Expected multi-field document 1 to rank first, got % (score %)', top_id, top_score;
+    END IF;
+    IF top_score IS NULL OR top_score >= 0 THEN
+        RAISE EXCEPTION 'Expected negative multi-field BM25 score, got %', top_score;
+    END IF;
+END $$;
+
+DROP TABLE public.pgextwin_textsearch_articles;
+
 DROP TABLE public.pgextwin_textsearch_docs;
 DROP EXTENSION pg_textsearch;
 '@
@@ -135,7 +176,7 @@ DROP EXTENSION pg_textsearch;
 
     & (Join-Path $bin 'psql.exe') -X -w -h 127.0.0.1 -p $PgPort -U postgres -d postgres -v ON_ERROR_STOP=1 -f $sqlFile
     if ($LASTEXITCODE -ne 0) { throw 'pg_textsearch functional BM25 test failed' }
-    Write-Host "PASS: PG$PostgreSqlMajor pg_textsearch $expectedVersion CREATE EXTENSION, BM25 index ranking, Boolean filtering, and EXPLAIN Index Scan"
+    Write-Host "PASS: PG$PostgreSqlMajor pg_textsearch $expectedVersion CREATE EXTENSION, BM25 index ranking, Boolean filtering, EXPLAIN Index Scan, and multi-field bm25_query ranking"
 }
 catch {
     if (Test-Path $log) {

@@ -11,8 +11,8 @@
     then python -m mesonbuild.mesonmain compile).
 
     The export surface is a checked-in audit, not a scan of whatever the
-    source happens to declare: the adapter selects the audited SQL-callable C
-    function list for the declared pin (23 for v2.11.3, 25 for v2.12.1),
+    source happens to declare: the adapter uses the audited SQL-callable C
+    function list for the declared pin (25 for v2.12.2),
     cross-checks each one against the
     PG_FUNCTION_INFO_V1() declarations in src/*.c and against the install
     SQL, and audits the hook callbacks registered by _PG_init. It fails on
@@ -28,13 +28,13 @@
     is never patched in place; only the copy's meson.build and profiler
     startup initialization are changed, and the build directory is disposable.
 
-    For PostgreSQL 19 the build passes -Dc_std=c11, because PostgreSQL 19
-    headers use C11 constructs rejected by Meson's default mode.
+    PostgreSQL 19 needs no extra flag here: the upstream meson.build
+    already sets override_options c_std=c11 for MSVC on PostgreSQL 19+.
     The built plpgsql_check.dll is copied to the build output directory
     for packaging. The control file and the install SQL are shipped from
     the pinned upstream checkout by the packaging step, not by this
     adapter; this adapter only verifies that they report the pinned SQL
-    version (2.11 for v2.11.3, 2.12 for v2.12.1).
+    version (2.12 for v2.12.2).
 #>
 [CmdletBinding()]
 param(
@@ -56,52 +56,19 @@ $ErrorActionPreference = 'Stop'
 
 $script:PinnedName = 'plpgsql_check'
 $script:PinnedUpstreamRepository = 'okbob/plpgsql_check'
-$script:PinnedUpstreamRef = 'v2.11.3'
-$script:PinnedUpstreamVersion = '2.11.3'
-$script:PinnedUpstreamCommit = 'e4ac8784f36d9a5730dc014d75e222130c3e2441'
-$script:PinnedSqlVersion = '2.11'
+$script:PinnedUpstreamRef = 'v2.12.2'
+$script:PinnedUpstreamVersion = '2.12.2'
+$script:PinnedUpstreamCommit = 'fe945c992c945635c12f31920771ff27fcc39cae'
+$script:PinnedSqlVersion = '2.12'
 $script:MesonVersion = '1.8.3'
 $script:NinjaVersion = '1.11.1.4'
 
-# Export audit for the current main pin: v2.11.3 / e4ac8784f36d9a5730dc014d75e222130c3e2441
-# (SQL default_version 2.11, plpgsql_check--2.11.sql).
-# Regenerated for v2.11.3 from all 20 src/*.c files and the install SQL:
-# 23 declarations, 23 unique, all 23 referenced in SQL.
-# Do not carry this list forward to another pin without regenerating and reviewing it.
-$script:AuditedFunctionsV2113 = @(
-    'plpgsql_check_function',
-    'plpgsql_check_function_name',
-    'plpgsql_check_function_tb',
-    'plpgsql_check_function_tb_name',
-    'plpgsql_check_pragma',
-    'plpgsql_check_profiler_ctrl',
-    'plpgsql_check_tracer_ctrl',
-    'plpgsql_coverage_branches',
-    'plpgsql_coverage_branches_name',
-    'plpgsql_coverage_statements',
-    'plpgsql_coverage_statements_name',
-    'plpgsql_make_pragma',
-    'plpgsql_profiler_function_statements_tb',
-    'plpgsql_profiler_function_statements_tb_name',
-    'plpgsql_profiler_function_tb',
-    'plpgsql_profiler_function_tb_name',
-    'plpgsql_profiler_functions_all_tb',
-    'plpgsql_profiler_install_fake_queryid_hook',
-    'plpgsql_profiler_remove_fake_queryid_hook',
-    'plpgsql_profiler_reset',
-    'plpgsql_profiler_reset_all',
-    'plpgsql_show_dependency_tb',
-    'plpgsql_show_dependency_tb_name'
-)
-
-# Export audit for the next approved pin: v2.12.1 / 12c9e748218eac6c04a5dd57b4a6974826fbbf6d
+# Export audit for the pinned release: v2.12.2 / fe945c992c945635c12f31920771ff27fcc39cae
 # (SQL default_version 2.12, plpgsql_check--2.12.sql).
-# Regenerated for v2.12.1 from all 20 src/*.c files and plpgsql_check--2.12.sql:
-# 25 declarations, 25 unique, all 25 referenced in SQL
-# (+2 in src/tablefunc.c: plpgsql_profiler_function_branches_tb,
-# plpgsql_profiler_function_branches_tb_name).
+# Regenerated for v2.12.2 from all 20 src/*.c files and plpgsql_check--2.12.sql:
+# 25 declarations, 25 unique, all 25 referenced in SQL (unchanged from v2.12.1).
 # Do not carry this list forward to another pin without regenerating and reviewing it.
-$script:AuditedFunctionsV2121 = @(
+$script:AuditedFunctions = @(
     'plpgsql_check_function',
     'plpgsql_check_function_name',
     'plpgsql_check_function_tb',
@@ -129,10 +96,8 @@ $script:AuditedFunctionsV2121 = @(
     'plpgsql_show_dependency_tb_name'
 )
 
-$script:AuditedFunctions = $script:AuditedFunctionsV2113
-
 # Exported function-pointer callbacks registered by _PG_init for the exact
-# audited v2.11.3 and v2.12.1 pins. PostgreSQL 15+ requires both profiler
+# audited v2.12.2 pin. PostgreSQL 15+ requires both profiler
 # shmem hooks to be reachable outside the DLL. Keep this list in sync with
 # the audited assignments in src/plpgsql_check.c.
 $script:AuditedHookCallbacks = @(
@@ -183,19 +148,6 @@ function Confirm-PinnedExtensionIdentity {
     }
     if ($Declaration.upstream.repository -ne $script:PinnedUpstreamRepository) {
         Fail "Upstream repository '$($Declaration.upstream.repository)' does not match the pinned repository '$script:PinnedUpstreamRepository'."
-    }
-    # Select the next audited pin only as an exact ref/version/commit tuple.
-    # Keep the current main pin (v2.11.3 / SQL 2.11 / 23 functions) usable until
-    # the genuine manifest-only candidate (v2.12.1 / SQL 2.12 / 25 functions)
-    # is regenerated on a protected main containing this housing change.
-    if ($Declaration.upstream.ref -ceq 'v2.12.1' -and
-        $Declaration.upstream.version -ceq '2.12.1' -and
-        $Declaration.upstream.commit -ceq '12c9e748218eac6c04a5dd57b4a6974826fbbf6d') {
-        $script:PinnedUpstreamRef = 'v2.12.1'
-        $script:PinnedUpstreamVersion = '2.12.1'
-        $script:PinnedUpstreamCommit = '12c9e748218eac6c04a5dd57b4a6974826fbbf6d'
-        $script:PinnedSqlVersion = '2.12'
-        $script:AuditedFunctions = $script:AuditedFunctionsV2121
     }
     if ($Declaration.upstream.ref -ne $script:PinnedUpstreamRef) {
         Fail "Upstream ref '$($Declaration.upstream.ref)' does not match the pinned ref '$script:PinnedUpstreamRef'."
@@ -543,40 +495,15 @@ Initialize-MsvcEnvironment -RequiredTools @('cl.exe', 'link.exe', 'dumpbin.exe')
 # versions from PyPI with the Python available on the runner instead of
 # asking the MSVC helper to look for them.
 $python = (Get-Command python.exe -ErrorAction Stop).Source
-$ownedWheelRoot = $env:PGEXTWIN_PLPGSQL_CHECK_WHEEL_ROOT
-if (-not [string]::IsNullOrWhiteSpace($ownedWheelRoot)) {
-    # Private single-slot diagnostic: only the two exact owner-approved wheels
-    # already staged by the caller, no PyPI lookup or dependency resolution.
-    $mesonWheel = Join-Path $ownedWheelRoot 'meson-1.8.3-py3-none-any.whl'
-    $ninjaWheel = Join-Path $ownedWheelRoot 'ninja-1.11.1.4-py3-none-win_amd64.whl'
-    if ((Get-Item -LiteralPath $mesonWheel).Length -ne 1014616 -or
-        (Get-FileHash -LiteralPath $mesonWheel -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'ef02b806ce0c5b6becd5bb5dc9fa67662320b29b337e7ace73e4354500590233' -or
-        (Get-Item -LiteralPath $ninjaWheel).Length -ne 296461 -or
-        (Get-FileHash -LiteralPath $ninjaWheel -Algorithm SHA256).Hash.ToLowerInvariant() -cne '4617b3c12ff64b611a7d93fd9e378275512bb36eff8babff7c83f5116b4f8d66') { Fail 'Exact owned Meson/Ninja wheel bytes required.' }
-    $venv = Join-Path $ownedWheelRoot 'venv'
-    if (Test-Path -LiteralPath $venv) { Fail 'Fresh private Meson/Ninja environment required.' }
-    & $python -m venv $venv
-    if ($LASTEXITCODE -ne 0) { Fail 'Local wheel environment creation failed.' }
-    $python = Join-Path $venv 'Scripts\python.exe'
-    & $python -m pip --isolated install --no-index --no-deps --no-cache-dir --disable-pip-version-check --quiet $mesonWheel $ninjaWheel
-    if ($LASTEXITCODE -ne 0) { Fail 'Exact local Meson/Ninja wheel installation failed.' }
-    $ninja = Join-Path $venv 'Scripts\ninja.exe'
-    if (-not (Test-Path -LiteralPath $ninja -PathType Leaf)) { Fail 'Local Ninja executable missing.' }
-    $env:PATH = (Join-Path $venv 'Scripts') + [IO.Path]::PathSeparator + $env:PATH
-    $env:NINJA = $ninja
-} else {
-    # The preexisting ordinary adapter route remains unchanged.
-    & $python -m pip install --disable-pip-version-check --quiet 'meson==1.8.3' 'ninja==1.11.1.4'
-    if ($LASTEXITCODE -ne 0) { Fail 'Pinned Meson/Ninja installation failed.' }
-}
+& $python -m pip install --disable-pip-version-check --quiet 'meson==1.8.3' 'ninja==1.11.1.4'
+if ($LASTEXITCODE -ne 0) { Fail 'Pinned Meson/Ninja installation failed.' }
 
 Get-PythonModuleVersion -PythonPath $python -Package 'meson' -ExpectedVersion $script:MesonVersion -Label 'Meson'
 Get-PythonModuleVersion -PythonPath $python -Package 'ninja' -ExpectedVersion $script:NinjaVersion -Label 'Ninja'
 
 $env:PATH = (Join-Path -Path $PgRoot -ChildPath 'bin') + [IO.Path]::PathSeparator + $env:PATH
 
-$temporaryBase = if ([string]::IsNullOrWhiteSpace($ownedWheelRoot)) { [System.IO.Path]::GetTempPath() } else { $ownedWheelRoot }
-$temporaryRoot = New-Item -ItemType Directory -Path (Join-Path -Path $temporaryBase -ChildPath ('plpgsql-check-' + [Guid]::NewGuid().ToString('N')))
+$temporaryRoot = New-Item -ItemType Directory -Path (Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ('plpgsql-check-' + [Guid]::NewGuid().ToString('N')))
 $sourceCopy = Join-Path -Path $temporaryRoot.FullName -ChildPath 'src'
 $buildDir = Join-Path -Path $temporaryRoot.FullName -ChildPath 'build'
 try {
@@ -589,10 +516,6 @@ try {
 
     New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
     $setupArgs = @('setup', $buildDir, $sourceCopy, '--buildtype=release', '--backend', 'ninja', '--wipe')
-    if (-not [string]::IsNullOrWhiteSpace($ownedWheelRoot)) { $setupArgs += '--wrap-mode=nodownload' }
-    if ($PostgreSqlMajor -eq 19) {
-        $setupArgs += '-Dc_std=c11'
-    }
     & $python -m mesonbuild.mesonmain @setupArgs
     if ($LASTEXITCODE -ne 0) {
         Fail "meson setup failed with exit code $LASTEXITCODE."

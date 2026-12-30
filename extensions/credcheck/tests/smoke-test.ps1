@@ -72,10 +72,6 @@ CREATE EXTENSION credcheck;
 DO $cc$
 DECLARE
     ext_ver text;
-    hist_cnt integer;
-    fail_cnt integer;
-    banned_cnt integer;
-    boot_cnt integer;
     rejected boolean;
 BEGIN
     SELECT extversion INTO ext_ver FROM pg_extension WHERE extname = 'credcheck';
@@ -87,7 +83,15 @@ BEGIN
         RAISE EXCEPTION 'Unexpected credcheck.lastlog GUC: %', current_setting('credcheck.lastlog');
     END IF;
 
-    -- 1. Password policy check via pg_check_password() and CREATE USER
+    -- 0. v6.1 new GUCs are registered by the preloaded library
+    IF current_setting('credcheck.login_denied_days', true) IS NULL
+       OR current_setting('credcheck.login_denied_hours', true) IS NULL
+       OR current_setting('credcheck.whitelist_login_time', true) IS NULL
+       OR current_setting('credcheck.whitelist_password_valid', true) IS NULL THEN
+        RAISE EXCEPTION 'Missing v6.1 credcheck GUC (login time restrictions / whitelist_password_valid)';
+    END IF;
+
+    -- 1. Password policy check via pg_check_password()
     PERFORM set_config('credcheck.password_min_length', '8', true);
     PERFORM set_config('credcheck.password_min_upper', '1', true);
     PERFORM set_config('credcheck.password_min_digit', '1', true);
@@ -106,14 +110,22 @@ BEGIN
     IF NOT rejected THEN
         RAISE EXCEPTION 'pg_check_password accepted a weak password';
     END IF;
+END $cc$;
 
-    -- 2. Password history & reuse enforcement (Win32 file-mapped store)
-    PERFORM pg_password_history_reset();
-    PERFORM set_config('credcheck.password_reuse_history', '2', true);
+-- 2. Password history & reuse enforcement (Win32 file-mapped store).
+-- v6.1 makes the history transactional: pg_password_history only shows
+-- committed changes, so CREATE/ALTER USER run as top-level statements
+-- (autocommit) instead of inside one DO block.
+SELECT pg_password_history_reset();
+SET credcheck.password_reuse_history = 2;
+CREATE USER cc_smoke_user WITH PASSWORD 'First#Pass1';
+ALTER USER cc_smoke_user WITH PASSWORD 'Second#Pass2';
 
-    CREATE USER cc_smoke_user WITH PASSWORD 'First#Pass1';
-    ALTER USER cc_smoke_user WITH PASSWORD 'Second#Pass2';
-
+DO $cc_hist$
+DECLARE
+    hist_cnt integer;
+    rejected boolean;
+BEGIN
     SELECT count(*) INTO hist_cnt FROM pg_password_history WHERE rolename = 'cc_smoke_user';
     IF hist_cnt <> 2 THEN
         RAISE EXCEPTION 'Expected 2 password history rows for cc_smoke_user, got %', hist_cnt;
@@ -128,7 +140,15 @@ BEGIN
     IF NOT rejected THEN
         RAISE EXCEPTION 'Password reuse policy failed to reject reused password';
     END IF;
+END $cc_hist$;
+RESET credcheck.password_reuse_history;
 
+DO $cc_rest$
+DECLARE
+    fail_cnt integer;
+    banned_cnt integer;
+    boot_cnt integer;
+BEGIN
     -- 3. Auth failure tracking and ban state
     PERFORM pg_banned_role_reset();
     PERFORM set_config('credcheck.max_auth_failure', '2', true);
@@ -162,7 +182,7 @@ BEGIN
     IF boot_cnt < 1 THEN
         RAISE EXCEPTION 'Expected at least 1 boot row in pg_lastlog, got %', boot_cnt;
     END IF;
-END $cc$;
+END $cc_rest$;
 '@
     $verifyBody.Replace('@@EXPECTED_SQL_VERSION@@', $expectedSqlVersion) |
         Set-Content -Path $verifySqlFile -Encoding utf8
