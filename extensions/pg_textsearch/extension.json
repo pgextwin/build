@@ -3,9 +3,9 @@
   "name": "pg_textsearch",
   "upstream": {
     "repository": "timescale/pg_textsearch",
-    "ref": "v1.6.1",
-    "version": "1.6.1",
-    "commit": "857aa8e74cee744a7893a19d67281517011c64f8"
+    "ref": "v1.7.0",
+    "version": "1.7.0",
+    "commit": "25544c4f1f4d31a742b8fa85bf868470aa822ede"
   },
   "postgresql": {
     "majors": [
@@ -60,7 +60,7 @@
           "install",
           "zip"
         ],
-        "expectedCount": 24
+        "expectedCount": 25
       },
       {
         "source": "license",

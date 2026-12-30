@@ -39,6 +39,13 @@
       "evidence": [
         "sql-result"
       ]
+    },
+    {
+      "id": "oracle-remainder-half-even",
+      "description": "Verify oracle.remainder() uses the nearest even integer for an x.5 quotient (4.17.4): remainder(1, 2) = 1, remainder(3, 2) = -1, remainder(5, 2) = 1, remainder(1.5, 1) = -0.5.",
+      "evidence": [
+        "sql-result"
+      ]
     }
   ]
 }

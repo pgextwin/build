@@ -84,6 +84,19 @@ BEGIN
 END
 `$`$;
 
+DO `$`$
+BEGIN
+    -- 4.17.4: oracle.remainder() uses the nearest even integer when the
+    -- quotient is exactly x.5 (remainder(1, 2) was -1 before 4.17.4).
+    IF oracle.remainder(1, 2) IS DISTINCT FROM 1
+        OR oracle.remainder(3, 2) IS DISTINCT FROM -1
+        OR oracle.remainder(5, 2) IS DISTINCT FROM 1
+        OR oracle.remainder(1.5::numeric, 1::numeric) IS DISTINCT FROM -0.5::numeric THEN
+        RAISE EXCEPTION 'Expected oracle.remainder() half-even results for 4.17.4';
+    END IF;
+END
+`$`$;
+
 DROP EXTENSION orafce;
 "@
     $sql | & $psql @psqlArgs -f -
