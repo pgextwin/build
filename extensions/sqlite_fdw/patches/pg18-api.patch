@@ -60,7 +60,7 @@
  					 create_foreignscan_path(root, rel,
  											 NULL,
  											 rows,
-+											 rel->reltarget->width,
++											 0,
  											 startup_cost,
  											 total_cost,
  											 useful_pathkeys,
@@ -68,7 +68,7 @@
  #endif
  											 NULL,
  											 rows,
-+											 rel->reltarget->width,
++											 0,
  											 startup_cost,
  											 total_cost,
  											 useful_pathkeys,
@@ -76,7 +76,7 @@
  									 NULL,	/* default pathtarget */
  #endif
  									 baserel->rows,
-+									 baserel->reltarget->width,
++									 0,
  									 startup_cost,
  									 total_cost,
  									 NIL,	/* no pathkeys */
@@ -107,7 +107,7 @@
  									   joinrel,
  									   NULL,	/* default pathtarget */
  									   rows,
-+									   width,
++									   0,
  									   startup_cost,
  									   total_cost,
  									   NIL, /* no pathkeys */
@@ -115,7 +115,7 @@
  										  grouped_rel,
  										  grouped_rel->reltarget,
  										  rows,
-+										  width,
++										  0,
  										  startup_cost,
  										  total_cost,
  										  NIL,	/* no pathkeys */
@@ -123,7 +123,7 @@
  											 input_rel,
  											 root->upper_targets[UPPERREL_ORDERED],
  											 rows,
-+											 width,
++											 0,
  											 startup_cost,
  											 total_cost,
  											 root->sort_pathkeys,
@@ -131,7 +131,7 @@
  										   input_rel,
  										   root->upper_targets[UPPERREL_FINAL],
  										   rows,
-+										   width,
++										   0,
  										   startup_cost,
  										   total_cost,
  										   pathkeys,
