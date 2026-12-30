@@ -97,7 +97,7 @@ try {
     $exports = $exports | Sort-Object -Unique
     @('LIBRARY pg_statsinfo','EXPORTS') + @($exports | ForEach-Object { "  $_" }) |
       Set-Content -LiteralPath "$out\pg_statsinfo.def" -Encoding ascii
-    & link.exe /nologo /DLL /MACHINE:X64 "/DEF:$out\pg_statsinfo.def" "/OUT:$out\pg_statsinfo.dll" @libObjs "$pg\lib\postgres.lib" "$pg\lib\libintl.lib" ws2_32.lib advapi32.lib
+    & link.exe /nologo /DLL /MACHINE:X64 "/DEF:$out\pg_statsinfo.def" "/OUT:$out\pg_statsinfo.dll" @libObjs "$pg\lib\postgres.lib" "$pg\lib\libintl.lib" ws2_32.lib advapi32.lib pdh.lib psapi.lib
     if ($LASTEXITCODE -ne 0) { throw "DLL link failed ($LASTEXITCODE)" }
     Write-Host 'DLL_LINK_OK'
     & link.exe /nologo /MACHINE:X64 "/OUT:$out\pg_statsinfod.exe" @binObjs @portObjs "$pg\lib\libpq.lib" "$pg\lib\libintl.lib" ws2_32.lib advapi32.lib secur32.lib crypt32.lib wldap32.lib
@@ -106,6 +106,21 @@ try {
     & link.exe /nologo /MACHINE:X64 "/OUT:$out\pg_statsinfo.exe" @repObjs @portObjs "$pg\lib\libpq.lib" "$pg\lib\libintl.lib" ws2_32.lib advapi32.lib secur32.lib crypt32.lib wldap32.lib
     if ($LASTEXITCODE -ne 0) { throw "reporter link failed ($LASTEXITCODE)" }
     Write-Host 'REPORTER_LINK_OK'
+    # Windows CPU time excludes iowait. Keep the reported delta NULL, but
+    # omit the absent component from both totals in the two tendency queries.
+    $repo = [IO.File]::ReadAllText((Join-Path $up 'agent/bin/pg_statsrepo.sql'))
+    $current = 'CASE WHEN overflow_iowait = 1 THEN cpu_iowait + 4294967296 ELSE cpu_iowait END) -'
+    $previous = 'pg_catalog.lag(cpu_iowait) OVER w) AS total'
+    $waitRatio = 'statsrepo.div(t.iowait, t.total)'
+    foreach ($term in @($current, $previous, $waitRatio)) {
+        if ([regex]::Matches($repo, [regex]::Escape($term)).Count -ne 2) { throw 'Unexpected CPU denominator SQL' }
+    }
+    $repo = $repo.Replace($current, 'COALESCE(CASE WHEN overflow_iowait = 1 THEN cpu_iowait + 4294967296 ELSE cpu_iowait END, 0)) -')
+    $repo = $repo.Replace($previous, 'COALESCE(pg_catalog.lag(cpu_iowait) OVER w, 0)) AS total')
+    # statsrepo.div returns zero on a nonpositive denominator, even for NULL input.
+    $repo = $repo.Replace($waitRatio, 'CASE WHEN t.iowait IS NOT NULL THEN statsrepo.div(t.iowait, t.total) END')
+    [IO.File]::WriteAllText((Join-Path $out 'pg_statsrepo.sql'), $repo)
+
     $ddl = [IO.File]::ReadAllText((Join-Path $up 'agent/lib/pg_statsinfo.sql.in'))
     foreach ($line in @('SET search_path = public;', 'BEGIN;', 'COMMIT;')) {
         $pattern = '(?m)^' + [regex]::Escape($line) + '\r?$'
