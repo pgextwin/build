@@ -163,8 +163,7 @@ function Resolve-WindowsPackage {
     }
     $isStatsinfo = $Tokens.extensionName -ceq 'pg_statsinfo'
     $statsinfoFiles = @('lib/pg_statsinfo.dll','bin/pg_statsinfod.exe','bin/pg_statsinfo.exe',
-        'share/contrib/pg_statsinfo.sql','share/contrib/pg_statsrepo.sql','share/contrib/pg_statsrepo_alert.sql','share/extension/pg_statsinfo.control','share/extension/pg_statsinfo--18.0.sql')
-    $statsinfoContrib = @('share/contrib/pg_statsinfo.sql','share/contrib/pg_statsrepo.sql','share/contrib/pg_statsrepo_alert.sql')
+        'share/extension/pg_statsinfo.sql','share/extension/pg_statsrepo.sql','share/extension/pg_statsrepo_alert.sql','share/extension/pg_statsinfo.control','share/extension/pg_statsinfo--18.0.sql')
     if ($isStatsinfo -and ($map.distribution -cne 'dll-sql' -or $Tokens.architecture -cne 'Windows x64')) {
         throw 'Invalid pg_statsinfo monitoring-set distribution or architecture.'
     }
@@ -380,8 +379,7 @@ function Resolve-WindowsPackage {
             if (($file.Extension -ieq '.dll' -or $destination -match '\.dll$') -and $destination -notmatch '^lib/[^/]+$') {
                 throw "DLL destination must be under lib/: '$destination'."
             }
-            if ($destination -match '\.(?:sql|control)$' -and $destination -notmatch '^share/extension/[^/]+$' -and
-                !($isStatsinfo -and $destination -cin $statsinfoContrib)) {
+            if ($destination -match '\.(?:sql|control)$' -and $destination -notmatch '^share/extension/[^/]+$') {
                 throw "SQL/control destination must be under share/extension/: '$destination'."
             }
             $verifiedFile = $null
@@ -423,7 +421,6 @@ function Resolve-WindowsPackage {
                         'share/tsearch_data/rules.utf8.ini'
                     )))
                 if ($target -eq 'install' -and $destination -notmatch '^(?:share/extension|lib|bin)/' -and
-                    !($isStatsinfo -and $destination -cin $statsinfoContrib) -and
                     !($file.Extension -ieq '.h' -and $destination -match '^include/[^/]+\.h$') -and
                     !$approvedTextSearchData) {
                     throw "Invalid install destination '$destination'."
