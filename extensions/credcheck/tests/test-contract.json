@@ -37,7 +37,7 @@
   "functionalScenarios": [
     {
       "id": "preload-policy-and-pg-check-password",
-      "description": "Preloads credcheck via shared_preload_libraries, runs CREATE EXTENSION credcheck verifying SQL version 6.0.0, enforces username and password policy GUCs on CREATE USER and pg_check_password(), and verifies both policy rejection and acceptance.",
+      "description": "Preloads credcheck via shared_preload_libraries, runs CREATE EXTENSION credcheck verifying SQL version 6.1.0, enforces username and password policy GUCs on CREATE USER and pg_check_password(), and verifies both policy rejection and acceptance.",
       "evidence": [
         "sql-result"
       ]
