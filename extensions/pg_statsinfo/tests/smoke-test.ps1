@@ -17,7 +17,7 @@ try {
     # unsigned candidate receipt can distinguish placement from Summary.
     if (Test-Path -LiteralPath $receiptPath -PathType Leaf) {
         $result = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
-        $bounded = [ordered]@{status=$result.status;phase=$result.phase;pgMajor=$result.pgMajor;snapshotIds=$result.snapshotIds;sameInstance=$result.sameInstance;summarySQLRows=$result.summarySQLRows;summaryFieldsMatched=$result.summaryFieldsMatched;reporterListRowsMatched=$result.reporterListRowsMatched;reporterExit=$result.reporterExit;cleanup=$result.cleanup}
+        $bounded = [ordered]@{status=$result.status;phase=$result.phase;pgMajor=$result.pgMajor;restartPids=$result.restartPids;daemonSpawn=$result.daemonSpawn;extensionOid=$result.extensionOid;memoryVerified=$result.memoryVerified;snapshotIds=$result.snapshotIds;sameInstance=$result.sameInstance;summarySQLRows=$result.summarySQLRows;summaryFieldsMatched=$result.summaryFieldsMatched;reporterListRowsMatched=$result.reporterListRowsMatched;reporterExit=$result.reporterExit;cleanup=$result.cleanup}
         $summaryJson = $bounded | ConvertTo-Json -Compress
         [IO.File]::WriteAllText($summaryPath, $summaryJson, [Text.UTF8Encoding]::new($false))
         $summaryJson

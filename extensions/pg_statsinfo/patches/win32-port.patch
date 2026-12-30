@@ -1,8 +1,72 @@
+diff --git a/agent/bin/logger_common.c b/agent/bin/logger_common.c
+index 2672df3..745d20c 100644
+--- a/agent/bin/logger_common.c
++++ b/agent/bin/logger_common.c
+@@ -434,7 +434,7 @@ WriteControlFile(int fd)
+ 		(char *) &cf_img, offsetof(ControlFile, crc));
+ 	FIN_CRC32(cf_img.crc);
+ 
+-	if (pwrite(fd, &cf_img, sizeof(cf_img), 0) != sizeof(cf_img))
++	if (pg_pwrite(fd, &cf_img, sizeof(cf_img), 0) != sizeof(cf_img))
+ 	{
+ 		/* if write didn't set errno, assume problem is no disk space */
+ 		if (errno == 0)
+diff --git a/agent/bin/logger_send.c b/agent/bin/logger_send.c
+index 81c692b..a40d8f7 100644
+--- a/agent/bin/logger_send.c
++++ b/agent/bin/logger_send.c
+@@ -10,6 +10,8 @@
+ #include <dirent.h>
+ #include <sys/stat.h>
+ 
++extern int statsinfo_log_date(const char *s);
++
+ #define LOGGER_EXIT_DELAY	2
+ 
+ typedef enum LogStoreState
+@@ -489,10 +491,7 @@ static bool
+ LogStore_exec(LogStore *log_store, PGconn *conn, const char *instid)
+ {
+ 	ListCell	*cell;
+-	struct tm	 tm;
+-	int			 prev_year = -1;
+-	int			 prev_mon = -1;
+-	int			 prev_mday = -1;
++	int			 prev_date = 0;
+ 
+ 	log_store->state = LOG_STORE_RUNNING;
+ 
+@@ -503,20 +502,16 @@ LogStore_exec(LogStore *log_store, PGconn *conn, const char *instid)
+ 	{
+ 		LogData		*log = (LogData *) lfirst(cell);
+ 		const char	*timestamp = GET_FIELD(log, 0);
++		int			 date = statsinfo_log_date(timestamp);
+ 
+-		memset(&tm, 0, sizeof(tm));
+-		strptime(timestamp, "%Y-%m-%d", &tm);
+-
+-		if (prev_year < tm.tm_year ||
+-			prev_mon < tm.tm_mon ||
+-			prev_mday < tm.tm_mday)
++		if (!date)
++			goto error;
++		if (date != prev_date)
+ 		{
+ 			if (pgut_command(conn,
+ 				SQL_CREATE_REPOLOG_PARTITION, 1, &timestamp) != PGRES_TUPLES_OK)
+ 				goto error;
+-			prev_year = tm.tm_year;
+-			prev_mon = tm.tm_mon;
+-			prev_mday = tm.tm_mday;
++			prev_date = date;
+ 		}
+ 	}
+ 
 diff --git a/agent/bin/maintenance.c b/agent/bin/maintenance.c
-index 2258811..9ff3c8d 100644
+index 2258811..6599c57 100644
 --- a/agent/bin/maintenance.c
 +++ b/agent/bin/maintenance.c
-@@ -7,7 +7,33 @@
+@@ -7,7 +7,37 @@
  #include "pg_statsinfod.h"
  
  #include <sys/types.h>
@@ -11,48 +75,89 @@ index 2258811..9ff3c8d 100644
 +#else
 +#include <io.h>
 +#include <fcntl.h>
++/* The collector runs at most one log maintenance command at a time. */
++static HANDLE maintenance_process;
++
 +static pid_t
-+win_waitpid(pid_t pid, int *status, int options)
++poll_maintenance(pid_t pid, int *status)
 +{
-+	HANDLE h = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, (DWORD) pid);
 +	DWORD code;
-+	(void) options;
-+	if (h == NULL)
-+		return -1;
-+	if (!GetExitCodeProcess(h, &code))
++	DWORD result = WaitForSingleObject(maintenance_process, 0);
++
++	if (result == WAIT_TIMEOUT)
++		return 0;
++	if (result != WAIT_OBJECT_0 || !GetExitCodeProcess(maintenance_process, &code))
 +	{
-+		CloseHandle(h);
++		DWORD error = GetLastError();
++
++		CloseHandle(maintenance_process);
++		maintenance_process = NULL;
++		_dosmaperr(error);
 +		return -1;
 +	}
-+	CloseHandle(h);
-+	if (code == 259) /* STILL_ACTIVE */
-+		return 0;
++	CloseHandle(maintenance_process);
++	maintenance_process = NULL;
 +	*status = (int) code;
 +	return pid;
 +}
-+#define waitpid win_waitpid
-+#define WNOHANG 1
 +#endif
  
  #define SQL_DELETE_SNAPSHOT		"SELECT statsrepo.del_snapshot2(CAST($1 AS TIMESTAMPTZ))"
  #define SQL_DELETE_REPOLOG		"SELECT statsrepo.del_repolog2(CAST($1 AS TIMESTAMPTZ))"
-@@ -225,6 +251,39 @@ Maintenance_free(Maintenance *maintenance)
+@@ -128,7 +158,11 @@ check_maintenance_log(pid_t log_maintenance_pid, int fd_err)
+ {
+ 	int	status;
+ 
++#ifdef WIN32
++	switch (poll_maintenance(log_maintenance_pid, &status))
++#else
+ 	switch (waitpid(log_maintenance_pid, &status, WNOHANG))
++#endif
+ 	{
+ 		case -1:	/* error */
+ 			elog(ERROR,
+@@ -153,6 +187,10 @@ check_maintenance_log(pid_t log_maintenance_pid, int fd_err)
+ 					errmsg[0] = '\0';
+ 				}
+ 
++#ifdef WIN32
++				elog(ERROR, "log maintenance command failed with exit code %lu: %s",
++					 (DWORD) status, errmsg);
++#else
+ 				if (WIFEXITED(status))
+ 					elog(ERROR,
+ 						"log maintenance command failed with exit code %d: %s",
+@@ -165,6 +203,7 @@ check_maintenance_log(pid_t log_maintenance_pid, int fd_err)
+ 					elog(ERROR,
+ 						"log maintenance command exited with unrecognized status %d: %s",
+ 						status, errmsg);
++#endif
+ 			}
+ 			close(fd_err);
+ 			return true;
+@@ -225,6 +264,50 @@ Maintenance_free(Maintenance *maintenance)
  static pid_t
  forkexec(const char *command, int *fd_err)
  {
 +#ifdef WIN32
 +	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
-+	HANDLE hRead, hWrite;
++	HANDLE hRead = NULL, hWrite = NULL;
 +	STARTUPINFOA si;
-+	PROCESS_INFORMATION pi;
++	PROCESS_INFORMATION pi = {0};
 +	char cmdline[8192];
++	int saved_errno;
 +
-+	if (!CreatePipe(&hRead, &hWrite, &sa, 0))
++	*fd_err = -1;
++	if (!CreatePipe(&hRead, &hWrite, &sa, 0) ||
++		!SetHandleInformation(hRead, HANDLE_FLAG_INHERIT, 0))
++		goto failed;
++	*fd_err = _open_osfhandle((intptr_t) hRead, _O_RDONLY | _O_TEXT);
++	if (*fd_err < 0)
 +	{
-+		elog(ERROR, "could not create pipe");
-+		return -1;
++		saved_errno = errno;
++		goto cleanup;
 +	}
-+	SetHandleInformation(hRead, HANDLE_FLAG_INHERIT, 0);
++	hRead = NULL;
 +	ZeroMemory(&si, sizeof(si));
 +	si.cb = sizeof(si);
 +	si.dwFlags = STARTF_USESTDHANDLES;
@@ -61,22 +166,27 @@ index 2258811..9ff3c8d 100644
 +	si.hStdError = hWrite;
 +	snprintf(cmdline, sizeof(cmdline), "cmd.exe /c %s", command);
 +	if (!CreateProcessA(NULL, cmdline, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi))
-+	{
-+		CloseHandle(hRead);
-+		CloseHandle(hWrite);
-+		elog(ERROR, "could not execute log maintenance command");
-+		return -1;
-+	}
++		goto failed;
 +	CloseHandle(hWrite);
 +	CloseHandle(pi.hThread);
-+	CloseHandle(pi.hProcess);
-+	*fd_err = _open_osfhandle((intptr_t) hRead, _O_RDONLY | _O_TEXT);
++	maintenance_process = pi.hProcess;
 +	return (pid_t) pi.dwProcessId;
++
++failed:
++	_dosmaperr(GetLastError());
++	saved_errno = errno;
++cleanup:
++	if (hRead) CloseHandle(hRead);
++	if (hWrite) CloseHandle(hWrite);
++	if (*fd_err >= 0) _close(*fd_err);
++	*fd_err = -1;
++	errno = saved_errno;
++	return -1;
 +#else
  	pid_t	cpid;
  	int		pipe_fd_err[2];
  
-@@ -259,4 +318,5 @@ forkexec(const char *command, int *fd_err)
+@@ -259,4 +342,5 @@ forkexec(const char *command, int *fd_err)
  
  	*fd_err = pipe_fd_err[R];
  	return cpid;
@@ -97,20 +207,58 @@ index 0c4f775..64c0efa 100644
  bool
  readControlFile(ControlFileData *ctrl, const char *pgdata)
 diff --git a/agent/bin/pg_statsinfod.c b/agent/bin/pg_statsinfod.c
-index 7f30894..c1d6d5b 100644
+index 7f30894..ff3e730 100644
 --- a/agent/bin/pg_statsinfod.c
 +++ b/agent/bin/pg_statsinfod.c
-@@ -251,6 +251,9 @@ main(int argc, char *argv[])
+@@ -251,6 +251,10 @@ main(int argc, char *argv[])
  	shutdown_state = STARTUP;
  
  	pgut_init(argc, argv);
 +#ifdef WIN32
-+	_setmode(_fileno(stdin), _O_BINARY);
++	if (_setmode(_fileno(stdin), _O_BINARY) == -1)
++		return STATSINFO_EXIT_FAILED;
 +#endif
  
  	/* stdin must be pipe from server */
  	if (isTTY(fileno(stdin)))
-@@ -1026,7 +1029,13 @@ getlocaltime_ms(void)
+@@ -547,8 +551,14 @@ do_wait_sampling_connect(PGconn **conn, const char *info, const char *schema)
+ }
+ 
+ /*
+- * requires $PGDATA/contrib/pg_{schema}.sql
++ * Windows staging packages install bootstrap scripts alongside extension SQL.
+  */
++#ifdef WIN32
++#define STATSINFO_SQL_DIR "extension"
++#else
++#define STATSINFO_SQL_DIR "contrib"
++#endif
++
+ bool
+ ensure_schema(PGconn *conn, const char *schema)
+ {
+@@ -596,16 +606,16 @@ ensure_schema(PGconn *conn, const char *schema)
+ 		}
+ 	}
+ 
+-	/* execute script $PGSHARE/contrib/pg_{schema}.sql */
+-	snprintf(path, MAXPGPATH, "%s/contrib/pg_%s.sql", share_path, schema);
++	/* execute script pg_{schema}.sql */
++	snprintf(path, MAXPGPATH, "%s/" STATSINFO_SQL_DIR "/pg_%s.sql", share_path, schema);
+ 	elog(LOG, "installing schema: %s", schema);
+ 	if (!execute_script(conn, path))
+ 		return false;
+ 
+-	/* execute script $PGSHARE/contrib/pg_statsrepo.alert.sql */
++	/* execute script pg_statsrepo_alert.sql */
+ 	if (strstr(schema, "statsrepo") != NULL)
+ 	{
+-		snprintf(path, MAXPGPATH, "%s/contrib/pg_statsrepo_alert.sql", share_path);
++		snprintf(path, MAXPGPATH, "%s/" STATSINFO_SQL_DIR "/pg_statsrepo_alert.sql", share_path);
+ 		if (!execute_script(conn, path))
+ 			return false;
+ 	}
+@@ -1026,7 +1036,13 @@ getlocaltime_ms(void)
  
  	SystemTimeToFileTime(&stTime, &fTime);
  
@@ -125,32 +273,26 @@ index 7f30894..c1d6d5b 100644
  	q.msec = stTime.wMilliseconds;
  
  #endif   /* WIN32 */
-@@ -1154,7 +1163,11 @@ create_lock_file(void)
+@@ -1154,7 +1170,7 @@ create_lock_file(void)
  	my_pid = getpid();
  
  	sprintf(buffer, "%s.pid", postmaster_port);
-+	#ifndef WIN32
- 	join_path_components(lockfile, TEMP_DIR, buffer);
-+#else
-+	join_path_components(lockfile, data_directory, buffer);
-+#endif
+-	join_path_components(lockfile, TEMP_DIR, buffer);
++	join_path_components(lockfile, STATSINFO_PID_DIR(data_directory), buffer);
  
  	/* create the lock file */
  	fd = open(lockfile, O_WRONLY | O_CREAT | O_EXCL, 0600);
-@@ -1235,7 +1248,11 @@ unlink_lock_file(void)
+@@ -1235,7 +1251,7 @@ unlink_lock_file(void)
  	char	buffer[64];
  
  	sprintf(buffer, "%s.pid", postmaster_port);
-+	#ifndef WIN32
- 	join_path_components(lockfile, TEMP_DIR, buffer);
-+#else
-+	join_path_components(lockfile, data_directory, buffer);
-+#endif
+-	join_path_components(lockfile, TEMP_DIR, buffer);
++	join_path_components(lockfile, STATSINFO_PID_DIR(data_directory), buffer);
  
  	if (unlink(lockfile) != 0)
  	{
 diff --git a/agent/bin/pgut/pgut.h b/agent/bin/pgut/pgut.h
-index 92c3be5..51fe99f 100644
+index 92c3be5..6dc40c2 100644
 --- a/agent/bin/pgut/pgut.h
 +++ b/agent/bin/pgut/pgut.h
 @@ -16,6 +16,8 @@
@@ -162,50 +304,38 @@ index 92c3be5..51fe99f 100644
  #endif
  
  #include "libpq-fe.h"
-@@ -100,7 +102,10 @@ extern bool pgut_mkdir(const char *path);
+@@ -100,7 +102,7 @@ extern bool pgut_mkdir(const char *path);
  	(pgut_errstart(elevel) ? (pgut_errfinish rest) : (void) 0)
  
  extern void elog(int elevel, const char *fmt, ...)
 -__attribute__((format(printf, 2, 3)));
-+#ifndef _MSC_VER
-+__attribute__((format(printf, 2, 3)))
-+#endif
-+;
++	pg_attribute_printf(2, 3);
  extern const char *format_elevel(int elevel);
  extern int parse_elevel(const char *value);
  extern int errcode_errno(void);
-@@ -152,7 +157,10 @@ extern void CHECK_FOR_INTERRUPTS(void);
+@@ -152,7 +154,7 @@ extern void CHECK_FOR_INTERRUPTS(void);
  #define appendBinaryStringInfo	appendBinaryPQExpBuffer
  
  extern bool appendStringInfoVA2(StringInfo str, const char *fmt, va_list args)
 -__attribute__((format(PG_PRINTF_ATTRIBUTE, 2, 0)));
-+#ifndef _MSC_VER
-+__attribute__((format(PG_PRINTF_ATTRIBUTE, 2, 0)))
-+#endif
-+;
++	pg_attribute_printf(2, 0);
  extern int appendStringInfoFile(StringInfo str, FILE *fp);
  extern int appendStringInfoFd(StringInfo str, int fd);
  
 diff --git a/agent/common.h b/agent/common.h
-index 4d21018..b1dcb28 100644
+index 4d21018..fe2c963 100644
 --- a/agent/common.h
 +++ b/agent/common.h
-@@ -16,11 +16,24 @@
+@@ -16,11 +16,18 @@
  #include "linux/version.h"
  #endif
  
 +#ifdef WIN32
-+#define WIFEXITED(s) (1)
-+#define WEXITSTATUS(s) (s)
-+#ifndef WIFSIGNALED
-+#define WIFSIGNALED(s) (0)
-+#endif
-+#ifndef WTERMSIG
-+#define WTERMSIG(s) (0)
-+#endif
++#define STATSINFO_PID_DIR(dir) (dir)
 +#define LINUX_VERSION_AT_LEAST(major, minor, patch) (0)
 +#define GLIBC_VERSION_AT_LEAST(major, minor) (0)
 +#else
++#define STATSINFO_PID_DIR(dir) TEMP_DIR
  #define LINUX_VERSION_AT_LEAST(major, minor, patch) \
  	(LINUX_VERSION_CODE >= KERNEL_VERSION(major, minor, patch))
  
@@ -319,7 +449,7 @@ index 69a6132..3539bbd 100644
  		for (beid = 0 ; beid < max_backends ; beid++)
  			init_entry(beid, 0);
 diff --git a/agent/lib/libstatsinfo.c b/agent/lib/libstatsinfo.c
-index 212c063..94761c4 100644
+index 212c063..49fc0da 100644
 --- a/agent/lib/libstatsinfo.c
 +++ b/agent/lib/libstatsinfo.c
 @@ -7,11 +7,13 @@
@@ -347,8 +477,7 @@ index 212c063..94761c4 100644
  #endif
  
  #define TAKE_HOOK(func, replace) \
-@@ -138,7 +140,7 @@
- 	"sync files=%d, longest=%ld.%03d s, average=%ld.%03d s; " \
+@@ -138,6 +140,6 @@
  	"distance=%d kB, estimate=%d kB; lsn=%X/%X, redo lsn=%X/%X"
  
 -PG_MODULE_MAGIC;
@@ -366,7 +495,17 @@ index 212c063..94761c4 100644
  extern PGUT_EXPORT void	fini_last_xact_activity(void);
  extern PGUT_EXPORT void	init_wait_sampling(void);
  extern PGUT_EXPORT void	fini_wait_sampling(void);
-@@ -820,6 +825,11 @@ check_io_overflow(DiskStatsEntry *entry, unsigned long rd_sec,
+@@ -517,6 +522,9 @@ HTAB				*wait_sampling_hash = NULL;
+ 
+ 
+ /* variables for pg_statsinfo launcher */
++#ifdef WIN32
++static HANDLE agent_process;
++#endif
+ static volatile bool	 got_SIGCHLD = false;
+ static volatile bool	 got_SIGUSR1 = false;
+ static volatile bool	 got_SIGUSR2 = false;
+@@ -820,6 +828,11 @@ check_io_overflow(DiskStatsEntry *entry, unsigned long rd_sec,
  static void
  parse_diskstats(HTAB *htab)
  {
@@ -378,7 +517,7 @@ index 212c063..94761c4 100644
  	FILE			*fp;
  	char			 line[256];
  	char			 dev_name[128];
-@@ -930,6 +940,7 @@ parse_diskstats(HTAB *htab)
+@@ -930,6 +943,7 @@ parse_diskstats(HTAB *htab)
  	}
  
  	fclose(fp);
@@ -386,7 +525,7 @@ index 212c063..94761c4 100644
  }
  
  #define NUM_ACTIVITY_COLS		5
-@@ -1753,7 +1764,18 @@ _PG_init(void)
+@@ -1753,7 +1767,18 @@ _PG_init(void)
  	MarkGUCPrefixReserved("pg_statsinfo");
  
  	if (IsUnderPostmaster)
@@ -405,31 +544,25 @@ index 212c063..94761c4 100644
  
  	/*
  	 * Check supported parameters combinations.
-@@ -1868,7 +1890,11 @@ statsinfo_start(PG_FUNCTION_ARGS)
+@@ -1868,7 +1893,7 @@ statsinfo_start(PG_FUNCTION_ARGS)
  	Assert(sil_state && sil_state->pid != INVALID_PID);
  
  	sprintf(buffer, "%s.pid", GetConfigOption("port", false));
-+	#ifndef WIN32
- 	join_path_components(pid_file, TEMP_DIR, buffer);
-+#else
-+	join_path_components(pid_file, DataDir, buffer);
-+#endif
+-	join_path_components(pid_file, TEMP_DIR, buffer);
++	join_path_components(pid_file, STATSINFO_PID_DIR(DataDir), buffer);
  
  	if ((pid = get_statsinfo_pid(pid_file)) != 0)	/* pid file exists */
  	{
-@@ -1952,7 +1978,11 @@ statsinfo_stop(PG_FUNCTION_ARGS)
+@@ -1952,7 +1977,7 @@ statsinfo_stop(PG_FUNCTION_ARGS)
  	Assert(sil_state && sil_state->pid != INVALID_PID);
  
  	sprintf(buffer, "%s.pid", GetConfigOption("port", false));
-+	#ifndef WIN32
- 	join_path_components(pid_file, TEMP_DIR, buffer);
-+#else
-+	join_path_components(pid_file, DataDir, buffer);
-+#endif
+-	join_path_components(pid_file, TEMP_DIR, buffer);
++	join_path_components(pid_file, STATSINFO_PID_DIR(DataDir), buffer);
  
  	if ((pid = get_statsinfo_pid(pid_file)) == 0)	/* no pid file */
  	{
-@@ -1999,7 +2029,7 @@ done:
+@@ -1999,7 +2024,7 @@ done:
  #define NUM_STAT_FIELDS_MIN		6
  
  /* not support a kernel that does not have the required fields at "/proc/stat" */
@@ -438,7 +571,7 @@ index 212c063..94761c4 100644
  #error kernel version 2.5.41 or later is required
  #endif
  
-@@ -2068,6 +2098,42 @@ get_cpustats(FunctionCallInfo fcinfo,
+@@ -2068,6 +2093,42 @@ get_cpustats(FunctionCallInfo fcinfo,
  	Assert(tupdesc->natts == lengthof(values));
  
  	/* extract cpu information */
@@ -481,7 +614,7 @@ index 212c063..94761c4 100644
  	if (exec_grep(FILE_CPUSTAT, "^cpu\\s+", &records) <= 0)
  		ereport(ERROR,
  			(errcode(ERRCODE_DATA_EXCEPTION),
-@@ -2123,6 +2189,7 @@ get_cpustats(FunctionCallInfo fcinfo,
+@@ -2123,6 +2184,7 @@ get_cpustats(FunctionCallInfo fcinfo,
  	tuple = heap_form_tuple(tupdesc, values, nulls);
  
  	return HeapTupleGetDatum(tuple);
@@ -489,7 +622,7 @@ index 212c063..94761c4 100644
  }
  
  #define NUM_DEVICESTATS_COLS			17
-@@ -2318,6 +2385,13 @@ statsinfo_loadavg(PG_FUNCTION_ARGS)
+@@ -2318,6 +2380,13 @@ statsinfo_loadavg(PG_FUNCTION_ARGS)
  	Assert(tupdesc->natts == lengthof(values));
  
  	/* extract loadavg information */
@@ -503,7 +636,7 @@ index 212c063..94761c4 100644
  	if ((fd = open(FILE_LOADAVG, O_RDONLY)) < 0)
  		ereport(ERROR,
  			(errcode_for_file_access(),
-@@ -2356,6 +2430,7 @@ statsinfo_loadavg(PG_FUNCTION_ARGS)
+@@ -2356,6 +2425,7 @@ statsinfo_loadavg(PG_FUNCTION_ARGS)
  	tuple = heap_form_tuple(tupdesc, values, nulls);
  
  	return HeapTupleGetDatum(tuple);
@@ -511,7 +644,7 @@ index 212c063..94761c4 100644
  }
  
  #define FILE_MEMINFO		"/proc/meminfo"
-@@ -2417,6 +2492,33 @@ statsinfo_memory(PG_FUNCTION_ARGS)
+@@ -2417,6 +2487,26 @@ statsinfo_memory(PG_FUNCTION_ARGS)
  	Assert(tupdesc->natts == lengthof(values));
  
  	/* extract memory information */
@@ -526,18 +659,11 @@ index 212c063..94761c4 100644
 +				 errmsg("could not get memory status")));
 +		/* values are in kB, matching /proc/meminfo units */
 +		main_free = (int64) (ms.ullAvailPhys / 1024);
-+		buffers = 0;
-+		cached = 0;
-+		swap_total = (int64) (ms.ullTotalPageFile / 1024);
-+		swap_free = (int64) (ms.ullAvailPageFile / 1024);
-+		dirty = 0;
-+		memset(nulls, 0, sizeof(nulls));
++		/* Commit charge is not swap usage. Only physical availability is known. */
++		memset(nulls, true, sizeof(nulls));
 +		memset(values, 0, sizeof(values));
++		nulls[0] = false;
 +		values[0] = Int64GetDatum(main_free);
-+		values[1] = Int64GetDatum(buffers);
-+		values[2] = Int64GetDatum(cached);
-+		values[3] = Int64GetDatum(swap_total - swap_free);
-+		values[4] = Int64GetDatum(dirty);
 +		tuple = heap_form_tuple(tupdesc, values, nulls);
 +		return HeapTupleGetDatum(tuple);
 +	}
@@ -545,7 +671,7 @@ index 212c063..94761c4 100644
  	if ((fd = open(FILE_MEMINFO, O_RDONLY)) < 0)
  		ereport(ERROR,
  			(errcode_for_file_access(),
-@@ -2480,6 +2582,7 @@ nextline:
+@@ -2480,6 +2570,7 @@ nextline:
  	tuple = heap_form_tuple(tupdesc, values, nulls);
  
  	return HeapTupleGetDatum(tuple);
@@ -553,7 +679,7 @@ index 212c063..94761c4 100644
  }
  
  #define FILE_PROFILE		"/proc/systemtap/statsinfo_prof/profile"
-@@ -2657,6 +2760,41 @@ statsinfo_cpuinfo(PG_FUNCTION_ARGS)
+@@ -2657,6 +2748,41 @@ statsinfo_cpuinfo(PG_FUNCTION_ARGS)
  	Assert(tupdesc->natts == lengthof(values));
  
  	/* cpuinfo open */
@@ -595,7 +721,7 @@ index 212c063..94761c4 100644
  	if ((fp = fopen(FILE_CPUINFO, "r")) == NULL)
  		ereport(ERROR,
  			(errcode_for_file_access(),
-@@ -2741,6 +2879,7 @@ statsinfo_cpuinfo(PG_FUNCTION_ARGS)
+@@ -2741,6 +2867,7 @@ statsinfo_cpuinfo(PG_FUNCTION_ARGS)
  	tuple = heap_form_tuple(tupdesc, values, nulls);
  
  	PG_RETURN_DATUM(HeapTupleGetDatum(tuple));
@@ -603,7 +729,7 @@ index 212c063..94761c4 100644
  }
  
  #define FILE_MEMINFO		"/proc/meminfo"
-@@ -2761,6 +2900,18 @@ statsinfo_meminfo(PG_FUNCTION_ARGS)
+@@ -2761,6 +2888,18 @@ statsinfo_meminfo(PG_FUNCTION_ARGS)
  	char			*unit;
  
  	/* meminfo open */
@@ -622,7 +748,7 @@ index 212c063..94761c4 100644
  	if ((fp = fopen(FILE_MEMINFO, "r")) == NULL)
  		ereport(ERROR,
  			(errcode_for_file_access(),
-@@ -2796,6 +2947,7 @@ statsinfo_meminfo(PG_FUNCTION_ARGS)
+@@ -2796,6 +2935,7 @@ statsinfo_meminfo(PG_FUNCTION_ARGS)
  	fclose(fp);
  
  	PG_RETURN_INT64(mem_total);
@@ -630,7 +756,7 @@ index 212c063..94761c4 100644
  }
  
  static bool
-@@ -2928,6 +3080,9 @@ StatsinfoLauncherMain(Datum main_arg)
+@@ -2928,6 +3068,9 @@ StatsinfoLauncherMain(Datum main_arg)
  	pqsignal(SIGHUP, sil_sighup_handler);
  
  	/* setup the pg_statsinfo launcher state */
@@ -640,46 +766,120 @@ index 212c063..94761c4 100644
  	LWLockAcquire(sil_state->lockid, LW_EXCLUSIVE);
  	sil_state = ShmemInitStruct("pg_statsinfo",
  								silShmemSize(),
-@@ -3068,7 +3223,11 @@ StatsinfoLauncherMainLoop(void)
- 				/* close pipe  */
- 				close(StatsinfoFD);
+@@ -3056,19 +3199,44 @@ StatsinfoLauncherMainLoop(void)
+ 			}
+ 		}
  
-+#ifndef WIN32
- 				waitpid(StatsinfoPID, &status, WNOHANG);
+-		/* pg_statsinfod process died */
++		/* A CreateProcess child does not generate SIGCHLD. */
++#ifdef WIN32
++		if (agent_process)
 +#else
-+				status = 0;
+ 		if (got_SIGCHLD)
 +#endif
+ 		{
+ 			int status;
+ 
+ 			got_SIGCHLD = false;
+-
+ 			if (StatsinfoPID != 0)
+ 			{
+-				/* close pipe  */
+-				close(StatsinfoFD);
++#ifdef WIN32
++				DWORD code;
++				DWORD result = WaitForSingleObject(agent_process, 0);
+ 
++				if (result == WAIT_TIMEOUT)
++					goto sleep_launcher;
++				if (result != WAIT_OBJECT_0)
++				{
++					/* Do not start a second daemon if liveness is unknown. */
++					elog(WARNING, "pg_statsinfod wait failed: %lu", GetLastError());
++					StartAgentNeeded = false;
++					status = -1;
++				}
++				else if (!GetExitCodeProcess(agent_process, &code))
++				{
++					elog(WARNING, "cannot read pg_statsinfod exit code: %lu", GetLastError());
++					status = -1;
++				}
++				else
++					status = (int) code;
++				CloseHandle(agent_process);
++				agent_process = NULL;
++#else
+ 				waitpid(StatsinfoPID, &status, WNOHANG);
++#endif
++				close(StatsinfoFD);
  				StatsinfoPID = 0;
  
  				if (WIFEXITED(status))
-@@ -3332,7 +3491,11 @@ statsinfo_tablespaces(PG_FUNCTION_ARGS)
+@@ -3091,13 +3259,24 @@ StatsinfoLauncherMainLoop(void)
+ 				}
+ 
+ 				/* pg_statsinfod is abnormally end */
+-				ereport(WARNING, (errmsg("pg_statsinfod is aborted")));
++				ereport(WARNING, (errmsg("pg_statsinfod is aborted (status %d)", status)));
+ 			}
+ 		}
+ 
++#ifdef WIN32
++sleep_launcher:
++#endif
+ 		pg_usleep(100000L);		/* 100ms */
+ 	}
+ 
++#ifdef WIN32
++	if (agent_process)
++	{
++		close(StatsinfoFD);
++		CloseHandle(agent_process);
++		agent_process = NULL;
++	}
++#endif
+ 	/* Normal exit from the pg_statsinfo launcher is here */
+ 	ereport(LOG,
+ 		(errmsg("pg_statsinfo launcher shutting down")));
+@@ -3142,14 +3321,18 @@ exec_background_process(char cmd[], int *outStdin)
+ 		elog(ERROR,  LOG_PREFIX "could not read control file: %m");
+ 
+ 	/* Make command line. Add postmaster pid only for ps display */
+-	snprintf(cmd, MAXPGPATH, "%s/%s %d", binpath, PROGRAM_NAME, postmaster_pid);
++	snprintf(cmd, MAXPGPATH, "\"%s/%s\" %d", binpath, PROGRAM_NAME, postmaster_pid);
+ 
+ 	/* Execute a background process. */
++#ifdef WIN32
++	fpid = forkexec(cmd, &fd, &agent_process);
++#else
+ 	fpid = forkexec(cmd, &fd);
++#endif
+ 	if (fpid == 0 || fd < 0)
+ 	{
+ 		elog(WARNING, LOG_PREFIX "could not execute background process");
+-		return fpid;
++		return 0;
+ 	}
+ 
+ 	/* send GUC variables to background process. */
+@@ -3332,6 +3515,7 @@ statsinfo_tablespaces(PG_FUNCTION_ARGS)
  	/* append pg_xlog if symlink */
  	join_path_components(pg_xlog, DataDir, "pg_wal");
  
 +#ifndef WIN32
  	if ((len = readlink(pg_xlog, location, lengthof(location))) > 0)
-+#else
-+	if (false)
-+#endif
  	{
  		location[len] = '\0';
- 		memset(values, 0, sizeof(values));
-@@ -3475,9 +3638,12 @@ adjust_log_destination(GucContext context, GucSource source)
- 		{
- 			char	   *tok = (char *) lfirst(l);
+@@ -3349,6 +3533,8 @@ statsinfo_tablespaces(PG_FUNCTION_ARGS)
+ 		tuplestore_putvalues(tupstore, tupdesc, values, nulls);
+ 	}
  
--			if (pg_strcasecmp(tok, "stderr") == 0 ||
--				pg_strcasecmp(tok, "csvlog") == 0)
-+			if (pg_strcasecmp(tok, "csvlog") == 0)
-+				continue;
-+#ifndef WIN32
-+		if (pg_strcasecmp(tok, "stderr") == 0)
- 				continue;
 +#endif
- 
- 			appendStringInfoChar(&buf, ',');
- 			appendStringInfoString(&buf, tok);
-@@ -4342,6 +4508,8 @@ lookup_sil_state(void)
++
+ 	/* archive_command */
+ 	if ((path = get_archive_path()) != NULL)
+ 	{
+@@ -4342,6 +4528,8 @@ lookup_sil_state(void)
  	bool	found;
  
  	/* lookup the pg_statsinfo launcher state with shared lock */
@@ -689,10 +889,10 @@ index 212c063..94761c4 100644
  	sil_state = ShmemInitStruct("pg_statsinfo",
  								silShmemSize(),
 diff --git a/agent/lib/libstatsinfo.h b/agent/lib/libstatsinfo.h
-index 4a5d684..83140a5 100644
+index 4a5d684..412f4c3 100644
 --- a/agent/lib/libstatsinfo.h
 +++ b/agent/lib/libstatsinfo.h
-@@ -11,7 +11,6 @@
+@@ -11,11 +11,14 @@
  #include "access/hash.h"
  
  #ifdef WIN32
@@ -700,6 +900,14 @@ index 4a5d684..83140a5 100644
  extern pid_t getppid(void);
  #endif
  
++#ifdef WIN32
++extern pid_t	forkexec(char *cmd, int *outStdin, HANDLE *process);
++#else
+ extern pid_t	forkexec(const char *cmd, int *outStdin);
++#endif
+ extern bool		get_diskspace(const char *path, int64 *total, int64 *avail);
+ 
+ extern int		wait_sampling_max;
 diff --git a/agent/lib/pg_control.c b/agent/lib/pg_control.c
 index 0c4f775..64c0efa 100644
 --- a/agent/lib/pg_control.c
@@ -715,18 +923,331 @@ index 0c4f775..64c0efa 100644
  bool
  readControlFile(ControlFileData *ctrl, const char *pgdata)
 diff --git a/agent/lib/port.c b/agent/lib/port.c
-index 68c51c5..cfa5bc1 100644
+index 68c51c5..c19ec2e 100644
 --- a/agent/lib/port.c
 +++ b/agent/lib/port.c
-@@ -277,7 +277,7 @@ done:
+@@ -50,50 +50,30 @@ get_diskspace(const char *path, int64 *total, int64 *avail)
+  * CreateRestrictedProcess - See bin/pg_ctl.c.
+  */
+ 
+-typedef BOOL (WINAPI * __CreateRestrictedToken) (HANDLE, DWORD, DWORD, PSID_AND_ATTRIBUTES, DWORD, PLUID_AND_ATTRIBUTES, DWORD, PSID_AND_ATTRIBUTES, PHANDLE);
+-typedef BOOL (WINAPI * __IsProcessInJob) (HANDLE, HANDLE, PBOOL);
+-typedef HANDLE (WINAPI * __CreateJobObjectA) (LPSECURITY_ATTRIBUTES, LPCSTR);
+-typedef BOOL (WINAPI * __SetInformationJobObject) (HANDLE, JOBOBJECTINFOCLASS, LPVOID, DWORD);
+-typedef BOOL (WINAPI * __AssignProcessToJobObject) (HANDLE, HANDLE);
+-typedef BOOL (WINAPI * __QueryInformationJobObject) (HANDLE, JOBOBJECTINFOCLASS, LPVOID, DWORD, LPDWORD);
+-
+-/* Windows API define missing from MingW headers */
+-#define DISABLE_MAX_PRIVILEGE	0x1
+-
+ static int
+ CreateRestrictedProcess(char *command, PROCESS_INFORMATION *processInfo, bool as_service)
+ {
+-	int				r;
+-	BOOL			b;
+-	STARTUPINFOA	si;
+-	HANDLE			origToken;
+-	HANDLE			restrictedToken;
++	int fd = -1;
++	int saved_errno = 0;
++	BOOL b;
++	STARTUPINFOA si;
++	HANDLE origToken = NULL, restrictedToken = NULL;
+ 	SID_IDENTIFIER_AUTHORITY NtAuthority = {SECURITY_NT_AUTHORITY};
+-	SID_AND_ATTRIBUTES dropSids[2];
+-
+-	/* Functions loaded dynamically */
+-	__CreateRestrictedToken _CreateRestrictedToken = NULL;
+-	__IsProcessInJob _IsProcessInJob = NULL;
+-	__CreateJobObjectA _CreateJobObject = NULL;
+-	__SetInformationJobObject _SetInformationJobObject = NULL;
+-	__AssignProcessToJobObject _AssignProcessToJobObject = NULL;
+-	__QueryInformationJobObject _QueryInformationJobObject = NULL;
+-	HANDLE		Kernel32Handle;
+-	HANDLE		Advapi32Handle;
+-
+-    SECURITY_ATTRIBUTES	sa = {0};
+-    HANDLE				hRead, hWrite;
+-
+-	/* create unnamed pipes */
+-    sa.lpSecurityDescriptor = NULL;
+-    sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+-    sa.bInheritHandle = TRUE;
+-    if (!CreatePipe(&hRead, &hWrite, &sa, 0))
+-		elog(ERROR, "cannot create pipes");
+-
+-	DuplicateHandle(GetCurrentProcess(), hWrite,
+-					GetCurrentProcess(), NULL,
+-					0, FALSE, DUPLICATE_SAME_ACCESS);
++	SID_AND_ATTRIBUTES dropSids[2] = {0};
++	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
++	HANDLE hRead = NULL, hWrite = NULL;
++
++	if (!CreatePipe(&hRead, &hWrite, &sa, 0) ||
++		!SetHandleInformation(hWrite, HANDLE_FLAG_INHERIT, 0))
++		goto failed;
++	/* Establish CRT ownership before there is a child to unwind. */
++	fd = _open_osfhandle((intptr_t) hWrite, _O_WRONLY | _O_BINARY);
++	if (fd < 0)
++	{
++		saved_errno = errno;
++		goto done;
++	}
++	hWrite = NULL;
+ 
+ 	ZeroMemory(&si, sizeof(si));
+ 	si.cb = sizeof(si);
+@@ -102,30 +82,8 @@ CreateRestrictedProcess(char *command, PROCESS_INFORMATION *processInfo, bool as
+ 	si.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+ 	si.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+ 
+-	Advapi32Handle = LoadLibraryA("ADVAPI32.DLL");
+-	if (Advapi32Handle != NULL)
+-	{
+-		_CreateRestrictedToken = (__CreateRestrictedToken) GetProcAddress(Advapi32Handle, "CreateRestrictedToken");
+-	}
+-
+-	if (_CreateRestrictedToken == NULL)
+-	{
+-		/*
+-		 * NT4 doesn't have CreateRestrictedToken, so just call ordinary
+-		 * CreateProcess
+-		 */
+-		if (Advapi32Handle != NULL)
+-			FreeLibrary(Advapi32Handle);
+-		b = CreateProcessA(NULL, command, NULL, NULL, FALSE, 0, NULL, NULL, &si, processInfo);
+-		goto done;
+-	}
+-
+-	/* Open the current token to use as a base for the restricted one */
+ 	if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ALL_ACCESS, &origToken))
+-	{
+-		elog(WARNING, "could not open process token: %lu", GetLastError());
+-		return -1;
+-	}
++		goto failed;
+ 
+ 	/* Allocate list of SIDs to remove */
+ 	ZeroMemory(&dropSids, sizeof(dropSids));
+@@ -135,12 +93,9 @@ CreateRestrictedProcess(char *command, PROCESS_INFORMATION *processInfo, bool as
+ 		!AllocateAndInitializeSid(&NtAuthority, 2,
+ 	SECURITY_BUILTIN_DOMAIN_RID, DOMAIN_ALIAS_RID_POWER_USERS, 0, 0, 0, 0, 0,
+ 								  0, &dropSids[1].Sid))
+-	{
+-		elog(WARNING, "could not allocate SIDs: %lu", GetLastError());
+-		return -1;
+-	}
++		goto failed;
+ 
+-	b = _CreateRestrictedToken(origToken,
++	b = CreateRestrictedToken(origToken,
+ 							   DISABLE_MAX_PRIVILEGE,
+ 							   sizeof(dropSids) / sizeof(dropSids[0]),
+ 							   dropSids,
+@@ -148,58 +103,21 @@ CreateRestrictedProcess(char *command, PROCESS_INFORMATION *processInfo, bool as
+ 							   0, NULL,
+ 							   &restrictedToken);
+ 
+-	FreeSid(dropSids[1].Sid);
+-	FreeSid(dropSids[0].Sid);
+-	CloseHandle(origToken);
+-	FreeLibrary(Advapi32Handle);
+-
+ 	if (!b)
+-	{
+-		elog(WARNING, "could not create restricted token: %lu", GetLastError());
+-		return -1;
+-	}
++		goto failed;
+ 
+ #ifndef __CYGWIN__
+ 	AddUserToTokenDacl(restrictedToken);
+ #endif
+ 
+-	r = CreateProcessAsUserA(restrictedToken, NULL, command, NULL, NULL, TRUE, CREATE_SUSPENDED, NULL, NULL, &si, processInfo);
+-
+-	Kernel32Handle = LoadLibraryA("KERNEL32.DLL");
+-	if (Kernel32Handle != NULL)
+-	{
+-		_IsProcessInJob = (__IsProcessInJob) GetProcAddress(Kernel32Handle, "IsProcessInJob");
+-		_CreateJobObject = (__CreateJobObjectA) GetProcAddress(Kernel32Handle, "CreateJobObjectA");
+-		_SetInformationJobObject = (__SetInformationJobObject) GetProcAddress(Kernel32Handle, "SetInformationJobObject");
+-		_AssignProcessToJobObject = (__AssignProcessToJobObject) GetProcAddress(Kernel32Handle, "AssignProcessToJobObject");
+-		_QueryInformationJobObject = (__QueryInformationJobObject) GetProcAddress(Kernel32Handle, "QueryInformationJobObject");
+-	}
++	if (!CreateProcessAsUserA(restrictedToken, NULL, command, NULL, NULL, TRUE,
++							  CREATE_SUSPENDED, NULL, NULL, &si, processInfo))
++		goto failed;
+ 
+-	/* Verify that we found all functions */
+-	if (_IsProcessInJob == NULL || _CreateJobObject == NULL || _SetInformationJobObject == NULL || _AssignProcessToJobObject == NULL || _QueryInformationJobObject == NULL)
+-	{
+-		/*
+-		 * IsProcessInJob() is not available on < WinXP, so there is no need
+-		 * to log the error every time in that case
+-		 */
+-		OSVERSIONINFO osv;
+-
+-		osv.dwOSVersionInfoSize = sizeof(osv);
+-		if (!GetVersionEx(&osv) ||		/* could not get version */
+-			(osv.dwMajorVersion == 5 && osv.dwMinorVersion > 0) ||		/* 5.1=xp, 5.2=2003, etc */
+-			osv.dwMajorVersion > 5)		/* anything newer should have the API */
+-
+-			/*
+-			 * Log error if we can't get version, or if we're on WinXP/2003 or
+-			 * newer
+-			 */
+-			elog(WARNING, "could not locate all job object functions in system API");
+-	}
+-	else
  	{
- 		int		fd;
- 		CloseHandle(hRead);
+ 		BOOL		inJob;
+ 
+-		if (_IsProcessInJob(processInfo->hProcess, NULL, &inJob))
++		if (IsProcessInJob(processInfo->hProcess, NULL, &inJob))
+ 		{
+ 			if (!inJob)
+ 			{
+@@ -213,7 +131,7 @@ CreateRestrictedProcess(char *command, PROCESS_INFORMATION *processInfo, bool as
+ 
+ 				sprintf(jobname, "PostgreSQL_%lu", processInfo->dwProcessId);
+ 
+-				job = _CreateJobObject(NULL, jobname);
++				job = CreateJobObjectA(NULL, jobname);
+ 				if (job)
+ 				{
+ 					JOBOBJECT_BASIC_LIMIT_INFORMATION basicLimit;
+@@ -227,7 +145,7 @@ CreateRestrictedProcess(char *command, PROCESS_INFORMATION *processInfo, bool as
+ 
+ 					basicLimit.LimitFlags = JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION | JOB_OBJECT_LIMIT_PRIORITY_CLASS;
+ 					basicLimit.PriorityClass = NORMAL_PRIORITY_CLASS;
+-					_SetInformationJobObject(job, JobObjectBasicLimitInformation, &basicLimit, sizeof(basicLimit));
++					SetInformationJobObject(job, JobObjectBasicLimitInformation, &basicLimit, sizeof(basicLimit));
+ 
+ 					uiRestrictions.UIRestrictionsClass = JOB_OBJECT_UILIMIT_DESKTOP | JOB_OBJECT_UILIMIT_DISPLAYSETTINGS |
+ 						JOB_OBJECT_UILIMIT_EXITWINDOWS | JOB_OBJECT_UILIMIT_READCLIPBOARD |
+@@ -249,45 +167,47 @@ CreateRestrictedProcess(char *command, PROCESS_INFORMATION *processInfo, bool as
+ 							uiRestrictions.UIRestrictionsClass |= JOB_OBJECT_UILIMIT_HANDLES;
+ 						}
+ 					}
+-					_SetInformationJobObject(job, JobObjectBasicUIRestrictions, &uiRestrictions, sizeof(uiRestrictions));
++					SetInformationJobObject(job, JobObjectBasicUIRestrictions, &uiRestrictions, sizeof(uiRestrictions));
+ 
+ 					securityLimit.SecurityLimitFlags = JOB_OBJECT_SECURITY_NO_ADMIN | JOB_OBJECT_SECURITY_ONLY_TOKEN;
+ 					securityLimit.JobToken = restrictedToken;
+-					_SetInformationJobObject(job, JobObjectSecurityLimitInformation, &securityLimit, sizeof(securityLimit));
++					SetInformationJobObject(job, JobObjectSecurityLimitInformation, &securityLimit, sizeof(securityLimit));
+ 
+-					_AssignProcessToJobObject(job, processInfo->hProcess);
++					AssignProcessToJobObject(job, processInfo->hProcess);
++					CloseHandle(job);
+ 				}
+ 			}
+ 		}
+ 	}
+ 
++	if (ResumeThread(processInfo->hThread) != (DWORD) -1)
++		goto done;
+ 
+-	CloseHandle(restrictedToken);
+-
+-	ResumeThread(processInfo->hThread);
+-
+-	FreeLibrary(Kernel32Handle);
+-
++	_dosmaperr(GetLastError());
++	saved_errno = errno;
++	if (TerminateProcess(processInfo->hProcess, 1))
++		WaitForSingleObject(processInfo->hProcess, INFINITE);
++	CloseHandle(processInfo->hThread);
++	CloseHandle(processInfo->hProcess);
++	goto done;
++
++failed:
++	_dosmaperr(GetLastError());
++	saved_errno = errno;
+ done:
+-	/*
+-	 * We intentionally don't close the job object handle, because we want the
+-	 * object to live on until this program shuts down.
+-	 */
+-	if (r)
++	if (dropSids[1].Sid) FreeSid(dropSids[1].Sid);
++	if (dropSids[0].Sid) FreeSid(dropSids[0].Sid);
++	if (origToken) CloseHandle(origToken);
++	if (restrictedToken) CloseHandle(restrictedToken);
++	if (hRead) CloseHandle(hRead);
++	if (hWrite) CloseHandle(hWrite);
++	if (saved_errno)
+ 	{
+-		int		fd;
+-		CloseHandle(hRead);
 -		if ((fd = _open_osfhandle((intptr_t) hWrite, O_WRONLY | O_TEXT)) != -1)
-+		if ((fd = _open_osfhandle((intptr_t) hWrite, O_WRONLY | O_BINARY)) != -1)
- 			return fd;
- 		else
- 			CloseHandle(hWrite);
+-			return fd;
+-		else
+-			CloseHandle(hWrite);
+-	}
+-	else
+-	{
+-		CloseHandle(hRead);
+-		CloseHandle(hWrite);
++		if (fd >= 0) _close(fd);
++		errno = saved_errno;
++		return -1;
+ 	}
+-	return -1;
++	return fd;
+ }
+ 
+ pid_t
+@@ -299,6 +219,8 @@ getppid(void)
+ 
+ 	mypid = GetCurrentProcessId();
+ 	h = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
++	if (h == INVALID_HANDLE_VALUE)
++		elog(ERROR, "cannot enumerate processes: %lu", GetLastError());
+ 	if (Process32First(h, &pe))
+ 	{
+ 		do 
+@@ -322,7 +244,11 @@ getppid(void)
+  * start command asynchronously.
+  */
+ pid_t
++#ifdef WIN32
++forkexec(char *cmd, int *outStdin, HANDLE *process)
++#else
+ forkexec(const char *cmd, int *outStdin)
++#endif
+ {
+ 	pid_t	pid;
+ 
+@@ -353,18 +279,17 @@ forkexec(const char *cmd, int *outStdin)
+ 	}
+ #else
+ 	{
+-		PROCESS_INFORMATION pi;
++		PROCESS_INFORMATION pi = {0};
+ 
+-		*outStdin = CreateRestrictedProcess((char *) cmd, &pi, false);
+-		if (*outStdin)
+-			pid = (pid_t) pi.dwProcessId;
+-		else
++		*process = NULL;
++		pid = 0;
++		*outStdin = CreateRestrictedProcess(cmd, &pi, false);
++		if (*outStdin >= 0)
+ 		{
+-			_dosmaperr(GetLastError());
+-			pid = 0;
++			*process = pi.hProcess;
++			pid = (pid_t) pi.dwProcessId;
++			CloseHandle(pi.hThread);
+ 		}
+-		CloseHandle(pi.hProcess);
+-		CloseHandle(pi.hThread);
+ 	}
+ #endif
+ 
 diff --git a/agent/lib/wait_sampling.c b/agent/lib/wait_sampling.c
 index 22368ed..89a2569 100644
 --- a/agent/lib/wait_sampling.c
@@ -742,7 +1263,7 @@ index 22368ed..89a2569 100644
  
  #include "storage/proc.h"
 diff --git a/reporter/pgut/pgut.h b/reporter/pgut/pgut.h
-index 55c0f07..ef0b323 100644
+index 55c0f07..98c4160 100644
 --- a/reporter/pgut/pgut.h
 +++ b/reporter/pgut/pgut.h
 @@ -16,6 +16,8 @@
@@ -754,27 +1275,21 @@ index 55c0f07..ef0b323 100644
  #endif
  
  #include "libpq-fe.h"
-@@ -99,7 +101,10 @@ extern bool pgut_mkdir(const char *path);
+@@ -99,7 +101,7 @@ extern bool pgut_mkdir(const char *path);
  	(pgut_errstart(elevel) ? (pgut_errfinish rest) : (void) 0)
  
  extern void elog(int elevel, const char *fmt, ...)
 -__attribute__((format(printf, 2, 3)));
-+#ifndef _MSC_VER
-+__attribute__((format(printf, 2, 3)))
-+#endif
-+;
++	pg_attribute_printf(2, 3);
  extern const char *format_elevel(int elevel);
  extern int parse_elevel(const char *value);
  extern int errcode_errno(void);
-@@ -151,7 +156,10 @@ extern void CHECK_FOR_INTERRUPTS(void);
+@@ -151,7 +153,7 @@ extern void CHECK_FOR_INTERRUPTS(void);
  #define appendBinaryStringInfo	appendBinaryPQExpBuffer
  
  extern bool appendStringInfoVA2(StringInfo str, const char *fmt, va_list args)
 -__attribute__((format(PG_PRINTF_ATTRIBUTE, 2, 0)));
-+#ifndef _MSC_VER
-+__attribute__((format(PG_PRINTF_ATTRIBUTE, 2, 0)))
-+#endif
-+;
++	pg_attribute_printf(2, 0);
  extern int appendStringInfoFile(StringInfo str, FILE *fp);
  extern int appendStringInfoFd(StringInfo str, int fd);
  
