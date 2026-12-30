@@ -49,10 +49,10 @@ $objs = @(
 # Use only defined external symbols in the actual compiler-produced X64 COFF
 # objects. A source regex would include declarations under inactive #if blocks.
 $symbolChecker = Join-Path $PSScriptRoot '..\..\scripts\ip4r-coff-def.py'
-& python $symbolChecker --spec (Join-Path $PSScriptRoot 'exports.json') --def $def @objs
+& python $symbolChecker --spec (Join-Path $PSScriptRoot 'exports.json') --upstream $UpstreamDir --def $def @objs
 if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $def -PathType Leaf)) { throw 'COFF / SQL-entrypoint verification failed' }
 $exports = @((Get-Content -LiteralPath $def | Select-Object -Skip 2 | ForEach-Object { $_.Trim() }))
-if ($exports.Count -ne 565) { throw 'Unexpected number of verified exports' }
+if ($exports.Count -ne $spec.expectedExports) { throw 'Unexpected number of verified exports' }
 $dll = Join-Path $BuildOutputDir 'ip4r.dll'
 $pgLib = Join-Path $PgRoot 'lib/postgres.lib'
 if (-not (Test-Path -LiteralPath $pgLib -PathType Leaf)) { throw 'PostgreSQL import library is missing' }
@@ -60,7 +60,15 @@ if (-not (Test-Path -LiteralPath $pgLib -PathType Leaf)) { throw 'PostgreSQL imp
 if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $dll -PathType Leaf)) { throw 'MSVC link failed' }
 $dump = (& dumpbin.exe /nologo /exports $dll) -join [Environment]::NewLine
 if ($LASTEXITCODE) { throw 'MSVC export readback failed' }
-foreach ($n in $exports) {
-    if ($dump -cnotmatch ('(?m)\s'+[regex]::Escape($n)+'\s*$')) { throw "Missing DLL export: $n" }
+$actual = @([regex]::Matches($dump, '(?m)^\s+\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+(\S+)\s*$') |
+    ForEach-Object { $_.Groups[1].Value })
+$expectedDll = @($exports + @($spec.extraDllExports))
+$missing = @($expectedDll | Where-Object { $_ -cnotin $actual })
+$unexpected = @($actual | Where-Object { $_ -cnotin $expectedDll })
+$beyondDef = @($actual | Where-Object { $_ -cnotin $exports })
+Write-Host "IP4R_DUMPBIN_EXPORTS count=$($actual.Count) expected=$($spec.expectedDllExports) beyond_def=$($beyondDef -join ',')"
+if (@($actual | Sort-Object -Unique).Count -ne $actual.Count -or
+    $actual.Count -ne $spec.expectedDllExports -or $missing.Count -or $unexpected.Count) {
+    throw "DLL export set mismatch: count=$($actual.Count) missing=$($missing -join ',') unexpected=$($unexpected -join ',')"
 }
-Write-Host "IP4R_NATIVE_EXPORTS_OK version=2.4.3 sql=2.4 pg=$PostgreSqlMajor functions=$($spec.functions.Count) required_exports=$($exports.Count)"
+Write-Host "IP4R_NATIVE_EXPORTS_OK version=2.4.3 sql=2.4 pg=$PostgreSqlMajor functions=$($spec.expectedFunctions) required_exports=$($exports.Count) dll_exports=$($actual.Count)"
