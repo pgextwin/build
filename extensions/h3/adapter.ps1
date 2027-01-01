@@ -4,12 +4,12 @@
     Builds the h3 PostgreSQL extension DLL and generated SQL/control files for one PostgreSQL major.
 
 .DESCRIPTION
-    Builds zachasme/h3-pg pinned at commit 04227cb62a7338eb2a655fff875b125de2f043f4
-    (CMake project VERSION 4.2.3; INSTALL_VERSION "unreleased") using CMake + MSVC.
+    Builds postgis/h3-pg pinned at commit ed9a09c834787abb5952318bccef1c4fee119f1d
+    (CMake project VERSION 4.5.0; INSTALL_VERSION "4.5.0") using CMake + MSVC.
     Only the h3 extension target (postgresql_h3) is built and staged; h3_postgis is
     excluded because it depends on PostGIS.
 
-    The Uber H3 core library (v4.2.0) is fetched and SHA-256 verified by upstream's
+    The Uber H3 core library (v4.5.0) is fetched and SHA-256 verified by upstream's
     cmake/h3/CMakeLists.txt via FetchContent and statically linked into h3.dll.
 #>
 [CmdletBinding()]
@@ -33,11 +33,11 @@ $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot '..\..\scripts\msvc-direct-build.ps1')
 
 $script:PinnedName = "h3"
-$script:PinnedUpstreamRepository = "zachasme/h3-pg"
-$script:PinnedUpstreamRef = "04227cb62a7338eb2a655fff875b125de2f043f4"
-$script:PinnedUpstreamVersion = "4.2.3"
-$script:PinnedUpstreamCommit = "04227cb62a7338eb2a655fff875b125de2f043f4"
-$script:PinnedSqlVersion = "unreleased"
+$script:PinnedUpstreamRepository = "postgis/h3-pg"
+$script:PinnedUpstreamRef = "v4.5.0"
+$script:PinnedUpstreamVersion = "4.5.0"
+$script:PinnedUpstreamCommit = "ed9a09c834787abb5952318bccef1c4fee119f1d"
+$script:PinnedSqlVersion = "4.5.0"
 
 if ($PostgreSqlMajor -notin @(15, 16, 17, 18, 19)) {
     throw "Unsupported PostgreSQL major for central h3 build: $PostgreSqlMajor (expected 15-19)."
@@ -54,7 +54,7 @@ if ($declaration.name -cne $script:PinnedName -or
     $declaration.upstream.version -cne $script:PinnedUpstreamVersion -or
     $declaration.upstream.commit -cne $script:PinnedUpstreamCommit -or
     [string]$declaration.packaging.sqlVersion -cne $script:PinnedSqlVersion) {
-    throw "extension.json identity does not match the audited h3 4.2.3 pin ($script:PinnedUpstreamCommit)."
+    throw "extension.json identity does not match the audited h3 4.5.0 pin ($script:PinnedUpstreamCommit)."
 }
 
 $actualUpstreamCommit = (& git.exe -C $UpstreamDir rev-parse HEAD).Trim()
