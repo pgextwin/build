@@ -5,7 +5,7 @@
 **pgextwin** provides PostgreSQL 15–19 extensions for Windows x64 through a single CLI, covering **78 extensions across 347 slots** (extension × PostgreSQL major version). Where an upstream project publishes official Windows binaries, pgextwin fetches them; otherwise pgextwin builds them itself. Every release undergoes per-version licence checks, signature verification, and fetched-byte integrity verification. This repository (`pgextwin/build`) holds the build recipes and the Windows binary releases that pgextwin itself builds.
 
 - **Catalog website:** <https://pgextwin.github.io/catalog/en/>
-- **CLI v1.0.0 download:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe) (`SHA256SUMS.txt` is published in the same release)
+- **CLI v1.1.0 download:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe) (`SHA256SUMS.txt` is published in the same release)
 - **CLI guide:** <https://pgextwin.github.io/catalog/en/cli.html>
 - **Docs hub:** <https://pgextwin.github.io/catalog/en/docs/index.html>
 
@@ -15,10 +15,10 @@ Most users do not need to clone or build this repository. Start at the [catalog 
 
 ### Get the CLI
 
-Download `pgextwin.exe` (v1.0.0) directly from GitHub Releases:
+Download `pgextwin.exe` (v1.1.0) directly from GitHub Releases:
 
-- Binary: <https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe>
-- SHA-256: `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9`
+- Binary: <https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe>
+- SHA-256: `7c59efcc4e024f18366d6a7e9f903e831af55328d435d465ae1ca1ec777ac3f8`
 
 ### Quickstart
 

@@ -5,14 +5,14 @@
 ## 1. Release Highlights
 
 - **PostgreSQL Windows x64 builds**: Reproducible Windows `x64` extension builds and smoke tests targeting PostgreSQL `15`, `16`, `17`, `18`, and `19`.
-- **CLI `cli-v1.0.0` (version `1.0.0`)**: Standalone Windows CLI supporting `pgextwin list`, `pgextwin download`, `pgextwin verify`, `pgextwin install`, `pgextwin --version`, and `pgextwin COMMAND --help` against the signed `pgextwin.catalog.feed/v1` catalog.
+- **CLI `cli-v1.1.0` (version `1.0.0`)**: Standalone Windows CLI supporting `pgextwin list`, `pgextwin download`, `pgextwin verify`, `pgextwin install`, `pgextwin --version`, and `pgextwin COMMAND --help` against the signed `pgextwin.catalog.feed/v1` catalog.
 - **Published package coverage**: 296 verified extension/PostgreSQL combinations across 63 extensions.
 
 ## 2. Verification Metadata
 
 - **Catalog Website**: `https://pgextwin.github.io/catalog`
-- **CLI Binary URL**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`
-- **CLI Binary SHA-256**: `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9`
+- **CLI Binary URL**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe`
+- **CLI Binary SHA-256**: `7c59efcc4e024f18366d6a7e9f903e831af55328d435d465ae1ca1ec777ac3f8`
 - **Signed Catalog Feed (`pgextwin.catalog.feed/v1`) SHA-256**: `dfafe08bd54ad2a9d782521d86d7ad0b3bbb094d83b6b2386874c40b05e89fda` (existing signed feed v1 retained without replacement; install grants signed at `pgextwin/catalog@main` repo ID `1512723737` HEAD `597896707d40dbbb8a0fa9aaf6b3a48de8753e9f`)
 
 ## 3. Quick Verification Command

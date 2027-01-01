@@ -5,14 +5,14 @@
 ## 1. 主なハイライト
 
 - **PostgreSQL Windows x64 ビルド**: PostgreSQL `15` / `16` / `17` / `18` / `19` 向けの再現可能な Windows `x64` 拡張機能ビルドおよびスモークテストを提供。
-- **CLI `cli-v1.0.0`（バージョン `1.0.0`）**: 署名済みカタログ（`pgextwin.catalog.feed/v1`）に対して `pgextwin list`、`pgextwin download`、`pgextwin verify`、`pgextwin install`、`pgextwin --version`、`pgextwin COMMAND --help` を実行できる Windows 単体 CLI。
+- **CLI `cli-v1.1.0`（バージョン `1.0.0`）**: 署名済みカタログ（`pgextwin.catalog.feed/v1`）に対して `pgextwin list`、`pgextwin download`、`pgextwin verify`、`pgextwin install`、`pgextwin --version`、`pgextwin COMMAND --help` を実行できる Windows 単体 CLI。
 - **公開パッケージ範囲**: 63 拡張・296 組み合わせ。
 
 ## 2. 検証メタデータ
 
 - **カタログ Web サイト**: `https://pgextwin.github.io/catalog`
-- **CLI バイナリ URL**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`
-- **CLI バイナリ SHA-256**: `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9`
+- **CLI バイナリ URL**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe`
+- **CLI バイナリ SHA-256**: `7c59efcc4e024f18366d6a7e9f903e831af55328d435d465ae1ca1ec777ac3f8`
 - **署名済みカタログフィード（`pgextwin.catalog.feed/v1`）SHA-256**: `dfafe08bd54ad2a9d782521d86d7ad0b3bbb094d83b6b2386874c40b05e89fda`（既存署名済み feed v1 を差し替えず維持。install grant は `pgextwin/catalog@main` repo ID `1512723737` HEAD `597896707d40dbbb8a0fa9aaf6b3a48de8753e9f` で署名）
 
 ## 3. クイック検証コマンド
