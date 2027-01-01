@@ -323,14 +323,23 @@
       }
     ],
     "packageInfo": [
-      "extension={extensionName}",
-      "version={version}",
-      "pgMajor={pgMajor}",
-      "upstreamRepository={upstreamRepository}",
-      "upstreamRef={upstreamRef}",
-      "upstreamCommit={upstreamCommit}",
-      "architecture={architecture}",
-      "libsodiumCommit=b31e16007ab367999aa20228e6e47bb069dd0693"
+      "pgsodium Windows package",
+      "=========================",
+      "",
+      "Upstream repository: {upstreamRepository}",
+      "Upstream ref:        {upstreamRef}",
+      "Upstream commit:     {upstreamCommit}",
+      "pgsodium version:    {version}",
+      "SQL default_version: 3.1.11",
+      "PostgreSQL major:    {pgMajor}",
+      "PostgreSQL tested:   {pgTested}",
+      "Architecture:        Windows x64",
+      "Compiler:            MSVC x64",
+      "License:             PostgreSQL AND ISC; see licenses/",
+      "libsodium commit:    b31e16007ab367999aa20228e6e47bb069dd0693",
+      "",
+      "This is an unofficial pgextwin Windows package built from the official michelp/pgsodium source.",
+      "Requires shared_preload_libraries = 'pgsodium' and a server root key via pgsodium.getkey_script; see tests/getkey/pgsodium_getkey.cmd in the build repository for a Windows example."
     ],
     "sqlVersion": "3.1.11"
   },
