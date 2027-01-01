@@ -1,0 +1,132 @@
+[
+  {
+    "path": "extension/pgsodium--1.0.0--1.1.0.sql",
+    "sha": "35651e8080cb1df2616e2395c87c0b9610dc7762",
+    "size": 6275
+  },
+  {
+    "path": "extension/pgsodium--1.0.0.sql",
+    "sha": "d94dfe6079e19e86d3d0d9bf218031296788d21d",
+    "size": 4606
+  },
+  {
+    "path": "extension/pgsodium--1.1.0--1.1.1.sql",
+    "sha": "ce18b133e2e53306376cf5676f4ccde190eceda5",
+    "size": 59
+  },
+  {
+    "path": "extension/pgsodium--1.1.1--1.2.0.sql",
+    "sha": "2af3fa6bd973ef52098954e3df4e216763d91c1f",
+    "size": 6775
+  },
+  {
+    "path": "extension/pgsodium--1.2.0--2.0.0.sql",
+    "sha": "057b45cc98bf5202a24bdfdc0114d415e0b638e0",
+    "size": 7109
+  },
+  {
+    "path": "extension/pgsodium--2.0.0--2.0.1.sql",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "extension/pgsodium--2.0.1--2.0.2.sql",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "extension/pgsodium--2.0.2--3.0.0.sql",
+    "sha": "d31fd7e530191094d1818529318ef37bcda3b52d",
+    "size": 15979
+  },
+  {
+    "path": "extension/pgsodium--3.0.0--3.0.2.sql",
+    "sha": "379cd68db6fd73a111b54b501200e118308d4001",
+    "size": 265
+  },
+  {
+    "path": "extension/pgsodium--3.0.2--3.0.3.sql",
+    "sha": "7a51b87c580fe64e551f8d04a95faecd8e8e54eb",
+    "size": 150
+  },
+  {
+    "path": "extension/pgsodium--3.0.3--3.0.4.sql",
+    "sha": "063047d0102950db6f26198ab4dde87eabae192a",
+    "size": 2434
+  },
+  {
+    "path": "extension/pgsodium--3.0.4--3.0.5.sql",
+    "sha": "2fb282413f45b562086f996e5032cce13120f2a3",
+    "size": 28477
+  },
+  {
+    "path": "extension/pgsodium--3.0.5--3.0.6.sql",
+    "sha": "5469863030af27e30a521420dda6e8a5ef98f016",
+    "size": 2689
+  },
+  {
+    "path": "extension/pgsodium--3.0.6--3.0.7.sql",
+    "sha": "3ac592194239ac5a27d17ad22beb31d36ef90982",
+    "size": 5239
+  },
+  {
+    "path": "extension/pgsodium--3.0.7--3.1.0.sql",
+    "sha": "5c7d7da06311b186925b17b33c51ba04f623c85c",
+    "size": 17568
+  },
+  {
+    "path": "extension/pgsodium--3.1.0--3.1.1.sql",
+    "sha": "6f88c987fa8a917791914fd7e092edec782b316b",
+    "size": 4542
+  },
+  {
+    "path": "extension/pgsodium--3.1.1--3.1.2.sql",
+    "sha": "828ded18538940538d9b09ed2d01a97fadd69dd0",
+    "size": 223
+  },
+  {
+    "path": "extension/pgsodium--3.1.10--3.1.11.sql",
+    "sha": "2f2323590abcd9e03a24ba41a1875a59bf303eb6",
+    "size": 15607
+  },
+  {
+    "path": "extension/pgsodium--3.1.2--3.1.3.sql",
+    "sha": "b1e0cfc6805084b67c38543e842446d0a345a2e7",
+    "size": 364
+  },
+  {
+    "path": "extension/pgsodium--3.1.3--3.1.4.sql",
+    "sha": "d04aeffd074f9b45b87796f6dc485adfe61c822e",
+    "size": 96
+  },
+  {
+    "path": "extension/pgsodium--3.1.4--3.1.5.sql",
+    "sha": "c64d7ae1afca182b68d8787d311f60fa2e846220",
+    "size": 2655
+  },
+  {
+    "path": "extension/pgsodium--3.1.5--3.1.6.sql",
+    "sha": "c75ff9b31dbed06288333627f74119c10ad4129b",
+    "size": 76
+  },
+  {
+    "path": "extension/pgsodium--3.1.6--3.1.7.sql",
+    "sha": "6dd97c9f0306371bccd262ea3ec0336762c96c87",
+    "size": 5185
+  },
+  {
+    "path": "extension/pgsodium--3.1.7--3.1.8.sql",
+    "sha": "c8360eea5d759cc349f3752148195fa4649e8c50",
+    "size": 812
+  },
+  {
+    "path": "extension/pgsodium--3.1.8--3.1.9.sql",
+    "sha": "2a36e5843b618537242954dd9d51b8d70a7514f9",
+    "size": 5999
+  },
+  {
+    "path": "extension/pgsodium--3.1.9--3.1.10.sql",
+    "sha": "b29fc746c6a1cfe31a5cc03df9c15b1c03e92f7d",
+    "size": 872
+  }
+]
