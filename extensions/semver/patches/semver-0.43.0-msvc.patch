@@ -1,0 +1,84 @@
+--- a/src/semver.c
++++ b/src/semver.c
+@@ -12,6 +12,7 @@
+  */
+ 
+ #include "math.h"
++#include <errno.h>
+ 
+ #include "postgres.h"
+ #include "utils/builtins.h"
+@@ -34,37 +35,37 @@
+ #endif
+ 
+ /* IO methods */
+-Datum       semver_in(PG_FUNCTION_ARGS);
+-Datum       semver_out(PG_FUNCTION_ARGS);
+-Datum       semver_recv(PG_FUNCTION_ARGS);
+-Datum       semver_send(PG_FUNCTION_ARGS);
+-
+-Datum       semver_eq(PG_FUNCTION_ARGS);
+-Datum       hash_semver(PG_FUNCTION_ARGS);
+-Datum       semver_ne(PG_FUNCTION_ARGS);
+-Datum       semver_lt(PG_FUNCTION_ARGS);
+-Datum       semver_le(PG_FUNCTION_ARGS);
+-Datum       semver_ge(PG_FUNCTION_ARGS);
+-Datum       semver_gt(PG_FUNCTION_ARGS);
+-Datum       semver_cmp(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_in(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_out(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_recv(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_send(PG_FUNCTION_ARGS);
++
++PGDLLEXPORT Datum semver_eq(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum hash_semver(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_ne(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_lt(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_le(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_ge(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_gt(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_cmp(PG_FUNCTION_ARGS);
+ 
+ /* these typecasts are necessary for passing to functions that take text */
+-Datum       text_to_semver(PG_FUNCTION_ARGS);
+-Datum       semver_to_text(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum text_to_semver(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_to_text(PG_FUNCTION_ARGS);
+ 
+ /* this constructor gives access to the lax parsing mode */
+-Datum       to_semver(PG_FUNCTION_ARGS);
+-
+-Datum       is_semver(PG_FUNCTION_ARGS);
+-
+-Datum       semver_smaller(PG_FUNCTION_ARGS);
+-Datum       semver_larger(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum to_semver(PG_FUNCTION_ARGS);
++
++PGDLLEXPORT Datum is_semver(PG_FUNCTION_ARGS);
++
++PGDLLEXPORT Datum semver_smaller(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum semver_larger(PG_FUNCTION_ARGS);
+ 
+ /* these functions allow users to access individual parts of the semver */
+-Datum       get_semver_major(PG_FUNCTION_ARGS);
+-Datum       get_semver_minor(PG_FUNCTION_ARGS);
+-Datum       get_semver_patch(PG_FUNCTION_ARGS);
+-Datum       get_semver_prerelease(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum get_semver_major(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum get_semver_minor(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum get_semver_patch(PG_FUNCTION_ARGS);
++PGDLLEXPORT Datum get_semver_prerelease(PG_FUNCTION_ARGS);
+ 
+ /* heap format of version numbers */
+ typedef int32 vernum;
+@@ -181,8 +182,9 @@
+                 }
+ 
+                 // Parse digits into an integer.
++                errno = 0;
+                 num = strtol(ptr, &endptr, 10);
+-                if (num > INT32_MAX || num < 0) { // Invalid
++                if (errno == ERANGE || num > INT32_MAX || num < 0) { // Invalid
+                     *bad = true;
+                     if (!throw) break;
+                     elog(ERROR, "bad semver value '%s': version number exceeds 31-bit range", str);

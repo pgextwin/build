@@ -1,0 +1,5 @@
+*.ps1 text eol=lf
+*.sql text eol=lf
+*.json text eol=lf
+*.patch -text
+licenses/LICENSE -text

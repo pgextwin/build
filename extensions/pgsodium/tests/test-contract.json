@@ -1,0 +1,78 @@
+{
+  "contractVersion": 2,
+  "extension": "pgsodium",
+  "smokeTest": {
+    "script": "tests/smoke-test.ps1"
+  },
+  "runtimeRequirements": {
+    "extensionCreation": "required",
+    "preload": "optional",
+    "backgroundWorker": false,
+    "clientExecutable": {
+      "required": false,
+      "packagePaths": []
+    }
+  },
+  "testSetup": {
+    "preload": "shared",
+    "backgroundWorker": false,
+    "settings": [
+      {
+        "name": "pgsodium.getkey_script",
+        "value": "pgsodium_getkey.cmd (runner scratch, no OpenSSL)"
+      }
+    ]
+  },
+  "coverage": {
+    "createExtension": "covered",
+    "backgroundWorker": "not-applicable",
+    "clientExecutable": "not-applicable",
+    "serverLogAssertions": "covered",
+    "upgrade": "not-covered"
+  },
+  "functionalScenarios": [
+    {
+      "id": "create-version",
+      "description": "CREATE EXTENSION and version 3.1.11",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "random-length",
+      "description": "32-byte random output length",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "blake2b-vector",
+      "description": "Fixed baseline BLAKE2b-256 vector",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "preload-getkey-loaded",
+      "description": "shared_preload_libraries='pgsodium' with Windows no-OpenSSL pgsodium.getkey_script loads primary server secret key",
+      "evidence": [
+        "server-log",
+        "sql-result"
+      ]
+    },
+    {
+      "id": "server-key-management",
+      "description": "pgsodium.create_key, get_key_by_name, and UUID-keyed crypto_aead_det encrypt/decrypt round-trip",
+      "evidence": [
+        "sql-result"
+      ]
+    },
+    {
+      "id": "tce-encrypt-decrypt-roundtrip",
+      "description": "SECURITY LABEL TCE auto-creates decrypted view and encrypts/decrypts INSERT and UPDATE values",
+      "evidence": [
+        "sql-result"
+      ]
+    }
+  ]
+}

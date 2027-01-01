@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "name": "pgsodium",
+  "upstream": {
+    "repository": "michelp/pgsodium",
+    "ref": "v3.1.11",
+    "version": "3.1.11",
+    "commit": "a8b8a2739bab1f7a07445b1c911e2bd1abf67784"
+  },
+  "postgresql": {
+    "majors": [
+      17
+    ]
+  },
+  "windows": {
+    "architecture": "x64"
+  },
+  "build": {
+    "distribution": "dll-sql"
+  },
+  "adapter": {
+    "path": "adapter.ps1"
+  },
+  "packaging": {
+    "schemaVersion": 1,
+    "distribution": "dll-sql",
+    "sqlInstallPath": [
+      "1.0.0",
+      "1.1.0",
+      "1.1.1",
+      "1.2.0",
+      "2.0.0",
+      "2.0.1",
+      "2.0.2",
+      "3.0.0",
+      "3.0.2",
+      "3.0.3",
+      "3.0.4",
+      "3.0.5",
+      "3.0.6",
+      "3.0.7",
+      "3.1.0",
+      "3.1.1",
+      "3.1.2",
+      "3.1.3",
+      "3.1.4",
+      "3.1.5",
+      "3.1.6",
+      "3.1.7",
+      "3.1.8",
+      "3.1.9",
+      "3.1.10",
+      "3.1.11"
+    ],
+    "files": [
+      {
+        "source": "buildOutput",
+        "path": "Release/lib/pgsodium.dll",
+        "destination": "lib/pgsodium.dll",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium.control",
+        "destination": "share/extension/pgsodium.control",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--1.0.0--1.1.0.sql",
+        "destination": "share/extension/pgsodium--1.0.0--1.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--1.0.0.sql",
+        "destination": "share/extension/pgsodium--1.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--1.1.0--1.1.1.sql",
+        "destination": "share/extension/pgsodium--1.1.0--1.1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--1.1.1--1.2.0.sql",
+        "destination": "share/extension/pgsodium--1.1.1--1.2.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--1.2.0--2.0.0.sql",
+        "destination": "share/extension/pgsodium--1.2.0--2.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--2.0.0--2.0.1.sql",
+        "destination": "share/extension/pgsodium--2.0.0--2.0.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--2.0.1--2.0.2.sql",
+        "destination": "share/extension/pgsodium--2.0.1--2.0.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--2.0.2--3.0.0.sql",
+        "destination": "share/extension/pgsodium--2.0.2--3.0.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.0.0--3.0.2.sql",
+        "destination": "share/extension/pgsodium--3.0.0--3.0.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.0.2--3.0.3.sql",
+        "destination": "share/extension/pgsodium--3.0.2--3.0.3.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.0.3--3.0.4.sql",
+        "destination": "share/extension/pgsodium--3.0.3--3.0.4.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.0.4--3.0.5.sql",
+        "destination": "share/extension/pgsodium--3.0.4--3.0.5.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.0.5--3.0.6.sql",
+        "destination": "share/extension/pgsodium--3.0.5--3.0.6.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.0.6--3.0.7.sql",
+        "destination": "share/extension/pgsodium--3.0.6--3.0.7.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.0.7--3.1.0.sql",
+        "destination": "share/extension/pgsodium--3.0.7--3.1.0.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.0--3.1.1.sql",
+        "destination": "share/extension/pgsodium--3.1.0--3.1.1.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.1--3.1.2.sql",
+        "destination": "share/extension/pgsodium--3.1.1--3.1.2.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.10--3.1.11.sql",
+        "destination": "share/extension/pgsodium--3.1.10--3.1.11.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.2--3.1.3.sql",
+        "destination": "share/extension/pgsodium--3.1.2--3.1.3.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.3--3.1.4.sql",
+        "destination": "share/extension/pgsodium--3.1.3--3.1.4.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.4--3.1.5.sql",
+        "destination": "share/extension/pgsodium--3.1.4--3.1.5.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.5--3.1.6.sql",
+        "destination": "share/extension/pgsodium--3.1.5--3.1.6.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.6--3.1.7.sql",
+        "destination": "share/extension/pgsodium--3.1.6--3.1.7.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.7--3.1.8.sql",
+        "destination": "share/extension/pgsodium--3.1.7--3.1.8.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.8--3.1.9.sql",
+        "destination": "share/extension/pgsodium--3.1.8--3.1.9.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "buildOutput",
+        "path": "Release/share/extension/pgsodium--3.1.9--3.1.10.sql",
+        "destination": "share/extension/pgsodium--3.1.9--3.1.10.sql",
+        "targets": [
+          "install",
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/pgsodium-LICENSE",
+        "destination": "licenses/pgsodium-LICENSE",
+        "targets": [
+          "zip"
+        ]
+      },
+      {
+        "source": "license",
+        "path": "licenses/libsodium-LICENSE",
+        "destination": "licenses/libsodium-LICENSE",
+        "targets": [
+          "zip"
+        ]
+      }
+    ],
+    "packageInfo": [
+      "extension={extensionName}",
+      "version={version}",
+      "pgMajor={pgMajor}",
+      "upstreamRepository={upstreamRepository}",
+      "upstreamRef={upstreamRef}",
+      "upstreamCommit={upstreamCommit}",
+      "architecture={architecture}",
+      "libsodiumCommit=b31e16007ab367999aa20228e6e47bb069dd0693"
+    ],
+    "sqlVersion": "3.1.11"
+  },
+  "tests": {
+    "contract": "tests/test-contract.json",
+    "smokeTest": "tests/smoke-test.ps1"
+  },
+  "license": {
+    "verifyAgainstUpstream": true,
+    "files": [
+      {
+        "repositoryPath": "licenses/pgsodium-LICENSE",
+        "upstreamPath": "LICENSE"
+      },
+      {
+        "repositoryPath": "licenses/libsodium-LICENSE",
+        "origin": "build",
+        "generatedSource": "buildOutput",
+        "generatedPath": "Release/licenses/libsodium-LICENSE",
+        "sha256": "508a76d186356c0dd807a670ef510964f8724557024796a2c426c6c0e19ab683"
+      }
+    ]
+  },
+  "watch": {
+    "strategy": "releases",
+    "prereleases": false,
+    "stableTagPattern": "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+  }
+}

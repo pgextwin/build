@@ -1,0 +1,24 @@
+{
+  "upstreamRepository": "theory/pg-semver",
+  "upstreamRef": "v0.43.0",
+  "upstreamCommit": "4f3f390f6062c252b7e3b74cc3fe3167bda0d68d",
+  "oldRecipeCommit": "b82b15ced1dc369ec06118f0b673daf916366f01",
+  "diagnosticRecipeCommit": "113b09b7f0901bce162f6a60e16206682a451464",
+  "path": "patches/semver-0.43.0-msvc.patch",
+  "target": "src/semver.c",
+  "sha256": "3b4723ff296836948212879986400b3b7fbf4307171ebc8d283e5700f7ba5fb6",
+  "preimageSha256": "4c25adedd0fae30db65beab167a5512daffc0cf346c54ed3081fc354e3b5d4c7",
+  "postimageSha256": "0c7730ebad0b7508aadd9aef867a1fc0387ebc96bf49c3280dabf06e356a9089",
+  "changes": [
+    {
+      "classification": "build_compat",
+      "mechanism": "PGDLLEXPORT forward declarations",
+      "count": 22
+    },
+    {
+      "classification": "runtime_compat",
+      "mechanism": "strtol errno/ERANGE LLP64",
+      "count": 1
+    }
+  ]
+}
